@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Actualiza los datos de la liga: levanta PostgreSQL (Docker), descarga de ESPN los partidos y los
+# goles de la temporada actual y regenera web/datos.js.
+#
+# Uso:
+#   ./actualizar.sh          # actualiza y muestra un resumen
+#   ./actualizar.sh --push   # además, si web/datos.js cambió, hace commit de ese archivo y git push
+set -euo pipefail
+
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$RAIZ"
+
+PUSH=0
+for arg in "$@"; do
+  case "$arg" in
+    --push) PUSH=1 ;;
+    -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "Opción desconocida: $arg. Usa ./actualizar.sh o ./actualizar.sh --push" >&2; exit 2 ;;
+  esac
+done
+
+fallar() { echo; echo "❌ $*" >&2; exit 1; }
+paso() { echo; echo "▶ $*"; }
+trap 'echo "❌ Falló inesperadamente en la línea $LINENO: $BASH_COMMAND" >&2' ERR
+
+ANIO="$(date +%Y)"   # temporada actual = año de hoy
+export PYTHONUNBUFFERED=1
+
+# ---------------------------------------------------------------- entorno virtual
+[[ -f venv/bin/activate ]] || fallar "No encontré el entorno virtual (venv/). Créalo con:
+   python3 -m venv venv && venv/bin/pip install -r requirements.txt"
+set +u   # el script de activación usa variables que pueden no existir
+# shellcheck disable=SC1091
+source venv/bin/activate
+set -u
+
+# ---------------------------------------------------------------- Docker y base de datos
+paso "Docker"
+command -v docker >/dev/null || fallar "No encontré el comando docker. Instala Docker Desktop."
+if ! docker info >/dev/null 2>&1; then
+  echo "Docker Desktop no está abierto: lo abro y espero hasta 90 segundos..."
+  open -a Docker 2>/dev/null || fallar "No pude abrir Docker Desktop (open -a Docker). ¿Está instalado?"
+  espera=0
+  until docker info >/dev/null 2>&1; do
+    if (( espera >= 90 )); then
+      fallar "Docker no respondió en 90 segundos. Abre Docker Desktop a mano y vuelve a correr ./actualizar.sh"
+    fi
+    sleep 3
+    espera=$((espera + 3))
+  done
+fi
+echo "Docker responde."
+
+paso "Base de datos (docker compose up -d)"
+docker compose up -d || fallar "docker compose up -d falló. Revisa que .env tenga POSTGRES_USER, POSTGRES_PASSWORD y POSTGRES_DB."
+espera=0
+until [[ "$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' liga-db 2>/dev/null || true)" == "healthy" ]]; do
+  if (( espera >= 60 )); then
+    fallar "La base liga-db no quedó lista (healthy) en 60 segundos. Revisa: docker logs liga-db"
+  fi
+  sleep 2
+  espera=$((espera + 2))
+done
+echo "liga-db está healthy."
+
+# ---------------------------------------------------------------- consultas para el resumen
+consultar() {   # $1 = qué: "jugados" o "ultimo"
+  python - "$1" "$ANIO" <<'PY'
+import sys
+sys.path.insert(0, "src")
+import pandas as pd
+from db import leer
+from nombres import canonico
+
+que, anio = sys.argv[1], int(sys.argv[2])
+if que == "jugados":
+    print(leer("SELECT COUNT(*) AS n FROM partidos WHERE temporada = :t AND estado IN ('FT', 'AET', 'PEN', 'AWD', 'WO')", t=anio)["n"].iloc[0])
+else:
+    p = leer("SELECT fecha, local, visita, gl, gv FROM partidos WHERE estado IN ('FT', 'AET', 'PEN', 'AWD', 'WO') ORDER BY fecha DESC LIMIT 1")
+    if p.empty:
+        print("ninguno")
+    else:
+        f = p.iloc[0]
+        dia = pd.to_datetime(f["fecha"], utc=True, format="mixed").tz_convert("America/Santiago").strftime("%Y-%m-%d")
+        print(f"{dia} · {canonico(f['local'])} {int(f['gl'])}-{int(f['gv'])} {canonico(f['visita'])}")
+PY
+}
+huella() {   # contenido de web/datos.js sin la línea "generado" (la fecha cambia en cada ejecución)
+  if [[ -f web/datos.js ]]; then grep -v '"generado"' web/datos.js | shasum | cut -d' ' -f1; else echo "ninguno"; fi
+}
+
+JUGADOS_ANTES="$(consultar jugados)" || fallar "No pude leer la base de datos (detalle arriba)."
+HUELLA_ANTES="$(huella)"
+
+# ---------------------------------------------------------------- descargas y exportación
+paso "Partidos $ANIO desde ESPN"
+python src/espn.py descargar "$ANIO" || fallar "Falló la descarga de partidos desde ESPN (detalle arriba)."
+
+paso "Goles $ANIO desde ESPN (solo los partidos que faltan)"
+python src/espn.py goles "$ANIO" || fallar "Falló la descarga de goles desde ESPN (detalle arriba)."
+
+paso "Generando web/datos.js"
+python src/exportar.py || fallar "src/exportar.py falló (detalle arriba)."
+
+# ---------------------------------------------------------------- resumen
+JUGADOS_DESPUES="$(consultar jugados)" || fallar "No pude leer la base de datos (detalle arriba)."
+ULTIMO="$(consultar ultimo)" || fallar "No pude leer la base de datos (detalle arriba)."
+NUEVOS=$((JUGADOS_DESPUES - JUGADOS_ANTES))
+if [[ "$(huella)" != "$HUELLA_ANTES" ]]; then CAMBIO="sí"; else CAMBIO="no (solo la fecha de generación)"; fi
+
+echo
+echo "──────── Resumen ────────"
+echo "Último partido guardado:  $ULTIMO"
+echo "Partidos nuevos ($ANIO):   $NUEVOS (jugados en total: $JUGADOS_DESPUES)"
+echo "web/datos.js cambió:      $CAMBIO"
+
+# ---------------------------------------------------------------- git (opcional)
+if (( PUSH )); then
+  paso "Git"
+  if git diff --quiet -I'"generado"' HEAD -- web/datos.js; then
+    echo "web/datos.js no tiene cambios respecto del último commit (aparte de la fecha). No hay nada que subir."
+  else
+    FECHA="$(date +%Y-%m-%d)"
+    git add web/datos.js
+    git commit -m "Actualiza datos de la liga ($FECHA)" -- web/datos.js || fallar "git commit falló (detalle arriba)."
+    git push || fallar "git push falló. El commit quedó hecho en local; revisa tu conexión o permisos y corre: git push"
+    echo "Subido: Actualiza datos de la liga ($FECHA)"
+  fi
+fi

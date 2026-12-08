@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from db import leer
+from goleadores import NOTA, modelo_actual, tabla_goleadores
 from modelo import ModeloDixonColes, cargar_partidos
 from prediccion_2027 import proyectar_2027
 from simulacion import partidos_pendientes, simular
@@ -36,6 +38,14 @@ def obtener_2027(ascienden: tuple[str, ...]):
     return proyectar_2027(list(ascienden))
 
 
+@st.cache_resource
+def obtener_goleadores():
+    """(modelo de goleadores, apariciones, partidos por equipo) o None si no hay goles descargados."""
+    if leer("SELECT COUNT(*) AS n FROM detalle_partidos")["n"].iloc[0] == 0:
+        return None
+    return modelo_actual()
+
+
 def equipos_actuales() -> list[str]:
     """Equipos que juegan la temporada actual (no los que ya descendieron)."""
     df = cargar_partidos()
@@ -61,8 +71,10 @@ st.caption("Modelo Dixon-Coles (Poisson con corrección de marcadores bajos) ent
 modelo = obtener_modelo()
 equipos = equipos_actuales()
 
-tab_partido, tab_fecha, tab_torneo, tab_2027 = st.tabs(
-    ["Partido", "Partidos pendientes", f"Campeonato {TEMPORADA}", "Torneo 2027"]
+goleadores = obtener_goleadores()
+
+tab_partido, tab_fecha, tab_torneo, tab_goles, tab_2027 = st.tabs(
+    ["Partido", "Partidos pendientes", f"Campeonato {TEMPORADA}", "Goleadores", "Torneo 2027"]
 )
 
 with tab_partido:
@@ -105,6 +117,27 @@ with tab_partido:
             },
         )
 
+        st.subheader("Goleadores probables")
+        if goleadores is None:
+            st.info("Sin goles descargados: python src/espn.py goles 2026")
+        else:
+            modelo_gol = goleadores[0]
+            col_a, col_b = st.columns(2)
+            for col, equipo, lam in ((col_a, local, gl), (col_b, visita, gv)):
+                tabla = modelo_gol.probables(equipo, lam)
+                col.markdown(f"**{equipo}**")
+                if tabla.empty:
+                    col.caption("Sin datos de goles de este equipo.")
+                    continue
+                col.dataframe(
+                    pd.DataFrame({"Jugador": tabla["jugador"], "Marca": tabla["p_marcar"] * 100}),
+                    hide_index=True,
+                    width="stretch",
+                    column_config={"Marca": st.column_config.ProgressColumn(
+                        "Prob. de marcar", min_value=0, max_value=100, format="%.0f%%")},
+                )
+            st.caption(f"Probabilidad de marcar al menos un gol en este partido. {NOTA}")
+
 with tab_fecha:
     pendientes = obtener_pendientes(TEMPORADA)
     if pendientes.empty:
@@ -135,6 +168,22 @@ with tab_torneo:
     )
     tabla = sim.rename(columns={"pts_actuales": "Pts hoy", "pts_esperados": "Pts finales (esperados)"})
     tabla_probabilidades(tabla, {"campeon": "Campeón", "top3": "Top 3", "desciende": "Desciende"})
+
+with tab_goles:
+    if goleadores is None:
+        st.info("Todavía no hay goles descargados. Corre python src/espn.py goles 2026 y recarga.")
+    else:
+        _, apar, eqp = goleadores
+        tabla = tabla_goleadores(apar, eqp, TEMPORADA)
+        st.write(f"Goleadores de la temporada {TEMPORADA} (sin autogoles; los penales ya están incluidos en Goles).")
+        st.dataframe(
+            tabla.drop(columns="jugador_id").rename(columns={
+                "jugador": "Jugador", "equipo": "Equipo", "goles": "Goles", "penales": "Penales", "pj": "PJ",
+                "ult5": "Goles últ. 5", "seguidos": "Partidos seguidos marcando"}),
+            hide_index=True,
+            width="stretch",
+        )
+        st.caption("Goles últ. 5: goles en los últimos 5 partidos de su equipo. " + NOTA)
 
 with tab_2027:
     st.write(

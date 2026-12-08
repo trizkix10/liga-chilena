@@ -3,4 +3,6 @@ venv/
 __pycache__/
 *.db
 .playwright-mcp/
-.claude/settings.local.json
+.claude/
+capturas/
+skills-lock.json

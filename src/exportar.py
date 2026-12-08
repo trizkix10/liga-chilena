@@ -14,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 from db import leer
+from goleadores import MOSTRAR, NOTA, modelo_actual, tabla_goleadores
 from modelo import ESTADOS_PENDIENTES, ModeloDixonColes, cargar_partidos
 from nombres import canonico
 from prediccion_2027 import proyectar_2027
@@ -46,6 +47,22 @@ def pendientes_con_fecha(temporada: int) -> pd.DataFrame:
 
 def a_registros(df: pd.DataFrame) -> list[dict]:
     return json.loads(df.reset_index(names="equipo").to_json(orient="records"))
+
+
+def goleadores(equipos: list[str]) -> dict | None:
+    """Tabla de goleadores de la temporada y, por equipo, los jugadores con más probabilidad de marcar.
+    La página calcula la probabilidad con el λ del partido: p = 1 − exp(−λ · t)."""
+    if leer("SELECT COUNT(*) AS n FROM detalle_partidos")["n"].iloc[0] == 0:
+        print("⚠️  Sin goles descargados: la página no mostrará goleadores (python src/espn.py goles 2026).")
+        return None
+    modelo_gol, apar, eqp = modelo_actual()
+    j = modelo_gol.jugadores.assign(tasa=modelo_gol.tasas())
+    j = j[j["n5"] > 0]   # no jugó ninguno de los últimos 5 partidos de su equipo: fuera de la lista
+    probables = {e: [{"j": f.jugador, "t": round(float(f.tasa), 5)}
+                     for f in j[j["equipo"] == e].nlargest(MOSTRAR, "tasa").itertuples()]
+                 for e in equipos}
+    tabla = tabla_goleadores(apar, eqp, TEMPORADA).drop(columns="jugador_id")
+    return {"nota": NOTA, "probables": probables, "tabla": json.loads(tabla.to_json(orient="records"))}
 
 
 if __name__ == "__main__":
@@ -98,6 +115,7 @@ if __name__ == "__main__":
         "tabla": a_registros(tabla),
         "torneo2027": {"bajan": bajan, "suben": suben, "tabla": a_registros(res27)},
         "control": control,
+        "goleadores": goleadores(equipos),
     }
 
     RUTA_SALIDA.parent.mkdir(exist_ok=True)

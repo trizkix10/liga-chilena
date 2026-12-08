@@ -1,4 +1,4 @@
-"""Unifica nombres de equipos entre fuentes (API-Football, ESPN, ...).
+"""Unifica nombres de equipos entre fuentes (API-Football, ESPN, ...) y nombres de jugadores.
 
 Uso:
     python src/nombres.py      # lista los nombres en la base y cómo quedan unificados
@@ -69,6 +69,80 @@ def canonico(nombre: str) -> str:
         print(f"⚠️  Equipo sin unificar: '{nombre}' (clave '{k}'). Agrégalo a NOMBRES o ALIAS en src/nombres.py.",
               file=sys.stderr)
     return nombre.strip()
+
+
+# ---------------------------------------------------------------- jugadores
+ABREVIADO = re.compile(r"^([A-Za-zÀ-ÿÑñ])\.\s*(.+)$")   # "J. Giani"
+
+
+def clave_jugador(nombre: str) -> str:
+    """'Bastián Yáñez' y 'BASTIAN YAÑEZ' -> 'bastian yanez'. Sin tildes, mayúsculas ni signos."""
+    s = unicodedata.normalize("NFKD", nombre or "").encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[^a-z ]", " ", s.replace("'", ""))
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def mejor_nombre(variantes: list[str]) -> str:
+    """Entre las formas de escribir a un jugador: la completa (no 'J. Giani'), con más tildes y la más usada."""
+    conteo: dict[str, int] = {}
+    for v in variantes:
+        v = re.sub(r"\s+", " ", (v or "").strip())
+        if v:
+            conteo[v] = conteo.get(v, 0) + 1
+    if not conteo:
+        return ""
+
+    def puntaje(v: str):
+        tildes = sum(1 for c in v if ord(c) > 127)
+        return (not ABREVIADO.match(v), tildes, conteo[v], len(v))
+    return max(conteo, key=puntaje)
+
+
+def unificar_jugadores(df):
+    """Recibe un DataFrame con jugador_id, jugador y equipo (ya unificado) y devuelve una copia donde:
+      - cada jugador_id tiene un solo nombre (mejor_nombre de sus variantes);
+      - dos ids con el mismo nombre (sin tildes ni mayúsculas) en el mismo equipo pasan a ser uno;
+      - una fila sin id o con nombre abreviado ('J. Giani') toma el id del jugador del mismo equipo
+        cuyo nombre coincide ('Justo Giani'), si hay uno solo. Si no, queda con id 'nombre:<clave>'.
+    Los homónimos de equipos distintos (dos 'Diego García') siguen separados por su id."""
+    import pandas as pd
+
+    df = df.copy()
+    df["jugador_id"] = df["jugador_id"].astype("string")
+    df["clave_j"] = df["jugador"].map(clave_jugador)
+
+    # 1) Ids distintos con la misma clave en el mismo equipo: se queda el id con más filas.
+    con_id = df[df["jugador_id"].notna()]
+    filas = con_id.groupby("jugador_id").size()
+    reemplazo: dict[str, str] = {}
+    for _, g in con_id.groupby(["equipo", "clave_j"]):
+        ids = g["jugador_id"].unique()
+        if len(ids) > 1:
+            principal = max(ids, key=lambda i: filas[i])
+            reemplazo.update({i: principal for i in ids if i != principal})
+    df["jugador_id"] = df["jugador_id"].replace(reemplazo)
+
+    # 2) Filas sin id o abreviadas: se buscan en el mismo equipo por clave completa o por inicial + apellido.
+    conocidos = df[df["jugador_id"].notna() & ~df["jugador"].fillna("").str.match(ABREVIADO)]
+    por_clave = conocidos.groupby(["equipo", "clave_j"])["jugador_id"].agg(lambda x: set(x))
+    def buscar(fila):
+        if pd.notna(fila.jugador_id) and not ABREVIADO.match(fila.jugador or ""):
+            return fila.jugador_id
+        ids = por_clave.get((fila.equipo, fila.clave_j), set())
+        m = ABREVIADO.match(fila.jugador or "")
+        if not ids and m:
+            inicial, apellido = clave_jugador(m.group(1)), clave_jugador(m.group(2))
+            ids = set().union(*[v for (eq, k), v in por_clave.items()
+                                if eq == fila.equipo and k.startswith(inicial) and k.endswith(" " + apellido)] or [set()])
+        if len(ids) == 1:
+            return next(iter(ids))
+        return fila.jugador_id if pd.notna(fila.jugador_id) else f"nombre:{fila.clave_j}"
+    df["jugador_id"] = [buscar(f) for f in df.itertuples()]
+
+    # 3) Un nombre por id.
+    nombres = df.groupby("jugador_id")["jugador"].agg(lambda x: mejor_nombre(list(x)))
+    df["jugador"] = df["jugador_id"].map(nombres)
+    return df.drop(columns="clave_j")
 
 
 if __name__ == "__main__":

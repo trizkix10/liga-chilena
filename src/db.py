@@ -57,25 +57,67 @@ def sin_conexion(error: OperationalError) -> None:
     sys.exit(f"No pude abrir la base {destino}: {error.orig}")
 
 
+TABLAS = [
+    """
+    CREATE TABLE IF NOT EXISTS partidos (
+        id         BIGINT PRIMARY KEY,    -- id del partido (negativo = viene de ESPN)
+        liga       INTEGER,
+        temporada  INTEGER,
+        fecha      TEXT,
+        ronda      TEXT,
+        estado     TEXT,                  -- FT = terminado, NS = no empezado
+        local      TEXT,
+        visita     TEXT,
+        gl         INTEGER,
+        gv         INTEGER
+    )
+    """,
+    # Goles de cada partido (ESPN). equipo = equipo al que se le suma el gol:
+    # en un autogol es el rival del jugador que lo hizo.
+    """
+    CREATE TABLE IF NOT EXISTS goles (
+        partido_id    BIGINT,
+        orden         INTEGER,            -- 1, 2, ... en el orden del partido
+        jugador_id    TEXT,               -- id de ESPN del jugador
+        jugador       TEXT,
+        equipo        TEXT,
+        minuto        INTEGER,            -- minuto base (45'+2' -> 45)
+        minuto_texto  TEXT,
+        penal         INTEGER,            -- 1 = de penal
+        autogol       INTEGER,            -- 1 = autogol
+        PRIMARY KEY (partido_id, orden)
+    )
+    """,
+    # Jugadores que entraron a la cancha (titulares y los que entraron desde la banca).
+    """
+    CREATE TABLE IF NOT EXISTS apariciones (
+        partido_id  BIGINT,
+        jugador_id  TEXT,
+        jugador     TEXT,
+        equipo      TEXT,
+        posicion    TEXT,                 -- abreviatura de ESPN (G, CD-L, AM, F, SUB...)
+        titular     INTEGER,              -- 1 = titular, 0 = entró desde la banca
+        PRIMARY KEY (partido_id, jugador_id)
+    )
+    """,
+    # Partidos cuyo detalle ya se descargó, para no pedirlos otra vez.
+    """
+    CREATE TABLE IF NOT EXISTS detalle_partidos (
+        partido_id  BIGINT PRIMARY KEY,
+        descargado  TEXT,                 -- fecha y hora de la descarga (UTC)
+        cuadra      INTEGER               -- 1 = los goles suman el marcador del partido
+    )
+    """,
+]
+
+
 @lru_cache
 def asegurar_tabla() -> None:
-    """Crea la tabla si no existe. Se ejecuta una sola vez por proceso."""
+    """Crea las tablas que falten. Se ejecuta una sola vez por proceso."""
     try:
         with motor().begin() as con:
-            con.execute(text("""
-                CREATE TABLE IF NOT EXISTS partidos (
-                    id         BIGINT PRIMARY KEY,    -- id del partido (negativo = viene de ESPN)
-                    liga       INTEGER,
-                    temporada  INTEGER,
-                    fecha      TEXT,
-                    ronda      TEXT,
-                    estado     TEXT,                  -- FT = terminado, NS = no empezado
-                    local      TEXT,
-                    visita     TEXT,
-                    gl         INTEGER,
-                    gv         INTEGER
-                )
-            """))
+            for sql in TABLAS:
+                con.execute(text(sql))
     except OperationalError as e:
         sin_conexion(e)
 
@@ -97,6 +139,32 @@ def guardar(filas: list[tuple]) -> int:
     except OperationalError as e:
         sin_conexion(e)
     return len(filas)
+
+
+def guardar_detalle(partido_id: int, goles: list[dict], apariciones: list[dict], cuadra: bool,
+                    descargado: str) -> None:
+    """Guarda los goles y apariciones de un partido (reemplaza lo anterior) y lo marca como descargado."""
+    asegurar_tabla()
+    try:
+        with motor().begin() as con:
+            for tabla in ("goles", "apariciones"):
+                con.execute(text(f"DELETE FROM {tabla} WHERE partido_id = :p"), {"p": partido_id})
+            if goles:
+                con.execute(text(
+                    "INSERT INTO goles (partido_id, orden, jugador_id, jugador, equipo, minuto, minuto_texto, penal, autogol) "
+                    "VALUES (:partido_id, :orden, :jugador_id, :jugador, :equipo, :minuto, :minuto_texto, :penal, :autogol)"
+                ), goles)
+            if apariciones:
+                con.execute(text(
+                    "INSERT INTO apariciones (partido_id, jugador_id, jugador, equipo, posicion, titular) "
+                    "VALUES (:partido_id, :jugador_id, :jugador, :equipo, :posicion, :titular)"
+                ), apariciones)
+            con.execute(text(
+                "INSERT INTO detalle_partidos (partido_id, descargado, cuadra) VALUES (:p, :d, :c) "
+                "ON CONFLICT (partido_id) DO UPDATE SET descargado = excluded.descargado, cuadra = excluded.cuadra"
+            ), {"p": partido_id, "d": descargado, "c": int(cuadra)})
+    except OperationalError as e:
+        sin_conexion(e)
 
 
 def leer(sql: str, **params) -> pd.DataFrame:

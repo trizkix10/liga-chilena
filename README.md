@@ -4,6 +4,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
 
 - **Partidos:** probabilidad de victoria local / empate / visita, goles esperados y probabilidad de cada marcador.
 - **Campeonato:** probabilidad de salir campeón, terminar top 3 o descender (Monte Carlo, 10.000 simulaciones).
+- **Goleadores:** tabla de la temporada (goles, penales, partidos y rachas) y, en el Predictor, los 3 jugadores de cada equipo con más probabilidad de marcar.
 - **Próximo torneo:** proyección completa del torneo 2027.
 
 ## Cómo funciona
@@ -19,25 +20,44 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
 4. **Simulación:** se sortea el marcador de cada partido pendiente desde la matriz de Dixon-Coles, miles de veces, y se cuentan las posiciones finales. Los partidos postergados (PST) o sin fecha (TBD) cuentan como pendientes; los ganados por secretaría (AWD, WO) cuentan en la tabla pero no entrenan el modelo.
 5. **Página sin servidor** (`web/index.html`): repite el cálculo del modelo en JavaScript para que el Predictor funcione con cualquier par de equipos. `src/exportar.py` guarda en `web/datos.js` las probabilidades que calcula Python para los partidos pendientes; al cargar, la página compara las suyas y avisa en la consola si no coinciden. La página también marca lo que ya está decidido por puntos (por ejemplo, un campeón matemático) y avisa si hay partidos con fecha pasada sin resultado.
 
-### Evaluación (entrenado 2022–2025, probado en los 216 partidos de 2026)
+6. **Goleadores** (`src/goleadores.py`): ESPN entrega cada gol (jugador, equipo, minuto, penal, autogol) y la planilla de cada partido (titulares y cambios). Para cada jugador:
+   - `goles esperados = λ del equipo (Dixon-Coles) × parte × p_juega` y `P(marcar) = 1 − exp(−goles esperados)`.
+   - `parte = (G + α · prior) / (GT + α)`: G son sus goles para ese equipo y GT los goles del equipo en los partidos que jugó, ambos con el peso `0.5^(días / 365)` del modelo. El prior es la parte típica de su puesto (arquero, defensa, medio, delantero o suplente) y α = 20, así que con 1 o 2 goles la parte queda cerca de la de su puesto.
+   - `p_juega` depende de cuántos de los últimos 5 partidos de su equipo jugó (0,84 si jugó los 5; 0,08 si no jugó ninguno). Quien no jugó ninguno de los últimos 5 no aparece en las listas.
+   - Sin autogoles. Los goles de penal cuentan y se muestran aparte. No considera alineaciones, lesiones ni suspensiones.
+
+### Evaluación (entrenado 2022–2025, probado en los 238 partidos jugados de 2026)
 
 **Estática** (entrena una vez y predice toda la temporada):
 
 | Modelo | Log loss | Brier | RPS | Acierto | ECE |
 |---|---|---|---|---|---|
-| **Dixon-Coles + ridge** | **1.024** | **0.616** | **0.222** | **50.0%** | 0.033 |
-| Poisson anterior (GLM) | 1.030 | 0.620 | 0.223 | 48.6% | 0.041 |
-| Base (frecuencias históricas) | 1.047 | 0.631 | 0.230 | 48.1% | 0.015 |
+| **Dixon-Coles + ridge** | **1.031** | **0.620** | **0.223** | **50.0%** | 0.035 |
+| Poisson anterior (GLM) | 1.037 | 0.624 | 0.225 | 48.7% | 0.044 |
+| Base (frecuencias históricas) | 1.048 | 0.632 | 0.230 | 47.9% | 0.014 |
 
 **Móvil** (antes de cada día de partidos reentrena con todo lo jugado hasta ese día, como la página):
 
 | Modelo | Log loss | Brier | RPS | Acierto | ECE |
 |---|---|---|---|---|---|
-| **Dixon-Coles + ridge** | **1.021** | **0.613** | **0.220** | 47.7% | 0.040 |
-| Poisson anterior (GLM) | 1.124 | 0.623 | 0.224 | 49.1% | 0.061 |
-| Base (frecuencias históricas) | 1.047 | 0.632 | 0.230 | 48.1% | 0.013 |
+| **Dixon-Coles + ridge** | **1.026** | **0.616** | **0.222** | 47.5% | 0.030 |
+| Poisson anterior (GLM) | 1.121 | 0.625 | 0.226 | 49.2% | 0.052 |
+| Base (frecuencias históricas) | 1.049 | 0.633 | 0.231 | 47.9% | 0.012 |
 
 Más bajo es mejor, salvo en el acierto. El ridge (3) se eligió con las temporadas 2023–2025, sin mirar 2026. Ejecuta `python src/modelo.py evaluar` para reproducir las tablas, o `python src/comparar.py` para la comparación completa (también Elo y combinaciones).
+
+### Evaluación de los goleadores (2026, sin datos del futuro)
+
+Antes de cada partido de 2026 se recalcula todo con lo jugado hasta ese momento (también el λ de Dixon-Coles) y se predice si marca cada jugador del plantel (los que jugaron por el equipo en los 365 días previos), no solo los de la planilla de ese partido: la página no conoce las alineaciones. α y `p_juega` se midieron en la segunda mitad de 2025.
+
+| Modelo | Log loss | Brier |
+|---|---|---|
+| **λ × parte suavizada × p_juega** | **0.116** | **0.029** |
+| Igual, sin ajuste por los últimos 5 partidos | 0.147 | 0.034 |
+| Base: parte de los goles de 2025 | 0.156 | 0.033 |
+| Base: misma probabilidad para todos | 0.147 | 0.032 |
+
+17.461 pares jugador-partido; 582 de las 594 veces que alguien marcó caen dentro del plantel previsto (las otras 12 son de jugadores sin partidos previos en ese equipo). Reproduce con `python src/goleadores.py evaluar`.
 
 > **Nota sobre la vida media:** la vida media de 365 días no se eligió a ciegas respecto de 2026. Con 2023–2025 la mejor era 120 días, pero en 2026 rindió peor, y se mantuvo el valor que ya tenía el proyecto. Por eso las cifras de 2026 del modelo elegido pueden ser algo optimistas. Las mejoras sobre el modelo anterior son pequeñas en la evaluación estática; la ganancia clara es que el modelo ya no da probabilidades extremas a los equipos con pocos partidos.
 
@@ -79,10 +99,31 @@ Si la conexión falla, los scripts muestran un mensaje que explica qué revisar.
 
 ## Uso
 
+### Actualizar todo con un comando
+
+```bash
+./actualizar.sh          # Docker + partidos y goles de ESPN de la temporada actual + web/datos.js
+./actualizar.sh --push   # además, si web/datos.js cambió, hace commit de ese archivo y git push
+```
+
+Se puede correr desde cualquier carpeta. El script:
+
+1. Activa `venv/`.
+2. Abre Docker Desktop si está cerrado y espera hasta 90 segundos a que responda.
+3. Corre `docker compose up -d` y espera a que `liga-db` esté *healthy*.
+4. Descarga los partidos y los goles del año en curso (`date +%Y`). Los goles solo se piden para los partidos que todavía no están en la base.
+5. Corre `src/exportar.py`.
+6. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
+
+Con `--push` solo se hace commit de `web/datos.js`, con el mensaje `Actualiza datos de la liga (AAAA-MM-DD)`. Si el archivo no cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+
+### Paso a paso
+
 ```bash
 # Descargar datos
 python src/datos.py descargar 265 2022 2023 2024
 python src/espn.py descargar 2025 2026
+python src/espn.py goles 2025 2026
 python src/datos.py resumen
 
 # Revisar nombres de equipos unificados
@@ -96,6 +137,11 @@ python src/comparar.py
 # Simulaciones
 python src/simulacion.py 2026
 python src/prediccion_2027.py --ascienden "Equipo 1" "Equipo 2"
+
+# Goleadores
+python src/goleadores.py tabla 2026
+python src/goleadores.py probables "colo" "coquimbo"
+python src/goleadores.py evaluar
 
 # Página HTML (sin servidor)
 python src/exportar.py
@@ -115,7 +161,8 @@ liga-chilena/
 ├── src/
 │   ├── db.py                 # conexión a PostgreSQL o SQLite
 │   ├── datos.py              # descarga desde API-Football
-│   ├── espn.py               # descarga desde ESPN
+│   ├── espn.py               # descarga desde ESPN (partidos, goles y planillas)
+│   ├── goleadores.py         # tabla de goleadores, rachas y probabilidad de marcar
 │   ├── migrar.py             # copia SQLite → PostgreSQL
 │   ├── nombres.py            # unificación de nombres de equipos
 │   ├── modelo.py             # modelo Dixon-Coles + ridge y evaluación
@@ -129,6 +176,7 @@ liga-chilena/
 ├── web/
 │   ├── index.html            # página sin servidor
 │   └── datos.js              # generado por src/exportar.py (no editar a mano)
+├── actualizar.sh             # actualiza base, datos de ESPN y web/datos.js
 ├── docker-compose.yml        # PostgreSQL en 127.0.0.1:5433
 ├── .env.example              # plantilla de .env (sin valores reales)
 └── requirements.txt
@@ -142,6 +190,9 @@ liga-chilena/
 - Si descargas la misma temporada desde API-Football y desde ESPN, los partidos quedan duplicados (cada fuente usa ids distintos). Descarga cada temporada desde una sola fuente.
 - El modelo no considera lesiones, fichajes ni cambios de DT.
 - Los equipos recién ascendidos tienen pocos datos, así que sus predicciones son menos precisas.
+- Los goles por jugador existen solo desde 2025 (ESPN). En 1 de los 451 partidos jugados los goles de ESPN no suman el marcador (Unión Española 2-2 Limache, 2025: falta un gol de Limache); se guarda igual y queda marcado en `detalle_partidos.cuadra = 0`.
+- Everton 3-0 U. La Calera y U. La Calera 0-3 Cobresal (2026) se resolvieron por secretaría: La Calera había ganado 1-0 y 3-1, pero alineó extranjeros de más. ESPN los muestra como terminados, así que `SECRETARIA` en `src/espn.py` los guarda como AWD: cuentan en la tabla de puntos, pero no en el modelo de partidos, ni en el de goleadores, ni en la tabla de goleadores. Si aparece otro caso, agrégalo ahí.
+- `src/migrar.py` copia solo la tabla de partidos; los goles se descargan de nuevo con `python src/espn.py goles 2025 2026`.
 
 ## Próximos pasos
 

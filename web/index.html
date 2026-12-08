@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4f1ea">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Probabilidades de cada partido, de la tabla final y del torneo 2027 de la Primera División de Chile, según un modelo estadístico.">
+<meta name="description" content="Probabilidades de cada partido, de la tabla final, de los goleadores y del torneo 2027 de la Primera División de Chile, según un modelo estadístico.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316191c'/%3E%3Ccircle cx='16' cy='10.5' r='3.2' fill='%23f4f1ea'/%3E%3Ccircle cx='16' cy='21.5' r='3.2' fill='%23f4f1ea'/%3E%3C/svg%3E">
 <title>Predictor Liga Chilena</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -224,7 +224,7 @@
   .tabla-scroll :is(th, td):nth-child(2) { left: 40px; box-shadow: inset -1px 0 0 var(--linea); }
   @media (hover: hover) and (pointer: fine) { .tabla-scroll tbody tr:hover td:nth-child(-n+2) { background: var(--superficie-2); } }
   @media (max-width: 560px) {
-    .tabla-scroll td.club span:not(.insignia):not(.etiqueta) { max-width: 118px; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
+    .tabla-scroll td.club span:not(.insignia):not(.etiqueta):not(.jug) { max-width: 118px; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
   }
   .ancha { min-width: 960px; }
 
@@ -309,6 +309,27 @@
   .resumen b { color: var(--tinta-2); font-size: 12px; }
   .etiqueta { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 20px; border: 1px solid var(--tinta-3); color: var(--tinta-2); background: var(--superficie); text-transform: uppercase; letter-spacing: 0.04em; }
 
+  /* ---------- Goleadores ---------- */
+  .jug { display: grid; min-width: 0; max-width: 220px; line-height: 1.25; }
+  .jug b, .jug small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jug b { font-weight: 700; }
+  .jug small { color: var(--tinta-2); font-size: 12px; font-weight: 500; }
+  td.goles { font-weight: 800; font-size: 15px; }
+  .racha { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; font-weight: 800; }
+  .racha.activa { background: var(--placa); color: var(--placa-texto); }
+  .goleadores-partido { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .goleadores-partido > div { background: var(--superficie-2); border: 1px solid var(--linea-suave); border-radius: 12px; padding: 14px; min-width: 0; }
+  .goleadores-partido .nota { grid-column: 1 / -1; margin: 0; }
+  .probables { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
+  .probables li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(40px, 90px) 42px; gap: 10px; align-items: center; }
+  .probables .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .probables .pista { height: 8px; border-radius: 4px; background: var(--pista); overflow: hidden; }
+  .probables .pista i { display: block; height: 100%; border-radius: 4px; }
+  .probables b { text-align: right; font-size: 16px; font-weight: 800; font-stretch: 75%; }
+  .pestanas button .corto { display: none; }
+  th abbr { text-decoration: none; }
+  .solo-lector { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
   footer { border-top: 1px solid var(--linea); color: var(--tinta-3); font-size: 12px; padding: 20px 0 40px; }
   .aviso { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; color: var(--tinta-2); }
   .aviso b { color: var(--tinta); }
@@ -319,6 +340,7 @@
     .hero { grid-template-columns: 1fr; }
     .dos-col { grid-template-columns: 1fr; }
     .detalle { grid-template-columns: 1fr; }
+    .goleadores-partido { grid-template-columns: 1fr; }
     .carreras { grid-template-columns: 1fr; }
   }
   @media (max-width: 560px) {
@@ -362,10 +384,18 @@
     .duelo .forma { gap: 2px; }
     .duelo .forma i { width: 15px; height: 15px; font-size: 9px; border-radius: 4px; }
     .duelo .nombre { font-size: 16px; }
-    .pestanas button .largo { display: none; }   /* "Torneo 2027" pasa a "2027" (el nombre accesible sigue completo) */
+    .pestanas button .largo { display: none; }   /* "Torneo 2027" pasa a "2027" y "Goleadores" a "Goles" (el nombre accesible sigue completo) */
+    .pestanas button .corto { display: inline; }
+    .jug { max-width: 140px; }
+    /* Goleadores probables: nombre y % arriba, barra abajo, para que el nombre no se corte. */
+    .probables { gap: 10px; }
+    .probables li { grid-template-columns: minmax(0, 1fr) 42px; grid-template-areas: "n p" "b b"; gap: 4px 8px; }
+    .probables .n { grid-area: n; }
+    .probables b { grid-area: p; }
+    .probables .pista { grid-area: b; height: 6px; }
   }
   @media (max-width: 359px) {
-    .pestanas button { padding: 0 4px; font-size: 13px; }
+    .pestanas button { padding: 0 4px; font-size: 13px; flex: 1 1 auto; }   /* con 5 pestañas, cada una toma el ancho de su texto */
     .duelo .nombre { font-size: 14px; }
     .duelo { gap: 4px; padding-left: 6px; padding-right: 6px; }
     .destacado { padding: 14px 14px 16px; }
@@ -402,6 +432,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg>Partidos</button>
       <button role="tab" id="tab-tabla" data-tab="tabla" aria-controls="tabla" aria-selected="false" tabindex="-1">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Tabla</button>
+      <button role="tab" id="tab-goleadores" data-tab="goleadores" aria-controls="goleadores" aria-selected="false" tabindex="-1" aria-label="Goleadores">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 21v-2a6 6 0 0112 0v2"/></svg><span class="largo">Goleadores</span><span class="corto">Goles</span></button>
       <button role="tab" id="tab-predictor" data-tab="predictor" aria-controls="predictor" aria-selected="false" tabindex="-1">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Predictor</button>
       <button role="tab" id="tab-t2027" data-tab="t2027" aria-controls="t2027" aria-selected="false" tabindex="-1" aria-label="Torneo 2027">
@@ -456,6 +488,13 @@
         <span><i style="background:var(--descenso)"></i>Descenso</span>
         <span>Forma: G ganó, E empató, P perdió (últimos 5, el más reciente a la derecha)</span>
       </div>
+    </div>
+  </section>
+
+  <section id="goleadores" role="tabpanel" aria-labelledby="tab-goleadores" hidden>
+    <div class="caja">
+      <div class="caja-titulo"><h2>Goleadores</h2><small id="goleadores-nota"></small></div>
+      <div id="goleadores-cuerpo"></div>
     </div>
   </section>
 
@@ -812,7 +851,57 @@
         '<div class="leyenda-barra"><span>Gana ' + esc(local) + "</span><span>Empate</span><span>Gana " + esc(visita) + "</span></div>" +
         '<div class="detalle"><div><h3>Marcadores más probables</h3><ul class="marcadores">' +
           top.map((m) => "<li><b>" + m.i + "-" + m.j + '</b><div class="pista"><i style="width:' + (m.p / maxP) * 100 + '%"></i></div><small>' + pct(m.p, 1) + "</small></li>").join("") +
-        '</ul></div><div><h3>Probabilidad de cada marcador (%)</h3><div class="grilla">' + grilla + '</div><p class="nota">Filas: goles de ' + esc(local) + ". Columnas: goles de " + esc(visita) + ".</p></div></div></div>";
+        '</ul></div><div><h3>Probabilidad de cada marcador (%)</h3><div class="grilla">' + grilla + '</div><p class="nota">Filas: goles de ' + esc(local) + ". Columnas: goles de " + esc(visita) + ".</p></div></div>" +
+        goleadoresPartido(local, visita, r) + "</div>";
+  }
+  // Los 3 jugadores de cada equipo con más probabilidad de marcar: p = 1 − exp(−λ · t), con t de exportar.py.
+  function goleadoresPartido(local, visita, r) {
+    const G = D.goleadores;
+    if (!G) return "";
+    const lista = (equipo, lam) => (G.probables[equipo] || []).slice(0, 3).map((f) => ({ j: f.j, p: 1 - Math.exp(-lam * f.t) }));
+    const l = lista(local, r.lamL), v = lista(visita, r.lamV);
+    const max = Math.max(0.01, ...l.map((f) => f.p), ...v.map((f) => f.p));
+    const col = (equipo, filas, color) => "<div><h3>Goleadores probables · " + esc(equipo) + "</h3>" +
+      (filas.length
+        ? '<ol class="probables">' + filas.map((f) => '<li><span class="n">' + esc(f.j) + '</span><div class="pista"><i style="width:' + (f.p / max) * 100 + "%;background:" + color + '"></i></div><b>' + pct(f.p) + "</b></li>").join("") + "</ol>"
+        : '<p class="nota">Sin datos de goles de este equipo.</p>') + "</div>";
+    return '<div class="goleadores-partido">' + col(local, l, "var(--local)") + col(visita, v, "var(--visita)") +
+      '<p class="nota">Probabilidad de marcar al menos un gol en este partido. ' + esc(G.nota) + "</p></div>";
+  }
+
+  /* ---------- Goleadores ---------- */
+  const VISIBLES = 20;
+  function filaGoleador(f, i) {
+    return '<tr><td class="pos">' + (i + 1) + '</td><td class="club"><div>' + insignia(f.equipo) +
+      '<span class="jug"><b>' + esc(f.jugador) + "</b><small>" + esc(f.equipo) + "</small></span></div></td>" +
+      '<td class="goles">' + f.goles + "</td><td" + (f.penales ? "" : ' class="cero"') + ">" + (f.penales || "—") + "</td><td>" + f.pj + "</td>" +
+      "<td" + (f.ult5 ? "" : ' class="cero"') + ">" + (f.ult5 || "—") + "</td>" +
+      '<td><span class="racha' + (f.seguidos >= 2 ? " activa" : f.seguidos ? "" : " cero") + '">' + (f.seguidos || "—") + "</span></td></tr>";
+  }
+  function pintarGoleadores() {
+    const G = D.goleadores;
+    if (!G || !G.tabla.length) {
+      $("goleadores-cuerpo").innerHTML = '<div class="caja-cuerpo nota">Todavía no hay goles descargados. Corre <code>python src/espn.py goles ' + D.temporada + "</code> y <code>python src/exportar.py</code>.</div>";
+      return;
+    }
+    $("goleadores-nota").textContent = "Temporada " + D.temporada + " · " + G.tabla.length + " jugadores con goles";
+    const resto = G.tabla.slice(VISIBLES);
+    $("goleadores-cuerpo").innerHTML =
+      '<div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla de goleadores, se desplaza hacia el lado"><table id="tabla-goleadores" style="min-width:560px">' +
+      '<caption class="solo-lector">Goleadores de la temporada ' + D.temporada + "</caption>" +
+      '<thead><tr><th scope="col">#</th><th scope="col" class="izq">Jugador</th><th scope="col">Goles</th><th scope="col"><abbr title="Goles de penal (incluidos en Goles)">Penales</abbr></th><th scope="col"><abbr title="Partidos jugados">PJ</abbr></th><th scope="col"><abbr title="Goles en los últimos 5 partidos de su equipo">Últ. 5</abbr></th><th scope="col"><abbr title="Partidos seguidos marcando">Seguidos</abbr></th></tr></thead>' +
+      "<tbody>" + G.tabla.slice(0, VISIBLES).map(filaGoleador).join("") + "</tbody>" +
+      (resto.length ? '<tbody id="goleadores-resto" hidden>' + resto.map((f, k) => filaGoleador(f, VISIBLES + k)).join("") + "</tbody>" : "") +
+      "</table></div>" +
+      (resto.length ? '<button class="boton boton-mas" id="ver-goleadores" aria-expanded="false" aria-controls="goleadores-resto">Ver todos (' + G.tabla.length + ")</button>" : "") +
+      '<div class="leyenda-zonas"><span>Penales: goles de penal, ya incluidos en Goles. Sin autogoles.</span><span>Últ. 5: goles en los últimos 5 partidos de su equipo.</span><span>Seguidos: partidos seguidos de su equipo en que marcó, hasta el último.</span><span>' + esc(G.nota) + "</span></div>";
+    const ver = $("ver-goleadores");
+    if (ver) ver.addEventListener("click", () => {
+      const abierto = ver.getAttribute("aria-expanded") === "true";
+      $("goleadores-resto").hidden = abierto;
+      ver.setAttribute("aria-expanded", !abierto);
+      ver.textContent = abierto ? "Ver todos (" + G.tabla.length + ")" : "Mostrar los " + VISIBLES + " primeros";
+    });
   }
   selL.addEventListener("change", pintarPredictor);
   selV.addEventListener("change", pintarPredictor);
@@ -869,6 +958,7 @@
   }
   pintarHero();
   pintarLista("proximos");
+  pintarGoleadores();
   pintarPredictor();
   const inicial = location.hash.slice(1);
   if (inicial && document.querySelector('[data-tab="' + inicial + '"]')) abrir(inicial);
