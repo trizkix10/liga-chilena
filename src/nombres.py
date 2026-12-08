@@ -4,6 +4,7 @@ Uso:
     python src/nombres.py      # lista los nombres en la base y cómo quedan unificados
 """
 import re
+import sys
 import unicodedata
 
 
@@ -25,6 +26,12 @@ NOMBRES = {
     "iquique": "Deportes Iquique",
     "copiapo": "Deportes Copiapó",
     "curico unido": "Curicó Unido",
+    "cobresal": "Cobresal",
+    "huachipato": "Huachipato",
+    "palestino": "Palestino",
+    "antofagasta": "Antofagasta",
+    "cobreloa": "Cobreloa",
+    "magallanes": "Magallanes",
 }
 
 ALIAS = {
@@ -49,9 +56,19 @@ def clave(nombre: str) -> str:
     return ALIAS.get(s, s)
 
 
+_avisados: set[str] = set()
+
+
 def canonico(nombre: str) -> str:
+    """Nombre unificado. Si el equipo no está en NOMBRES, avisa una vez y usa el nombre tal cual."""
     k = clave(nombre)
-    return NOMBRES.get(k, k.title())
+    if k in NOMBRES:
+        return NOMBRES[k]
+    if nombre not in _avisados:
+        _avisados.add(nombre)
+        print(f"⚠️  Equipo sin unificar: '{nombre}' (clave '{k}'). Agrégalo a NOMBRES o ALIAS en src/nombres.py.",
+              file=sys.stderr)
+    return nombre.strip()
 
 
 if __name__ == "__main__":

@@ -2,3 +2,5 @@
 venv/
 __pycache__/
 *.db
+.playwright-mcp/
+.claude/settings.local.json

@@ -3,205 +3,485 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f1ea">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Probabilidades de cada partido, de la tabla final y del torneo 2027 de la Primera División de Chile, según un modelo estadístico.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316191c'/%3E%3Ccircle cx='16' cy='10.5' r='3.2' fill='%23f4f1ea'/%3E%3Ccircle cx='16' cy='21.5' r='3.2' fill='%23f4f1ea'/%3E%3C/svg%3E">
 <title>Predictor Liga Chilena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
+  /* Planilla de estadio: papel claro, tinta oscura y una placa de marcador para las cifras.
+     Todos los pares de texto y fondo están medidos (WCAG AA, mínimo 4.5:1). */
   :root {
-    --fondo: #0a1020;
-    --panel: #121a2e;
-    --panel-2: #18233c;
-    --borde: #24314f;
-    --texto: #e9eef8;
-    --suave: #8e9bb5;
-    --azul: #4c8dff;
-    --rojo: #ef4a5a;
-    --gris: #55627e;
-    --verde: #35c98a;
-    --ambar: #f2b441;
+    --papel: #f4f1ea;          /* fondo de la página */
+    --superficie: #ffffff;     /* cajas */
+    --superficie-2: #f8f6f0;   /* encabezados de tabla, filas de día */
+    --pista: #ece7dd;          /* fondo de las barras */
+    --linea: #dcd6ca;
+    --linea-suave: #e8e3d8;
+    --tinta: #15181b;          /* 15.8:1 sobre papel */
+    --tinta-2: #55595e;        /* 6.25:1 sobre papel */
+    --tinta-3: #686c71;        /* 4.69:1 sobre papel (no usar sobre --pista) */
+    --placa: #16191c;          /* placa de marcador */
+    --placa-texto: #f4f1ea;    /* 15.65:1 sobre la placa */
+    --placa-tenue: #a9adb2;    /* 7.82:1 sobre la placa */
+    --local: #1f4fb8;          /* blanco encima: 7.32:1 */
+    --visita: #b8461f;         /* blanco encima: 5.34:1 */
+    --empate: #6f6a60;         /* blanco encima: 5.38:1 */
+    --copas: #1d6b43;          /* blanco encima: 6.49:1 */
+    --descenso: #b5342a;       /* blanco encima: 6.02:1 */
+    --oro: #b07a12;            /* solo relleno; texto encima en --tinta (4.79:1) */
+    --oro-texto: #8a5d00;      /* 5.11:1 sobre papel */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --fuente: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --elevacion: 0 1px 2px rgba(21, 24, 27, 0.05);
+    --radio: 14px;
   }
   * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--linea) transparent; }
   body {
-    margin: 0;
-    background: var(--fondo);
-    color: var(--texto);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.45;
+    margin: 0; color: var(--tinta); background: var(--papel);
+    font-family: var(--fuente); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
-  .contenedor { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  ::selection { background: var(--tinta); color: var(--papel); }
+  /* Archivo angosta para títulos y cifras (misma familia, eje de ancho). */
+  .angosta, .liga h1, .caja-titulo h2, .sobre h2, .versus .nombre, .duelo .nombre, .placa, .kpi .valor, .carrera b, .marcadores b {
+    font-stretch: 75%; font-variant-numeric: tabular-nums;
+  }
+  .ancho { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
 
-  header { padding: 44px 0 20px; }
-  .marca { display: flex; align-items: center; gap: 14px; }
-  .escudo {
-    width: 46px; height: 46px; border-radius: 12px; flex: none;
-    background: linear-gradient(180deg, var(--azul) 0 50%, var(--rojo) 50% 100%);
-    display: grid; place-items: center; font-size: 22px; color: #fff;
+  /* ---------- Cabecera ---------- */
+  /* La fila del título se va con el scroll; solo la barra de pestañas queda fija. */
+  .liga { display: flex; align-items: center; gap: 14px; padding: 16px 0 10px; }
+  .liga h1 { margin: 0; font-size: 26px; font-weight: 800; text-transform: uppercase; line-height: 1; letter-spacing: 0.005em; }
+  .liga h1 em { font-style: normal; font-weight: 500; color: var(--tinta-2); }
+  .liga p { margin: 4px 0 0; color: var(--tinta-2); font-size: 12px; }
+  .liga .temporada {
+    margin-left: auto; background: var(--placa); color: var(--placa-texto); border-radius: 8px; padding: 6px 10px;
+    font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap;
   }
-  h1 { margin: 0; font-size: 30px; letter-spacing: -0.02em; }
-  .bajada { margin: 6px 0 0; color: var(--suave); font-size: 15px; }
-
-  nav {
-    position: sticky; top: 0; z-index: 5;
-    background: rgba(10, 16, 32, 0.92); backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--borde);
+  .barra-pestanas {
+    position: sticky; top: 0; z-index: 10; background: var(--papel);
+    border-bottom: 1px solid var(--linea); padding: 6px 0;
   }
-  .pestanas { display: flex; gap: 4px; overflow-x: auto; }
+  .pestanas {
+    display: inline-flex; gap: 4px; padding: 4px; max-width: 100%; overflow-x: auto; scrollbar-width: none;
+    background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px;
+  }
+  .pestanas::-webkit-scrollbar { display: none; }
   .pestanas button {
-    appearance: none; border: 0; background: none; color: var(--suave);
-    font: inherit; font-weight: 600; font-size: 15px; white-space: nowrap;
-    padding: 14px 14px 12px; border-bottom: 2px solid transparent; cursor: pointer;
+    appearance: none; border: 0; background: none; color: var(--tinta-2); cursor: pointer;
+    font: inherit; font-weight: 600; font-size: 14px; min-height: 44px; padding: 0 16px; border-radius: 8px; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: transform 160ms var(--ease-out);   /* el cambio de pestaña es instantáneo: solo se anima la presión */
   }
-  .pestanas button:hover { color: var(--texto); }
-  .pestanas button[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--rojo); }
+  .pestanas button svg { width: 15px; height: 15px; }
+  .pestanas button:active { transform: scale(0.97); }
+  .pestanas button[aria-selected="true"] { color: var(--placa-texto); background: var(--placa); }
+  @media (hover: hover) and (pointer: fine) {
+    .pestanas button[aria-selected="false"]:hover { color: var(--tinta); background: var(--superficie-2); }
+  }
+  button:focus-visible, select:focus-visible, .fila-partido:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 
-  main { padding: 28px 0 60px; }
+  main.ancho { padding-top: 20px; padding-bottom: 56px; }
   section[hidden] { display: none; }
-  h2 { font-size: 20px; margin: 0 0 4px; }
-  .nota { color: var(--suave); font-size: 14px; margin: 0 0 18px; }
-  .panel {
-    background: var(--panel); border: 1px solid var(--borde);
-    border-radius: 14px; padding: 20px;
+  section { scroll-margin-top: 72px; }
+  .tabla-scroll:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
+
+  /* ---------- Placa de marcador ---------- */
+  .placa {
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+    background: var(--placa); color: var(--placa-texto); border-radius: 8px; font-weight: 800; line-height: 1;
   }
+  .placa .sep { color: var(--placa-tenue); }
 
-  .selectores { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: end; }
-  .selectores label { display: block; font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
-  select {
-    width: 100%; font: inherit; font-size: 16px; font-weight: 600; color: var(--texto);
-    background: var(--panel-2); border: 1px solid var(--borde); border-radius: 10px; padding: 11px 12px;
+  /* ---------- Hero ---------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+  .destacado {
+    border-radius: var(--radio); padding: 16px 20px 20px; border: 1px solid var(--linea);
+    background: var(--superficie); box-shadow: var(--elevacion);
   }
-  select:focus-visible, button:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
-  .vs { color: var(--suave); font-weight: 700; padding-bottom: 12px; }
+  .sobre { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; color: var(--tinta-2); font-size: 12px; font-weight: 600; }
+  .sobre h2 { margin: 0; color: var(--tinta); font-size: 19px; font-weight: 800; text-transform: uppercase; }
+  .versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 18px 0 16px; text-align: center; }
+  .versus .lado { display: grid; justify-items: center; gap: 8px; min-width: 0; }
+  .versus .nombre { font-size: 22px; font-weight: 800; text-transform: uppercase; line-height: 1.05; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .versus .dato { color: var(--tinta-2); font-size: 12px; }
+  .versus .medio { display: grid; justify-items: center; gap: 6px; }
+  .versus .score { font-size: 44px; padding: 8px 14px 9px; border-radius: 10px; }
+  .versus .score .sep { margin: 0 6px; }
+  .versus .medio small { color: var(--tinta-2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+  .boton {
+    appearance: none; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta); cursor: pointer;
+    font: inherit; font-weight: 700; font-size: 14px; min-height: 44px; padding: 0 14px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px;
+    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .boton:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .boton:hover { background: var(--superficie-2); border-color: var(--tinta-3); } }
+  .boton svg { width: 15px; height: 15px; }
 
-  .barra { display: flex; height: 44px; border-radius: 10px; overflow: hidden; margin: 22px 0 10px; gap: 2px; }
-  .barra div { display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff; min-width: 0; transition: flex-basis 0.25s; }
-  .b-local { background: var(--azul); }
-  .b-empate { background: var(--gris); }
-  .b-visita { background: var(--rojo); }
-  .leyenda { display: flex; justify-content: space-between; font-size: 13px; color: var(--suave); gap: 8px; }
-  .leyenda span:nth-child(2) { text-align: center; }
-  .leyenda span:last-child { text-align: right; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kpi {
+    background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); padding: 14px;
+    display: flex; flex-direction: column; gap: 10px; min-width: 0; box-shadow: var(--elevacion); position: relative; overflow: hidden;
+  }
+  .kpi .rotulo { color: var(--tinta-2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .kpi .valor { font-size: 36px; font-weight: 800; line-height: 1; }
+  .kpi .valor small { font-size: 16px; color: var(--tinta-2); font-weight: 700; margin-left: 3px; }
+  .kpi .pie { display: flex; align-items: center; gap: 8px; color: var(--tinta-2); font-size: 12px; min-width: 0; margin-top: auto; }
+  .kpi .pie span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
-  .cifra { background: var(--panel-2); border-radius: 12px; padding: 14px; text-align: center; }
-  .cifra .valor { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .cifra .rotulo { font-size: 12px; color: var(--suave); }
+  /* ---------- Cajas ---------- */
+  #mini-tabla th, #mini-tabla td { padding: 8px 5px; }
+  #mini-tabla td.club span:last-child { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+  #mini-tabla td.pts { padding-right: 12px; }
+  .dos-col { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
 
-  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-  h3 { font-size: 14px; margin: 0 0 12px; color: var(--suave); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .caja { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden; box-shadow: var(--elevacion); }
+  .caja + .caja { margin-top: 16px; }
+  .dos-col > .caja + .caja { margin-top: 0; }
+  .caja-titulo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--linea); }
+  .caja-titulo h2 { margin: 0; font-size: 19px; font-weight: 800; text-transform: uppercase; }
+  .caja-titulo small { color: var(--tinta-2); text-align: right; }
+  .caja-cuerpo { padding: 16px; }
 
-  .grilla { display: grid; grid-template-columns: auto repeat(6, 1fr); gap: 3px; font-size: 12px; font-variant-numeric: tabular-nums; }
-  .grilla .eje { color: var(--suave); display: grid; place-items: center; padding: 2px 6px; }
-  .grilla .celda { aspect-ratio: 1.25; border-radius: 5px; display: grid; place-items: center; color: #fff; }
-  .ejes { font-size: 12px; color: var(--suave); margin-top: 8px; }
+  .chips { display: flex; gap: 2px; padding: 3px; background: var(--superficie-2); border: 1px solid var(--linea); border-radius: 10px; }
+  .chips button {
+    appearance: none; border: 0; background: none; color: var(--tinta-2); cursor: pointer;
+    font: inherit; font-weight: 700; font-size: 13px; min-height: 36px; padding: 0 12px; border-radius: 7px;
+    transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .chips button:active { transform: scale(0.96); }
+  .chips button[aria-pressed="true"] { background: var(--placa); color: var(--placa-texto); }
 
-  .marcadores { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-  .marcadores li { display: grid; grid-template-columns: 38px 1fr 48px; gap: 10px; align-items: center; font-variant-numeric: tabular-nums; }
-  .marcadores b { font-size: 15px; }
-  .pista { height: 9px; background: var(--panel-2); border-radius: 5px; overflow: hidden; }
-  .pista i { display: block; height: 100%; border-radius: 5px; background: var(--ambar); }
-  .marcadores small { color: var(--suave); text-align: right; font-size: 13px; }
+  .insignia {
+    display: inline-grid; place-items: center; flex: none; border-radius: 50%;
+    width: 26px; height: 26px; font-size: 8.5px; font-weight: 800; letter-spacing: -0.02em;
+    box-shadow: inset 0 0 0 1px rgba(21, 24, 27, 0.14);
+  }
+  .insignia.grande { width: 72px; height: 72px; font-size: 20px; }
+  .insignia.media { width: 34px; height: 34px; font-size: 11px; }
+  .insignia b { font-weight: inherit; }
+  .insignia.logo { background: none !important; box-shadow: none; }
+  .insignia.logo b { display: none; }
+  .insignia img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 0.5px rgba(21, 24, 27, 0.45)); }
 
-  .dia { font-size: 13px; color: var(--suave); text-transform: capitalize; margin: 22px 0 8px; }
-  .dia:first-child { margin-top: 0; }
-  .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
-  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 14px; }
-  .tarjeta .equipos { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; font-weight: 600; font-size: 15px; }
-  .tarjeta .equipos span:last-child { text-align: right; }
-  .tarjeta .marcador { background: var(--panel-2); border-radius: 7px; padding: 3px 9px; font-variant-numeric: tabular-nums; font-size: 14px; }
-  .tarjeta .barra { height: 8px; margin: 12px 0 6px; border-radius: 4px; }
-  .tarjeta .leyenda { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .dia { padding: 8px 16px; background: var(--superficie-2); color: var(--tinta-2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; border-top: 1px solid var(--linea); }
+  .dia:first-child { border-top: 0; }
+  .fila-partido {
+    display: grid; grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); align-items: center; gap: 8px 10px;
+    padding: 12px 16px; border-top: 1px solid var(--linea-suave); cursor: pointer; width: 100%;
+    background: none; border-left: 0; border-right: 0; border-bottom: 0; color: inherit; font: inherit; text-align: left;
+    transition: background-color 150ms var(--ease-out);
+  }
+  .dia + .fila-partido { border-top: 1px solid var(--linea); }
+  @media (hover: hover) and (pointer: fine) { button.fila-partido:hover { background: var(--superficie-2); } }
+  button.fila-partido:active { background: var(--superficie-2); }
+  .fila-partido.estatica { cursor: default; }
+  .titulo-con-nota { display: grid; gap: 2px; }
+  .titulo-con-nota small { color: var(--tinta-2); font-size: 12px; text-align: left; }
+  .boton-mas { margin: 0; border-radius: 0; border-width: 1px 0 0; min-height: 48px; display: flex; width: 100%; }
+  .eq { display: flex; align-items: center; gap: 9px; min-width: 0; font-weight: 600; }
+  .eq span:last-child, .eq span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .eq.izq { justify-content: flex-end; text-align: right; }
+  .eq.pierde { color: var(--tinta-3); font-weight: 500; }
+  .centro { text-align: center; }
+  .centro .placa { font-size: 19px; padding: 5px 10px 6px; min-width: 58px; }
+  .centro small { display: block; color: var(--tinta-3); font-size: 11px; margin-top: 4px; font-weight: 600; white-space: nowrap; }
+  .mini { grid-column: 1 / -1; display: grid; grid-template-columns: 36px 1fr 36px; gap: 8px; align-items: center; font-size: 12px; color: var(--tinta-2); font-variant-numeric: tabular-nums; font-weight: 700; }
+  .mini span:first-child { color: var(--local); }
+  .mini span:last-child { text-align: right; color: var(--visita); }
 
+  .barra { display: flex; gap: 2px; border-radius: 4px; overflow: hidden; height: 6px; }
+  .barra div { min-width: 0; display: grid; place-items: center; color: #fff; font-weight: 800; }
+  .barra .l { background: var(--local); } .barra .e { background: var(--empate); } .barra .v { background: var(--visita); }
+  .barra.alta { height: 42px; border-radius: 10px; font-size: 18px; font-stretch: 75%; font-variant-numeric: tabular-nums; }
+  .barra.media { height: 10px; border-radius: 5px; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { color: var(--tinta-3); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 10px 8px; text-align: center; white-space: nowrap; background: var(--superficie-2); }
+  td { padding: 9px 8px; border-top: 1px solid var(--linea-suave); text-align: center; white-space: nowrap; }
+  th.izq, td.izq { text-align: left; }
+  td.pos { width: 40px; color: var(--tinta-2); font-weight: 700; }
+  td.pos span { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 6px; }
+  td.pos.z-lider span { background: var(--oro); color: var(--tinta); }
+  td.pos.z-copas span { background: var(--copas); color: #fff; }
+  td.pos.z-descenso span { background: var(--descenso); color: #fff; }
+  td.club { text-align: left; font-weight: 600; }
+  td.club div { display: flex; align-items: center; gap: 9px; }
+  td.pts { font-weight: 800; font-size: 15px; }
+  tbody tr { transition: background-color 150ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { tbody tr:hover { background: var(--superficie-2); } }
   .tabla-scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 640px; }
-  th { text-align: left; color: var(--suave); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 10px 10px; white-space: nowrap; }
-  td { padding: 9px 10px; border-top: 1px solid var(--borde); white-space: nowrap; }
-  td.num, th.num { text-align: right; }
-  td.pos { color: var(--suave); width: 28px; }
-  td.equipo { font-weight: 600; }
-  .prob { display: grid; grid-template-columns: 1fr 46px; gap: 8px; align-items: center; min-width: 120px; }
+  /* Columnas # y Equipo fijas al desplazar la tabla hacia el lado (celular). */
+  .tabla-scroll :is(th, td):nth-child(-n+2) { position: sticky; z-index: 1; background: var(--superficie); }
+  .tabla-scroll th:nth-child(-n+2) { background: var(--superficie-2); }
+  .tabla-scroll :is(th, td):nth-child(1) { left: 0; width: 40px; min-width: 40px; }
+  .tabla-scroll :is(th, td):nth-child(2) { left: 40px; box-shadow: inset -1px 0 0 var(--linea); }
+  @media (hover: hover) and (pointer: fine) { .tabla-scroll tbody tr:hover td:nth-child(-n+2) { background: var(--superficie-2); } }
+  @media (max-width: 560px) {
+    .tabla-scroll td.club span:not(.insignia):not(.etiqueta) { max-width: 118px; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
+  }
+  .ancha { min-width: 960px; }
+
+  .forma { display: inline-flex; gap: 3px; }
+  .forma i { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; font-style: normal; font-size: 10px; font-weight: 800; color: #fff; }
+  .forma .G { background: var(--placa); color: var(--placa-texto); }
+  .forma .E { background: var(--empate); }
+  .forma .P { background: var(--superficie); color: var(--tinta-2); box-shadow: inset 0 0 0 1px var(--linea); }
+
+  .prob { display: grid; grid-template-columns: 56px 46px; gap: 6px; align-items: center; justify-content: center; }
+  .prob .pista { height: 6px; border-radius: 3px; background: var(--pista); overflow: hidden; }
+  .prob .pista i { display: block; height: 100%; border-radius: 3px; }
   .prob span { text-align: right; }
-  .prob .cero { color: var(--gris); }
-  .etiqueta { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 20px; margin-left: 6px; background: var(--panel-2); color: var(--suave); }
+  .cero { color: var(--tinta-3); }
 
-  .resumen { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; margin-bottom: 16px; }
-  .resumen b { color: var(--suave); font-weight: 600; }
+  .leyenda-zonas { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 16px; border-top: 1px solid var(--linea); color: var(--tinta-2); font-size: 12px; }
+  .leyenda-zonas i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 
-  footer { border-top: 1px solid var(--borde); padding: 22px 0 40px; color: var(--suave); font-size: 13px; }
-  .error { background: #3a1820; border: 1px solid var(--rojo); border-radius: 12px; padding: 16px; }
-  code { background: var(--panel-2); padding: 2px 6px; border-radius: 5px; font-size: 13px; }
+  /* ---------- Carreras ---------- */
+  .carreras { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .carreras .caja + .caja { margin-top: 0; }
+  .carrera { list-style: none; margin: 0; padding: 8px 16px 14px; display: grid; gap: 4px; }
+  .carrera li { display: grid; grid-template-columns: 26px minmax(0, 150px) 1fr 52px; gap: 10px; align-items: center; padding: 5px 0; }
+  .carrera .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .carrera li.definido { grid-template-columns: 26px 1fr; }
+  .carrera li.definido .n { white-space: normal; }
+  .carrera .pista { height: 10px; border-radius: 5px; background: var(--pista); overflow: hidden; }
+  .carrera .pista i { display: block; height: 100%; border-radius: 5px; }
+  .carrera b { text-align: right; font-size: 18px; font-weight: 800; }
 
-  @media (max-width: 640px) {
-    h1 { font-size: 24px; }
-    .dos { grid-template-columns: 1fr; }
-    .selectores { grid-template-columns: 1fr; }
-    .vs { display: none; }
-    .cifra .valor { font-size: 24px; }
-    .barra div { font-size: 13px; }
+  /* ---------- Predictor ---------- */
+  .duelo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 26px 16px 10px; text-align: center; }
+  .duelo .lado { display: grid; justify-items: center; gap: 8px; min-width: 0; }
+  .duelo .nombre { font-size: 24px; font-weight: 800; text-transform: uppercase; line-height: 1.05; }
+  .duelo .dato { color: var(--tinta-2); font-size: 12px; }
+  .duelo .medio { display: grid; justify-items: center; gap: 6px; }
+  .duelo .score { font-size: 44px; padding: 8px 14px 9px; border-radius: 10px; white-space: nowrap; }
+  .duelo .score .sep { margin: 0 6px; }
+  .duelo .medio small { color: var(--tinta-2); text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; font-weight: 700; line-height: 1.35; }
+  /* Cifras del partido: goles esperados rotulados por equipo, y dos probabilidades de la misma matriz. */
+  .cifras { display: grid; grid-template-columns: 1.4fr 1fr 1fr; margin: 0 0 16px; border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; }
+  .cifras > div { padding: 10px 14px; background: var(--superficie-2); }
+  .cifras > div + div { border-left: 1px solid var(--linea); }
+  .cifras dt { color: var(--tinta-2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .cifras dd { margin: 4px 0 0; font-size: 22px; font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .cifras dd small { display: block; font-size: 12px; font-weight: 600; font-stretch: 100%; color: var(--tinta-2); }
+  .cifras .l { color: var(--local); } .cifras .v { color: var(--visita); } .cifras .sep { color: var(--tinta-3); font-weight: 500; }
+  .selectores { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; padding: 16px; align-items: end; border-bottom: 1px solid var(--linea); background: var(--superficie-2); }
+  .selectores label { display: block; color: var(--tinta-2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .invertir {
+    appearance: none; border: 1px solid var(--linea); background: var(--superficie); color: var(--tinta-2); cursor: pointer; border-radius: 10px;
+    width: 44px; height: 44px; display: grid; place-items: center; transition: transform 160ms var(--ease-out), color 150ms var(--ease-out);
+  }
+  .invertir:active { transform: scale(0.94); }
+  @media (hover: hover) and (pointer: fine) { .invertir:hover { color: var(--tinta); } }
+  .invertir svg { width: 18px; height: 18px; }
+  select {
+    width: 100%; min-height: 44px; font: inherit; font-weight: 700; color: var(--tinta); background-color: var(--superficie); border: 1px solid var(--linea); border-radius: 10px; padding: 10px 34px 10px 12px;
+    appearance: none; -webkit-appearance: none; font-size: 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2355595e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  .leyenda-barra { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; color: var(--tinta-2); font-size: 12px; margin-top: 8px; font-weight: 700; }
+  .leyenda-barra span:last-child { text-align: right; }
+  .leyenda-barra span:first-child { color: var(--local); } .leyenda-barra span:last-child { color: var(--visita); }
+  .detalle { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  .detalle > div { background: var(--superficie-2); border: 1px solid var(--linea-suave); border-radius: 12px; padding: 14px; }
+  h3 { margin: 0 0 12px; font-size: 11px; color: var(--tinta-2); text-transform: uppercase; letter-spacing: 0.06em; }
+  .marcadores { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
+  .marcadores li { display: grid; grid-template-columns: 38px 1fr 48px; gap: 10px; align-items: center; }
+  .marcadores b { font-size: 18px; font-weight: 800; }
+  .marcadores .pista { height: 8px; border-radius: 4px; background: var(--pista); overflow: hidden; }
+  .marcadores .pista i { display: block; height: 100%; background: var(--tinta-2); border-radius: 4px; }
+  .marcadores small { color: var(--tinta-2); text-align: right; }
+  .grilla { display: grid; grid-template-columns: auto repeat(6, 1fr); gap: 3px; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .grilla .eje { color: var(--tinta-2); display: grid; place-items: center; padding: 2px 6px; font-weight: 700; }
+  .grilla .celda { aspect-ratio: 1.7; border-radius: 5px; display: grid; place-items: center; font-weight: 700; }
+  .nota { color: var(--tinta-2); font-size: 12px; margin: 10px 0 0; }
+
+  .resumen { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--linea); }
+  .resumen > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--superficie-2); border: 1px solid var(--linea); border-radius: 10px; padding: 6px 10px; }
+  .resumen b { color: var(--tinta-2); font-size: 12px; }
+  .etiqueta { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 20px; border: 1px solid var(--tinta-3); color: var(--tinta-2); background: var(--superficie); text-transform: uppercase; letter-spacing: 0.04em; }
+
+  footer { border-top: 1px solid var(--linea); color: var(--tinta-3); font-size: 12px; padding: 20px 0 40px; }
+  .aviso { background: var(--superficie); border: 1px solid var(--linea); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; color: var(--tinta-2); }
+  .aviso b { color: var(--tinta); }
+  .error { background: var(--superficie); border: 1px solid var(--descenso); border-radius: 12px; padding: 16px; }
+  code { background: var(--pista); padding: 2px 6px; border-radius: 5px; }
+
+  @media (max-width: 920px) {
+    .hero { grid-template-columns: 1fr; }
+    .dos-col { grid-template-columns: 1fr; }
+    .detalle { grid-template-columns: 1fr; }
+    .carreras { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .liga { padding: 12px 0 4px; gap: 10px; }
+    .liga p { display: none; }
+    .liga h1 { font-size: 22px; }
+    .pestanas { display: flex; }
+    .pestanas button { flex: 1; padding: 0 8px; min-width: 0; }
+    .pestanas button svg { display: none; }
+    .insignia.grande { width: 52px; height: 52px; font-size: 15px; }
+    .versus .score { font-size: 34px; padding: 6px 10px 7px; }
+    .versus .nombre, .duelo .nombre { font-size: 18px; }
+    .duelo .score { font-size: 32px; padding: 6px 10px 7px; }
+    .duelo .medio small { font-size: 10px; }
+    .cifras { grid-template-columns: 1fr 1fr; }
+    .cifras > div:first-child { grid-column: 1 / -1; }
+    .cifras > div:nth-child(2) { border-left: 0; border-top: 1px solid var(--linea); }
+    .cifras > div:nth-child(3) { border-top: 1px solid var(--linea); }
+    .marcadores li:nth-child(n+6) { display: none; }
+    .grilla .celda { aspect-ratio: 1.3; }
+    .duelo .dato { font-size: 11px; }   /* en celular, los 5 más probables */
+    .duelo { gap: 6px; padding: 22px 10px 8px; }
+    .kpi .valor { font-size: 30px; }
+    .fila-partido { grid-template-columns: minmax(0, 1fr) 66px minmax(0, 1fr); padding: 11px 12px; }
+    .centro .placa { font-size: 17px; min-width: 52px; padding: 5px 8px 6px; }
+    .caja-titulo { flex-wrap: wrap; }
+    .caja-titulo h2 { white-space: nowrap; font-size: 18px; }
+    .caja-titulo small { flex-basis: 100%; text-align: left; font-size: 12px; }
+    .caja-titulo .chips { margin-left: auto; }
+    /* Local y Visita uno sobre otro; el botón de invertir a la derecha, entre ambos. */
+    .selectores { grid-template-columns: minmax(0, 1fr) 44px; grid-template-areas: "l b" "v b"; gap: 10px; }
+    .selectores > div:first-child { grid-area: l; }
+    .selectores > div:last-child { grid-area: v; }
+    .selectores .vs-wrap { grid-area: b; align-self: center; }
+    .invertir svg { transform: rotate(90deg); }
+    .carrera li { grid-template-columns: 26px minmax(0, 110px) 1fr 48px; }
+  }
+  @media (max-width: 430px) {
+    .liga .temporada { display: none; }
+    .versus .nombre { white-space: normal; font-size: 16px; }
+    .duelo .forma { gap: 2px; }
+    .duelo .forma i { width: 15px; height: 15px; font-size: 9px; border-radius: 4px; }
+    .duelo .nombre { font-size: 16px; }
+    .pestanas button .largo { display: none; }   /* "Torneo 2027" pasa a "2027" (el nombre accesible sigue completo) */
+  }
+  @media (max-width: 359px) {
+    .pestanas button { padding: 0 4px; font-size: 13px; }
+    .duelo .nombre { font-size: 14px; }
+    .duelo { gap: 4px; padding-left: 6px; padding-right: 6px; }
+    .destacado { padding: 14px 14px 16px; }
+    .versus { gap: 6px; }
+    .versus .nombre { font-size: 14px; }
+    .versus .score { font-size: 30px; }
+  }
+  /* Al abrir "Ver las fechas restantes", las filas nuevas aparecen con un fundido corto (no se mueven). */
+  #lista-resto:not([hidden]) { animation: aparece 200ms var(--ease-out); }
+  @keyframes aparece { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    #lista-resto:not([hidden]) { animation: none; }
+    .pestanas button:active, .boton:active, .chips button:active, .invertir:active { transform: none; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="contenedor">
-    <div class="marca">
-      <div class="escudo" aria-hidden="true">⚽</div>
+<header class="cabecera">
+  <div class="ancho">
+    <div class="liga">
       <div>
-        <h1>Predictor Liga Chilena</h1>
-        <p class="bajada" id="bajada">Predicciones de la Primera División de Chile.</p>
+        <h1>Predictor <em>Liga Chilena</em></h1>
+        <p id="bajada">Primera División de Chile</p>
       </div>
+      <div class="temporada" id="temporada"></div>
     </div>
   </div>
 </header>
-
-<nav>
-  <div class="contenedor">
-    <div class="pestanas" role="tablist">
-      <button role="tab" data-tab="partido" aria-selected="true">Partido</button>
-      <button role="tab" data-tab="pendientes" aria-selected="false">Próximos partidos</button>
-      <button role="tab" data-tab="campeonato" aria-selected="false">Campeonato</button>
-      <button role="tab" data-tab="t2027" aria-selected="false">Torneo 2027</button>
+<nav class="barra-pestanas" aria-label="Secciones">
+  <div class="ancho">
+    <div class="pestanas" role="tablist" aria-label="Secciones del predictor">
+      <button role="tab" id="tab-partidos" data-tab="partidos" aria-controls="partidos" aria-selected="true" tabindex="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg>Partidos</button>
+      <button role="tab" id="tab-tabla" data-tab="tabla" aria-controls="tabla" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Tabla</button>
+      <button role="tab" id="tab-predictor" data-tab="predictor" aria-controls="predictor" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Predictor</button>
+      <button role="tab" id="tab-t2027" data-tab="t2027" aria-controls="t2027" aria-selected="false" tabindex="-1" aria-label="Torneo 2027">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 6h3v2a3 3 0 01-3 3M7 6H4v2a3 3 0 003 3"/></svg><span><span class="largo">Torneo </span>2027</span></button>
     </div>
   </div>
 </nav>
 
-<main class="contenedor">
+<main class="ancho">
   <div id="aviso"></div>
 
-  <section id="partido">
-    <h2>Predecir un partido</h2>
-    <p class="nota">Elige dos equipos. El cálculo se hace al instante en tu navegador.</p>
-    <div class="panel">
+  <section id="partidos" role="tabpanel" aria-labelledby="tab-partidos">
+    <div class="hero">
+      <div class="destacado" id="destacado"></div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="dos-col">
+      <div class="caja">
+        <div class="caja-titulo">
+          <div class="titulo-con-nota"><h2>Partidos</h2><small id="lista-nota"></small></div>
+          <div class="chips">
+            <button data-lista="proximos" aria-pressed="true">Próximos</button>
+            <button data-lista="resultados" aria-pressed="false">Resultados</button>
+          </div>
+        </div>
+        <div id="lista-partidos"></div>
+      </div>
+      <div class="caja">
+        <div class="caja-titulo"><h2>Posiciones</h2><small id="mini-nota"></small></div>
+        <table id="mini-tabla"></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tabla" role="tabpanel" aria-labelledby="tab-tabla" hidden>
+    <div class="carreras">
+      <div class="caja">
+        <div class="caja-titulo"><h2>Carrera por el título</h2><small>Probabilidad de ser campeón</small></div>
+        <ul class="carrera" id="carrera-titulo"></ul>
+      </div>
+      <div class="caja">
+        <div class="caja-titulo"><h2>Lucha por no descender</h2><small>Probabilidad de bajar</small></div>
+        <ul class="carrera" id="carrera-descenso"></ul>
+      </div>
+    </div>
+    <div class="caja">
+      <div class="caja-titulo"><h2>Tabla de posiciones</h2><small>Probabilidades según 10.000 simulaciones de lo que falta</small></div>
+      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla de posiciones, se desplaza hacia el lado"><table class="ancha" id="tabla-completa"></table></div>
+      <div class="leyenda-zonas">
+        <span><i style="background:var(--oro)"></i>Líder y campeón</span>
+        <span><i style="background:var(--copas)"></i>Top 3</span>
+        <span><i style="background:var(--descenso)"></i>Descenso</span>
+        <span>Forma: G ganó, E empató, P perdió (últimos 5, el más reciente a la derecha)</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="predictor" role="tabpanel" aria-labelledby="tab-predictor" hidden>
+    <div class="caja predictor-caja">
       <div class="selectores">
         <div><label for="sel-local">Local</label><select id="sel-local"></select></div>
-        <div class="vs">vs</div>
+        <div class="vs-wrap"><button class="invertir" id="invertir" title="Invertir localía" aria-label="Invertir localía">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg>
+        </button></div>
         <div><label for="sel-visita">Visita</label><select id="sel-visita"></select></div>
       </div>
       <div id="resultado"></div>
     </div>
   </section>
 
-  <section id="pendientes" hidden>
-    <h2>Próximos partidos</h2>
-    <p class="nota" id="nota-pendientes"></p>
-    <div id="lista-pendientes"></div>
-  </section>
-
-  <section id="campeonato" hidden>
-    <h2 id="titulo-campeonato">Campeonato</h2>
-    <p class="nota">Se juegan 10.000 veces los partidos que faltan y se cuenta dónde termina cada equipo.</p>
-    <div class="panel tabla-scroll"><table id="tabla-campeonato"></table></div>
-  </section>
-
-  <section id="t2027" hidden>
-    <h2>Proyección del torneo 2027</h2>
-    <p class="nota">Torneo completo simulado 10.000 veces. Es mucho más incierta que la del torneo en curso: no considera fichajes ni cambios de DT.</p>
-    <div class="resumen" id="resumen-2027"></div>
-    <div class="panel tabla-scroll"><table id="tabla-2027"></table></div>
+  <section id="t2027" role="tabpanel" aria-labelledby="tab-t2027" hidden>
+    <div class="caja">
+      <div class="caja-titulo"><h2>Proyección del torneo 2027</h2><small>Sin fichajes ni cambios de DT: tómalo como una referencia</small></div>
+      <div class="resumen" id="resumen-2027"></div>
+      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Proyección 2027, se desplaza hacia el lado"><table id="tabla-2027" style="min-width:680px"></table></div>
+    </div>
   </section>
 </main>
 
-<footer>
-  <div class="contenedor" id="pie"></div>
-</footer>
+<footer><div class="ancho" id="pie"></div></footer>
 
 <script src="datos.js"></script>
 <script>
@@ -209,162 +489,389 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const pct = (p, dec = 0) => (p * 100).toFixed(dec) + "%";
+  // Formato chileno: coma decimal ("2,46") y punto de miles ("1.176"), igual en toda la página.
+  const num = (x, dec = 0) => x.toLocaleString("es-CL", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const pct = (p, dec = 0) => num(p * 100, dec) + "%";
 
   if (typeof DATOS === "undefined") {
     $("aviso").innerHTML = '<div class="error"><b>Faltan los datos.</b> Genera el archivo con <code>python src/exportar.py</code> y recarga la página.</div>';
-    document.querySelector("#partido .panel").hidden = true;
+    document.querySelectorAll("main section").forEach((s) => (s.hidden = true));
     return;
   }
   const D = DATOS;
   const equipos = Object.keys(D.fuerzas).sort((a, b) => a.localeCompare(b, "es"));
+  const posicion = {};
+  D.tabla.forEach((f, i) => (posicion[f.equipo] = Object.assign({ pos: i + 1 }, f)));
+
+  // [iniciales, color de fondo, color de texto, id de ESPN para el escudo]
+  const CLUBES = {
+    "Colo-Colo": ["CC", "#f4f4f4", "#111", 2688],
+    "U. de Chile": ["UCH", "#173fa3", "#fff", 4139],
+    "U. Católica": ["UC", "#eef3ff", "#1d4ed8", 885],
+    "Coquimbo Unido": ["COQ", "#f5c518", "#111", 8186],
+    "Palestino": ["PAL", "#12824a", "#fff", 4422],
+    "Huachipato": ["HUA", "#1f2f8f", "#fff", 4134],
+    "Everton": ["EVE", "#f2c200", "#16307a", 4129],
+    "Cobresal": ["COB", "#e8731a", "#fff", 4133],
+    "Limache": ["LIM", "#d63031", "#fff", 19195],
+    "Deportes Concepción": ["CON", "#6b2fa0", "#fff", 8110],
+    "La Serena": ["SER", "#8f1d2c", "#fff", 4137],
+    "Ñublense": ["ÑUB", "#c81e2b", "#fff", 7427],
+    "O'Higgins": ["OHI", "#4fb3e8", "#06233a", 6072],
+    "Audax Italiano": ["AUD", "#0e7c3a", "#fff", 4138],
+    "U. de Concepción": ["UDC", "#f2c200", "#16307a", 5362],
+    "U. La Calera": ["ULC", "#b3121f", "#fff", 10144],
+    "Cobreloa": ["CLO", "#f26a1b", "#fff"],   // sin id de ESPN: muestra las iniciales (y no "COB", que es Cobresal)
+  };
+  function club(equipo) {
+    return CLUBES[equipo] || [equipo.replace(/[^A-Za-zÑñ0-9]/g, "").slice(0, 3).toUpperCase(), "#3a4a45", "#fff"];
+  }
+  function insignia(equipo, tam) {
+    const c = club(equipo);
+    const cls = tam === true ? " grande" : tam ? " " + tam : "";
+    // Escudo oficial desde el CDN de ESPN; si no carga, quedan las iniciales con los colores del club.
+    const img = c[3] ? '<img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/' + c[3] + '.png&amp;h=' + (tam === true ? 160 : 64) + '&amp;w=' + (tam === true ? 160 : 64) + '" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'logo\');this.remove()">' : "";
+    return '<span class="insignia' + cls + (img ? " logo" : "") + '" style="background-color:' + c[1] + ";color:" + c[2] + '" aria-hidden="true"><b>' + esc(c[0]) + "</b>" + img + "</span>";
+  }
 
   function poisson(k, lam) {
     let p = Math.exp(-lam);
     for (let i = 1; i <= k; i++) p *= lam / i;
     return p;
   }
-
+  // Corrección de Dixon-Coles: ajusta solo los marcadores 0-0, 0-1, 1-0 y 1-1.
+  function tau(i, j, lamL, lamV, rho) {
+    if (i === 0 && j === 0) return 1 - lamL * lamV * rho;
+    if (i === 0 && j === 1) return 1 + lamL * rho;
+    if (i === 1 && j === 0) return 1 + lamV * rho;
+    if (i === 1 && j === 1) return 1 - rho;
+    return 1;
+  }
   function predecir(local, visita) {
     const fl = D.fuerzas[local], fv = D.fuerzas[visita];
     const lamL = Math.exp(D.base + D.local + fl.a + fv.d);
     const lamV = Math.exp(D.base + fv.a + fl.d);
+    const rho = D.rho || 0;
     let pL = 0, pE = 0, pV = 0;
     const marcadores = [];
     for (let i = 0; i <= 10; i++) {
       for (let j = 0; j <= 10; j++) {
-        const p = poisson(i, lamL) * poisson(j, lamV);
+        const p = poisson(i, lamL) * poisson(j, lamV) * tau(i, j, lamL, lamV, rho);
         if (i > j) pL += p; else if (i === j) pE += p; else pV += p;
         marcadores.push({ i, j, p });
       }
     }
+    // Se divide por el total para que todo sume 100 % (la grilla llega hasta 10 goles).
     const total = pL + pE + pV;
+    marcadores.forEach((m) => (m.p /= total));
     marcadores.sort((a, b) => b.p - a.p);
     return { lamL, lamV, pL: pL / total, pE: pE / total, pV: pV / total, marcadores };
   }
-
-  function barra(r, conTexto) {
-    const t = (p) => (conTexto && p >= 0.08 ? pct(p) : "");
-    return '<div class="barra" role="img" aria-label="Local ' + pct(r.pL) + ", empate " + pct(r.pE) + ", visita " + pct(r.pV) + '">' +
-      '<div class="b-local" style="flex-basis:' + r.pL * 100 + '%">' + t(r.pL) + "</div>" +
-      '<div class="b-empate" style="flex-basis:' + r.pE * 100 + '%">' + t(r.pE) + "</div>" +
-      '<div class="b-visita" style="flex-basis:' + r.pV * 100 + '%">' + t(r.pV) + "</div></div>";
+  function barra(r, alta) {
+    const t = (p) => (alta === true && p >= 0.08 ? pct(p) : "");
+    const cls = alta === true ? " alta" : alta ? " " + alta : "";
+    return '<div class="barra' + cls + '" role="img" aria-label="Local ' + pct(r.pL) + ", empate " + pct(r.pE) + ", visita " + pct(r.pV) + '">' +
+      '<div class="l" style="flex-basis:' + r.pL * 100 + '%">' + t(r.pL) + '</div><div class="e" style="flex-basis:' + r.pE * 100 + '%">' + t(r.pE) + '</div><div class="v" style="flex-basis:' + r.pV * 100 + '%">' + t(r.pV) + "</div></div>";
   }
+  // Elige texto blanco u oscuro según cuál contrasta más con la celda (color mezclado con el fondo del panel).
+  const FONDO_CELDA = [248, 246, 240], TINTA_RGB = [21, 24, 27];   // --superficie-2 y --tinta
+  const LOCAL_RGB = [31, 79, 184], VISITA_RGB = [184, 70, 31], EMPATE_RGB = [111, 106, 96];
+  function luminancia(rgb) {
+    const c = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  // Devuelve el color de texto que más contrasta con la celda. Si ninguno llega a 4,6:1 (4,5 más margen por redondeo),
+  // oscurece un poco la celda hasta que el blanco pase. Con el color pleno el blanco siempre pasa (5,3:1 o más).
+  function celdaLegible(color, alfa) {
+    for (;;) {
+      const l = luminancia(color.map((v, k) => v * alfa + FONDO_CELDA[k] * (1 - alfa)));
+      const blanco = 1.05 / (l + 0.05), tinta = (l + 0.05) / (luminancia(TINTA_RGB) + 0.05);
+      if (Math.max(blanco, tinta) >= 4.6 || alfa >= 1) return { alfa, texto: blanco >= tinta ? "#fff" : "var(--tinta)" };
+      alfa = Math.min(1, alfa + 0.02);
+    }
+  }
+  function forma(txt) {
+    return '<span class="forma">' + (txt || "").split("").map((c) => '<i class="' + c + '">' + c + "</i>").join("") + "</span>";
+  }
+  // Texto de una probabilidad simulada. "seguro": true = asegurado por puntos, false = imposible, null = no se sabe.
+  // Así "100%" y "—" solo aparecen cuando son ciertos; si no, 0 o 1 en las simulaciones se muestran como "<0,1%" o ">99,9%".
+  function textoProb(p, seguro, dec = 1) {
+    if (seguro === true) return "100%";
+    if (seguro === false) return "—";
+    const borde = dec === 1 ? 0.001 : 0.01;
+    if (p < borde) return "<" + num(borde * 100, dec) + "%";
+    if (p > 1 - borde) return ">" + num(100 - borde * 100, dec) + "%";
+    return pct(p, dec);
+  }
+  function celdaProb(p, color, seguro = null) {
+    const ancho = seguro === true ? 100 : seguro === false ? 0 : p * 100;
+    return '<td><div class="prob"><div class="pista"><i style="width:' + ancho + "%;background:" + color + '"></i></div><span' + (seguro === false ? ' class="cero"' : "") + ">" + textoProb(p, seguro) + "</span></div></td>";
+  }
+  // Lo que ya está decidido por puntos (3 por partido que le queda a cada equipo; un empate en puntos cuenta como posible).
+  const quedan = {};
+  D.pendientes.forEach((p) => { quedan[p.local] = (quedan[p.local] || 0) + 1; quedan[p.visita] = (quedan[p.visita] || 0) + 1; });
+  const maximo = (f) => f.pts + 3 * (quedan[f.equipo] || 0);
+  function decidido(f) {
+    const otros = D.tabla.filter((g) => g !== f);
+    const loSuperan = otros.filter((g) => g.pts > maximo(f)).length;     // seguro terminan arriba
+    const loAlcanzan = otros.filter((g) => maximo(g) >= f.pts).length;   // podrían terminar arriba
+    const n = D.tabla.length;
+    return {
+      campeon: loAlcanzan === 0 ? true : loSuperan >= 1 ? false : null,
+      top3: loAlcanzan <= 2 ? true : loSuperan >= 3 ? false : null,
+      desciende: loSuperan >= n - 2 ? true : n - 1 - loAlcanzan >= 2 ? false : null,
+    };
+  }
+  const estado = {};
+  D.tabla.forEach((f) => (estado[f.equipo] = decidido(f)));
+  function zona(i, n) {
+    return i === 0 ? " z-lider" : i < 3 ? " z-copas" : i >= n - 2 ? " z-descenso" : "";
+  }
+  const fmtDia = new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "long" });
+  function fechaLocal(iso) {
+    const [a, m, d] = iso.split("-").map(Number);
+    return new Date(a, m - 1, d);
+  }
+  function nombreDia(iso) {
+    const t = fmtDia.format(fechaLocal(iso));
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  /* ---------- Hero: partido destacado y cifras ---------- */
+  function pintarHero() {
+    const proximo = D.pendientes.find((p) => D.fuerzas[p.local] && D.fuerzas[p.visita]);
+    const el = $("destacado");
+    if (proximo) {
+      const r = predecir(proximo.local, proximo.visita), m = r.marcadores[0];
+      const dias = Math.round((fechaLocal(proximo.fecha) - fechaLocal(D.generado)) / 86400000);
+      const cuando = dias < 0 ? "sin resultado aún" : dias === 0 ? "Hoy" : dias === 1 ? "Mañana" : "En " + dias + " días";
+      const lado = (e, rol) => { const f = posicion[e]; return '<div class="lado">' + insignia(e, true) + '<div class="nombre">' + esc(e) + '</div><div class="dato">' + rol + (f ? " · " + f.pos + "°" : "") + "</div></div>"; };
+      el.innerHTML =
+        '<div class="sobre"><h2>Próximo partido</h2><span>' + esc(nombreDia(proximo.fecha)) + " · " + cuando + "</span></div>" +
+        '<div class="versus">' + lado(proximo.local, "Local") +
+          '<div class="medio"><div class="score placa">' + m.i + '<span class="sep">:</span>' + m.j + "</div><small>Más probable</small></div>" +
+          lado(proximo.visita, "Visita") + "</div>" +
+        barra(r, "media") +
+        '<div class="leyenda-barra"><span>' + pct(r.pL) + " local</span><span>" + pct(r.pE) + " empate</span><span>" + pct(r.pV) + " visita</span></div>" +
+        '<button class="boton" id="ver-destacado">Ver análisis completo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>';
+      $("ver-destacado").addEventListener("click", () => irAPredictor(proximo.local, proximo.visita));
+    } else {
+      el.innerHTML = '<div class="sobre"><h2>Temporada ' + D.temporada + '</h2></div><p class="nota">No quedan partidos por jugar. Revisa la proyección del torneo 2027.</p>';
+    }
+
+    const lider = D.tabla[0];
+    const favorito = D.tabla.slice().sort((a, b) => b.campeon - a.campeon)[0];
+    const goles = D.resultados.length ? D.resultados.reduce((s, p) => s + p.gl + p.gv, 0) / D.resultados.length : 0;
+    const yaCampeon = estado[favorito.equipo].campeon === true;
+    let fechas = 0;
+    for (let resto = D.pendientes; resto.length; fechas++) resto = resto.slice(largoFecha(resto));
+    $("kpis").innerHTML =
+      '<div class="kpi"><div class="rotulo">Líder</div><div class="valor">' + lider.pts + "<small>pts</small></div>" +
+        '<div class="pie">' + insignia(lider.equipo) + "<span>" + esc(lider.equipo) + "</span></div></div>" +
+      '<div class="kpi"><div class="rotulo">' + (yaCampeon ? "Campeón asegurado" : "Favorito al título") + '</div><div class="valor">' + esc(textoProb(favorito.campeon, yaCampeon || null, 0)) + "</div>" +
+        '<div class="pie">' + insignia(favorito.equipo) + "<span>" + esc(favorito.equipo) + "</span></div></div>" +
+      '<div class="kpi"><div class="rotulo">Goles por partido</div><div class="valor">' + num(goles, 2) + "</div>" +
+        '<div class="pie"><span>En los últimos ' + D.resultados.length + " partidos jugados</span></div></div>" +
+      '<div class="kpi"><div class="rotulo">Por jugar</div><div class="valor">' + D.pendientes.length + "</div>" +
+        '<div class="pie"><span>Partidos en ' + fechas + (fechas === 1 ? " fecha" : " fechas") + "</span></div></div>";
+  }
+
+  // Una "fecha" (jornada) = partidos en orden hasta que un equipo se repite. Los datos no traen el número de fecha.
+  function largoFecha(lista) {
+    const vistos = new Set();
+    let n = 0;
+    for (const p of lista) {
+      if (vistos.has(p.local) || vistos.has(p.visita)) break;
+      vistos.add(p.local); vistos.add(p.visita); n++;
+    }
+    return n || lista.length;
+  }
+  function filasPartidos(lista, proximos) {
+    let html = "", dia = "";
+    for (const p of lista) {
+      if (p.fecha !== dia) { dia = p.fecha; html += '<div class="dia">' + esc(nombreDia(dia)) + (proximos && dia < D.generado ? " · sin resultado aún" : "") + "</div>"; }
+      let centro, extra = "", cl = "", cv = "";
+      if (proximos) {
+        const r = predecir(p.local, p.visita), m = r.marcadores[0];
+        centro = '<span class="placa">' + m.i + '<span class="sep">-</span>' + m.j + "</span><small>más probable</small>";
+        extra = '<div class="mini"><span>' + pct(r.pL) + "</span>" + barra(r, false) + "<span>" + pct(r.pV) + "</span></div>";
+      } else {
+        centro = '<span class="placa">' + p.gl + '<span class="sep">-</span>' + p.gv + "</span><small>final</small>";
+        if (p.gl < p.gv) cl = " pierde";
+        if (p.gv < p.gl) cv = " pierde";
+      }
+      // Próximos: botón que abre el Predictor. Resultados: fila de solo lectura (ya se jugaron).
+      const abre = proximos
+        ? '<button class="fila-partido" data-local="' + esc(p.local) + '" data-visita="' + esc(p.visita) + '" aria-label="Ver predicción de ' + esc(p.local) + " contra " + esc(p.visita) + '">'
+        : '<div class="fila-partido estatica">';
+      html += abre +
+        '<div class="eq izq' + cl + '"><span>' + esc(p.local) + "</span>" + insignia(p.local) + "</div>" +
+        '<div class="centro">' + centro + "</div>" +
+        '<div class="eq' + cv + '">' + insignia(p.visita) + "<span>" + esc(p.visita) + "</span></div>" + extra + (proximos ? "</button>" : "</div>");
+    }
+    return html;
+  }
+  function pintarLista(cual) {
+    const proximos = cual === "proximos";
+    const lista = (proximos ? D.pendientes : D.resultados).filter((p) => D.fuerzas[p.local] && D.fuerzas[p.visita]);
+    if (!lista.length) {
+      $("lista-partidos").innerHTML = '<div class="caja-cuerpo nota">' + (proximos ? "No quedan partidos por jugar en " + D.temporada + "." : "Todavía no hay resultados.") + "</div>";
+      $("lista-nota").textContent = "";
+      return;
+    }
+    const n = largoFecha(lista), resto = lista.slice(n);
+    $("lista-nota").textContent = (proximos ? "Próxima fecha" : "Última fecha") + " · " + n + " partidos";
+    let html = filasPartidos(lista.slice(0, n), proximos);
+    if (resto.length) {
+      const texto = proximos ? "Ver las fechas restantes (" + resto.length + " partidos)" : "Ver resultados anteriores (" + resto.length + ")";
+      html += '<div id="lista-resto" hidden>' + filasPartidos(resto, proximos) + "</div>" +
+        '<button class="boton boton-mas" id="ver-resto" aria-expanded="false" aria-controls="lista-resto" data-texto="' + esc(texto) + '">' + esc(texto) + "</button>";
+    }
+    $("lista-partidos").innerHTML = html;
+    const ver = $("ver-resto");
+    if (ver) ver.addEventListener("click", () => {
+      const abierto = ver.getAttribute("aria-expanded") === "true";
+      $("lista-resto").hidden = abierto;
+      ver.setAttribute("aria-expanded", !abierto);
+      ver.textContent = abierto ? ver.dataset.texto : (proximos ? "Mostrar solo la próxima fecha" : "Mostrar solo la última fecha");
+    });
+  }
+  document.querySelectorAll(".chips button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".chips button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    pintarLista(b.dataset.lista);
+  }));
+  function irAPredictor(local, visita) {
+    selL.value = local; selV.value = visita;
+    pintarPredictor(); abrir("predictor"); window.scrollTo(0, 0);
+  }
+  $("lista-partidos").addEventListener("click", (ev) => {
+    const fila = ev.target.closest("button.fila-partido");
+    if (fila) irAPredictor(fila.dataset.local, fila.dataset.visita);
+  });
+
+  const n = D.tabla.length;
+  $("mini-nota").textContent = D.pendientes.length + " partidos por jugar";
+  $("mini-tabla").innerHTML =
+    '<thead><tr><th>#</th><th class="izq">Equipo</th><th>PJ</th><th>DG</th><th>Pts</th></tr></thead><tbody>' +
+    D.tabla.map((f, i) => '<tr><td class="pos' + zona(i, n) + '"><span>' + (i + 1) + '</span></td><td class="club"><div>' + insignia(f.equipo) + "<span>" + esc(f.equipo) + "</span></div></td><td>" + f.pj + "</td><td>" + (f.dif > 0 ? "+" : "") + f.dif + '</td><td class="pts">' + f.pts + "</td></tr>").join("") + "</tbody>";
+
+  $("tabla-completa").innerHTML =
+    '<thead><tr><th>#</th><th class="izq">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th><th>Forma</th><th>Pts finales</th><th>Campeón</th><th>Top 3</th><th>Desciende</th></tr></thead><tbody>' +
+    D.tabla.map((f, i) => '<tr><td class="pos' + zona(i, n) + '"><span>' + (i + 1) + '</span></td><td class="club"><div>' + insignia(f.equipo) + "<span>" + esc(f.equipo) + "</span></div></td><td>" + f.pj + "</td><td>" + f.g + "</td><td>" + f.e + "</td><td>" + f.p + "</td><td>" + f.gf + "</td><td>" + f.gc + "</td><td>" + (f.dif > 0 ? "+" : "") + f.dif + '</td><td class="pts">' + f.pts + "</td><td>" + forma(f.forma) + "</td><td>" + num(f.pts_esperados, 1) + "</td>" +
+      celdaProb(f.campeon, "var(--oro)", estado[f.equipo].campeon) + celdaProb(f.top3, "var(--copas)", estado[f.equipo].top3) + celdaProb(f.desciende, "var(--descenso)", estado[f.equipo].desciende) + "</tr>").join("") + "</tbody>";
+
+  function carrera(id, campo, color) {
+    const filas = D.tabla.filter((f) => f[campo] >= 0.005 || estado[f.equipo][campo] === true).sort((a, b) => b[campo] - a[campo]).slice(0, 6);
+    const max = filas.length ? filas[0][campo] : 1;
+    const campeon = campo === "campeon" && filas.length && estado[filas[0].equipo].campeon === true ? filas[0] : null;
+    $(id).innerHTML = campeon
+      ? '<li class="definido">' + insignia(campeon.equipo) + '<span class="n">' + esc(campeon.equipo) + " es campeón: nadie puede alcanzar sus " + campeon.pts + " puntos.</span></li>"
+      : filas.length
+      ? filas.map((f) => '<li>' + insignia(f.equipo) + '<span class="n">' + esc(f.equipo) + '</span><div class="pista"><i style="width:' + (f[campo] / max) * 100 + "%;background:" + color + '"></i></div><b>' + textoProb(f[campo], estado[f.equipo][campo] === true || null, 0) + "</b></li>").join("")
+      : '<li><span class="nota">Ya está definido.</span></li>';
+  }
+  carrera("carrera-titulo", "campeon", "var(--oro)");
+  carrera("carrera-descenso", "desciende", "var(--descenso)");
 
   const selL = $("sel-local"), selV = $("sel-visita");
   for (const e of equipos) { selL.add(new Option(e, e)); selV.add(new Option(e, e)); }
   if (D.pendientes.length) { selL.value = D.pendientes[0].local; selV.value = D.pendientes[0].visita; }
   else if (equipos.length > 1) { selV.value = equipos[1]; }
 
-  function pintarPartido() {
+  function lado(equipo, rol) {
+    const f = posicion[equipo];
+    return '<div class="lado">' + insignia(equipo, true) + '<div class="nombre">' + esc(equipo) + '</div><div class="dato">' + rol + (f ? " · " + f.pos + "° · " + f.pts + " pts" : "") + "</div>" + (f ? forma(f.forma) : "") + "</div>";
+  }
+  function pintarPredictor() {
     const local = selL.value, visita = selV.value;
-    if (local === visita) {
-      $("resultado").innerHTML = '<p class="nota" style="margin:20px 0 0">Elige dos equipos distintos.</p>';
-      return;
-    }
-    const r = predecir(local, visita);
-    const top = r.marcadores.slice(0, 7);
-    const maxP = top[0].p;
-
+    if (local === visita) { $("resultado").innerHTML = '<div class="caja-cuerpo nota">Elige dos equipos distintos.</div>'; return; }
+    const r = predecir(local, visita), top = r.marcadores.slice(0, 7), maxP = top[0].p, m1 = top[0];
+    let ambos = 0, masDe2 = 0;
+    for (const m of r.marcadores) { if (m.i > 0 && m.j > 0) ambos += m.p; if (m.i + m.j > 2) masDe2 += m.p; }
     let grilla = '<div class="eje"></div>';
     for (let j = 0; j <= 5; j++) grilla += '<div class="eje">' + j + "</div>";
     for (let i = 0; i <= 5; i++) {
       grilla += '<div class="eje">' + i + "</div>";
       for (let j = 0; j <= 5; j++) {
         const p = r.marcadores.find((m) => m.i === i && m.j === j).p;
-        const color = i > j ? "76,141,255" : i < j ? "239,74,90" : "142,155,181";
-        const alfa = 0.08 + 0.92 * (p / maxP);
-        grilla += '<div class="celda" style="background:rgba(' + color + "," + alfa.toFixed(2) + ')" title="' + i + "-" + j + ": " + pct(p, 1) + '">' +
-          (p >= 0.03 ? Math.round(p * 100) : "") + "</div>";
+        const color = i > j ? LOCAL_RGB : i < j ? VISITA_RGB : EMPATE_RGB;
+        const c = celdaLegible(color, 0.08 + 0.92 * (p / maxP));
+        grilla += '<div class="celda" style="background:rgba(' + color.join(",") + "," + c.alfa.toFixed(2) + ");color:" + c.texto + '" title="' + i + "-" + j + ": " + pct(p, 1) + '">' + (p >= 0.03 ? Math.round(p * 100) : "") + "</div>";
       }
     }
-
     $("resultado").innerHTML =
-      barra(r, true) +
-      '<div class="leyenda"><span>Gana ' + esc(local) + "</span><span>Empate</span><span>Gana " + esc(visita) + "</span></div>" +
-      '<div class="cifras">' +
-        '<div class="cifra"><div class="valor">' + r.lamL.toFixed(2) + '</div><div class="rotulo">Goles esperados ' + esc(local) + "</div></div>" +
-        '<div class="cifra"><div class="valor">' + top[0].i + "-" + top[0].j + '</div><div class="rotulo">Marcador más probable</div></div>' +
-        '<div class="cifra"><div class="valor">' + r.lamV.toFixed(2) + '</div><div class="rotulo">Goles esperados ' + esc(visita) + "</div></div>" +
-      "</div>" +
-      '<div class="dos">' +
-        '<div class="cifra" style="text-align:left"><h3>Marcadores más probables</h3><ul class="marcadores">' +
+      '<div class="duelo">' + lado(local, "Local") +
+        '<div class="medio"><div class="score placa">' + m1.i + '<span class="sep">:</span>' + m1.j + "</div><small>Más probable<br>" + pct(m1.p, 1) + "</small></div>" +
+        lado(visita, "Visita") + "</div>" +
+      '<div class="caja-cuerpo">' +
+        '<dl class="cifras">' +
+          '<div><dt>Goles esperados</dt><dd><span class="l">' + num(r.lamL, 2) + '</span> <span class="sep">–</span> <span class="v">' + num(r.lamV, 2) + "</span><small>Promedio que espera el modelo, no un marcador</small></dd></div>" +
+          "<div><dt>Ambos marcan</dt><dd>" + pct(ambos) + "</dd></div>" +
+          "<div><dt>Más de 2,5 goles</dt><dd>" + pct(masDe2) + "</dd></div>" +
+        "</dl>" + barra(r, true) +
+        '<div class="leyenda-barra"><span>Gana ' + esc(local) + "</span><span>Empate</span><span>Gana " + esc(visita) + "</span></div>" +
+        '<div class="detalle"><div><h3>Marcadores más probables</h3><ul class="marcadores">' +
           top.map((m) => "<li><b>" + m.i + "-" + m.j + '</b><div class="pista"><i style="width:' + (m.p / maxP) * 100 + '%"></i></div><small>' + pct(m.p, 1) + "</small></li>").join("") +
-        "</ul></div>" +
-        '<div class="cifra" style="text-align:left"><h3>Probabilidad de cada marcador (%)</h3><div class="grilla">' + grilla + "</div>" +
-          '<div class="ejes">Filas: goles de ' + esc(local) + ". Columnas: goles de " + esc(visita) + ".</div></div>" +
-      "</div>";
+        '</ul></div><div><h3>Probabilidad de cada marcador (%)</h3><div class="grilla">' + grilla + '</div><p class="nota">Filas: goles de ' + esc(local) + ". Columnas: goles de " + esc(visita) + ".</p></div></div></div>";
   }
-  selL.addEventListener("change", pintarPartido);
-  selV.addEventListener("change", pintarPartido);
-  pintarPartido();
+  selL.addEventListener("change", pintarPredictor);
+  selV.addEventListener("change", pintarPredictor);
+  $("invertir").addEventListener("click", () => { const t = selL.value; selL.value = selV.value; selV.value = t; pintarPredictor(); });
 
-  (function () {
-    const n = D.pendientes.length;
-    $("nota-pendientes").textContent = n
-      ? "Quedan " + n + " partidos por jugar en " + D.temporada + ". El marcador del centro es el más probable."
-      : "No quedan partidos por jugar en " + D.temporada + ".";
-    const porDia = {};
-    for (const p of D.pendientes) (porDia[p.fecha] = porDia[p.fecha] || []).push(p);
-    const fmt = new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "long" });
-    let html = "";
-    for (const dia of Object.keys(porDia).sort()) {
-      const [a, m, d] = dia.split("-").map(Number);
-      html += '<div class="dia">' + esc(fmt.format(new Date(a, m - 1, d))) + '</div><div class="tarjetas">';
-      for (const p of porDia[dia]) {
-        if (!D.fuerzas[p.local] || !D.fuerzas[p.visita]) continue;
-        const r = predecir(p.local, p.visita), m0 = r.marcadores[0];
-        html += '<div class="tarjeta"><div class="equipos"><span>' + esc(p.local) + '</span><span class="marcador">' + m0.i + "-" + m0.j + "</span><span>" + esc(p.visita) + "</span></div>" +
-          barra(r, false) +
-          '<div class="leyenda"><span>' + pct(r.pL) + "</span><span>" + pct(r.pE) + "</span><span>" + pct(r.pV) + "</span></div></div>";
-      }
-      html += "</div>";
-    }
-    $("lista-pendientes").innerHTML = html;
-  })();
+  const T = D.torneo2027;
+  $("resumen-2027").innerHTML = "<span><b>Bajan (estimado):</b> " + esc(T.bajan.join(", ")) + "</span><span><b>Suben:</b> " + esc(T.suben.join(", ")) + "</span>";
+  $("tabla-2027").innerHTML =
+    '<thead><tr><th>#</th><th class="izq">Equipo</th><th>Pts esperados</th><th>Posición media</th><th>Campeón</th><th>Top 3</th><th>Desciende</th></tr></thead><tbody>' +
+    T.tabla.map((f, i) => '<tr><td class="pos">' + (i + 1) + '</td><td class="club"><div>' + insignia(f.equipo) + "<span>" + esc(f.equipo) + "</span>" + (T.suben.includes(f.equipo) ? '<span class="etiqueta">asciende</span>' : "") + "</div></td><td>" + num(f.pts_esperados, 1) + "</td><td>" + num(f.pos_media, 1) + "</td>" +
+      celdaProb(f.campeon, "var(--oro)") + celdaProb(f.top3, "var(--copas)") + celdaProb(f.desciende, "var(--descenso)") + "</tr>").join("") + "</tbody>";
 
-  function celdaProb(p, color) {
-    const txt = p === 0 ? "—" : p < 0.001 ? "<0.1%" : p > 0.999 && p < 1 ? ">99.9%" : pct(p, 1);
-    return '<td><div class="prob"><div class="pista"><i style="width:' + p * 100 + "%;background:" + color + '"></i></div><span' + (p === 0 ? ' class="cero"' : "") + ">" + txt + "</span></div></td>";
-  }
+  $("temporada").textContent = "Temporada " + D.temporada;
+  $("bajada").textContent = "Primera División de Chile · modelo entrenado con " + D.partidos_usados.toLocaleString("es-CL") + " partidos";
+  const fmtLargo = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric" });
+  $("pie").textContent = "Datos: API-Football y ESPN. Actualizado el " + fmtLargo.format(fechaLocal(D.generado)) + ". Las predicciones son estimaciones estadísticas, no certezas. Escudos: ESPN.";
 
-  (function () {
-    $("titulo-campeonato").textContent = "Campeonato " + D.temporada;
-    const filas = D.campeonato.slice().sort((a, b) => b.pts_actuales - a.pts_actuales || b.dif - a.dif);
-    $("tabla-campeonato").innerHTML =
-      '<thead><tr><th></th><th>Equipo</th><th class="num">PJ</th><th class="num">Pts</th><th class="num">Dif</th><th class="num">Pts finales</th><th>Campeón</th><th>Top 3</th><th>Desciende</th></tr></thead><tbody>' +
-      filas.map((f, i) =>
-        '<tr><td class="pos">' + (i + 1) + '</td><td class="equipo">' + esc(f.equipo) + '</td><td class="num">' + f.pj + '</td><td class="num"><b>' + f.pts_actuales + '</b></td><td class="num">' + (f.dif > 0 ? "+" : "") + f.dif + '</td><td class="num">' + f.pts_esperados.toFixed(1) + "</td>" +
-        celdaProb(f.campeon, "var(--ambar)") + celdaProb(f.top3, "var(--verde)") + celdaProb(f.desciende, "var(--rojo)") + "</tr>").join("") +
-      "</tbody>";
-  })();
-
-  (function () {
-    const T = D.torneo2027;
-    $("resumen-2027").innerHTML =
-      "<span><b>Bajan (estimado):</b> " + esc(T.bajan.join(", ")) + "</span><span><b>Suben:</b> " + esc(T.suben.join(", ")) + "</span>";
-    $("tabla-2027").innerHTML =
-      '<thead><tr><th></th><th>Equipo</th><th class="num">Pts esperados</th><th class="num">Posición media</th><th>Campeón</th><th>Top 3</th><th>Desciende</th></tr></thead><tbody>' +
-      T.tabla.map((f, i) =>
-        '<tr><td class="pos">' + (i + 1) + '</td><td class="equipo">' + esc(f.equipo) + (T.suben.includes(f.equipo) ? '<span class="etiqueta">asciende</span>' : "") + '</td><td class="num">' + f.pts_esperados.toFixed(1) + '</td><td class="num">' + f.pos_media.toFixed(1) + "</td>" +
-        celdaProb(f.campeon, "var(--ambar)") + celdaProb(f.top3, "var(--verde)") + celdaProb(f.desciende, "var(--rojo)") + "</tr>").join("") +
-      "</tbody>";
-  })();
-
-  $("bajada").textContent = "Modelo Poisson entrenado con " + D.partidos_usados.toLocaleString("es-CL") + " partidos de Primera División (" + D.temporadas[0] + "–" + D.temporadas[D.temporadas.length - 1] + ").";
-  $("pie").textContent = "Datos: API-Football y ESPN. Actualizado el " + D.generado.split("-").reverse().join("-") + ". Las predicciones son estimaciones estadísticas, no certezas.";
-
-  const botones = document.querySelectorAll(".pestanas button");
-  function abrir(id) {
+  const botones = [...document.querySelectorAll('[role="tab"]')];
+  function abrir(id, enfocar) {
     botones.forEach((b) => {
       const activa = b.dataset.tab === id;
       b.setAttribute("aria-selected", activa);
+      b.tabIndex = activa ? 0 : -1;          // solo la pestaña activa entra en el orden de Tab
       $(b.dataset.tab).hidden = !activa;
+      if (activa && enfocar) b.focus();
     });
+    history.replaceState(null, "", "#" + id);
   }
-  botones.forEach((b) => b.addEventListener("click", () => { abrir(b.dataset.tab); history.replaceState(null, "", "#" + b.dataset.tab); }));
+  botones.forEach((b) => b.addEventListener("click", () => abrir(b.dataset.tab)));
+  // Teclado: flechas, Inicio y Fin cambian de pestaña (patrón de pestañas de WAI-ARIA).
+  document.querySelector('[role="tablist"]').addEventListener("keydown", (ev) => {
+    const i = botones.indexOf(document.activeElement);
+    if (i < 0) return;
+    const destino = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: botones.length - 1 }[ev.key];
+    if (destino === undefined) return;
+    ev.preventDefault();
+    abrir(botones[(destino + botones.length) % botones.length].dataset.tab, true);
+  });
+
+  // Control: el modelo está escrito dos veces (Python en src/modelo.py y JavaScript aquí arriba).
+  // exportar.py guarda lo que calcula Python; si el cálculo de la página se aparta, se avisa en la consola.
+  (D.control || []).forEach((c) => {
+    if (!D.fuerzas[c.local] || !D.fuerzas[c.visita]) return;
+    const r = predecir(c.local, c.visita), js = [r.pL, r.pE, r.pV];
+    if (js.some((p, k) => Math.abs(p - c.p[k]) > 0.002)) {
+      console.warn("El modelo de la página no coincide con el de Python en " + c.local + " vs " + c.visita + ": " + js.map((p) => p.toFixed(4)) + " vs " + c.p);
+    }
+  });
+    // Partidos con fecha pasada y sin resultado: se dice en la página en vez de mostrarlos como "hoy".
+  const atrasados = D.pendientes.filter((p) => p.fecha < D.generado).length;
+  if (atrasados) {
+    $("aviso").innerHTML = '<div class="aviso" role="status"><b>' + atrasados + (atrasados === 1 ? " partido tiene" : " partidos tienen") +
+      " fecha pasada y aún no tiene" + (atrasados === 1 ? "" : "n") + " resultado.</b> Pueden estar postergados o faltar actualizar los datos. La simulación los cuenta como partidos por jugar.</div>";
+  }
+  pintarHero();
+  pintarLista("proximos");
+  pintarPredictor();
   const inicial = location.hash.slice(1);
-  if (inicial && $(inicial) && document.querySelector('[data-tab="' + inicial + '"]')) abrir(inicial);
+  if (inicial && document.querySelector('[data-tab="' + inicial + '"]')) abrir(inicial);
 })();
 </script>
 </body>

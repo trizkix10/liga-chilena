@@ -14,24 +14,33 @@ from pathlib import Path
 import pandas as pd
 
 from db import leer
-from modelo import ModeloPoisson, cargar_partidos
+from modelo import ESTADOS_PENDIENTES, ModeloDixonColes, cargar_partidos
 from nombres import canonico
-from prediccion_2027 import fuerzas, proyectar_2027
-from simulacion import simular, tabla_actual
+from prediccion_2027 import proyectar_2027
+from simulacion import estadisticas, simular
 
 TEMPORADA = 2026
+RESULTADOS_RECIENTES = 24
+# Ascendidos a Primera 2027 ya confirmados. Cobreloa: campeón de la Primera B 2026.
+# El segundo sale de la Liguilla de Ascenso: agrégalo aquí cuando se defina (mientras, "Ascendido 2").
+ASCENDIDOS_2027 = ["Cobreloa"]
 RUTA_SALIDA = Path(__file__).resolve().parent.parent / "web" / "datos.js"
 
 
+def dia_chile(fechas: pd.Series) -> pd.Series:
+    return (pd.to_datetime(fechas, utc=True, format="mixed")
+            .dt.tz_convert("America/Santiago").dt.strftime("%Y-%m-%d"))
+
+
 def pendientes_con_fecha(temporada: int) -> pd.DataFrame:
+    lista = ", ".join(f"'{e}'" for e in ESTADOS_PENDIENTES)
     df = leer(
-        "SELECT fecha, local, visita FROM partidos WHERE temporada = :t AND estado = 'NS' ORDER BY fecha",
+        f"SELECT fecha, local, visita FROM partidos WHERE temporada = :t AND estado IN ({lista}) ORDER BY fecha",
         t=temporada,
     )
     df["local"] = df["local"].map(canonico)
     df["visita"] = df["visita"].map(canonico)
-    df["fecha"] = (pd.to_datetime(df["fecha"], utc=True, format="mixed")
-                   .dt.tz_convert("America/Santiago").dt.strftime("%Y-%m-%d"))
+    df["fecha"] = dia_chile(df["fecha"])
     return df
 
 
@@ -41,18 +50,38 @@ def a_registros(df: pd.DataFrame) -> list[dict]:
 
 if __name__ == "__main__":
     partidos = cargar_partidos()
-    modelo = ModeloPoisson().entrenar(partidos)
-    base, local, f = fuerzas(modelo)
+    modelo = ModeloDixonColes().entrenar(partidos)
+    base, local, f = modelo.fuerzas()
 
-    actuales = partidos[partidos["temporada"] == TEMPORADA]
+    # La tabla incluye los partidos ganados por secretaría (AWD, WO); el modelo no.
+    con_secretaria = cargar_partidos(con_secretaria=True)
+    actuales = con_secretaria[con_secretaria["temporada"] == TEMPORADA]
     equipos = sorted(set(actuales["local"]) | set(actuales["visita"]))
 
-    tabla = tabla_actual(actuales)
     sim = simular(TEMPORADA)
-    sim["dif"] = tabla["dif"].reindex(sim.index).fillna(0).astype(int)
-    sim["pj"] = pd.concat([actuales["local"], actuales["visita"]]).value_counts().reindex(sim.index).fillna(0).astype(int)
+    tabla = estadisticas(actuales).join(sim[["pts_esperados", "campeon", "top3", "desciende"]])
+    tabla = tabla.sort_values(["pts", "dif", "gf"], ascending=False)
 
-    res27, bajan, suben = proyectar_2027()
+    recientes = actuales.sort_values("fecha", ascending=False).head(RESULTADOS_RECIENTES)
+    resultados = pd.DataFrame({
+        "fecha": dia_chile(recientes["fecha"]),
+        "local": recientes["local"],
+        "visita": recientes["visita"],
+        "gl": recientes["gl"].astype(int),
+        "gv": recientes["gv"].astype(int),
+    })
+
+    res27, bajan, suben = proyectar_2027(ASCENDIDOS_2027)
+    pendientes = pendientes_con_fecha(TEMPORADA)
+
+    # Control: la página repite el modelo en JavaScript (funciona sin servidor). Estas probabilidades,
+    # calculadas aquí en Python, le permiten comprobar al cargar que su cálculo sigue dando lo mismo.
+    control = []
+    for p in pendientes.itertuples():
+        if p.local in f.index and p.visita in f.index:
+            r = modelo.predecir(p.local, p.visita)
+            control.append({"local": p.local, "visita": p.visita,
+                            "p": [round(r["p_local"], 4), round(r["p_empate"], 4), round(r["p_visita"], 4)]})
 
     datos = {
         "generado": date.today().isoformat(),
@@ -61,11 +90,14 @@ if __name__ == "__main__":
         "temporadas": sorted(int(t) for t in partidos["temporada"].unique()),
         "base": round(float(base), 4),
         "local": round(float(local), 4),
+        "rho": round(float(modelo.rho), 4),
         "fuerzas": {e: {"a": round(float(f.loc[e, "ataque"]), 4), "d": round(float(f.loc[e, "defensa"]), 4)}
                     for e in equipos},
-        "pendientes": pendientes_con_fecha(TEMPORADA).to_dict(orient="records"),
-        "campeonato": a_registros(sim),
+        "pendientes": pendientes.to_dict(orient="records"),
+        "resultados": resultados.to_dict(orient="records"),
+        "tabla": a_registros(tabla),
         "torneo2027": {"bajan": bajan, "suben": suben, "tabla": a_registros(res27)},
+        "control": control,
     }
 
     RUTA_SALIDA.parent.mkdir(exist_ok=True)

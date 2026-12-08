@@ -1,13 +1,19 @@
-"""Modelo Poisson para predecir partidos.
+"""Modelo Dixon-Coles con ridge para predecir partidos.
 
-Idea: los goles de un equipo siguen una distribución de Poisson con media
-    λ = exp(base + localía + ataque_equipo + defensa_rival)
-Se ajusta con una regresión de Poisson (GLM) sobre los partidos guardados.
+Idea: los goles de cada equipo siguen una distribución de Poisson con media
+    λ_local  = exp(base + localía + ataque_local  + defensa_visita)
+    λ_visita = exp(base +           ataque_visita + defensa_local)
+y se corrige la probabilidad de los marcadores bajos (0-0, 1-0, 0-1, 1-1)
+con el factor τ de Dixon y Coles (1997).
+
+Se ajusta maximizando la verosimilitud ponderada por antigüedad (vida media
+de 1 año) menos una penalización ridge, que impide que un equipo con pocos
+partidos quede con una fuerza infinita.
 
 Uso:
     python src/modelo.py equipos
     python src/modelo.py predecir "Colo Colo" "Coquimbo"
-    python src/modelo.py evaluar            # entrena 2022-2023, prueba en 2024
+    python src/modelo.py evaluar     # entrena con las temporadas anteriores a la última y prueba en la última
 """
 import sys
 
@@ -15,6 +21,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 import statsmodels.formula.api as smf
+from scipy.optimize import minimize, minimize_scalar
 from scipy.stats import poisson
 
 from db import leer
@@ -22,16 +29,212 @@ from nombres import canonico, clave
 
 MAX_GOLES = 10
 VIDA_MEDIA_DIAS = 365
+RIDGE = 3.0
+DEBILES_REF = 4  # un equipo sin historia recibe el promedio de los 4 más débiles
+
+ESTADOS_JUGADOS = ("FT", "AET", "PEN")
+ESTADOS_SECRETARIA = ("AWD", "WO")      # resultado por secretaría: cuenta en la tabla, no en el modelo
+ESTADOS_PENDIENTES = ("NS", "TBD", "PST")
 
 
-def cargar_partidos() -> pd.DataFrame:
-    df = leer("SELECT * FROM partidos WHERE estado IN ('FT','AET','PEN') AND gl IS NOT NULL")
+def cargar_partidos(con_secretaria: bool = False) -> pd.DataFrame:
+    """Partidos terminados. Con con_secretaria=True incluye también los ganados por secretaría."""
+    estados = ESTADOS_JUGADOS + (ESTADOS_SECRETARIA if con_secretaria else ())
+    lista = ", ".join(f"'{e}'" for e in estados)
+    df = leer(f"SELECT * FROM partidos WHERE estado IN ({lista}) AND gl IS NOT NULL")
     df["local"] = df["local"].map(canonico)
     df["visita"] = df["visita"].map(canonico)
     df["fecha"] = pd.to_datetime(df["fecha"], utc=True, format="mixed")
     return df.sort_values("fecha").reset_index(drop=True)
 
 
+# ---------------------------------------------------------------- piezas comunes
+def temporadas_por_equipo(df: pd.DataFrame) -> dict[int, set[str]]:
+    return {int(t): set(g["local"]) | set(g["visita"]) for t, g in df.groupby("temporada")}
+
+
+def es_ascendido(equipo: str, temporada: int, por_temporada: dict[int, set[str]]) -> bool:
+    """True si el equipo juega `temporada` y no jugó la anterior (y la anterior está en los datos)."""
+    previa = por_temporada.get(temporada - 1)
+    return previa is not None and equipo not in previa
+
+
+def pesos_temporales(fechas: pd.Series, vida_media_dias: float | None) -> np.ndarray:
+    """1 para el partido más reciente; 0.5 para uno jugado `vida_media_dias` antes, y así."""
+    if not vida_media_dias:
+        return np.ones(len(fechas))
+    dias = (fechas.max() - fechas).dt.total_seconds().to_numpy() / 86400
+    return 0.5 ** (dias / vida_media_dias)
+
+
+def matriz_marcadores(lam_l: float, lam_v: float, rho: float = 0.0) -> np.ndarray:
+    """P(goles local = i, goles visita = j) para i, j = 0..MAX_GOLES, con la corrección τ."""
+    goles = np.arange(MAX_GOLES + 1)
+    m = np.outer(poisson.pmf(goles, lam_l), poisson.pmf(goles, lam_v))
+    if rho:
+        m[0, 0] *= 1 - lam_l * lam_v * rho
+        m[0, 1] *= 1 + lam_l * rho
+        m[1, 0] *= 1 + lam_v * rho
+        m[1, 1] *= 1 - rho
+    return m / m.sum()
+
+
+def resultado_1x2(m: np.ndarray) -> np.ndarray:
+    """(p_local, p_empate, p_visita) a partir de la matriz de marcadores."""
+    return np.array([np.tril(m, -1).sum(), np.trace(m), np.triu(m, 1).sum()])
+
+
+def ajustar_rho(yl, yv, lam_l, lam_v, w) -> float:
+    """ρ de Dixon-Coles con las fuerzas fijas: maximiza Σ w · log τ(x, y).
+    τ no cambia la suma total de la matriz (los cuatro ajustes se cancelan), así que no hace falta normalizar."""
+    def menos_logvero(rho):
+        tau = np.ones_like(lam_l)
+        tau = np.where((yl == 0) & (yv == 0), 1 - lam_l * lam_v * rho, tau)
+        tau = np.where((yl == 0) & (yv == 1), 1 + lam_l * rho, tau)
+        tau = np.where((yl == 1) & (yv == 0), 1 + lam_v * rho, tau)
+        tau = np.where((yl == 1) & (yv == 1), 1 - rho, tau)
+        return -np.sum(w * np.log(np.clip(tau, 1e-9, None)))
+    return float(minimize_scalar(menos_logvero, bounds=(-0.25, 0.25), method="bounded").x)
+
+
+def sortear_marcadores(lams: np.ndarray, rho: float, n: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """Sortea n marcadores de cada partido. lams: (partidos, 2). Devuelve gl, gv de forma (n, partidos)."""
+    lado = MAX_GOLES + 1
+    gl = np.empty((n, len(lams)), dtype=int)
+    gv = np.empty((n, len(lams)), dtype=int)
+    for k, (lam_l, lam_v) in enumerate(lams):
+        celdas = rng.choice(lado * lado, size=n, p=matriz_marcadores(lam_l, lam_v, rho).ravel())
+        gl[:, k], gv[:, k] = np.divmod(celdas, lado)
+    return gl, gv
+
+
+# ---------------------------------------------------------------- modelo
+class ModeloGoles:
+    """Poisson con peso temporal y ridge; opcionalmente efecto "recién ascendido" y corrección de Dixon-Coles.
+
+    Objetivo que se maximiza:
+        Σ wᵢ · log P(goles del partido i)  −  ridge · Σ (ataque² + defensa²)
+    Los pesos wᵢ multiplican la log-verosimilitud de cada partido (lo mismo que var_weights en un GLM).
+    """
+
+    def __init__(self, vida_media_dias: float | None = VIDA_MEDIA_DIAS, ridge: float = RIDGE,
+                 ascenso: bool = False, dixon_coles: bool = True):
+        self.vida_media_dias = vida_media_dias
+        self.ridge = ridge
+        self.ascenso = ascenso
+        self.dixon_coles = dixon_coles
+
+    def entrenar(self, df: pd.DataFrame) -> "ModeloGoles":
+        self.por_temporada = temporadas_por_equipo(df)
+        self.equipos = sorted(set(df["local"]) | set(df["visita"]))
+        idx = {e: i for i, e in enumerate(self.equipos)}
+        n = len(self.equipos)
+        il = df["local"].map(idx).to_numpy()
+        iv = df["visita"].map(idx).to_numpy()
+        yl = df["gl"].to_numpy(float)
+        yv = df["gv"].to_numpy(float)
+        w = pesos_temporales(df["fecha"], self.vida_media_dias)
+        temps = df["temporada"].to_numpy()
+        asc_l = np.zeros(len(df))
+        asc_v = np.zeros(len(df))
+        if self.ascenso:
+            asc_l = np.array([es_ascendido(e, t, self.por_temporada) for e, t in zip(df["local"], temps)], float)
+            asc_v = np.array([es_ascendido(e, t, self.por_temporada) for e, t in zip(df["visita"], temps)], float)
+        ridge = max(self.ridge, 1e-6)  # un mínimo para que la solución sea única
+
+        # θ = [base, localía, asc_ataque, asc_defensa, ataque(n), defensa(n)]
+        def objetivo(theta):
+            base, loc, aa, ad = theta[:4]
+            att, dfn = theta[4:4 + n], theta[4 + n:]
+            log_l = base + loc + att[il] + dfn[iv] + aa * asc_l + ad * asc_v
+            log_v = base + att[iv] + dfn[il] + aa * asc_v + ad * asc_l
+            lam_l, lam_v = np.exp(log_l), np.exp(log_v)
+            # menos log-verosimilitud de Poisson (sin el término log(y!), que no depende de θ) + ridge
+            valor = np.sum(w * (lam_l - yl * log_l + lam_v - yv * log_v)) + ridge * (att @ att + dfn @ dfn)
+            # gradiente: cada partido empuja ataque y defensa según (esperado − real)
+            el, ev = w * (lam_l - yl), w * (lam_v - yv)
+            g = np.empty_like(theta)
+            g[0] = el.sum() + ev.sum()
+            g[1] = el.sum()
+            g[2] = el @ asc_l + ev @ asc_v
+            g[3] = el @ asc_v + ev @ asc_l
+            g[4:4 + n] = np.bincount(il, el, n) + np.bincount(iv, ev, n) + 2 * ridge * att
+            g[4 + n:] = np.bincount(iv, el, n) + np.bincount(il, ev, n) + 2 * ridge * dfn
+            return valor, g
+
+        theta0 = np.zeros(4 + 2 * n)
+        theta0[0] = np.log(max((yl.mean() + yv.mean()) / 2, 0.1))
+        res = minimize(objetivo, theta0, jac=True, method="L-BFGS-B")
+        self.base, self.local, self.asc_att, self.asc_def = (float(x) for x in res.x[:4])
+        self.att = dict(zip(self.equipos, res.x[4:4 + n].astype(float)))
+        self.dfn = dict(zip(self.equipos, res.x[4 + n:].astype(float)))
+
+        # Equipo sin historia: promedio de los DEBILES_REF más débiles de la última temporada.
+        ultima = self.por_temporada[max(self.por_temporada)]
+        fuerza = pd.Series({e: self.att[e] - self.dfn[e] for e in ultima})
+        debiles = fuerza.nsmallest(DEBILES_REF).index
+        self.att_nuevo = float(np.mean([self.att[e] for e in debiles]))
+        self.dfn_nuevo = float(np.mean([self.dfn[e] for e in debiles]))
+
+        self.rho = 0.0
+        if self.dixon_coles:
+            lams = np.array([self.goles_esperados(l, v, t) for l, v, t in zip(df["local"], df["visita"], temps)])
+            self.rho = ajustar_rho(yl, yv, lams[:, 0], lams[:, 1], w)
+        return self
+
+    def _fuerza(self, equipo: str, temporada: int | None) -> tuple[float, float]:
+        if equipo in self.att:
+            a, d = self.att[equipo], self.dfn[equipo]
+            asc = self.ascenso and temporada is not None and es_ascendido(equipo, temporada, self.por_temporada)
+        elif self.ascenso:
+            a, d, asc = 0.0, 0.0, True
+        else:
+            a, d, asc = self.att_nuevo, self.dfn_nuevo, False
+        if asc:
+            a, d = a + self.asc_att, d + self.asc_def
+        return a, d
+
+    def goles_esperados(self, local: str, visita: str, temporada: int | None = None) -> tuple[float, float]:
+        al, dl = self._fuerza(local, temporada)
+        av, dv = self._fuerza(visita, temporada)
+        return float(np.exp(self.base + self.local + al + dv)), float(np.exp(self.base + av + dl))
+
+    def matriz(self, local: str, visita: str, temporada: int | None = None) -> np.ndarray:
+        return matriz_marcadores(*self.goles_esperados(local, visita, temporada), self.rho)
+
+    def probabilidades(self, local: str, visita: str, temporada: int | None = None) -> np.ndarray:
+        return resultado_1x2(self.matriz(local, visita, temporada))
+
+    def predecir(self, local: str, visita: str) -> dict:
+        lam_l, lam_v = self.goles_esperados(local, visita)
+        m = self.matriz(local, visita)
+        p = resultado_1x2(m)
+        i, j = np.unravel_index(m.argmax(), m.shape)
+        return {
+            "local": local,
+            "visita": visita,
+            "goles_esperados": (round(lam_l, 2), round(lam_v, 2)),
+            "p_local": float(p[0]),
+            "p_empate": float(p[1]),
+            "p_visita": float(p[2]),
+            "marcador_probable": f"{i}-{j}",
+        }
+
+    def fuerzas(self) -> tuple[float, float, pd.DataFrame]:
+        """(base, localía, ataque/defensa por equipo centrados en 0). Las predicciones no cambian al centrar."""
+        f = pd.DataFrame({"ataque": self.att, "defensa": self.dfn})
+        base = self.base + f["ataque"].mean() + f["defensa"].mean()
+        return base, self.local, f - f.mean()
+
+
+class ModeloDixonColes(ModeloGoles):
+    """El modelo que usa el proyecto: vida media 365 días, ridge 3 y corrección de Dixon-Coles."""
+
+    def __init__(self):
+        super().__init__(vida_media_dias=VIDA_MEDIA_DIAS, ridge=RIDGE, ascenso=False, dixon_coles=True)
+
+
+# ---------------------------------------------------------------- modelo anterior (solo para comparar)
 def a_formato_largo(df: pd.DataFrame) -> pd.DataFrame:
     """Cada partido -> 2 filas: (equipo, rival, local?, goles)."""
     local = pd.DataFrame({"equipo": df["local"], "rival": df["visita"],
@@ -41,47 +244,23 @@ def a_formato_largo(df: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([local, visita], ignore_index=True)
 
 
-class ModeloPoisson:
-    def entrenar(self, df: pd.DataFrame) -> "ModeloPoisson":
-        largo = a_formato_largo(df)
-        dias = (largo["fecha"].max() - largo["fecha"]).dt.days
-        pesos = 0.5 ** (dias / VIDA_MEDIA_DIAS)
+class ModeloPoissonGLM:
+    """El modelo anterior: GLM de Poisson sin ridge ni Dixon-Coles. Se conserva solo para comparar."""
 
+    def entrenar(self, df: pd.DataFrame) -> "ModeloPoissonGLM":
+        largo = a_formato_largo(df)
+        pesos = pesos_temporales(largo["fecha"], VIDA_MEDIA_DIAS)
         self.resultado = smf.glm(
             "goles ~ es_local + C(equipo) + C(rival)",
             data=largo,
             family=sm.families.Poisson(),
-            freq_weights=pesos,
+            var_weights=pesos,
         ).fit()
         self.equipos = sorted(set(largo["equipo"]))
         return self
 
-    def goles_esperados(self, local: str, visita: str) -> tuple[float, float]:
-        filas = pd.DataFrame({
-            "equipo":   [local, visita],
-            "rival":    [visita, local],
-            "es_local": [1, 0],
-        })
-        lam = self.resultado.predict(filas).to_numpy()
-        return float(lam[0]), float(lam[1])
 
-    def predecir(self, local: str, visita: str) -> dict:
-        lam_l, lam_v = self.goles_esperados(local, visita)
-        goles = np.arange(MAX_GOLES + 1)
-        matriz = np.outer(poisson.pmf(goles, lam_l), poisson.pmf(goles, lam_v))
-
-        i, j = np.unravel_index(matriz.argmax(), matriz.shape)
-        return {
-            "local": local,
-            "visita": visita,
-            "goles_esperados": (round(lam_l, 2), round(lam_v, 2)),
-            "p_local": float(np.tril(matriz, -1).sum()),
-            "p_empate": float(np.trace(matriz)),
-            "p_visita": float(np.triu(matriz, 1).sum()),
-            "marcador_probable": f"{i}-{j}",
-        }
-
-
+# ---------------------------------------------------------------- utilidades de consola
 def buscar_equipo(nombre: str, equipos: list[str]) -> str:
     """Permite escribir 'coquimbo' en vez de 'Coquimbo Unido'."""
     coincidencias = [e for e in equipos if clave(nombre) in clave(e)]
@@ -98,33 +277,37 @@ def resultado_real(gl: int, gv: int) -> int:
 
 
 def evaluar() -> None:
+    """Prueba en la última temporada completa (todos los partidos, también los de los ascendidos)."""
+    from comparar import Actual, Frecuencias, Goles, estatica, ic_bootstrap, metricas, movil, por_partido, resultado
+
     df = cargar_partidos()
-    ultima = df["temporada"].max()
-    train, test = df[df["temporada"] < ultima], df[df["temporada"] == ultima]
-    print(f"Entrena con {sorted(int(t) for t in train['temporada'].unique())}, prueba en {ultima} ({len(test)} partidos)")
+    df["dia"] = df["fecha"].dt.tz_convert("America/Santiago").dt.date
+    ultima = int(df["temporada"].max())
+    test = df[df["temporada"] == ultima]
+    y = resultado(test["gl"], test["gv"])
+    print(f"Entrena con {sorted(int(t) for t in df['temporada'].unique() if t < ultima)}, prueba en {ultima} ({len(test)} partidos)")
+    print("Un equipo sin historia recibe la fuerza promedio de los 4 más débiles.\n")
 
-    modelo = ModeloPoisson().entrenar(train)
-    conocidos = set(modelo.equipos)
-    test = test[test["local"].isin(conocidos) & test["visita"].isin(conocidos)]
-    print(f"Partidos evaluables (equipos conocidos): {len(test)}")
-
-    probs, reales = [], []
-    for _, p in test.iterrows():
-        pr = modelo.predecir(p["local"], p["visita"])
-        probs.append([pr["p_local"], pr["p_empate"], pr["p_visita"]])
-        reales.append(resultado_real(p["gl"], p["gv"]))
-    probs, reales = np.array(probs), np.array(reales)
-
-    base = np.bincount([resultado_real(a, b) for a, b in zip(train["gl"], train["gv"])], minlength=3)
-    base = base / base.sum()
-
-    def log_loss(p):
-        return -np.mean(np.log(np.clip(p[np.arange(len(reales)), reales], 1e-12, 1)))
-
-    print(f"\n{'':<22}{'log loss':>10}{'acierto':>10}")
-    print(f"{'Modelo Poisson':<22}{log_loss(probs):>10.3f}{(probs.argmax(1) == reales).mean():>10.1%}")
-    print(f"{'Base (frecuencias)':<22}{log_loss(np.tile(base, (len(reales), 1))):>10.3f}{(reales == base.argmax()).mean():>10.1%}")
-    print("\nlog loss: más bajo = mejor. Si el modelo no le gana a la base, algo anda mal.")
+    modelos = {
+        "Dixon-Coles + ridge": lambda: Goles(),
+        "Poisson anterior (GLM)": lambda: Actual(),
+        "Base (frecuencias)": lambda: Frecuencias(),
+    }
+    for modo, protocolo, explicacion in [
+        ("estática", estatica, "entrena una vez y predice toda la temporada"),
+        ("móvil", movil, "antes de cada día de partidos reentrena con todo lo jugado"),
+    ]:
+        print(f"Modo {modo} ({explicacion}):")
+        print(f"  {'':<24}{'log loss':>9}{'Brier':>8}{'RPS':>8}{'acierto':>9}{'ECE':>7}")
+        perdidas = {}
+        for nombre, fab in modelos.items():
+            p = protocolo(df, fab, ultima)
+            perdidas[nombre] = por_partido(p, y)
+            m = metricas(p, y)
+            print(f"  {nombre:<24}{m['log loss']:>9.3f}{m['Brier']:>8.3f}{m['RPS']:>8.3f}{m['acierto']:>9.1%}{m['ECE']:>7.3f}")
+        d, lo, hi = ic_bootstrap(perdidas["Dixon-Coles + ridge"], perdidas["Poisson anterior (GLM)"])
+        print(f"  Diferencia de log loss contra el anterior: {d:+.3f} (IC 95%: {lo:+.3f} a {hi:+.3f})\n")
+    print("Más bajo = mejor (salvo acierto). Si el modelo no le gana a la base, algo anda mal.")
 
 
 if __name__ == "__main__":
@@ -134,7 +317,7 @@ if __name__ == "__main__":
     elif args[0] == "evaluar":
         evaluar()
     else:
-        modelo = ModeloPoisson().entrenar(cargar_partidos())
+        modelo = ModeloDixonColes().entrenar(cargar_partidos())
         if args[0] == "equipos":
             print("\n".join(modelo.equipos))
         elif args[0] == "predecir" and len(args) == 3:

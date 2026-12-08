@@ -6,9 +6,8 @@ Uso:
 import numpy as np
 import pandas as pd
 import streamlit as st
-from scipy.stats import poisson
 
-from modelo import ModeloPoisson, cargar_partidos
+from modelo import ModeloDixonColes, cargar_partidos
 from prediccion_2027 import proyectar_2027
 from simulacion import partidos_pendientes, simular
 
@@ -18,8 +17,8 @@ st.set_page_config(page_title="Predictor Liga Chilena", page_icon="⚽", layout=
 
 
 @st.cache_resource
-def obtener_modelo() -> ModeloPoisson:
-    return ModeloPoisson().entrenar(cargar_partidos())
+def obtener_modelo() -> ModeloDixonColes:
+    return ModeloDixonColes().entrenar(cargar_partidos())
 
 
 @st.cache_data
@@ -57,7 +56,7 @@ def tabla_probabilidades(df: pd.DataFrame, columnas: dict[str, str]) -> None:
 
 
 st.title("⚽ Predictor Liga Chilena")
-st.caption("Modelo Poisson entrenado con los partidos de Primera División desde 2022.")
+st.caption("Modelo Dixon-Coles (Poisson con corrección de marcadores bajos) entrenado con los partidos de Primera División desde 2022.")
 
 modelo = obtener_modelo()
 equipos = equipos_actuales()
@@ -89,7 +88,7 @@ with tab_partido:
 
         st.subheader("Marcadores más probables")
         goles = np.arange(6)
-        matriz = np.outer(poisson.pmf(goles, gl), poisson.pmf(goles, gv))
+        matriz = modelo.matriz(local, visita)  # incluye la corrección de Dixon-Coles
         marcadores = pd.DataFrame(
             [(f"{i}-{j}", matriz[i, j] * 100) for i in goles for j in goles],
             columns=["Marcador", "Probabilidad"],
@@ -146,10 +145,11 @@ with tab_2027:
     sube1 = c1.text_input("Ascendido 1 (opcional)")
     sube2 = c2.text_input("Ascendido 2 (opcional)")
     ascienden = tuple(s.strip() for s in (sube1, sube2) if s.strip())
-    if len(ascienden) == 1:
-        st.warning("Escribe los dos ascendidos, o deja ambos en blanco.")
-    else:
+    try:
         res, bajan, suben = obtener_2027(ascienden)
+    except ValueError as e:
+        st.warning(f"{e} O deja ambos en blanco.")
+    else:
         st.write(f"**Bajan (estimado):** {', '.join(bajan)} · **Suben:** {', '.join(suben)}")
         tabla = res.rename(columns={"pts_esperados": "Pts esperados", "pos_media": "Posición media"})
         tabla_probabilidades(tabla, {"campeon": "Campeón", "top3": "Top 3", "desciende": "Desciende"})

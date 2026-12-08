@@ -1,7 +1,7 @@
 const DATOS = {
- "generado": "2026-11-12",
+ "generado": "2026-12-08",
  "temporada": 2026,
- "partidos_usados": 1176,
+ "partidos_usados": 1200,
  "temporadas": [
   2022,
   2023,
@@ -9,356 +9,502 @@ const DATOS = {
   2025,
   2026
  ],
- "base": 0.1182,
- "local": 0.3078,
+ "base": 0.1578,
+ "local": 0.2884,
+ "rho": 0.1697,
  "fuerzas": {
   "Audax Italiano": {
-   "a": -0.0215,
-   "d": -0.051
+   "a": -0.0463,
+   "d": -0.0459
   },
   "Cobresal": {
-   "a": 0.1095,
-   "d": 0.1256
+   "a": 0.0643,
+   "d": 0.1101
   },
   "Colo-Colo": {
-   "a": 0.3928,
-   "d": -0.2549
+   "a": 0.3201,
+   "d": -0.2324
   },
   "Coquimbo Unido": {
-   "a": 0.1343,
-   "d": -0.2436
+   "a": 0.1124,
+   "d": -0.1976
   },
   "Deportes Concepción": {
-   "a": -0.1154,
-   "d": -0.2984
+   "a": -0.1851,
+   "d": -0.1635
   },
   "Everton": {
-   "a": 0.0753,
-   "d": -0.0499
+   "a": 0.0724,
+   "d": -0.0441
   },
   "Huachipato": {
-   "a": -0.0046,
-   "d": -0.0055
+   "a": -0.0608,
+   "d": -0.0172
   },
   "La Serena": {
-   "a": 0.0459,
-   "d": 0.1336
+   "a": 0.0081,
+   "d": 0.0812
   },
   "Limache": {
-   "a": 0.1951,
-   "d": 0.0177
+   "a": 0.1135,
+   "d": 0.0374
   },
   "O'Higgins": {
-   "a": -0.028,
-   "d": 0.0069
+   "a": -0.0433,
+   "d": 0.0038
   },
   "Palestino": {
-   "a": 0.1238,
-   "d": -0.1455
+   "a": 0.0335,
+   "d": -0.0826
   },
   "U. Católica": {
-   "a": 0.3002,
-   "d": -0.1695
+   "a": 0.2471,
+   "d": -0.1448
   },
   "U. La Calera": {
-   "a": -0.2766,
-   "d": -0.0184
+   "a": -0.252,
+   "d": -0.0603
   },
   "U. de Chile": {
-   "a": 0.3193,
-   "d": -0.3731
+   "a": 0.2809,
+   "d": -0.3341
   },
   "U. de Concepción": {
-   "a": -0.3985,
-   "d": 0.2237
+   "a": -0.3217,
+   "d": 0.2752
   },
   "Ñublense": {
-   "a": -0.1001,
-   "d": -0.0318
+   "a": -0.0841,
+   "d": -0.0323
   }
  },
- "pendientes": [
+ "pendientes": [],
+ "resultados": [
   {
-   "fecha": "2026-11-20",
-   "local": "Cobresal",
-   "visita": "Audax Italiano"
+   "fecha": "2026-12-06",
+   "local": "U. de Chile",
+   "visita": "U. La Calera",
+   "gl": 0,
+   "gv": 1
   },
   {
-   "fecha": "2026-11-20",
-   "local": "Palestino",
-   "visita": "U. La Calera"
-  },
-  {
-   "fecha": "2026-11-21",
-   "local": "Coquimbo Unido",
-   "visita": "Everton"
-  },
-  {
-   "fecha": "2026-11-21",
+   "fecha": "2026-12-06",
    "local": "O'Higgins",
-   "visita": "U. de Chile"
+   "visita": "Coquimbo Unido",
+   "gl": 2,
+   "gv": 1
   },
   {
-   "fecha": "2026-11-21",
+   "fecha": "2026-12-06",
+   "local": "Cobresal",
+   "visita": "Colo-Colo",
+   "gl": 1,
+   "gv": 0
+  },
+  {
+   "fecha": "2026-12-06",
    "local": "U. de Concepción",
-   "visita": "Ñublense"
+   "visita": "U. Católica",
+   "gl": 0,
+   "gv": 3
   },
   {
-   "fecha": "2026-11-22",
+   "fecha": "2026-12-05",
+   "local": "Palestino",
+   "visita": "Everton",
+   "gl": 0,
+   "gv": 3
+  },
+  {
+   "fecha": "2026-12-05",
+   "local": "La Serena",
+   "visita": "Audax Italiano",
+   "gl": 0,
+   "gv": 0
+  },
+  {
+   "fecha": "2026-12-05",
    "local": "Huachipato",
-   "visita": "Deportes Concepción"
+   "visita": "Ñublense",
+   "gl": 1,
+   "gv": 1
   },
   {
-   "fecha": "2026-11-22",
-   "local": "Colo-Colo",
-   "visita": "U. Católica"
-  },
-  {
-   "fecha": "2026-11-22",
+   "fecha": "2026-12-05",
    "local": "Limache",
-   "visita": "La Serena"
-  },
-  {
-   "fecha": "2026-11-29",
-   "local": "Ñublense",
-   "visita": "Cobresal"
-  },
-  {
-   "fecha": "2026-11-29",
-   "local": "Colo-Colo",
-   "visita": "La Serena"
-  },
-  {
-   "fecha": "2026-11-29",
-   "local": "Coquimbo Unido",
-   "visita": "Limache"
-  },
-  {
-   "fecha": "2026-11-29",
-   "local": "Deportes Concepción",
-   "visita": "U. de Chile"
-  },
-  {
-   "fecha": "2026-11-29",
-   "local": "Everton",
-   "visita": "O'Higgins"
-  },
-  {
-   "fecha": "2026-11-29",
-   "local": "U. Católica",
-   "visita": "Huachipato"
+   "visita": "Deportes Concepción",
+   "gl": 1,
+   "gv": 0
   },
   {
    "fecha": "2026-11-29",
    "local": "U. La Calera",
-   "visita": "U. de Concepción"
+   "visita": "U. de Concepción",
+   "gl": 2,
+   "gv": 1
+  },
+  {
+   "fecha": "2026-11-29",
+   "local": "Ñublense",
+   "visita": "Cobresal",
+   "gl": 2,
+   "gv": 0
+  },
+  {
+   "fecha": "2026-11-29",
+   "local": "Everton",
+   "visita": "O'Higgins",
+   "gl": 2,
+   "gv": 2
   },
   {
    "fecha": "2026-11-29",
    "local": "Audax Italiano",
-   "visita": "Palestino"
+   "visita": "Palestino",
+   "gl": 2,
+   "gv": 1
   },
   {
-   "fecha": "2026-12-06",
-   "local": "La Serena",
-   "visita": "Audax Italiano"
+   "fecha": "2026-11-29",
+   "local": "U. Católica",
+   "visita": "Huachipato",
+   "gl": 2,
+   "gv": 1
   },
   {
-   "fecha": "2026-12-06",
-   "local": "U. de Chile",
-   "visita": "U. La Calera"
+   "fecha": "2026-11-29",
+   "local": "Deportes Concepción",
+   "visita": "U. de Chile",
+   "gl": 1,
+   "gv": 5
   },
   {
-   "fecha": "2026-12-06",
-   "local": "Palestino",
-   "visita": "Everton"
+   "fecha": "2026-11-28",
+   "local": "Colo-Colo",
+   "visita": "La Serena",
+   "gl": 2,
+   "gv": 2
   },
   {
-   "fecha": "2026-12-06",
-   "local": "O'Higgins",
-   "visita": "Coquimbo Unido"
+   "fecha": "2026-11-28",
+   "local": "Coquimbo Unido",
+   "visita": "Limache",
+   "gl": 3,
+   "gv": 1
   },
   {
-   "fecha": "2026-12-06",
-   "local": "U. de Concepción",
-   "visita": "U. Católica"
-  },
-  {
-   "fecha": "2026-12-06",
-   "local": "Huachipato",
-   "visita": "Ñublense"
-  },
-  {
-   "fecha": "2026-12-06",
+   "fecha": "2026-11-22",
    "local": "Limache",
-   "visita": "Deportes Concepción"
+   "visita": "La Serena",
+   "gl": 1,
+   "gv": 2
   },
   {
-   "fecha": "2026-12-06",
+   "fecha": "2026-11-22",
+   "local": "Colo-Colo",
+   "visita": "U. Católica",
+   "gl": 3,
+   "gv": 0
+  },
+  {
+   "fecha": "2026-11-22",
+   "local": "Huachipato",
+   "visita": "Deportes Concepción",
+   "gl": 0,
+   "gv": 0
+  },
+  {
+   "fecha": "2026-11-21",
+   "local": "U. de Concepción",
+   "visita": "Ñublense",
+   "gl": 2,
+   "gv": 3
+  },
+  {
+   "fecha": "2026-11-21",
+   "local": "O'Higgins",
+   "visita": "U. de Chile",
+   "gl": 0,
+   "gv": 1
+  },
+  {
+   "fecha": "2026-11-21",
+   "local": "Coquimbo Unido",
+   "visita": "Everton",
+   "gl": 2,
+   "gv": 1
+  },
+  {
+   "fecha": "2026-11-20",
+   "local": "Palestino",
+   "visita": "U. La Calera",
+   "gl": 0,
+   "gv": 1
+  },
+  {
+   "fecha": "2026-11-20",
    "local": "Cobresal",
-   "visita": "Colo-Colo"
+   "visita": "Audax Italiano",
+   "gl": 3,
+   "gv": 2
   }
  ],
- "campeonato": [
+ "tabla": [
   {
    "equipo": "Colo-Colo",
-   "pts_actuales": 61,
-   "pts_esperados": 67.0,
+   "pj": 30,
+   "g": 20,
+   "e": 5,
+   "p": 5,
+   "gf": 64,
+   "gc": 33,
+   "forma": "GGGEP",
+   "dif": 31,
+   "pts": 65,
+   "pts_esperados": 65.0,
    "campeon": 1.0,
    "top3": 1.0,
-   "desciende": 0.0,
-   "dif": 29,
-   "pj": 27
+   "desciende": 0.0
   },
   {
    "equipo": "U. de Chile",
-   "pts_actuales": 51,
-   "pts_esperados": 56.6,
+   "pj": 30,
+   "g": 17,
+   "e": 6,
+   "p": 7,
+   "gf": 53,
+   "gc": 24,
+   "forma": "PGGGP",
+   "dif": 29,
+   "pts": 57,
+   "pts_esperados": 57.0,
    "campeon": 0.0,
    "top3": 1.0,
-   "desciende": 0.0,
-   "dif": 25,
-   "pj": 27
+   "desciende": 0.0
   },
   {
    "equipo": "U. Católica",
-   "pts_actuales": 49,
-   "pts_esperados": 54.1,
+   "pj": 30,
+   "g": 17,
+   "e": 4,
+   "p": 9,
+   "gf": 61,
+   "gc": 41,
+   "forma": "GGPGG",
+   "dif": 20,
+   "pts": 55,
+   "pts_esperados": 55.0,
    "campeon": 0.0,
    "top3": 1.0,
-   "desciende": 0.0,
-   "dif": 19,
-   "pj": 27
-  },
-  {
-   "equipo": "Limache",
-   "pts_actuales": 40,
-   "pts_esperados": 44.5,
-   "campeon": 0.0,
-   "top3": 0.0,
-   "desciende": 0.0,
-   "dif": 8,
-   "pj": 27
+   "desciende": 0.0
   },
   {
    "equipo": "Everton",
-   "pts_actuales": 40,
-   "pts_esperados": 43.7,
+   "pj": 30,
+   "g": 12,
+   "e": 8,
+   "p": 10,
+   "gf": 49,
+   "gc": 39,
+   "forma": "EPPEG",
+   "dif": 10,
+   "pts": 44,
+   "pts_esperados": 44.0,
    "campeon": 0.0,
    "top3": 0.0,
-   "desciende": 0.0,
-   "dif": 8,
-   "pj": 27
+   "desciende": 0.0
   },
   {
    "equipo": "Coquimbo Unido",
-   "pts_actuales": 38,
-   "pts_esperados": 43.2,
+   "pj": 30,
+   "g": 13,
+   "e": 5,
+   "p": 12,
+   "gf": 45,
+   "gc": 40,
+   "forma": "GGGGP",
+   "dif": 5,
+   "pts": 44,
+   "pts_esperados": 44.0,
    "campeon": 0.0,
    "top3": 0.0,
-   "desciende": 0.0,
-   "dif": 3,
-   "pj": 27
+   "desciende": 0.0
   },
   {
-   "equipo": "Palestino",
-   "pts_actuales": 38,
-   "pts_esperados": 43.2,
+   "equipo": "Limache",
+   "pj": 30,
+   "g": 13,
+   "e": 4,
+   "p": 13,
+   "gf": 51,
+   "gc": 45,
+   "forma": "GPPPG",
+   "dif": 6,
+   "pts": 43,
+   "pts_esperados": 43.0,
    "campeon": 0.0,
    "top3": 0.0,
-   "desciende": 0.0,
-   "dif": 1,
-   "pj": 27
-  },
-  {
-   "equipo": "Deportes Concepción",
-   "pts_actuales": 38,
-   "pts_esperados": 41.5,
-   "campeon": 0.0,
-   "top3": 0.0,
-   "desciende": 0.0,
-   "dif": 0,
-   "pj": 27
+   "desciende": 0.0
   },
   {
    "equipo": "La Serena",
-   "pts_actuales": 37,
-   "pts_esperados": 39.9,
+   "pj": 30,
+   "g": 10,
+   "e": 12,
+   "p": 8,
+   "gf": 44,
+   "gc": 45,
+   "forma": "EGGEE",
+   "dif": -1,
+   "pts": 42,
+   "pts_esperados": 42.0,
    "campeon": 0.0,
    "top3": 0.0,
-   "desciende": 0.0,
-   "dif": -2,
-   "pj": 27
-  },
-  {
-   "equipo": "Huachipato",
-   "pts_actuales": 36,
-   "pts_esperados": 39.8,
-   "campeon": 0.0,
-   "top3": 0.0,
-   "desciende": 0.0,
-   "dif": -6,
-   "pj": 27
+   "desciende": 0.0
   },
   {
    "equipo": "Ñublense",
-   "pts_actuales": 35,
-   "pts_esperados": 39.2,
+   "pj": 30,
+   "g": 11,
+   "e": 9,
+   "p": 10,
+   "gf": 37,
+   "gc": 44,
+   "forma": "PPGGE",
+   "dif": -7,
+   "pts": 42,
+   "pts_esperados": 42.0,
    "campeon": 0.0,
    "top3": 0.0,
-   "desciende": 0.0,
-   "dif": -10,
-   "pj": 27
+   "desciende": 0.0
+  },
+  {
+   "equipo": "Deportes Concepción",
+   "pj": 30,
+   "g": 11,
+   "e": 6,
+   "p": 13,
+   "gf": 31,
+   "gc": 36,
+   "forma": "GGEPP",
+   "dif": -5,
+   "pts": 39,
+   "pts_esperados": 39.0,
+   "campeon": 0.0,
+   "top3": 0.0,
+   "desciende": 0.0
+  },
+  {
+   "equipo": "Palestino",
+   "pj": 30,
+   "g": 11,
+   "e": 5,
+   "p": 14,
+   "gf": 40,
+   "gc": 44,
+   "forma": "PPPPP",
+   "dif": -4,
+   "pts": 38,
+   "pts_esperados": 38.0,
+   "campeon": 0.0,
+   "top3": 0.0,
+   "desciende": 0.0
+  },
+  {
+   "equipo": "Huachipato",
+   "pj": 30,
+   "g": 10,
+   "e": 8,
+   "p": 12,
+   "gf": 37,
+   "gc": 44,
+   "forma": "EPEPE",
+   "dif": -7,
+   "pts": 38,
+   "pts_esperados": 38.0,
+   "campeon": 0.0,
+   "top3": 0.0,
+   "desciende": 0.0
   },
   {
    "equipo": "O'Higgins",
-   "pts_actuales": 31,
-   "pts_esperados": 34.2,
+   "pj": 30,
+   "g": 10,
+   "e": 5,
+   "p": 15,
+   "gf": 36,
+   "gc": 46,
+   "forma": "GPPEG",
+   "dif": -10,
+   "pts": 35,
+   "pts_esperados": 35.0,
    "campeon": 0.0,
    "top3": 0.0,
-   "desciende": 0.009,
-   "dif": -10,
-   "pj": 27
+   "desciende": 0.0
   },
   {
    "equipo": "Audax Italiano",
-   "pts_actuales": 30,
-   "pts_esperados": 33.8,
+   "pj": 30,
+   "g": 8,
+   "e": 10,
+   "p": 12,
+   "gf": 32,
+   "gc": 40,
+   "forma": "PPPGE",
+   "dif": -8,
+   "pts": 34,
+   "pts_esperados": 34.0,
    "campeon": 0.0,
    "top3": 0.0,
-   "desciende": 0.025,
-   "dif": -8,
-   "pj": 27
+   "desciende": 0.0
   },
   {
    "equipo": "Cobresal",
-   "pts_actuales": 27,
-   "pts_esperados": 30.8,
-   "campeon": 0.0,
-   "top3": 0.0,
-   "desciende": 0.222,
+   "pj": 30,
+   "g": 9,
+   "e": 6,
+   "p": 15,
+   "gf": 43,
+   "gc": 54,
+   "forma": "EPGPG",
    "dif": -11,
-   "pj": 27
-  },
-  {
-   "equipo": "U. de Concepción",
-   "pts_actuales": 26,
-   "pts_esperados": 28.7,
+   "pts": 33,
+   "pts_esperados": 33.0,
    "campeon": 0.0,
    "top3": 0.0,
-   "desciende": 0.802,
-   "dif": -27,
-   "pj": 27
+   "desciende": 0.0
   },
   {
    "equipo": "U. La Calera",
-   "pts_actuales": 24,
-   "pts_esperados": 27.1,
+   "pj": 30,
+   "g": 9,
+   "e": 6,
+   "p": 15,
+   "gf": 28,
+   "gc": 44,
+   "forma": "PGGGG",
+   "dif": -16,
+   "pts": 33,
+   "pts_esperados": 33.0,
    "campeon": 0.0,
    "top3": 0.0,
-   "desciende": 0.942,
-   "dif": -19,
-   "pj": 27
+   "desciende": 1.0
+  },
+  {
+   "equipo": "U. de Concepción",
+   "pj": 30,
+   "g": 7,
+   "e": 5,
+   "p": 18,
+   "gf": 25,
+   "gc": 57,
+   "forma": "PGPPP",
+   "dif": -32,
+   "pts": 26,
+   "pts_esperados": 26.0,
+   "campeon": 0.0,
+   "top3": 0.0,
+   "desciende": 1.0
   }
  ],
  "torneo2027": {
@@ -367,138 +513,139 @@ const DATOS = {
    "U. de Concepción"
   ],
   "suben": [
-   "Ascendido 1",
+   "Cobreloa",
    "Ascendido 2"
   ],
   "tabla": [
    {
     "equipo": "U. de Chile",
-    "pts_esperados": 51.7,
-    "pos_media": 3.3,
-    "campeon": 0.3142,
-    "top3": 0.6659,
-    "desciende": 0.0024
+    "pts_esperados": 51.9,
+    "pos_media": 3.5,
+    "campeon": 0.3076,
+    "top3": 0.6368,
+    "desciende": 0.0046
    },
    {
     "equipo": "Colo-Colo",
-    "pts_esperados": 51.1,
-    "pos_media": 3.5,
-    "campeon": 0.2845,
-    "top3": 0.6279,
-    "desciende": 0.0023
+    "pts_esperados": 51.0,
+    "pos_media": 3.8,
+    "campeon": 0.2561,
+    "top3": 0.5976,
+    "desciende": 0.0054
    },
    {
     "equipo": "U. Católica",
-    "pts_esperados": 47.6,
-    "pos_media": 5.0,
-    "campeon": 0.1385,
-    "top3": 0.4239,
-    "desciende": 0.014
+    "pts_esperados": 47.8,
+    "pos_media": 5.2,
+    "campeon": 0.1393,
+    "top3": 0.4091,
+    "desciende": 0.0184
    },
    {
     "equipo": "Coquimbo Unido",
-    "pts_esperados": 45.3,
+    "pts_esperados": 45.9,
     "pos_media": 6.2,
-    "campeon": 0.0752,
-    "top3": 0.2926,
-    "desciende": 0.0248
-   },
-   {
-    "equipo": "Palestino",
-    "pts_esperados": 43.3,
-    "pos_media": 7.2,
-    "campeon": 0.0472,
-    "top3": 0.2091,
-    "desciende": 0.0517
-   },
-   {
-    "equipo": "Limache",
-    "pts_esperados": 41.6,
-    "pos_media": 8.2,
-    "campeon": 0.0276,
-    "top3": 0.1464,
-    "desciende": 0.0775
-   },
-   {
-    "equipo": "Deportes Concepción",
-    "pts_esperados": 41.3,
-    "pos_media": 8.4,
-    "campeon": 0.0273,
-    "top3": 0.132,
-    "desciende": 0.0799
+    "campeon": 0.0892,
+    "top3": 0.3051,
+    "desciende": 0.0312
    },
    {
     "equipo": "Everton",
-    "pts_esperados": 40.5,
+    "pts_esperados": 42.0,
+    "pos_media": 8.3,
+    "campeon": 0.0349,
+    "top3": 0.1506,
+    "desciende": 0.0897
+   },
+   {
+    "equipo": "Palestino",
+    "pts_esperados": 42.0,
+    "pos_media": 8.3,
+    "campeon": 0.0312,
+    "top3": 0.1526,
+    "desciende": 0.0875
+   },
+   {
+    "equipo": "Limache",
+    "pts_esperados": 41.1,
     "pos_media": 8.9,
-    "campeon": 0.0244,
-    "top3": 0.1114,
-    "desciende": 0.093
+    "campeon": 0.0271,
+    "top3": 0.1226,
+    "desciende": 0.1174
    },
    {
     "equipo": "Audax Italiano",
-    "pts_esperados": 38.6,
+    "pts_esperados": 39.5,
+    "pos_media": 9.7,
+    "campeon": 0.0152,
+    "top3": 0.081,
+    "desciende": 0.1541
+   },
+   {
+    "equipo": "Deportes Concepción",
+    "pts_esperados": 39.2,
     "pos_media": 9.9,
-    "campeon": 0.0108,
-    "top3": 0.069,
-    "desciende": 0.1566
+    "campeon": 0.0148,
+    "top3": 0.0807,
+    "desciende": 0.1675
    },
    {
     "equipo": "Cobresal",
-    "pts_esperados": 37.5,
-    "pos_media": 10.5,
-    "campeon": 0.0098,
-    "top3": 0.0538,
-    "desciende": 0.1984
+    "pts_esperados": 38.8,
+    "pos_media": 10.2,
+    "campeon": 0.0125,
+    "top3": 0.0705,
+    "desciende": 0.1807
+   },
+   {
+    "equipo": "Cobreloa",
+    "pts_esperados": 38.5,
+    "pos_media": 10.4,
+    "campeon": 0.0125,
+    "top3": 0.0648,
+    "desciende": 0.195
    },
    {
     "equipo": "Huachipato",
-    "pts_esperados": 38.0,
-    "pos_media": 10.3,
-    "campeon": 0.0096,
-    "top3": 0.0561,
-    "desciende": 0.1742
-   },
-   {
-    "equipo": "Ñublense",
-    "pts_esperados": 36.7,
-    "pos_media": 11.0,
-    "campeon": 0.0069,
-    "top3": 0.0438,
-    "desciende": 0.2331
+    "pts_esperados": 38.8,
+    "pos_media": 10.2,
+    "campeon": 0.0123,
+    "top3": 0.0702,
+    "desciende": 0.18
    },
    {
     "equipo": "O'Higgins",
-    "pts_esperados": 37.1,
-    "pos_media": 10.7,
-    "campeon": 0.0068,
-    "top3": 0.0424,
-    "desciende": 0.2034
+    "pts_esperados": 38.7,
+    "pos_media": 10.2,
+    "campeon": 0.0121,
+    "top3": 0.0649,
+    "desciende": 0.1814
+   },
+   {
+    "equipo": "Ñublense",
+    "pts_esperados": 38.7,
+    "pos_media": 10.2,
+    "campeon": 0.0119,
+    "top3": 0.0663,
+    "desciende": 0.1817
    },
    {
     "equipo": "Ascendido 2",
-    "pts_esperados": 37.0,
-    "pos_media": 10.8,
-    "campeon": 0.0065,
-    "top3": 0.0477,
-    "desciende": 0.2189
+    "pts_esperados": 38.5,
+    "pos_media": 10.4,
+    "campeon": 0.0118,
+    "top3": 0.0672,
+    "desciende": 0.1934
    },
    {
     "equipo": "La Serena",
-    "pts_esperados": 36.2,
-    "pos_media": 11.3,
-    "campeon": 0.0057,
-    "top3": 0.0355,
-    "desciende": 0.2531
-   },
-   {
-    "equipo": "Ascendido 1",
-    "pts_esperados": 37.0,
-    "pos_media": 10.8,
-    "campeon": 0.005,
-    "top3": 0.0425,
-    "desciende": 0.2167
+    "pts_esperados": 38.1,
+    "pos_media": 10.5,
+    "campeon": 0.0115,
+    "top3": 0.06,
+    "desciende": 0.212
    }
   ]
- }
+ },
+ "control": []
 };
