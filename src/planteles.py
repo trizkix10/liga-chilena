@@ -339,7 +339,7 @@ def _por_equipo(t: pd.DataFrame) -> dict[str, list[dict]]:
 
 def exportar() -> None:
     movimientos, _, equipos = fichajes.cargar(con_red=False)
-    p, w = leer("SELECT * FROM planteles"), leer("SELECT * FROM plantillas_wiki")
+    p, w = leer("SELECT * FROM planteles ORDER BY equipo, jugador_id"), leer("SELECT * FROM plantillas_wiki ORDER BY equipo, jugador")
     if p.empty:
         sys.exit("La base no tiene planteles: python src/planteles.py descargar")
     por_equipo, wiki = _por_equipo(p), _por_equipo(w)

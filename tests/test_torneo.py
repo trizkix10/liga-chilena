@@ -13,9 +13,12 @@ from unittest import mock
 from base_temporal import BaseTemporal   # primero: aparta la base de .env y agrega src/ a la ruta
 
 import numpy as np
+import pandas as pd
+from sqlalchemy import text
 
 import db
 import exportar
+import goleadores
 import simulacion
 import torneo
 from modelo import ModeloDixonColes, cargar_partidos, modelo_vigente
@@ -106,6 +109,50 @@ class SinFixture(ConHistoria):
         with mock.patch.object(torneo, "ASCIENDEN", ["Cobreloa"]):
             self.assertEqual(torneo.ascendidos(), ["Cobreloa", "Ascendido 2"])
             self.assertEqual(len(torneo.equipos_torneo()), 16)
+
+
+NOMBRES = ["Aldo", "Bruno", "Ciro", "Darío", "Elías", "Fabio", "Gino", "Hugo"]
+
+
+class MismoOrden(ConHistoria):
+    """La página no puede cambiar porque la base devuelva las mismas filas en otro orden (PostgreSQL lo hace después de
+    cada actualización) ni porque pase el tiempo."""
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        db.guardar(fixture(jugados=100, desde=-100))
+        for i, (_, l, v) in enumerate(FIXTURE[:100]):
+            # Un gol por partido y jugador: muchos goleadores empatados en todo.
+            p, marcan = -(9000 + i), [(e, k) for e, n in ((l, 1 + i % 2), (v, i % 2)) for k in range(n)]
+            quien = lambda e, k: {"partido_id": p, "jugador_id": f"{e}{k}", "jugador": f"{NOMBRES[k]} Soto", "equipo": e}
+            db.guardar_detalle(p, [quien(e, k) | {"orden": o, "minuto": 10, "minuto_texto": "10'", "penal": 0, "autogol": 0}
+                                   for o, (e, k) in enumerate(marcan, 1)],
+                               [quien(e, k) | {"posicion": "F", "titular": 1} for e in (l, v) for k in range(8)], True, "2027-01-01")
+
+    def desordenar(self, semilla):
+        for tabla in ("partidos", "goles", "apariciones", "detalle_partidos"):
+            filas = db.leer(f"SELECT * FROM {tabla}").sample(frac=1, random_state=semilla)
+            with db.motor().begin() as con:
+                con.execute(text(f"DELETE FROM {tabla}"))
+                filas.to_sql(tabla, con, if_exists="append", index=False)
+        self.assertFalse(db.leer("SELECT * FROM partidos")["id"].is_monotonic_decreasing)
+
+    def test_filas_en_otro_orden(self):
+        antes = construir()
+        self.assertLess(len({f["fecha"] for f in antes["resultados"]}), len(antes["resultados"]))   # hay partidos a la misma hora
+        self.assertGreater(len(antes["goleadores"]["tabla"]), 16)
+        for semilla in (1, 2):
+            self.desordenar(semilla)
+            despues = construir()
+            for bloque in antes:
+                with self.subTest(semilla=semilla, bloque=bloque):
+                    self.assertEqual(antes[bloque], despues[bloque])
+
+    def test_mismos_partidos_un_mes_despues(self):
+        antes = construir()["goleadores"]
+        with mock.patch.object(goleadores, "pd", wraps=pd) as reloj:
+            reloj.Timestamp.now.return_value = pd.Timestamp.now(tz="UTC") + pd.Timedelta(days=30)
+            self.assertEqual(construir()["goleadores"], antes)
 
 
 class ConFixture(ConHistoria):

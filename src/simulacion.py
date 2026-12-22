@@ -19,7 +19,7 @@ from torneo import ANTERIOR, DESCENSOS, TEMPORADA, descendidos, equipos_en_base,
 def partidos_pendientes(temporada: int) -> pd.DataFrame:
     """Partidos por jugar: no empezados (NS), sin fecha definida (TBD) o postergados (PST)."""
     lista = ", ".join(f"'{e}'" for e in ESTADOS_PENDIENTES)
-    df = leer(f"SELECT local, visita FROM partidos WHERE temporada = :t AND estado IN ({lista})", t=temporada)
+    df = leer(f"SELECT local, visita FROM partidos WHERE temporada = :t AND estado IN ({lista}) ORDER BY fecha, id", t=temporada)
     df["local"] = df["local"].map(canonico)
     df["visita"] = df["visita"].map(canonico)
     return df

@@ -40,14 +40,15 @@ ESTADOS_PENDIENTES = ("NS", "TBD", "PST")
 
 
 def cargar_partidos(con_secretaria: bool = False) -> pd.DataFrame:
-    """Partidos terminados. Con con_secretaria=True incluye también los ganados por secretaría."""
+    """Partidos terminados, por fecha y hora y, si empatan, por id: PostgreSQL devuelve las filas en cualquier orden.
+    Con con_secretaria=True incluye también los ganados por secretaría."""
     estados = ESTADOS_JUGADOS + (ESTADOS_SECRETARIA if con_secretaria else ())
     lista = ", ".join(f"'{e}'" for e in estados)
     df = leer(f"SELECT * FROM partidos WHERE estado IN ({lista}) AND gl IS NOT NULL")
     df["local"] = df["local"].map(canonico)
     df["visita"] = df["visita"].map(canonico)
     df["fecha"] = pd.to_datetime(df["fecha"], utc=True, format="mixed")
-    return df.sort_values("fecha").reset_index(drop=True)
+    return df.sort_values(["fecha", "id"]).reset_index(drop=True)
 
 
 # ---------------------------------------------------------------- piezas comunes

@@ -77,7 +77,7 @@ if que == "jugados":
     print(sum(leer("SELECT COUNT(*) AS n FROM partidos WHERE temporada = :t AND estado IN ('FT', 'AET', 'PEN', 'AWD', 'WO')", t=t)["n"].iloc[0]
               for t in torneos))
 else:
-    p = leer("SELECT fecha, local, visita, gl, gv FROM partidos WHERE estado IN ('FT', 'AET', 'PEN', 'AWD', 'WO') ORDER BY fecha DESC LIMIT 1")
+    p = leer("SELECT fecha, local, visita, gl, gv FROM partidos WHERE estado IN ('FT', 'AET', 'PEN', 'AWD', 'WO') ORDER BY fecha DESC, id LIMIT 1")
     if p.empty:
         print("ninguno")
     else:

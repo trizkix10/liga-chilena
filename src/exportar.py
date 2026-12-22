@@ -39,7 +39,7 @@ def dia_chile(fechas: pd.Series) -> pd.Series:
 def pendientes_con_fecha(temporada: int) -> pd.DataFrame:
     lista = ", ".join(f"'{e}'" for e in ESTADOS_PENDIENTES)
     df = leer(
-        f"SELECT fecha, local, visita FROM partidos WHERE temporada = :t AND estado IN ({lista}) ORDER BY fecha",
+        f"SELECT fecha, local, visita FROM partidos WHERE temporada = :t AND estado IN ({lista}) ORDER BY fecha, id",
         t=temporada,
     )
     df["local"] = df["local"].map(canonico)
@@ -72,7 +72,7 @@ def historial(partidos: pd.DataFrame, equipos: list[str]) -> dict:
     """Los partidos de Primera entre cada par de `equipos`. En la clave "A|B", A va primero en orden alfabético:
     `g` son los que ganó A, `e` los empates, `p` los que perdió y `ultimos` los más recientes primero. Un par que
     nunca se ha enfrentado no aparece."""
-    p = partidos[partidos["local"].isin(equipos) & partidos["visita"].isin(equipos)].sort_values("fecha", ascending=False)
+    p = partidos[partidos["local"].isin(equipos) & partidos["visita"].isin(equipos)].sort_values("fecha", ascending=False, kind="stable")
     cruces: dict[str, dict] = {}
     for dia, local, visita, gl, gv in zip(dia_chile(p["fecha"]), p["local"], p["visita"], p["gl"].astype(int), p["gv"].astype(int)):
         a, b = sorted((local, visita))
@@ -119,7 +119,7 @@ def construir() -> dict:
     # La tabla incluye los partidos ganados por secretaría (AWD, WO); el modelo no.
     con_secretaria = cargar_partidos(con_secretaria=True)
     recientes = (con_secretaria[con_secretaria["temporada"] == muestra]
-                 .sort_values("fecha", ascending=False).head(RESULTADOS_RECIENTES))
+                 .sort_values("fecha", ascending=False, kind="stable").head(RESULTADOS_RECIENTES))
     resultados = pd.DataFrame({
         "fecha": dia_chile(recientes["fecha"]),
         "local": recientes["local"],

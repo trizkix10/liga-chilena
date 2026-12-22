@@ -61,13 +61,13 @@ def cargar_detalle() -> tuple[pd.DataFrame, pd.DataFrame]:
     estados = ", ".join(f"'{e}'" for e in ESTADOS_JUGADOS)
     partidos = leer(
         "SELECT p.id AS partido_id, p.temporada, p.fecha, p.local, p.visita "
-        f"FROM partidos p JOIN detalle_partidos d ON d.partido_id = p.id WHERE p.estado IN ({estados})"
+        f"FROM partidos p JOIN detalle_partidos d ON d.partido_id = p.id WHERE p.estado IN ({estados}) ORDER BY p.id"
     )
     partidos["fecha"] = pd.to_datetime(partidos["fecha"], utc=True, format="mixed")
     for c in ("local", "visita"):
         partidos[c] = partidos[c].map(canonico)
-    goles = leer("SELECT partido_id, jugador_id, jugador, equipo, penal, autogol FROM goles")
-    apar = leer("SELECT partido_id, jugador_id, jugador, equipo, posicion, titular FROM apariciones")
+    goles = leer("SELECT partido_id, jugador_id, jugador, equipo, penal, autogol FROM goles ORDER BY partido_id, orden")
+    apar = leer("SELECT partido_id, jugador_id, jugador, equipo, posicion, titular FROM apariciones ORDER BY partido_id, jugador_id")
     goles["equipo"] = goles["equipo"].map(canonico)
     apar["equipo"] = apar["equipo"].map(canonico)
 
@@ -76,7 +76,7 @@ def cargar_detalle() -> tuple[pd.DataFrame, pd.DataFrame]:
         partidos.rename(columns={"visita": "equipo", "local": "rival"}).assign(es_local=False),
     ])[["partido_id", "temporada", "fecha", "equipo", "rival", "es_local"]]
     gt = goles.groupby(["partido_id", "equipo"]).size().rename("gt")
-    eqp = eqp.join(gt, on=["partido_id", "equipo"]).fillna({"gt": 0}).sort_values("fecha").reset_index(drop=True)
+    eqp = eqp.join(gt, on=["partido_id", "equipo"]).fillna({"gt": 0}).sort_values(["fecha", "partido_id", "equipo"]).reset_index(drop=True)
 
     # Nombres unificados con apariciones y goles juntos (los autogoles no: su equipo es el rival).
     propios = goles[goles["autogol"] == 0].reset_index(drop=True)
@@ -98,7 +98,7 @@ def cargar_detalle() -> tuple[pd.DataFrame, pd.DataFrame]:
     apar = apar.join(por_jugador[["goles", "penales"]], on=["partido_id", "jugador_id", "equipo"])
     apar[["goles", "penales"]] = apar[["goles", "penales"]].fillna(0).astype(int)
     apar = apar.merge(eqp[["partido_id", "equipo", "temporada", "fecha", "gt"]], on=["partido_id", "equipo"])
-    return apar.sort_values("fecha").reset_index(drop=True), eqp
+    return apar.sort_values(["fecha", "partido_id", "jugador_id"]).reset_index(drop=True), eqp
 
 
 # ---------------------------------------------------------------- tabla y rachas
@@ -128,7 +128,7 @@ def tabla_goleadores(apar: pd.DataFrame, eqp: pd.DataFrame, temporada: int) -> p
             racha += 1
         seguidos.append(racha)
     t["ult5"], t["seguidos"] = ult5, seguidos
-    t = t.reset_index().sort_values(["goles", "penales", "pj", "jugador"], ascending=[False, True, True, True])
+    t = t.reset_index().sort_values(["goles", "penales", "pj", "jugador", "jugador_id"], ascending=[False, True, True, True, True])
     return t[["jugador_id", "jugador", "equipo", "goles", "penales", "pj", "ult5", "seguidos"]].reset_index(drop=True)
 
 
@@ -185,9 +185,11 @@ class Goleadores:
 
 
 def modelo_actual() -> tuple[Goleadores, pd.DataFrame, pd.DataFrame]:
-    """Modelo ajustado con todo lo jugado hasta hoy, más (apariciones, partidos_equipo)."""
+    """Modelo ajustado con todo lo jugado, más (apariciones, partidos_equipo). El peso de cada partido se cuenta desde el
+    final del último, como en el modelo de partidos y el de córners: las tasas cambian solo si hay datos nuevos."""
     apar, eqp = cargar_detalle()
-    return Goleadores(apar, eqp).ajustar(pd.Timestamp.now(tz="UTC")), apar, eqp
+    hasta = pd.Timestamp.now(tz="UTC") if eqp.empty else eqp["fecha"].max() + DURACION + pd.Timedelta(seconds=1)
+    return Goleadores(apar, eqp).ajustar(hasta), apar, eqp
 
 
 # ---------------------------------------------------------------- evaluación

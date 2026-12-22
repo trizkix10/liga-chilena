@@ -524,15 +524,15 @@ def exportar() -> None:
     """Equipos, arqueros y público del torneo que muestra la página; árbitros, desde 2017. Sin los partidos resueltos por
     secretaría, igual que los goleadores."""
     anio, jugados = vigente(), ", ".join(f"'{x}'" for x in ESTADOS_JUGADOS)
-    partidos = leer(f"SELECT id AS partido_id, temporada, fecha, local, visita FROM partidos WHERE estado IN ({jugados})")
+    partidos = leer(f"SELECT id AS partido_id, temporada, fecha, local, visita FROM partidos WHERE estado IN ({jugados}) ORDER BY fecha, id")
     for c in ("local", "visita"):
         partidos[c] = partidos[c].map(canonico)
-    e = leer("SELECT * FROM estadisticas_equipo").merge(partidos, on="partido_id")
+    e = leer("SELECT * FROM estadisticas_equipo ORDER BY partido_id, lado").merge(partidos, on="partido_id")
     e["equipo"] = e["local"].where(e["lado"] == "local", e["visita"])
     if e.empty:
         sys.exit("La base no tiene estadísticas: mira python src/estadisticas.py")
 
-    j = leer("SELECT * FROM estadisticas_jugador WHERE arquero = 1").merge(partidos[partidos["temporada"] == anio], on="partido_id")
+    j = leer("SELECT * FROM estadisticas_jugador WHERE arquero = 1 ORDER BY partido_id, jugador_id").merge(partidos[partidos["temporada"] == anio], on="partido_id")
     j["equipo"] = j["local"].where(j["lado"] == "local", j["visita"])
     # Un autogol no es un tiro al arco que el arquero pudo atajar. En `goles`, el equipo de un autogol es el que lo recibe a favor.
     propios = leer("SELECT partido_id, equipo AS favorecido FROM goles WHERE autogol = 1")
@@ -541,10 +541,10 @@ def exportar() -> None:
     j = j.join(propios, on=["partido_id", "favorecido"])
     solo = j.groupby(["partido_id", "lado"])["jugador_id"].transform("size") == 1   # si jugaron dos, no se sabe a quién se lo hicieron
     j["recibidos"] = j["recibidos"] - j["propios"].where(solo, 0).fillna(0)
-    j = unificar_jugadores(j).assign(orden=pd.to_datetime(j["fecha"], utc=True, format="mixed")).sort_values("orden")
+    j = unificar_jugadores(j).assign(orden=pd.to_datetime(j["fecha"], utc=True, format="mixed")).sort_values(["orden", "partido_id", "jugador_id"])
 
     tarjetas = e.groupby("partido_id").agg(amarillas=("amarillas", lambda x: x.sum(min_count=2)), rojas=("rojas", lambda x: x.sum(min_count=2)))
-    a = leer("SELECT partido_id, arbitro, publico FROM arbitro_publico").merge(partidos, on="partido_id")
+    a = leer("SELECT partido_id, arbitro, publico FROM arbitro_publico ORDER BY partido_id").merge(partidos, on="partido_id")
     con_tarjetas = a.join(tarjetas, on="partido_id")[["temporada", "arbitro", "amarillas", "rojas"]]
     completos = con_tarjetas.dropna()
     p = a[a["temporada"] == anio]
