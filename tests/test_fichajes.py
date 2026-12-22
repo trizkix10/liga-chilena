@@ -76,8 +76,15 @@ class Goles(unittest.TestCase):
     def test_suma_en_ambos_equipos(self):
         d = self.armar(fila())
         self.assertEqual(d["movimientos"][0]["g"], {"pj": 24, "goles": 6, "en": ["Huachipato", "Colo-Colo"]})
-        self.assertEqual(d["goles"]["Ñublense"], {"llegan": 6, "salen": None})     # sin dato, no 0
-        self.assertEqual(d["goles"]["Huachipato"], {"llegan": None, "salen": 5})   # solo los que hizo ahí
+        seis, cinco = {"n": 6, "confirmar": 0}, {"n": 5, "confirmar": 0}
+        self.assertEqual(d["goles"]["Ñublense"], {"refuerzos": seis, "vuelven": None, "salen": None})     # sin dato, no 0
+        self.assertEqual(d["goles"]["Huachipato"], {"refuerzos": None, "vuelven": None, "salen": cinco})   # solo los que hizo ahí
+
+    def test_los_que_vuelven_y_los_por_confirmar_van_aparte(self):
+        d = self.armar(fila(tipo="retorno", estado="por confirmar"), fila(jugador="Pedro Soto", sale_de="Ñublense", llega_a="Colo-Colo", linea=3))
+        self.assertEqual(d["goles"]["Ñublense"], {"refuerzos": None, "vuelven": {"n": 6, "confirmar": 6}, "salen": {"n": 2, "confirmar": 0}})
+        self.assertEqual(d["goles"]["Huachipato"]["salen"], {"n": 5, "confirmar": 5})
+        self.assertEqual(d["goles"]["Colo-Colo"]["refuerzos"], {"n": 2, "confirmar": 0})
 
     def test_otro_club_o_duda_no_se_une(self):
         self.assertIsNone(self.armar(fila(sale_de="San Luis"))["movimientos"][0]["g"])

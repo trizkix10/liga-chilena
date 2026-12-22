@@ -241,6 +241,7 @@ Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv` y, s
 
 - `tipo`: compra, libre, préstamo, retorno (vuelve de un préstamo) o retiro (deja el fútbol).
 - `estado`: es `oficial` solo si lo anunció un club (`anuncia` = club) o si lo confirman dos sitios distintos (`link` y `link_2`). Si no, `por confirmar`. No van rumores.
+- `fecha`: si lo anunció un club, la del anuncio. Si no, la de la nota: la página la muestra como "Informado el…".
 - Un traspaso entre dos equipos de Primera es una sola fila: la página lo muestra en los dos.
 - Si se confirma algo que ya estaba, edita su fila en vez de agregar otra. Los técnicos van en `data/tecnicos.csv`.
 - Los partidos y goles se unen solos, por nombre completo y club anterior. Si hay dudas no se unen y el comando lo avisa; los casos comprobados a mano van en `OTRO_NOMBRE` (`src/fichajes.py`).

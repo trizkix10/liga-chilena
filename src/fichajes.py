@@ -5,7 +5,7 @@ Los dos archivos se llenan a mano, con hechos y links; no se copian textos de la
 data/fichajes.csv, una fila por jugador (un traspaso entre dos equipos de Primera es una sola fila):
     jugador, puesto (Arquero, Defensa, Medio, Delantero), sale_de, llega_a,
     tipo (compra, libre, préstamo, retorno: vuelve de un préstamo, retiro: deja el fútbol),
-    fecha (la del anuncio o, si no se sabe, la de la nota enlazada), estado (oficial, por confirmar),
+    fecha (si anuncia un club, la del anuncio; si no, la de la nota, y la página dice "Informado el"), estado (oficial, por confirmar),
     anuncia (club, si lo dijo un club; prensa, si no), link, link_2 (otra fuente), revisado, nota
 data/tecnicos.csv: tecnico, movimiento (llega, sale), equipo, y desde fecha las mismas columnas.
 
@@ -190,29 +190,34 @@ def por_temporada(anio: int) -> pd.DataFrame:
 # ---------------------------------------------------------------- página
 def armar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], temporada: pd.DataFrame) -> dict:
     """Lo que lee la página. `g`: partidos y goles en Primera el año anterior (None: no jugó o es de otra liga;
-    "duda": hay alguien parecido y no se unió). `goles`: por equipo, los que llegan y los que se van (None: sin dato)."""
-    movimientos, primera = [], set(temporada["equipo"])
-    llegan, salen = ({e: None for e in equipos} for _ in range(2))
+    "duda": hay alguien parecido y no se unió). `goles`: por equipo, los de los refuerzos, los de quienes vuelven de un
+    préstamo y los que se van; `confirmar` es la parte de `n` que está por confirmar (None: sin dato)."""
+    movimientos = []
+    goles = {e: {"refuerzos": None, "vuelven": None, "salen": None} for e in equipos}
+
+    def sumar(equipo: str, grupo: str, n: int, estado: str) -> None:
+        c = goles[equipo][grupo] = goles[equipo][grupo] or {"n": 0, "confirmar": 0}
+        c["n"] += n
+        c["confirmar"] += n if estado != "oficial" else 0
     for f in sorted(fichajes, key=lambda f: (f["fecha"], f["jugador"]), reverse=True):
         quien, duda = buscar_jugador(f, temporada)
         suyos = temporada[temporada["jugador_id"] == quien]
         g = "duda" if duda and quien is None else None
         if len(suyos):
             g = {"pj": int(suyos["pj"].sum()), "goles": int(suyos["goles"].sum()), "en": suyos["equipo"].tolist()}
-            if f["llega_a"] in llegan:
-                llegan[f["llega_a"]] = (llegan[f["llega_a"]] or 0) + g["goles"]
-            if f["sale_de"] in salen and f["sale_de"] in g["en"]:
-                salen[f["sale_de"]] = (salen[f["sale_de"]] or 0) + int(suyos[suyos["equipo"] == f["sale_de"]]["goles"].sum())
+            if f["llega_a"] in goles:
+                sumar(f["llega_a"], "vuelven" if f["tipo"] == "retorno" else "refuerzos", g["goles"], f["estado"])
+            if f["sale_de"] in goles and f["sale_de"] in g["en"]:
+                sumar(f["sale_de"], "salen", int(suyos[suyos["equipo"] == f["sale_de"]]["goles"].sum()), f["estado"])
         movimientos.append({"j": f["jugador"], "puesto": f["puesto"], "de": f["sale_de"], "a": f["llega_a"], "tipo": f["tipo"],
-                            "fecha": f["fecha"], "estado": f["estado"], "links": [x for x in (f["link"], f["link_2"]) if x],
+                            "fecha": f["fecha"], "anuncia": f["anuncia"], "estado": f["estado"], "links": [x for x in (f["link"], f["link_2"]) if x],
                             "nota": f["nota"], "g": g})
     return {
         "temporada": TEMPORADA, "anio": ANTERIOR,
         "revisado": max(f["revisado"] for f in fichajes + tecnicos),
-        "goles": {e: {"llegan": llegan[e], "salen": salen[e]} for e in equipos},
-        "sin_primera": [e for e in equipos if e not in primera],   # el año anterior no jugaron en Primera
+        "goles": goles,
         "movimientos": movimientos,
-        "tecnicos": [{"t": t["tecnico"], "mov": t["movimiento"], "equipo": t["equipo"], "fecha": t["fecha"], "estado": t["estado"],
+        "tecnicos": [{"t": t["tecnico"], "mov": t["movimiento"], "equipo": t["equipo"], "fecha": t["fecha"], "anuncia": t["anuncia"], "estado": t["estado"],
                       "links": [x for x in (t["link"], t["link_2"]) if x], "nota": t["nota"]} for t in tecnicos],
     }
 

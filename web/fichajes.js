@@ -5,74 +5,152 @@ window.FICHAJES = {
  "revisado": "2026-12-22",
  "goles": {
   "Audax Italiano": {
-   "llegan": null,
-   "salen": 1
+   "refuerzos": null,
+   "vuelven": null,
+   "salen": {
+    "n": 1,
+    "confirmar": 0
+   }
   },
   "Cobreloa": {
-   "llegan": null,
+   "refuerzos": null,
+   "vuelven": null,
    "salen": null
   },
   "Cobresal": {
-   "llegan": null,
-   "salen": 1
+   "refuerzos": null,
+   "vuelven": null,
+   "salen": {
+    "n": 1,
+    "confirmar": 0
+   }
   },
   "Colo-Colo": {
-   "llegan": 20,
-   "salen": 6
+   "refuerzos": {
+    "n": 12,
+    "confirmar": 12
+   },
+   "vuelven": {
+    "n": 8,
+    "confirmar": 2
+   },
+   "salen": {
+    "n": 6,
+    "confirmar": 4
+   }
   },
   "Coquimbo Unido": {
-   "llegan": null,
-   "salen": 15
+   "refuerzos": null,
+   "vuelven": null,
+   "salen": {
+    "n": 15,
+    "confirmar": 2
+   }
   },
   "Deportes Concepción": {
-   "llegan": 0,
-   "salen": 10
+   "refuerzos": {
+    "n": 0,
+    "confirmar": 0
+   },
+   "vuelven": null,
+   "salen": {
+    "n": 10,
+    "confirmar": 0
+   }
   },
   "Everton": {
-   "llegan": null,
-   "salen": 17
+   "refuerzos": null,
+   "vuelven": null,
+   "salen": {
+    "n": 17,
+    "confirmar": 6
+   }
   },
   "Huachipato": {
-   "llegan": null,
-   "salen": 14
+   "refuerzos": null,
+   "vuelven": null,
+   "salen": {
+    "n": 14,
+    "confirmar": 10
+   }
   },
   "La Serena": {
-   "llegan": null,
-   "salen": 9
+   "refuerzos": null,
+   "vuelven": null,
+   "salen": {
+    "n": 9,
+    "confirmar": 1
+   }
   },
   "Limache": {
-   "llegan": null,
-   "salen": 1
+   "refuerzos": null,
+   "vuelven": null,
+   "salen": {
+    "n": 1,
+    "confirmar": 0
+   }
   },
   "O'Higgins": {
-   "llegan": null,
-   "salen": 21
+   "refuerzos": null,
+   "vuelven": null,
+   "salen": {
+    "n": 21,
+    "confirmar": 16
+   }
   },
   "Palestino": {
-   "llegan": 1,
-   "salen": 8
+   "refuerzos": null,
+   "vuelven": {
+    "n": 1,
+    "confirmar": 1
+   },
+   "salen": {
+    "n": 8,
+    "confirmar": 0
+   }
   },
   "San Luis": {
-   "llegan": null,
+   "refuerzos": null,
+   "vuelven": null,
    "salen": null
   },
   "U. Católica": {
-   "llegan": 2,
-   "salen": 7
+   "refuerzos": {
+    "n": 2,
+    "confirmar": 2
+   },
+   "vuelven": {
+    "n": 0,
+    "confirmar": 0
+   },
+   "salen": {
+    "n": 7,
+    "confirmar": 0
+   }
   },
   "U. de Chile": {
-   "llegan": 14,
-   "salen": 0
+   "refuerzos": null,
+   "vuelven": {
+    "n": 14,
+    "confirmar": 0
+   },
+   "salen": {
+    "n": 0,
+    "confirmar": 0
+   }
   },
   "Ñublense": {
-   "llegan": 10,
-   "salen": 7
+   "refuerzos": {
+    "n": 10,
+    "confirmar": 10
+   },
+   "vuelven": null,
+   "salen": {
+    "n": 7,
+    "confirmar": 0
+   }
   }
  },
- "sin_primera": [
-  "Cobreloa",
-  "San Luis"
- ],
  "movimientos": [
   {
    "j": "Víctor Campos",
@@ -81,6 +159,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -102,6 +181,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -117,6 +197,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -132,6 +213,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -147,6 +229,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -168,6 +251,7 @@ window.FICHAJES = {
    "a": "Belgrano",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://eleconomista.com.ar/deportes/mercado-pases-2027-altas-bajas-30-equipos-primera-division-futbol-argentino-n100485",
@@ -189,6 +273,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -204,6 +289,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -225,6 +311,7 @@ window.FICHAJES = {
    "a": "Belgrano",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://eleconomista.com.ar/deportes/mercado-pases-2027-altas-bajas-30-equipos-primera-division-futbol-argentino-n100485",
@@ -246,6 +333,7 @@ window.FICHAJES = {
    "a": "Palestino",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://eleconomista.com.ar/deportes/mercado-pases-2027-altas-bajas-30-equipos-primera-division-futbol-argentino-n100485",
@@ -267,6 +355,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -282,6 +371,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -304,6 +394,7 @@ window.FICHAJES = {
    "a": "Belgrano",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://eleconomista.com.ar/deportes/mercado-pases-2027-altas-bajas-30-equipos-primera-division-futbol-argentino-n100485",
@@ -325,6 +416,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://redgol.cl/chile/san-luis-de-quillota-le-dice-adios-a-goleador-y-yunta-de-humberto-suazo-madrigal"
@@ -339,6 +431,7 @@ window.FICHAJES = {
    "a": "Belgrano",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://eleconomista.com.ar/deportes/mercado-pases-2027-altas-bajas-30-equipos-primera-division-futbol-argentino-n100485",
@@ -360,6 +453,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "préstamo",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://redgol.cl/ucatolica/trato-hecho-universidad-catolica-sorprende-con-fichaje-de-francisco-salinas",
@@ -381,6 +475,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "libre",
    "fecha": "2026-12-21",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://www.udechile.cl/noticias/felipe-mora-vuelve-al-romantico-viajero-para-reforzar-el-ataque-en-nuestros-100-anos"
@@ -395,6 +490,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -416,6 +512,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -431,6 +528,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -452,6 +550,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -473,6 +572,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -495,6 +595,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -516,6 +617,7 @@ window.FICHAJES = {
    "a": "Trasandino",
    "tipo": "",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
@@ -530,6 +632,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -551,6 +654,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
@@ -566,6 +670,7 @@ window.FICHAJES = {
    "a": "Unión Española",
    "tipo": "libre",
    "fecha": "2026-12-20",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://primerabchile.cl/sebastian-diaz-quinto-refuerzo-union-espanola-primera-b-2027/",
@@ -587,6 +692,7 @@ window.FICHAJES = {
    "a": "Unión Española",
    "tipo": "libre",
    "fecha": "2026-12-20",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://primerabchile.cl/sebastian-diaz-quinto-refuerzo-union-espanola-primera-b-2027/",
@@ -602,6 +708,7 @@ window.FICHAJES = {
    "a": "Unión Española",
    "tipo": "libre",
    "fecha": "2026-12-20",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://primerabchile.cl/sebastian-diaz-quinto-refuerzo-union-espanola-primera-b-2027/",
@@ -623,6 +730,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-19",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://www.biobiochile.cl/noticias/deportes/futbol/universidad-de-chile/2026/12/19/universidad-de-chile-confirma-adios-a-cristopher-toselli.shtml"
@@ -643,6 +751,7 @@ window.FICHAJES = {
    "a": "San Luis",
    "tipo": "",
    "fecha": "2026-12-18",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://redgol.cl/mercado-de-fichajes/san-luis-de-quillota-fichaje-german-estigarribia-liga-de-primera-2027",
@@ -658,6 +767,7 @@ window.FICHAJES = {
    "a": "Deportes Concepción",
    "tipo": "libre",
    "fecha": "2026-12-18",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://redgol.cl/chile/mercado-de-fichajes-2027-concepcion-se-lleva-a-jugador-de-wanderers-axel-herrera",
@@ -673,6 +783,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "",
    "fecha": "2026-12-17",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://www.cooperativa.cl/noticias/deportes/futbol/universidad-catolica/universidad-catolica-oficializo-el-fichaje-del-paraguayo-thiago-servin/2026-12-17/131800.html"
@@ -687,6 +798,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-17",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://primerabchile.cl/fue-campeon-en-la-primera-b-con-deportes-la-serena-y-ahora-quedo-libre-tras-salir-de-palestino/"
@@ -707,6 +819,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-17",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://redgol.cl/chile/humberto-suazo-heroe-del-ascenso-no-va-mas-peranic-en-san-luis-de-quillota",
@@ -722,6 +835,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-17",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://www.t13.cl/noticia/deportes13/claudio-aquino-javier-mendez-mas-colo-colo-anuncia-primeros-cortados-para-2027-17-12-2026"
@@ -742,6 +856,7 @@ window.FICHAJES = {
    "a": "Coquimbo Unido",
    "tipo": "libre",
    "fecha": "2026-12-17",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://redgol.cl/mercado-de-fichajes/mercado-de-fichajes-coquimbo-unido-se-queda-con-los-cotizados-goles-de-marcos-camarda-para-2027",
@@ -757,6 +872,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "libre",
    "fecha": "2026-12-17",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.latercera.com/el-deportivo/noticia/volvi-a-disfrutar-del-futbol-luis-pavez-se-despide-de-ohiggins-y-emprende-rumbo-a-la-uc/",
@@ -778,6 +894,7 @@ window.FICHAJES = {
    "a": "Ñublense",
    "tipo": "libre",
    "fecha": "2026-12-17",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://redgol.cl/chile/lionel-altamirano-deja-huachipato-y-jugara-copa-sudamericana-en-nublense",
@@ -799,6 +916,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-17",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://www.t13.cl/noticia/deportes13/claudio-aquino-javier-mendez-mas-colo-colo-anuncia-primeros-cortados-para-2027-17-12-2026"
@@ -819,6 +937,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-17",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://redgol.cl/chile/humberto-suazo-heroe-del-ascenso-no-va-mas-peranic-en-san-luis-de-quillota",
@@ -834,6 +953,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-17",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://www.t13.cl/noticia/deportes13/claudio-aquino-javier-mendez-mas-colo-colo-anuncia-primeros-cortados-para-2027-17-12-2026"
@@ -854,6 +974,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-17",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://www.alairelibre.cl/futbol/campeonato-nacional/ohiggins-despide-bryan-rabello-salida/"
@@ -874,6 +995,7 @@ window.FICHAJES = {
    "a": "Lanús",
    "tipo": "retorno",
    "fecha": "2026-12-16",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.elrancaguino.cl/2026/12/16/toto-aviles-se-despidio-del-capo/",
@@ -895,6 +1017,7 @@ window.FICHAJES = {
    "a": "Inter Miami",
    "tipo": "retorno",
    "fecha": "2026-12-16",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.elrancaguino.cl/2026/12/16/toto-aviles-se-despidio-del-capo/"
@@ -915,6 +1038,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "libre",
    "fecha": "2026-12-16",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.cooperativa.cl/noticias/deportes/futbol/ohiggins/todo-listo-para-llegar-al-monumental-o-higgins-se-despidio-de-arnaldo/2026-12-16/192545.html",
@@ -936,6 +1060,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html"
@@ -956,6 +1081,7 @@ window.FICHAJES = {
    "a": "Unión Española",
    "tipo": "retorno",
    "fecha": "2026-12-15",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html"
@@ -976,6 +1102,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-informa-el-cierre-de-ciclo-de-11-futbolistas/"
@@ -996,6 +1123,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html"
@@ -1016,6 +1144,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html"
@@ -1036,6 +1165,7 @@ window.FICHAJES = {
    "a": "Real Pilar",
    "tipo": "retorno",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-informa-el-cierre-de-ciclo-de-11-futbolistas/"
@@ -1056,6 +1186,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-informa-el-cierre-de-ciclo-de-11-futbolistas/"
@@ -1076,6 +1207,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-informa-el-cierre-de-ciclo-de-11-futbolistas/"
@@ -1096,6 +1228,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-informa-el-cierre-de-ciclo-de-11-futbolistas/"
@@ -1116,6 +1249,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-informa-el-cierre-de-ciclo-de-11-futbolistas/"
@@ -1136,6 +1270,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-informa-el-cierre-de-ciclo-de-11-futbolistas/"
@@ -1156,6 +1291,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html"
@@ -1176,6 +1312,7 @@ window.FICHAJES = {
    "a": "Deportes Concepción",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://elconce.cl/2026/12/15/carlos-morales-regresa-a-deportes-concepcion-por-dos-temporadas/"
@@ -1196,6 +1333,7 @@ window.FICHAJES = {
    "a": "Independiente",
    "tipo": "retorno",
    "fecha": "2026-12-15",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html",
@@ -1217,6 +1355,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-informa-el-cierre-de-ciclo-de-11-futbolistas/"
@@ -1237,6 +1376,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-informa-el-cierre-de-ciclo-de-11-futbolistas/"
@@ -1257,6 +1397,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-informa-el-cierre-de-ciclo-de-11-futbolistas/"
@@ -1277,6 +1418,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-informa-el-cierre-de-ciclo-de-11-futbolistas/"
@@ -1297,6 +1439,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "retorno",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://puntoseguido.cl/2026/12/los-once-canteranos-que-volvieron-a-la-uc-y-deben-evaluar-sus-futuros/",
@@ -1319,6 +1462,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://sabes.cl/2026/12/13/no-sigue-thiago-vecino-es-una-de-las-bajas-de-ohiggins",
@@ -1340,6 +1484,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "retorno",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://puntoseguido.cl/2026/12/los-once-canteranos-que-volvieron-a-la-uc-y-deben-evaluar-sus-futuros/",
@@ -1355,6 +1500,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "retorno",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://puntoseguido.cl/2026/12/los-once-canteranos-que-volvieron-a-la-uc-y-deben-evaluar-sus-futuros/",
@@ -1370,6 +1516,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "retorno",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://puntoseguido.cl/2026/12/los-once-canteranos-que-volvieron-a-la-uc-y-deben-evaluar-sus-futuros/",
@@ -1391,6 +1538,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "retiro",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.cooperativa.cl/noticias/deportes/futbol/marcelo-diaz/retiro-sonado-marcelo-diaz-levanto-la-copa-chile-frente-a-colo-colo-en/2026-12-13/140512.html",
@@ -1412,6 +1560,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "retorno",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://puntoseguido.cl/2026/12/los-once-canteranos-que-volvieron-a-la-uc-y-deben-evaluar-sus-futuros/",
@@ -1433,6 +1582,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "retorno",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://puntoseguido.cl/2026/12/los-once-canteranos-que-volvieron-a-la-uc-y-deben-evaluar-sus-futuros/",
@@ -1448,6 +1598,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "retorno",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://puntoseguido.cl/2026/12/los-once-canteranos-que-volvieron-a-la-uc-y-deben-evaluar-sus-futuros/",
@@ -1469,6 +1620,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://puntoseguido.cl/2026/12/los-once-canteranos-que-volvieron-a-la-uc-y-deben-evaluar-sus-futuros/"
@@ -1483,6 +1635,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://puntoseguido.cl/2026/12/los-once-canteranos-que-volvieron-a-la-uc-y-deben-evaluar-sus-futuros/"
@@ -1497,6 +1650,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "retorno",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://puntoseguido.cl/2026/12/los-once-canteranos-que-volvieron-a-la-uc-y-deben-evaluar-sus-futuros/",
@@ -1512,6 +1666,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "retorno",
    "fecha": "2026-12-13",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://puntoseguido.cl/2026/12/los-once-canteranos-que-volvieron-a-la-uc-y-deben-evaluar-sus-futuros/",
@@ -1527,6 +1682,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-12",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://redgol.cl/seleccionchilena/jugo-la-copa-america-2021-en-la-seleccion-chilena-y-queda-libre-no-le-ofrecieron-renovar",
@@ -1548,6 +1704,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-12",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.cooperativa.cl/noticias/deportes/futbol/coquimbo/pratto-se-despidio-de-coquimbo-gracias-por-darme-la-oportunidad-de/2026-12-12/165229.html",
@@ -1569,6 +1726,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-10",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://www.espn.cl/futbol/chile/nota/_/id/17623497/palestino-confirmo-salida-ronnie-fernandez"
@@ -1589,6 +1747,7 @@ window.FICHAJES = {
    "a": "Deportivo Riestra",
    "tipo": "libre",
    "fecha": "2026-12-10",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.diarioepoca.com/1397221-el-correntino-marcelo-ortiz-es-nuevo-refuerzo-de-deportivo-riestra",
@@ -1610,6 +1769,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-09",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://redgol.cl/mercado-de-fichajes/huachipato-inaugura-su-mercado-de-fichajes-con-un-refuerzo-uruguayo-en-medio-de-varias-salidas",
@@ -1631,6 +1791,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-09",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://redgol.cl/mercado-de-fichajes/huachipato-inaugura-su-mercado-de-fichajes-con-un-refuerzo-uruguayo-en-medio-de-varias-salidas",
@@ -1652,6 +1813,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-09",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://palestino.cl/jose-bizama-finaliza-su-etapa-en-palestino-tras-cinco-temporadas/"
@@ -1672,6 +1834,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-09",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://www.enlalinea.cl/definitivo-velazco-no-continuara-en-cobreloa-tras-no-alcanzar-acuerdo-economico/"
@@ -1686,6 +1849,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-09",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://redgol.cl/mercado-de-fichajes/huachipato-inaugura-su-mercado-de-fichajes-con-un-refuerzo-uruguayo-en-medio-de-varias-salidas",
@@ -1707,6 +1871,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-09",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://redgol.cl/mercado-de-fichajes/huachipato-inaugura-su-mercado-de-fichajes-con-un-refuerzo-uruguayo-en-medio-de-varias-salidas",
@@ -1728,6 +1893,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-08",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://redgol.cl/chile/la-potente-confesion-de-osvaldo-bosso-en-su-despedida-de-nublense-necesito-volver-a-estar-con-mi-hijo",
@@ -1749,6 +1915,7 @@ window.FICHAJES = {
    "a": "Atlante",
    "tipo": "compra",
    "fecha": "2026-12-08",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://colistas.cl/2026/12/08/nicolas-johansen-coquimbo-unido-atlante/",
@@ -1770,6 +1937,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-08",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://palestino.cl/jonathan-benitez-finaliza-su-etapa-en-palestino-tras-siete-temporadas/"
@@ -1790,6 +1958,7 @@ window.FICHAJES = {
    "a": "Huachipato",
    "tipo": "libre",
    "fecha": "2026-12-08",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://huachipatofc.cl/2026/12/08/erik-de-los-santos-es-el-primer-refuerzo-de-huachipato-2027/"
@@ -1804,6 +1973,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-07",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://palestino.cl/bryan-carrasco-cierra-una-etapa-de-siete-anos-en-palestino/"
@@ -1824,6 +1994,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -1839,6 +2010,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -1860,6 +2032,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -1875,6 +2048,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -1890,6 +2064,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -1911,6 +2086,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -1926,6 +2102,7 @@ window.FICHAJES = {
    "a": "U. Católica",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://puntoseguido.cl/2026/12/los-cuatro-futbolistas-que-volvieron-a-la-uc-para-pelear-un-puesto-en-2027/",
@@ -1941,6 +2118,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -1962,6 +2140,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -1984,6 +2163,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2005,6 +2185,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2026,6 +2207,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2041,6 +2223,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2056,6 +2239,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2071,6 +2255,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2092,6 +2277,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2107,6 +2293,7 @@ window.FICHAJES = {
    "a": "Colo-Colo",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2122,6 +2309,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2137,6 +2325,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2152,6 +2341,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2167,6 +2357,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2182,6 +2373,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2197,6 +2389,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2218,6 +2411,7 @@ window.FICHAJES = {
    "a": "U. de Chile",
    "tipo": "retorno",
    "fecha": "2026-12-04",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
@@ -2233,6 +2427,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-03",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.enlalinea.cl/otro-jugador-se-despide-de-cobreloa-tras-lograr-el-titulo-y-el-regreso-a-primera-division/",
@@ -2248,6 +2443,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-12-02",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.enlalinea.cl/siguen-las-despedidas-en-cobreloa-los-jugadores-pasan-pero-las-historias-quedan/",
@@ -2263,6 +2459,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-11-28",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.encancha.cl/futbol-chileno/primera/2026/11/28/diego-tapia-se-despide-de-cobreloa-tras-ser-campeon-327016.html",
@@ -2278,6 +2475,7 @@ window.FICHAJES = {
    "a": "",
    "tipo": "libre",
    "fecha": "2026-11-26",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.latercera.com/el-deportivo/noticia/joaquin-larrivey-anuncia-su-salida-de-deportes-concepcion/",
@@ -2299,6 +2497,7 @@ window.FICHAJES = {
    "a": "U. de Concepción",
    "tipo": "retorno",
    "fecha": "",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027"
@@ -2313,6 +2512,7 @@ window.FICHAJES = {
    "a": "Unión Española",
    "tipo": "retorno",
    "fecha": "",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027"
@@ -2333,6 +2533,7 @@ window.FICHAJES = {
    "mov": "sale",
    "equipo": "Audax Italiano",
    "fecha": "2026-12-07",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://www.cooperativa.cl/noticias/deportes/futbol/audax-italiano/patricio-graff-dejo-de-ser-director-tecnico-de-audax-italiano/2026-12-07/213316.html"
@@ -2344,6 +2545,7 @@ window.FICHAJES = {
    "mov": "llega",
    "equipo": "Audax Italiano",
    "fecha": "2026-12-17",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://redgol.cl/mercado-de-fichajes/jugo-en-boca-juniors-fue-multicampeon-y-ahora-es-nuevo-entrenador-de-audax-italiano",
@@ -2356,6 +2558,7 @@ window.FICHAJES = {
    "mov": "sale",
    "equipo": "Cobresal",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cdcobresal.cl/2026/12/15/una-etapa-gloriosa/"
@@ -2367,6 +2570,7 @@ window.FICHAJES = {
    "mov": "llega",
    "equipo": "Cobresal",
    "fecha": "2026-12-16",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cdcobresal.cl/2026/12/16/regresa-a-tierras-legionarias-ronald-fuentes-nuevo-dt-de-cobresal/"
@@ -2378,6 +2582,7 @@ window.FICHAJES = {
    "mov": "sale",
    "equipo": "La Serena",
    "fecha": "2026-12-15",
+   "anuncia": "prensa",
    "estado": "oficial",
    "links": [
     "https://www.biobiochile.cl/noticias/deportes/futbol/futbol-nacional/2026/12/15/felipe-gutierrez-firma-en-el-ascenso-tras-dejar-la-serena.shtml",
@@ -2390,6 +2595,7 @@ window.FICHAJES = {
    "mov": "llega",
    "equipo": "Palestino",
    "fecha": "2026-12-11",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://palestino.cl/francisco-meneghini-es-el-nuevo-director-tecnico-de-palestino/"
@@ -2401,6 +2607,7 @@ window.FICHAJES = {
    "mov": "sale",
    "equipo": "Palestino",
    "fecha": "2026-12-21",
+   "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
     "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
@@ -2412,6 +2619,7 @@ window.FICHAJES = {
    "mov": "sale",
    "equipo": "U. Católica",
    "fecha": "2026-12-15",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/universidad-catolica-y-daniel-garnero-acuerdan-poner-fin-a-su-vinculo-contractual/"
@@ -2423,6 +2631,7 @@ window.FICHAJES = {
    "mov": "llega",
    "equipo": "U. Católica",
    "fecha": "2026-12-21",
+   "anuncia": "club",
    "estado": "oficial",
    "links": [
     "https://cruzados.cl/news/detail/cruzados-anuncia-a-cristian-pellerano-como-nuevo-tecnico-de-universidad-catolica/"
