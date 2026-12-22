@@ -10,7 +10,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
 
 ## Cómo funciona
 
-1. **Datos:** resultados 2022–2024 desde [API-Football](https://www.api-football.com/) y 2025–2026 desde la API pública de ESPN. Se guardan en PostgreSQL (Docker) o, si no configuras `DATABASE_URL`, en SQLite (`data/liga.db`).
+1. **Datos:** resultados 2017–2021 desde [chile-primera-historica](https://github.com/miguelcarcamov/chile-primera-historica), 2022–2024 desde [API-Football](https://www.api-football.com/) y 2025–2026 desde la API pública de ESPN. Se guardan en PostgreSQL (Docker) o, si no configuras `DATABASE_URL`, en SQLite (`data/liga.db`).
 2. **Unificación de nombres:** cada fuente escribe distinto a los equipos (`Colo Colo` / `Colo-Colo`); `src/nombres.py` los normaliza y avisa cuando aparece un nombre que no conoce.
 3. **Modelo Dixon-Coles con ridge** (`src/modelo.py`):
    - Goles esperados: `λ_local = exp(base + localía + ataque_local + defensa_visita)` y `λ_visita = exp(base + ataque_visita + defensa_local)`.
@@ -27,23 +27,23 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
    - `p_juega` depende de cuántos de los últimos 5 partidos de su equipo jugó (0,84 si jugó los 5; 0,08 si no jugó ninguno). Quien no jugó ninguno de los últimos 5 no aparece en las listas.
    - Sin autogoles. Los goles de penal cuentan y se muestran aparte. No considera alineaciones, lesiones ni suspensiones.
 
-### Evaluación (entrenado 2022–2025, probado en los 238 partidos jugados de 2026)
+### Evaluación (entrenado 2017–2025, probado en los 238 partidos jugados de 2026)
 
 **Estática** (entrena una vez y predice toda la temporada):
 
 | Modelo | Log loss | Brier | RPS | Acierto | ECE |
 |---|---|---|---|---|---|
-| **Dixon-Coles + ridge** | **1.031** | **0.620** | **0.223** | **50.0%** | 0.035 |
-| Poisson anterior (GLM) | 1.037 | 0.624 | 0.225 | 48.7% | 0.044 |
-| Base (frecuencias históricas) | 1.048 | 0.632 | 0.230 | 47.9% | 0.014 |
+| **Dixon-Coles + ridge** | **1.034** | **0.622** | **0.225** | **51.7%** | 0.028 |
+| Poisson anterior (GLM) | 1.039 | 0.626 | 0.225 | 49.2% | 0.043 |
+| Base (frecuencias históricas) | 1.052 | 0.634 | 0.231 | 47.9% | 0.029 |
 
 **Móvil** (antes de cada día de partidos reentrena con todo lo jugado hasta ese día, como la página):
 
 | Modelo | Log loss | Brier | RPS | Acierto | ECE |
 |---|---|---|---|---|---|
-| **Dixon-Coles + ridge** | **1.028** | **0.617** | **0.222** | 47.1% | 0.031 |
-| Poisson anterior (GLM) | 1.121 | 0.625 | 0.226 | 49.2% | 0.052 |
-| Base (frecuencias históricas) | 1.049 | 0.633 | 0.231 | 47.9% | 0.012 |
+| **Dixon-Coles + ridge** | **1.026** | **0.616** | **0.222** | 48.3% | 0.035 |
+| Poisson anterior (GLM) | 1.035 | 0.621 | 0.224 | 48.7% | 0.054 |
+| Base (frecuencias históricas) | 1.052 | 0.634 | 0.231 | 47.9% | 0.028 |
 
 Más bajo es mejor, salvo en el acierto. El ridge (3) se eligió con las temporadas 2023–2025, sin mirar 2026. Ejecuta `python src/modelo.py evaluar` para reproducir las tablas, o `python src/comparar.py` para la comparación completa (también Elo y combinaciones).
 
@@ -62,9 +62,26 @@ Antes de cada partido de 2026 se recalcula todo con lo jugado hasta ese momento 
 
 > **Nota sobre la vida media:** la vida media de 365 días no se eligió a ciegas respecto de 2026. Con 2023–2025 la mejor era 120 días, pero en 2026 rindió peor, y se mantuvo el valor que ya tenía el proyecto. Por eso las cifras de 2026 del modelo elegido pueden ser algo optimistas. Las mejoras sobre el modelo anterior son pequeñas en la evaluación estática; la ganancia clara es que el modelo ya no da probabilidades extremas a los equipos con pocos partidos.
 
+### Más historia: temporadas 2017–2021
+
+Mismo modelo y mismos parámetros; solo se agregan 1.132 partidos de entrenamiento. Δ es la diferencia de log loss contra entrenar desde 2022 (negativo = mejor), con intervalo bootstrap del 95 % que remuestrea fechas completas.
+
+| Prueba | Partidos | Desde 2022 | Desde 2017 | Δ [IC 95 %] |
+|---|---|---|---|---|
+| Validación 2023–2025, móvil | 720 | 1.0430 | 1.0396 | −0.0034 [−0.0083, +0.0013] |
+| — solo con ascendidos | 174 | 0.9913 | 0.9925 | +0.0012 [−0.0080, +0.0102] |
+| Validación 2023–2025, estática | 720 | 1.0726 | 1.0614 | −0.0111 [−0.0190, −0.0037] |
+| — solo con ascendidos | 174 | 0.9906 | 0.9926 | +0.0021 [−0.0140, +0.0173] |
+| 2026, móvil | 238 | 1.0275 | 1.0256 | −0.0019 [−0.0043, +0.0003] |
+| — solo con ascendidos | 58 | 1.0140 | 1.0086 | −0.0055 [−0.0134, +0.0003] |
+| 2026, estática | 238 | 1.0305 | 1.0338 | +0.0033 [−0.0040, +0.0106] |
+| — solo con ascendidos | 58 | 1.0275 | 1.0456 | +0.0181 [−0.0105, +0.0457] |
+
+La mejora es pequeña: solo en la validación estática el intervalo queda completo bajo cero. Casi toda viene de 2023 (1.0952 a 1.0868 en modo móvil), cuando había una sola temporada previa. En los partidos con ascendidos no hay mejora demostrada. 2026 es una prueba ya mirada en experimentos anteriores. Reproduce con `python src/experimentos.py historia` y `python src/experimentos.py historia-probar`.
+
 ### Experimentos que no cambiaron el modelo (diciembre de 2026)
 
-Se probaron alternativas eligiendo todo con 2023–2025 en modo móvil (720 partidos) y midiendo una sola vez en 2026 (238 partidos). Δ es la diferencia de log loss contra el modelo actual (negativo = mejor), con intervalo bootstrap del 95 % que remuestrea fechas completas.
+Estos experimentos entrenaron con datos desde 2022, antes de agregar 2017–2021. Se probaron alternativas eligiendo todo con 2023–2025 en modo móvil (720 partidos) y midiendo una sola vez en 2026 (238 partidos). Δ es la diferencia de log loss contra el modelo actual (negativo = mejor), con intervalo bootstrap del 95 % que remuestrea fechas completas.
 
 | Validación 2023–2025, móvil | Log loss | RPS | Δ log loss [IC 95 %] |
 |---|---|---|---|
@@ -154,6 +171,7 @@ Con `--push` solo se hace commit de `web/datos.js` y `data/predicciones.csv`, co
 
 ```bash
 # Descargar datos
+python src/historica.py importar      # 2017–2021, una sola vez por base
 python src/datos.py descargar 265 2022 2023 2024
 python src/espn.py descargar 2025 2026
 python src/espn.py goles 2025 2026
@@ -167,6 +185,7 @@ python src/modelo.py evaluar
 python src/modelo.py predecir "coquimbo" "colo"
 python src/comparar.py
 python src/experimentos.py validar   # alternativas probadas, solo 2023–2025
+python src/experimentos.py historia  # con y sin 2017–2021, solo 2023–2025
 
 # Simulaciones
 python src/simulacion.py 2026
@@ -176,6 +195,7 @@ python src/prediccion_2027.py --ascienden "Equipo 1" "Equipo 2"
 python src/predicciones.py registrar
 python src/predicciones.py evaluar
 python tests/test_predicciones.py    # pruebas con partidos ficticios, en una base temporal
+python tests/test_historica.py       # prueba del importador de 2017–2021, sin red ni base
 
 # Goleadores
 python src/goleadores.py tabla 2026
@@ -236,6 +256,7 @@ liga-chilena/
 │   ├── db.py                 # conexión a PostgreSQL o SQLite
 │   ├── datos.py              # descarga desde API-Football
 │   ├── espn.py               # descarga desde ESPN (partidos, goles y planillas)
+│   ├── historica.py          # importa Primera 2017–2021
 │   ├── goleadores.py         # tabla de goleadores, rachas y probabilidad de marcar
 │   ├── migrar.py             # copia SQLite → PostgreSQL
 │   ├── nombres.py            # unificación de nombres de equipos
@@ -251,6 +272,7 @@ liga-chilena/
 │   ├── app.py                # página con Streamlit
 │   └── tabla.py              # tabla de posiciones (ejercicio inicial)
 ├── tests/
+│   ├── test_historica.py     # prueba del importador de 2017–2021
 │   └── test_predicciones.py  # pruebas del registro en una base temporal
 ├── web/
 │   ├── index.html            # página sin servidor
@@ -261,7 +283,17 @@ liga-chilena/
 └── requirements.txt
 ```
 
+## Fuente de los datos 2017–2021 y licencia
+
+Los partidos de 2017 a 2021 provienen de [chile-primera-historica](https://github.com/miguelcarcamov/chile-primera-historica), que los extrae de las páginas de temporada de la Primera División de Chile en Wikipedia en español y sus anexos (autoría: contribuyentes de Wikipedia). Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es).
+
+- Este repositorio no incluye esos partidos: `src/historica.py` los descarga de un commit fijo de la fuente. `web/datos.js` solo trae las fuerzas que calcula el modelo.
+- Cambios sobre los datos originales: solo la fase regular, nombres de equipos unificados y una fecha agregada desde ESPN (U. de Concepción 1-2 U. Católica, 14 de febrero de 2021).
+- Si redistribuyes esos partidos o una versión modificada, tienes que mantener la atribución y la misma licencia.
+
 ## Limitaciones
+
+- De 2017 solo está el Torneo de Transición (120 partidos, julio a diciembre). La temporada 2019 tiene 194 partidos porque se suspendió. Los datos de 2017–2021 traen el día, pero no la hora.
 
 - El plan gratis de API-Football solo da acceso a 2022–2024.
 - La API de ESPN no es oficial y puede cambiar sin aviso.
@@ -277,6 +309,7 @@ liga-chilena/
 
 - [x] API con FastAPI (`src/api.py`)
 - [x] Página web (HTML en `web/` y Streamlit en `src/app.py`)
+- [x] Historia de Primera 2017–2021 (`src/historica.py`)
 - [ ] Datos de Primera B
 - [ ] Copa Chile y Copa de la Liga
 

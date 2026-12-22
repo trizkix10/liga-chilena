@@ -950,7 +950,7 @@
   $("temporada").textContent = "Temporada " + D.temporada;
   $("bajada").textContent = "Primera División de Chile · modelo entrenado con " + D.partidos_usados.toLocaleString("es-CL") + " partidos";
   const fmtLargo = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric" });
-  $("pie").textContent = "Datos: API-Football y ESPN. Actualizado el " + fmtLargo.format(fechaLocal(D.generado)) + ". Las predicciones son estimaciones estadísticas, no certezas. Escudos: ESPN.";
+  $("pie").textContent = "Datos: ESPN, API-Football y, para 2017–2021, Wikipedia a través de chile-primera-historica (CC BY-SA 4.0). Actualizado el " + fmtLargo.format(fechaLocal(D.generado)) + ". Las predicciones son estimaciones estadísticas, no certezas. Escudos: ESPN.";
 
   const botones = [...document.querySelectorAll('[role="tab"]')];
   function abrir(id, enfocar) {

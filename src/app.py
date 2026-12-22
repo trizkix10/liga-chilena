@@ -66,7 +66,7 @@ def tabla_probabilidades(df: pd.DataFrame, columnas: dict[str, str]) -> None:
 
 
 st.title("⚽ Predictor Liga Chilena")
-st.caption("Modelo Dixon-Coles (Poisson con corrección de marcadores bajos) entrenado con los partidos de Primera División desde 2022.")
+st.caption("Modelo Dixon-Coles (Poisson con corrección de marcadores bajos) entrenado con los partidos de Primera División desde 2017.")
 
 modelo = obtener_modelo()
 equipos = equipos_actuales()
