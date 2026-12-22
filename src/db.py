@@ -129,6 +129,74 @@ TABLAS = [
         cuadra      INTEGER               -- 1 = los goles suman el marcador del partido
     )
     """,
+    # Qué evento de ESPN corresponde a cada partido (los de 2017–2024 vienen de otras fuentes). src/estadisticas.py
+    """
+    CREATE TABLE IF NOT EXISTS enlaces_espn (
+        partido_id  BIGINT PRIMARY KEY,
+        evento_id   BIGINT NOT NULL UNIQUE,
+        fecha_espn  TEXT NOT NULL,        -- inicio del partido según ESPN (UTC)
+        descargado  TEXT                  -- fecha y hora en que se bajaron sus estadísticas (UTC); NULL = faltan
+    )
+    """,
+    # Estadísticas de cada equipo en cada partido (ESPN). NULL = sin dato; nunca se guarda un 0 inventado.
+    """
+    CREATE TABLE IF NOT EXISTS estadisticas_equipo (
+        partido_id  BIGINT NOT NULL,
+        lado        TEXT NOT NULL,        -- 'local' o 'visita'
+        amarillas   INTEGER,
+        rojas       INTEGER,
+        corners     INTEGER,
+        tapadas     INTEGER,
+        tiros       INTEGER,
+        tiros_arco  INTEGER,
+        faltas      INTEGER,
+        posesion    DOUBLE PRECISION,     -- porcentaje
+        PRIMARY KEY (partido_id, lado)
+    )
+    """,
+    # Los arqueros que jugaron y los jugadores con tarjetas (ESPN).
+    """
+    CREATE TABLE IF NOT EXISTS estadisticas_jugador (
+        partido_id  BIGINT NOT NULL,
+        jugador_id  TEXT NOT NULL,        -- id de ESPN del jugador
+        jugador     TEXT NOT NULL,
+        lado        TEXT NOT NULL,        -- 'local' o 'visita'
+        arquero     INTEGER NOT NULL,     -- 1 = jugó de arquero
+        titular     INTEGER NOT NULL,
+        tapadas     INTEGER,              -- solo arqueros
+        deducida    INTEGER NOT NULL,     -- 1 = ESPN no se la dio al arquero: es la del equipo, porque atajó uno solo
+        recibidos   INTEGER,              -- goles recibidos, solo arqueros
+        amarillas   INTEGER,
+        rojas       INTEGER,
+        PRIMARY KEY (partido_id, jugador_id)
+    )
+    """,
+    # Árbitro (nombre unificado) y público de cada partido, con la fuente de cada dato. NULL = sin dato.
+    """
+    CREATE TABLE IF NOT EXISTS arbitro_publico (
+        partido_id      BIGINT PRIMARY KEY,
+        arbitro         TEXT,
+        arbitro_fuente  TEXT,
+        publico         INTEGER,          -- 0 = la fuente dice que se jugó sin público
+        publico_fuente  TEXT
+    )
+    """,
+    # Plantel actual de cada equipo de la temporada que viene (ESPN). src/planteles.py
+    """
+    CREATE TABLE IF NOT EXISTS planteles (
+        equipo        TEXT NOT NULL,
+        jugador_id    TEXT NOT NULL,      -- id de ESPN del jugador
+        jugador       TEXT NOT NULL,
+        numero        INTEGER,
+        puesto        TEXT,               -- Arquero, Defensa, Medio o Delantero
+        nacimiento    TEXT,               -- AAAA-MM-DD
+        estatura      DOUBLE PRECISION,   -- metros
+        nacionalidad  TEXT,               -- en español
+        competencia   TEXT NOT NULL,      -- liga de ESPN de donde sale el plantel
+        descargado    TEXT NOT NULL,      -- fecha y hora de la descarga (UTC)
+        PRIMARY KEY (equipo, jugador_id)
+    )
+    """,
     # Registro de predicciones: solo se agregan filas (ver SOLO_AGREGAR) y siempre antes de que empiece
     # el partido. Las dos fechas van en UTC con el mismo formato, por eso se pueden comparar como texto.
     """
@@ -242,6 +310,35 @@ def guardar_detalle(partido_id: int, goles: list[dict], apariciones: list[dict],
             ), {"p": partido_id, "d": descargado, "c": int(cuadra)})
     except OperationalError as e:
         sin_conexion(e)
+
+
+def guardar_filas(tabla: str, filas: list[dict]) -> int:
+    """Agrega filas a `tabla`; si la clave (la primera columna) ya existe, actualiza las demás."""
+    if not filas:
+        return 0
+    asegurar_tabla()
+    clave, *otras = filas[0]
+    try:
+        with motor().begin() as con:
+            con.execute(text(f"INSERT INTO {tabla} ({', '.join(filas[0])}) VALUES ({', '.join(':' + c for c in filas[0])}) "
+                             f"ON CONFLICT ({clave}) DO UPDATE SET {', '.join(f'{c} = excluded.{c}' for c in otras)}"), filas)
+    except OperationalError as e:
+        sin_conexion(e)
+    return len(filas)
+
+
+def reemplazar(tabla: str, filas: list[dict], **donde) -> int:
+    """Borra las filas de `tabla` que cumplen `donde` y guarda las nuevas, todo o nada."""
+    asegurar_tabla()
+    try:
+        with motor().begin() as con:
+            con.execute(text(f"DELETE FROM {tabla} WHERE " + " AND ".join(f"{c} = :{c}" for c in donde)), donde)
+            if filas:
+                con.execute(text(f"INSERT INTO {tabla} ({', '.join(filas[0])}) "
+                                 f"VALUES ({', '.join(':' + c for c in filas[0])})"), filas)
+    except OperationalError as e:
+        sin_conexion(e)
+    return len(filas)
 
 
 def guardar_predicciones(filas: list[dict]) -> int:

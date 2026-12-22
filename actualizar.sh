@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Actualiza los datos de la liga: levanta PostgreSQL (Docker), descarga de ESPN los partidos y los
 # goles del torneo en curso, guarda las predicciones nuevas y regenera web/datos.js y web/fichajes.js.
+# También trae las estadísticas de los partidos y los planteles; si eso falla, sigue con lo demás.
 #
 # Uso:
 #   ./actualizar.sh          # actualiza y muestra un resumen
@@ -14,7 +15,7 @@ PUSH=0
 for arg in "$@"; do
   case "$arg" in
     --push) PUSH=1 ;;
-    -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Opción desconocida: $arg. Usa ./actualizar.sh o ./actualizar.sh --push" >&2; exit 2 ;;
   esac
 done
@@ -107,6 +108,21 @@ python src/predicciones.py registrar || fallar "src/predicciones.py falló (deta
 paso "Goles $TORNEOS desde ESPN (solo los partidos que faltan)"
 python src/espn.py goles $TORNEOS || fallar "Falló la descarga de goles desde ESPN (detalle arriba)."
 
+# Lo que sigue es extra: si ESPN no lo trae o falla, avisa y continúa. Lo que falte se pide la próxima vez.
+paso "Estadísticas $TORNEOS desde ESPN (solo los partidos que faltan)"
+ESTADISTICAS="al día"
+if ! python src/estadisticas.py actualizar $TORNEOS; then
+  ESTADISTICAS="incompletas: se piden de nuevo la próxima vez (detalle arriba)"
+  echo "⚠️  Sigo sin las estadísticas que faltan."
+fi
+
+paso "Planteles desde ESPN (si tienen más de un día)"
+PLANTELES="al día"
+if ! python src/planteles.py descargar; then
+  PLANTELES="incompletos: queda el último de cada equipo (detalle arriba)"
+  echo "⚠️  Sigo con los planteles que ya estaban."
+fi
+
 paso "Generando web/datos.js"
 python src/exportar.py || fallar "src/exportar.py falló (detalle arriba)."
 
@@ -130,6 +146,8 @@ echo "Último partido guardado:  $ULTIMO"
 echo "Partidos nuevos ($TORNEOS):   $NUEVOS (jugados en total: $JUGADOS_DESPUES)"
 echo "web/datos.js cambió:      $CAMBIO"
 echo "Fichajes:                 $FICHAJES"
+echo "Estadísticas:             $ESTADISTICAS"
+echo "Planteles:                $PLANTELES"
 
 # ---------------------------------------------------------------- git (opcional)
 if (( PUSH )); then

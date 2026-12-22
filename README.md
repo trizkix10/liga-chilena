@@ -223,8 +223,9 @@ Se puede correr desde cualquier carpeta. El script:
 3. Corre `docker compose up -d` y espera a que `liga-db` esté *healthy*.
 4. Descarga los partidos y los goles del torneo en curso. Usa el año del torneo, no el de hoy: es el más antiguo con partidos por jugar y, si ya no le queda ninguno, pide también el siguiente. Los goles solo se piden para los partidos que todavía no están en la base.
 5. Guarda las predicciones nuevas y actualiza `data/predicciones.csv`.
-6. Corre `src/exportar.py` y `src/fichajes.py exportar`. Si `data/fichajes.csv` tiene un error, lo muestra y sigue: la página conserva los fichajes anteriores.
-7. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
+6. Descarga de ESPN las estadísticas de los partidos que falten y, si tienen más de un día, los planteles. Si algo de esto falla, avisa y sigue: lo que falte se pide la próxima vez.
+7. Corre `src/exportar.py` y `src/fichajes.py exportar`. Si `data/fichajes.csv` tiene un error, lo muestra y sigue: la página conserva los fichajes anteriores.
+8. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
 
 Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`, con el mensaje `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
 
@@ -259,6 +260,14 @@ python src/datos.py descargar 265 2022 2023 2024
 python src/espn.py descargar 2025 2026
 python src/espn.py goles 2025 2026
 python src/datos.py resumen
+python src/estadisticas.py enlazar 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026    # qué evento de ESPN es cada partido
+python src/estadisticas.py descargar 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026  # solo lo que falta
+python src/estadisticas.py arbitros   # árbitro y público
+python src/estadisticas.py cobertura  # cuántos partidos tienen cada dato
+python src/estadisticas.py raros      # valores que conviene mirar
+python src/estadisticas.py validar 30 # muestra de 2022–2024 contra API-Football (gasta 31 de las 100 peticiones del día)
+python src/planteles.py descargar     # planteles de los equipos del torneo que viene
+python src/planteles.py comparar      # diferencias con data/fichajes.csv
 
 # Revisar nombres de equipos unificados
 python src/nombres.py
@@ -289,6 +298,7 @@ python tests/test_divisiones.py      # pruebas de Primera B y Copa Chile, en una
 python tests/test_torneo.py          # paso de un torneo a otro, en una base temporal
 python tests/test_copas.py           # copas 2026 y camino a Primera, sin red ni base
 python tests/test_fichajes.py        # fichajes e historial entre equipos, sin red ni base
+python tests/test_estadisticas.py    # estadísticas por partido y planteles, sin red y en una base temporal
 
 # Goleadores
 python src/goleadores.py tabla 2026
@@ -375,6 +385,8 @@ liga-chilena/
 │   ├── primera_b.py          # importa Primera B y Copa Chile (tabla otros_partidos)
 │   ├── copas.py              # genera web/copas.js: copas 2026 y camino a Primera (solo informativo)
 │   ├── fichajes.py           # revisa los fichajes y genera web/fichajes.js
+│   ├── estadisticas.py       # tarjetas, córners, tapadas, tiros, árbitro y público de cada partido
+│   ├── planteles.py          # planteles de ESPN y comparación con los fichajes
 │   ├── divisiones.py         # modelo con las dos divisiones juntas (no se usa en la página)
 │   ├── goleadores.py         # tabla de goleadores, rachas y probabilidad de marcar
 │   ├── migrar.py             # copia SQLite → PostgreSQL
@@ -394,6 +406,7 @@ liga-chilena/
 ├── tests/
 │   ├── base_temporal.py      # una base temporal nueva para cada clase de pruebas
 │   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
+│   ├── test_estadisticas.py  # enlace con ESPN, datos que faltan, descarga y planteles
 │   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
 │   ├── test_historica.py     # prueba del importador de 2017–2021
 │   ├── test_nombres.py       # tildes corregidas en nombres de jugadores
@@ -439,6 +452,22 @@ La Primera B sale de las páginas de cada temporada en Wikipedia en español (au
 - Los marcadores se comprobaron el 22 de diciembre de 2026. Copa Chile y Supercopa (32 partidos): iguales en ESPN y en campeonatochileno.cl; el comando los vuelve a comparar con ESPN. Definición a Libertadores y Primera B (64 partidos, que ESPN no publica): iguales en campeonatochileno.cl y en Wikipedia en inglés.
 - Cambios sobre los originales: nombres de equipos unificados y dos fechas tomadas de campeonatochileno.cl (`FECHAS`): Everton 0-1 U. de Chile, sin fecha en la página porque se suspendió y se terminó tres días después, y Rangers 1-1 San Luis, que la página pone un día más tarde.
 
+### Estadísticas por partido, árbitro y público
+
+Tarjetas, córners, tapadas, tiros, faltas y posesión salen de la API pública de ESPN. El árbitro y el público, de [chile-primera-historica](https://github.com/miguelcarcamov/chile-primera-historica) (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)), en el mismo commit fijo de arriba; si ahí faltan, de ESPN. Van en tablas aparte (`enlaces_espn`, `estadisticas_equipo`, `estadisticas_jugador` y `arbitro_publico`), no en este repositorio, y `partidos` no cambia.
+
+- Los partidos de 2017–2024 se enlazan con ESPN por temporada, local y visita, y se comprueban la fecha y el marcador. Están los 2.332. En 9 la fecha difiere, y Coquimbo Unido 2-1 Cobresal (2023) aparece en ESPN con el 0-3 del tribunal (`EN_CANCHA` en `src/estadisticas.py`).
+- Un dato que falta queda vacío, nunca en 0. ESPN no siguió 6 partidos (los muestra en 0 o vacíos). De Santiago Wanderers faltan las estadísticas en 22 partidos de 2020. Las tapadas faltan en otros 16 partidos, casi todos de febrero de 2021.
+- Un expulsado cuenta solo como roja: ESPN no suma la amarilla que ya tenía.
+- Comparación con API-Football en 30 partidos de 2022–2024 elegidos al azar (60 equipos): iguales las tapadas y los tiros al arco en 57, los córners en 56, las faltas en 54, las amarillas en 50 y los tiros en 48. Córners, tapadas y tiros al arco nunca difieren en más de 1. En las rojas, los 24 casos con dato coinciden. La posesión difiere en menos de 1 punto.
+- En parte de los partidos ESPN da las tapadas del equipo, pero no las del arquero. Si atajó uno solo, son suyas y quedan marcadas (`deducida = 1`).
+- En `publico`, un 0 significa que se jugó sin público, como lo indica la fuente. El 0 de ESPN no se usa, porque también lo pone cuando no sabe.
+- Cambios sobre la fuente: nombres de árbitros unificados. Cristián Garay y Cristián Galaz, que ahí figuran como uno, son dos personas (`OTRO_ARBITRO`).
+
+### Planteles
+
+Salen de ESPN (tabla `planteles`, tampoco incluida aquí) y son los de la temporada 2026: en el mercado de pases están desactualizados. ESPN no tiene a San Luis ni a Cobreloa en Primera 2026, así que los suyos vienen de la Copa Chile. La estatura llega en pulgadas enteras, por lo que en metros puede variar en 1 o 2 cm.
+
 ### Fichajes
 
 `data/fichajes.csv` y `data/tecnicos.csv` se llenan a mano con anuncios de los clubes, notas de prensa y el [anexo de transferencias 2027](https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027) de Wikipedia en español (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)). Cada fila lleva el link de su fuente. De la prensa se toman solo los hechos: no se copian textos. Los partidos y goles de cada jugador son de ESPN.
@@ -455,7 +484,7 @@ La Primera B sale de las páginas de cada temporada en Wikipedia en español (au
 - Los equipos recién ascendidos tienen pocos datos, así que sus predicciones son menos precisas.
 - Los goles por jugador existen solo desde 2025 (ESPN). En 1 de los 451 partidos jugados los goles de ESPN no suman el marcador (Unión Española 2-2 Limache, 2025: falta un gol de Limache); se guarda igual y queda marcado en `detalle_partidos.cuadra = 0`.
 - Everton 3-0 U. La Calera y U. La Calera 0-3 Cobresal (2026) se resolvieron por secretaría: La Calera había ganado 1-0 y 3-1, pero alineó extranjeros de más. ESPN los muestra como terminados, así que `SECRETARIA` en `src/espn.py` los guarda como AWD: cuentan en la tabla de puntos, pero no en el modelo de partidos, ni en el de goleadores, ni en la tabla de goleadores. Si aparece otro caso, agrégalo ahí.
-- `src/migrar.py` copia solo la tabla de partidos; los goles se descargan de nuevo con `python src/espn.py goles 2025 2026`.
+- `src/migrar.py` copia solo la tabla de partidos; los goles se descargan de nuevo con `python src/espn.py goles 2025 2026`, y las estadísticas y los planteles, con los comandos de `src/estadisticas.py` y `src/planteles.py`.
 
 ## Próximos pasos
 
