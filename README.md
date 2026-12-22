@@ -17,7 +17,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
    - Los partidos recientes pesan más: peso `0.5^(días / 365)` (vida media de 1 año).
    - **Ridge:** se resta `3 · Σ(ataque² + defensa²)` a la verosimilitud. Así un equipo con pocos partidos no queda con una fuerza infinita (el modelo anterior llegó a dar 0 % de probabilidad a un resultado que ocurrió).
    - **Corrección de Dixon-Coles:** `P(x, y) = τ(x, y) · Poisson(x; λ_local) · Poisson(y; λ_visita)`, con `τ(0,0) = 1 − λ_local·λ_visita·ρ`, `τ(0,1) = 1 + λ_local·ρ`, `τ(1,0) = 1 + λ_visita·ρ`, `τ(1,1) = 1 − ρ` y `τ = 1` en el resto. En la liga chilena ρ ≈ +0.16: hay menos 0-0 y 1-1, y más 1-0 y 0-1, de lo que da un Poisson simple.
-   - Un equipo sin historia (recién ascendido) recibe la fuerza promedio de los 4 equipos más débiles de la última temporada en la que ya jugaron todos.
+   - **Ascendidos:** a los equipos que juegan el torneo actual y no jugaron el anterior, el ridge los acerca al promedio de los 4 más débiles del torneo anterior, y no a 0, hayan debutado o no. Uno sin partidos en la base parte justo ahí; uno con historia parte de ahí y se aleja según cuánto pesen sus partidos.
 4. **Simulación:** se sortea el marcador de cada partido pendiente desde la matriz de Dixon-Coles, miles de veces, y se cuentan las posiciones finales. Los partidos postergados (PST) o sin fecha (TBD) cuentan como pendientes; los ganados por secretaría (AWD, WO) cuentan en la tabla pero no entrenan el modelo.
 5. **Página sin servidor** (`web/index.html`): repite el cálculo del modelo en JavaScript para que el Predictor funcione con cualquier par de equipos. `src/exportar.py` guarda en `web/datos.js` las probabilidades que calcula Python para los partidos pendientes; al cargar, la página compara las suyas y avisa en la consola si no coinciden. La página también marca lo que ya está decidido por puntos (por ejemplo, un campeón matemático) y avisa si hay partidos con fecha pasada sin resultado.
 
@@ -33,7 +33,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
 
 | Modelo | Log loss | Brier | RPS | Acierto | ECE |
 |---|---|---|---|---|---|
-| **Dixon-Coles + ridge** | **1.034** | **0.622** | **0.225** | **51.7%** | 0.028 |
+| **Dixon-Coles + ridge** | **1.030** | **0.619** | **0.223** | **52.1%** | 0.026 |
 | Poisson anterior (GLM) | 1.039 | 0.626 | 0.225 | 49.2% | 0.043 |
 | Base (frecuencias históricas) | 1.052 | 0.634 | 0.231 | 47.9% | 0.029 |
 
@@ -41,7 +41,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
 
 | Modelo | Log loss | Brier | RPS | Acierto | ECE |
 |---|---|---|---|---|---|
-| **Dixon-Coles + ridge** | **1.026** | **0.616** | **0.222** | 48.3% | 0.035 |
+| **Dixon-Coles + ridge** | **1.026** | **0.616** | **0.222** | 48.3% | 0.033 |
 | Poisson anterior (GLM) | 1.035 | 0.621 | 0.224 | 48.7% | 0.054 |
 | Base (frecuencias históricas) | 1.052 | 0.634 | 0.231 | 47.9% | 0.028 |
 
@@ -61,6 +61,21 @@ Antes de cada partido de 2026 se recalcula todo con lo jugado hasta ese momento 
 17.461 pares jugador-partido; 582 de las 594 veces que alguien marcó caen dentro del plantel previsto (las otras 12 son de jugadores sin partidos previos en ese equipo). Reproduce con `python src/goleadores.py evaluar`.
 
 > **Nota sobre la vida media:** la vida media de 365 días no se eligió a ciegas respecto de 2026. Con 2023–2025 la mejor era 120 días, pero en 2026 rindió peor, y se mantuvo el valor que ya tenía el proyecto. Por eso las cifras de 2026 del modelo elegido pueden ser algo optimistas. Las mejoras sobre el modelo anterior son pequeñas en la evaluación estática; la ganancia clara es que el modelo ya no da probabilidades extremas a los equipos con pocos partidos.
+
+### Corrección: hacia dónde acerca el ridge a los ascendidos
+
+El ridge acercaba a todos los equipos a 0, que es la fuerza de un equipo promedio. Un ascendido con partidos muy antiguos quedaba ahí: los 45 de San Luis (2017 y 2018) pesan hoy lo mismo que 0,11 partidos recientes. En cambio, uno sin ningún partido partía como los 4 más débiles. Ahora los dos parten del mismo lugar.
+
+Es una corrección de lógica, no una mejora: en 2023–2025 el error no cambia de forma medible. Δ es la diferencia de log loss contra acercarlos a 0 (negativo = mejor), con intervalo bootstrap del 95 % por fecha.
+
+| 2023–2025 | Hacia 0 | Hacia los 4 más débiles | Δ [IC 95 %] |
+|---|---|---|---|
+| Móvil, total (720 partidos) | 1.0396 | 1.0393 | −0.0003 [−0.0017, +0.0012] |
+| — solo con ascendidos (174) | 0.9925 | 0.9914 | −0.0011 [−0.0071, +0.0051] |
+| Estática, total | 1.0614 | 1.0617 | +0.0003 [−0.0006, +0.0013] |
+| — solo con ascendidos | 0.9926 | 0.9938 | +0.0012 [−0.0026, +0.0051] |
+
+Reproduce con `python src/experimentos.py ascendidos`. Las secciones que siguen, salvo la de `REGRESION`, se midieron antes de esta corrección, y sus comandos siguen usando el modelo de entonces.
 
 ### Más historia: temporadas 2017–2021
 
@@ -111,11 +126,11 @@ La proyección de un torneo completo multiplica las fuerzas por `REGRESION = 0.7
 
 | | 0.7 | 1.0 | Diferencia [IC 95 %] |
 |---|---|---|---|
-| **2023–2025:** log loss estático (720 partidos) | 1.0582 | 1.0631 | +0.0049 [+0.0001, +0.0098] |
+| **2023–2025:** log loss estático (720 partidos) | 1.0582 | 1.0631 | +0.0049 [+0.0001, +0.0099] |
 | Error medio en puntos, 48 equipos | 9.58 | 9.65 | +0.07 |
 | Error medio en puntos, 6 ascendidos | 7.42 | 6.34 | −1.08 |
 | **2026 (prueba ya mirada):** log loss estático (238 partidos) | 1.0291 | 1.0299 | +0.0009 [−0.0073, +0.0095] |
-| Error medio en puntos, 16 equipos | 6.47 | 6.46 | −0.01 |
+| Error medio en puntos, 16 equipos | 6.47 | 6.45 | −0.02 |
 
 1.0 no cumplió ninguna de las dos condiciones, así que se mantiene 0.7. Reproduce con `python src/experimentos.py regresion` y `python src/experimentos.py regresion-probar`.
 
@@ -225,6 +240,7 @@ python src/nombres.py
 python src/modelo.py evaluar
 python src/modelo.py predecir "coquimbo" "colo"
 python src/comparar.py
+python src/experimentos.py ascendidos  # efecto de la corrección de los ascendidos, solo 2023–2025
 python src/experimentos.py validar   # alternativas probadas, solo 2023–2025
 python src/experimentos.py historia  # con y sin 2017–2021, solo 2023–2025
 python src/experimentos.py divisiones  # con y sin Primera B y Copa Chile, solo 2023–2025
@@ -306,11 +322,11 @@ Las probabilidades de campeón y descenso saltan el día que aparece el fixture,
 | | Proyección (sin fixture) | Torneo en curso y predicciones de partidos |
 |---|---|---|
 | Fuerzas de los equipos | Acercadas al promedio: por `REGRESION = 0.7` | Las del modelo, sin `REGRESION` |
-| Ascendidos | Todos la misma: el promedio de los 4 más débiles que siguen | La de sus propios partidos en Primera; si no tiene ninguno en la base, el promedio de los 4 más débiles |
+| Ascendidos | Todos la misma: el promedio de los 4 más débiles que siguen | Parten del promedio de los 4 más débiles del torneo anterior y se alejan según sus propios partidos en Primera |
 
 Las predicciones de partidos (página, Predictor, API y registro) nunca usan `REGRESION`, tampoco mientras se muestra la proyección.
 
-Con los datos al 22 de diciembre de 2026 y ningún partido de 2027 jugado, U. de Chile pasa de 29,9 % a 39,3 % de ser campeón. La probabilidad de descender de Cobreloa sube de 19,5 % a 55,0 %, por su mala campaña de 2024, y la de San Luis baja de 19,2 % a 13,1 %: sus últimos partidos en Primera son de 2018, casi no pesan, y el ridge lo deja cerca del promedio de todos los equipos. Por lo mismo, sus primeros resultados lo mueven mucho.
+Con los datos al 22 de diciembre de 2026 y ningún partido de 2027 jugado, U. de Chile pasa de 29,9 % a 39,2 % de ser campeón. La probabilidad de descender de Cobreloa sube de 19,7 % a 63,0 %, por su mala campaña de 2024, y la de San Luis, de 19,1 % a 32,0 %: sus últimos partidos en Primera son de 2018 y casi no pesan, así que parte como los 4 más débiles de 2026.
 
 ## Estructura
 

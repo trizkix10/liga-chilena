@@ -18,7 +18,7 @@ from pydantic import BaseModel
 
 from exportar import dia_chile, pendientes_con_fecha
 from goleadores import NOTA, modelo_actual, tabla_goleadores
-from modelo import ModeloDixonColes, cargar_partidos
+from modelo import ModeloDixonColes, cargar_partidos, modelo_vigente
 from nombres import clave
 from prediccion_2027 import proyectar_2027
 from simulacion import equipos_de, tabla_torneo
@@ -35,7 +35,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "P
 # ---------------------------------------------------------------- cálculos en caché
 @lru_cache
 def modelo() -> ModeloDixonColes:
-    return ModeloDixonColes().entrenar(cargar_partidos())
+    return modelo_vigente()
 
 
 @lru_cache

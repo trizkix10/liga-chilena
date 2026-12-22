@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 
 from db import leer
-from modelo import ESTADOS_JUGADOS, VIDA_MEDIA_DIAS, ModeloDixonColes, buscar_equipo, cargar_partidos
+from modelo import ESTADOS_JUGADOS, VIDA_MEDIA_DIAS, ModeloDixonColes, buscar_equipo, cargar_partidos, modelo_vigente
 from nombres import canonico, unificar_jugadores
 
 ALFA = 20.0                 # medido con `evaluar` (log loss mínimo en la segunda mitad de 2025)
@@ -198,11 +198,13 @@ def registros(apar, eqp, partidos, temporada: int, desde: str | None = None) -> 
     if desde:
         objetivo = objetivo[objetivo["fecha"] >= pd.Timestamp(desde, tz="UTC")]
     g = Goleadores(apar, eqp)
+    torneo = partidos[partidos["temporada"] == temporada]
+    equipos = {*torneo["local"], *torneo["visita"]}
     jugaron = apar.set_index(["partido_id", "jugador_id", "equipo"])["goles"]
     filas = []
     for hasta, grupo in objetivo.groupby("fecha"):
         g.ajustar(hasta)
-        dc = ModeloDixonColes().entrenar(partidos[partidos["fecha"] < hasta - DURACION])
+        dc = ModeloDixonColes().entrenar(partidos[partidos["fecha"] < hasta - DURACION], temporada, equipos)
         for p in grupo.itertuples():
             if p.es_local:
                 lam = dc.goles_esperados(p.equipo, p.rival)[0]
@@ -289,7 +291,7 @@ if __name__ == "__main__":
         print(t.drop(columns="jugador_id").head(25).to_string())
     elif args[:1] == ["probables"] and len(args) == 3:
         g, _, _ = modelo_actual()
-        dc = ModeloDixonColes().entrenar(cargar_partidos())
+        dc = modelo_vigente()
         local, visita = (buscar_equipo(a, list(dc.att)) for a in args[1:3])
         lam_l, lam_v = dc.goles_esperados(local, visita)
         for equipo, lam in ((local, lam_l), (visita, lam_v)):

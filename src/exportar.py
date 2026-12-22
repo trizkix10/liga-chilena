@@ -16,7 +16,7 @@ import pandas as pd
 
 from db import leer, partidos_futuros, torneo_en_curso
 from goleadores import MOSTRAR, NOTA, modelo_actual, tabla_goleadores
-from modelo import ESTADOS_PENDIENTES, ModeloDixonColes, cargar_partidos
+from modelo import ESTADOS_PENDIENTES, cargar_partidos, modelo_vigente
 from nombres import canonico
 from prediccion_2027 import proyectar_2027
 from predicciones import resumen
@@ -68,7 +68,7 @@ def construir() -> dict:
     """Todo lo que muestra la página. Sin fixture de TEMPORADA: la proyección y la tabla final del torneo anterior.
     Con fixture, aunque no se haya jugado nada: el torneo, sin la proyección."""
     partidos = cargar_partidos()
-    modelo = ModeloDixonColes().entrenar(partidos)
+    modelo = modelo_vigente()
     base, local, f = modelo.fuerzas()
     equipos, muestra = equipos_torneo(), vigente()
     # Un equipo sin partidos en la base recibe la misma fuerza que le da el modelo, en la escala centrada de f.

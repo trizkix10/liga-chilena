@@ -8,6 +8,7 @@ import os
 import time
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 from base_temporal import BaseTemporal   # primero: aparta la base de .env y agrega src/ a la ruta
 
@@ -18,6 +19,7 @@ from sqlalchemy.exc import DBAPIError
 import db
 import espn
 import predicciones as pr
+import torneo
 
 EQUIPOS = ["Colo-Colo", "Cobresal", "Everton", "Palestino", "Huachipato", "Limache"]
 AHORA = datetime.now(timezone.utc)
@@ -44,6 +46,7 @@ class Registro(BaseTemporal):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.enterClassContext(mock.patch.multiple(torneo, DESCIENDEN=[], ASCIENDEN=[]))   # nadie baja ni sube
         rng, historia, k = np.random.default_rng(0), [], 0
         for vuelta in range(4):
             for l in EQUIPOS:

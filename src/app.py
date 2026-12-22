@@ -9,7 +9,7 @@ import streamlit as st
 
 from db import leer
 from goleadores import NOTA, modelo_actual, tabla_goleadores
-from modelo import ModeloDixonColes, cargar_partidos
+from modelo import ModeloDixonColes, modelo_vigente
 from prediccion_2027 import proyectar_2027
 from simulacion import partidos_pendientes, simular, tabla_torneo
 from torneo import ANTERIOR, NOTA_ASCENDIDOS, TEMPORADA, equipos_torneo, hay_fixture, vigente
@@ -19,7 +19,7 @@ st.set_page_config(page_title="Predictor Liga Chilena", page_icon="⚽", layout=
 
 @st.cache_resource
 def obtener_modelo() -> ModeloDixonColes:
-    return ModeloDixonColes().entrenar(cargar_partidos())
+    return modelo_vigente()
 
 
 @st.cache_data

@@ -16,6 +16,7 @@ Uso:
     python src/experimentos.py historia-probar   # lo mismo en 2026, una sola vez
     python src/experimentos.py divisiones        # ¿sirve entrenar con Primera B y Copa Chile? (src/primera_b.py)
     python src/experimentos.py divisiones-probar # lo mismo en 2026, una sola vez
+    python src/experimentos.py ascendidos        # efecto de acercar a los ascendidos a los 4 más débiles, no a 0
     python src/experimentos.py regresion         # ¿conviene REGRESION = 0.7 o 1.0 al proyectar un torneo completo?
     python src/experimentos.py regresion-probar  # lo mismo en 2026, una sola vez
 """
@@ -130,7 +131,8 @@ class Variante(Goles):
 
 
 class Desde(Goles):
-    """El modelo del proyecto, entrenado solo con las temporadas desde `desde`."""
+    """El modelo del proyecto, entrenado solo con las temporadas desde `desde`. No recibe a los participantes, así que
+    acerca a todos los equipos a 0: es el modelo con el que se midieron estos experimentos."""
 
     def __init__(self, desde: int):
         super().__init__()
@@ -193,7 +195,7 @@ class Heredado(Variante):
         return super().probabilidades(self.cupo[local], self.cupo[visita], temporada)
 
 
-TIPOS = {"desde": Desde, "divisiones": Divisiones, "goles": Variante, "elo": Elo, "pi": Pi, "heredado": Heredado, "frecuencias": lambda **_: Frecuencias()}
+TIPOS = {"proyecto": Goles, "desde": Desde, "divisiones": Divisiones, "goles": Variante, "elo": Elo, "pi": Pi, "heredado": Heredado, "frecuencias": lambda **_: Frecuencias()}
 
 
 # ---------------------------------------------------------------- cálculo en paralelo
@@ -367,6 +369,21 @@ def historia(df: pd.DataFrame, temporadas: list[int]) -> None:
             mostrar(v.tabla({"desde 2022": ps[0], f"desde {desde}": ps[1]}, "desde 2022"))
 
 
+# ---------------------------------------------------------------- centro del ridge de los ascendidos
+def ascendidos(df: pd.DataFrame, temporadas: list[int]) -> None:
+    """El modelo del proyecto contra el mismo con todos acercados a 0, como era antes. Sin variantes ni nada que elegir:
+    es una corrección de lógica y aquí solo se mide que no empeore."""
+    df = df[df["temporada"] <= max(temporadas)].astype({"local": object, "visita": object})
+    v = Partidos(df, temporadas)
+    print(f"{temporadas}: {len(v.y)} partidos, {v.asc.sum()} con ascendidos, {len(set(v.dias))} fechas")
+    with ProcessPoolExecutor(PROCESOS, initializer=_iniciar, initargs=(df,)) as pool:
+        for modo, protocolo in [("móvil", movil), ("estático", estatica)]:
+            probs = {"ascendidos hacia 0": predecir(pool, "desde", [dict(desde=2017)], temporadas, protocolo)[0],
+                     "hacia los 4 débiles": predecir(pool, "proyecto", [{}], temporadas, protocolo)[0]}
+            print(f"\nModo {modo}")
+            mostrar(v.tabla(probs, "ascendidos hacia 0"))
+
+
 # ---------------------------------------------------------------- Primera B y Copa Chile
 # Fijado antes de medir. Se adopta la especificación principal si, en 2023–2025, el log loss de los partidos con
 # ascendidos baja en modo móvil y en estático, y el del total no sube en ninguno de los dos. Las variantes solo
@@ -411,7 +428,7 @@ def regresion(df: pd.DataFrame, temporadas: list[int]) -> None:
     for r in REGRESIONES:
         probs = []
         for t in temporadas:
-            modelo = ModeloDixonColes().entrenar(df[df["temporada"] < t])
+            modelo = ModeloDixonColes().entrenar(df[df["temporada"] < t], t, pt[t])
             suben = sorted(pt[t] - pt[t - 1])
             siguen = sorted(pt[t] & pt[t - 1])
             base, local, f = fuerzas_torneo(modelo, siguen, suben, r)
@@ -462,6 +479,8 @@ if __name__ == "__main__":
         historia(datos, VALIDACION)
     elif sys.argv[1:] == ["historia-probar"]:
         historia(datos, [PRUEBA])
+    elif sys.argv[1:] == ["ascendidos"]:
+        ascendidos(datos, VALIDACION)
     elif sys.argv[1:] in (["regresion"], ["regresion-probar"]):
         regresion(datos, VALIDACION if sys.argv[1] == "regresion" else [PRUEBA])
     elif sys.argv[1:] in (["divisiones"], ["divisiones-probar"]):

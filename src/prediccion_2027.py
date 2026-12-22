@@ -17,7 +17,7 @@ import itertools
 import numpy as np
 import pandas as pd
 
-from modelo import DEBILES_REF, ModeloDixonColes, cargar_partidos, sortear_marcadores
+from modelo import DEBILES_REF, ModeloDixonColes, modelo_vigente, sortear_marcadores
 from simulacion import jugar, resumir, simular
 from torneo import ANTERIOR, NOTA_ASCENDIDOS, TEMPORADA, ascendidos, descendidos
 
@@ -60,9 +60,9 @@ def simular_2027(equipos: list[str], f: pd.DataFrame, base: float, local: float,
 def proyectar_2027(ascienden: list[str] | None = None, n: int = 10_000):
     """Devuelve (tabla, bajan, suben) con la proyección de TEMPORADA. `ascienden` reemplaza a los de src/torneo.py."""
     bajan, suben = descendidos(), ascendidos(ascienden)
-    modelo = ModeloDixonColes().entrenar(cargar_partidos())
     # En el orden de la última tabla simulada: el sorteo depende del orden de los equipos.
     siguen = [e for e in simular(ANTERIOR).index if e not in bajan]
+    modelo = modelo_vigente(siguen + suben)
     base, local, f = fuerzas_torneo(modelo, siguen, suben)
     res = simular_2027(siguen + suben, f, base, local, modelo.rho, n)
     return res, bajan, suben

@@ -18,6 +18,7 @@ import db
 import exportar
 import simulacion
 import torneo
+from modelo import ModeloDixonColes, cargar_partidos, modelo_vigente
 
 AHORA = datetime.now(timezone.utc)
 SIGUEN = ["Audax Italiano", "Cobresal", "Colo-Colo", "Coquimbo Unido", "Deportes Concepción", "Everton", "Huachipato",
@@ -157,6 +158,50 @@ class FixturePorPartes(ConHistoria):
         db.guardar(fixture(publicados=6))
         ConFixture.revisar(self, 0, faltan=234)
         self.assertEqual(simulacion.simular(T, 100).attrs["pendientes"], 240)
+
+
+class AscendidoConHistoriaAntigua(ConHistoria):
+    """San Luis jugó en Primera hace nueve años (y ganaba); Cobreloa no está en la base. Los partidos antiguos casi no
+    pesan, así que los dos tienen que partir con casi la misma fuerza: la de los 4 más débiles del torneo anterior."""
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        db.guardar([partido(5000 + 2 * i + de_local, i - 3300, *(("San Luis", r, (3, 1)) if de_local else (r, "San Luis", (1, 1))), ANTES - 9)
+                    for i, r in enumerate(SIGUEN) for de_local in (0, 1)])
+
+    def fuerza(self, modelo, equipo):
+        return np.array(modelo._fuerza(equipo, None))
+
+    def test_1_parten_casi_iguales(self):
+        m, sin_corregir = modelo_vigente(), ModeloDixonColes().entrenar(cargar_partidos())
+        self.assertIn("San Luis", m.att)
+        self.assertNotIn("Cobreloa", m.att)
+        np.testing.assert_allclose(self.fuerza(m, "San Luis"), self.fuerza(m, "Cobreloa"), atol=0.02)
+        a, b = (m.probabilidades(e, "Colo-Colo") for e in SUBEN)
+        np.testing.assert_allclose(a, b, atol=0.005)
+        a, b = (sin_corregir.probabilidades(e, "Colo-Colo") for e in SUBEN)
+        self.assertGreater(np.abs(a - b).max(), 0.05)   # acercándolo a 0, San Luis partía como un equipo promedio
+
+    def test_2_la_pagina_y_la_api_dicen_lo_mismo(self):
+        import api
+        api.recargar()
+        d = construir()
+        f = d["fuerzas"]
+        self.assertAlmostEqual(f["San Luis"]["a"], f["Cobreloa"]["a"], delta=0.02)
+        self.assertAlmostEqual(f["San Luis"]["d"], f["Cobreloa"]["d"], delta=0.02)
+        for c in d["control"]:
+            r = api.predecir(c["local"], c["visita"])
+            np.testing.assert_allclose([r.p_local, r.p_empate, r.p_visita], c["p"], atol=1e-4)
+
+    def test_3_siguen_casi_iguales_tras_debutar(self):
+        """El mismo resultado para los dos en su debut: el ridge los acerca al mismo lugar, antes y después."""
+        antes = modelo_vigente()
+        db.guardar([partido(9500, -1, "San Luis", "Everton", (1, 1)), partido(9501, -1, "Cobreloa", "Palestino", (1, 1))])
+        m = modelo_vigente()
+        self.assertTrue({"San Luis", "Cobreloa"} <= set(m.att))
+        np.testing.assert_allclose(self.fuerza(m, "San Luis"), self.fuerza(m, "Cobreloa"), atol=0.05)
+        for e in SUBEN:
+            np.testing.assert_allclose(self.fuerza(m, e), self.fuerza(antes, e), atol=0.12)   # un partido mueve poco
 
 
 if __name__ == "__main__":

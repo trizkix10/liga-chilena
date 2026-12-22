@@ -19,7 +19,7 @@ import pandas as pd
 
 from comparar import ic_bootstrap, metricas, por_partido, resultado
 from db import COLUMNAS_PREDICCION, RAIZ, guardar_predicciones, leer
-from modelo import ESTADOS_JUGADOS, ESTADOS_PENDIENTES, ModeloDixonColes, cargar_partidos
+from modelo import ESTADOS_JUGADOS, ESTADOS_PENDIENTES, modelo_vigente
 from nombres import canonico
 
 RUTA_CSV = RAIZ / "data" / "predicciones.csv"
@@ -56,7 +56,7 @@ def registrar() -> int:
     if p.empty:
         return 0
     p["fecha"] = pd.to_datetime(p["fecha"], utc=True, format="mixed")
-    modelo = ModeloDixonColes().entrenar(cargar_partidos())
+    modelo = modelo_vigente()
     version = version_modelo()
     ultimas = leer_registro().groupby("partido_id").tail(1).set_index("partido_id")
 
@@ -135,7 +135,10 @@ def resumen() -> dict:
 if __name__ == "__main__":
     if sys.argv[1:] == ["registrar"]:
         recuperar_csv()   # antes de registrar, para comparar con lo ya predicho
-        nuevas = registrar()
+        try:
+            nuevas = registrar()
+        except ValueError as e:   # src/torneo.py mal escrito
+            sys.exit(str(e))
         total = exportar_csv()
         print(f"{nuevas} predicciones nuevas ({total} en total en data/{RUTA_CSV.name})")
     elif sys.argv[1:] == ["evaluar"]:

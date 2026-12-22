@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from db import leer
-from modelo import ESTADOS_PENDIENTES, ModeloDixonColes, cargar_partidos, sortear_marcadores
+from modelo import ESTADOS_PENDIENTES, cargar_partidos, modelo_vigente, sortear_marcadores
 from nombres import canonico
 from torneo import ANTERIOR, DESCENSOS, TEMPORADA, descendidos, equipos_en_base, equipos_torneo
 
@@ -103,7 +103,7 @@ def resumir(pts: np.ndarray, dif: np.ndarray, gf: np.ndarray, equipos: list[str]
 
 
 def simular(temporada: int, n: int = 10_000, semilla: int = 0) -> pd.DataFrame:
-    modelo = ModeloDixonColes().entrenar(cargar_partidos())
+    modelo = modelo_vigente()
     # La tabla incluye los partidos ganados por secretaría (AWD, WO); el modelo no.
     con_secretaria = cargar_partidos(con_secretaria=True)
     jugados = con_secretaria[con_secretaria["temporada"] == temporada]

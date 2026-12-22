@@ -109,8 +109,8 @@ class Goles:
     def __init__(self, **cfg):
         self.cfg = cfg
 
-    def entrenar(self, df, **_):
-        self.m = ModeloGoles(**self.cfg).entrenar(df)
+    def entrenar(self, df, temporada=None, equipos=None, **_):
+        self.m = ModeloGoles(**self.cfg).entrenar(df, temporada, equipos)
         return self
 
     def probabilidades(self, local, visita, temporada=None):

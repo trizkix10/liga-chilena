@@ -26,11 +26,12 @@ from scipy.stats import poisson
 
 from db import leer
 from nombres import canonico, clave
+from torneo import TEMPORADA, equipos_torneo
 
 MAX_GOLES = 10
 VIDA_MEDIA_DIAS = 365
 RIDGE = 3.0
-DEBILES_REF = 4  # un equipo sin historia recibe el promedio de los 4 más débiles
+DEBILES_REF = 4  # el ridge acerca a los ascendidos al promedio de los 4 más débiles del torneo anterior
 EQUIPOS_MINIMO = 16   # ninguna temporada desde 2017 tuvo menos
 
 ESTADOS_JUGADOS = ("FT", "AET", "PEN")
@@ -123,8 +124,9 @@ class ModeloGoles:
     """Poisson con peso temporal y ridge; opcionalmente efecto "recién ascendido" y corrección de Dixon-Coles.
 
     Objetivo que se maximiza:
-        Σ wᵢ · log P(goles del partido i)  −  ridge · Σ (ataque² + defensa²)
+        Σ wᵢ · log P(goles del partido i)  −  ridge · Σ [(ataque − cₐ)² + (defensa − c_d)²]
     Los pesos wᵢ multiplican la log-verosimilitud de cada partido (lo mismo que var_weights en un GLM).
+    El centro c es 0, salvo para los ascendidos: mira `entrenar`.
     """
 
     def __init__(self, vida_media_dias: float | None = VIDA_MEDIA_DIAS, ridge: float = RIDGE,
@@ -134,7 +136,10 @@ class ModeloGoles:
         self.ascenso = ascenso
         self.dixon_coles = dixon_coles
 
-    def entrenar(self, df: pd.DataFrame) -> "ModeloGoles":
+    def entrenar(self, df: pd.DataFrame, temporada: int | None = None, equipos=None) -> "ModeloGoles":
+        """Con `temporada` y sus participantes (`equipos`), el ridge acerca a los que no jugaron el torneo anterior al
+        promedio de los DEBILES_REF más débiles de ese torneo, hayan debutado o no. Sin eso, uno con partidos muy
+        antiguos, que casi no pesan, quedaría con la fuerza de un equipo promedio. Sin ellos, acerca a todos a 0."""
         self.por_temporada = temporadas_por_equipo(df)
         self.equipos = sorted(set(df["local"]) | set(df["visita"]))
         idx = {e: i for i, e in enumerate(self.equipos)}
@@ -153,14 +158,15 @@ class ModeloGoles:
         ridge = max(self.ridge, 1e-6)  # un mínimo para que la solución sea única
 
         # θ = [base, localía, asc_ataque, asc_defensa, ataque(n), defensa(n)]
-        def objetivo(theta):
+        def objetivo(theta, centro):
             base, loc, aa, ad = theta[:4]
             att, dfn = theta[4:4 + n], theta[4 + n:]
             log_l = base + loc + att[il] + dfn[iv] + aa * asc_l + ad * asc_v
             log_v = base + att[iv] + dfn[il] + aa * asc_v + ad * asc_l
             lam_l, lam_v = np.exp(log_l), np.exp(log_v)
             # menos log-verosimilitud de Poisson (sin el término log(y!), que no depende de θ) + ridge
-            valor = np.sum(w * (lam_l - yl * log_l + lam_v - yv * log_v)) + ridge * (att @ att + dfn @ dfn)
+            desvio = theta[4:] - centro
+            valor = np.sum(w * (lam_l - yl * log_l + lam_v - yv * log_v)) + ridge * (desvio @ desvio)
             # gradiente: cada partido empuja ataque y defensa según (esperado − real)
             el, ev = w * (lam_l - yl), w * (lam_v - yv)
             g = np.empty_like(theta)
@@ -168,23 +174,31 @@ class ModeloGoles:
             g[1] = el.sum()
             g[2] = el @ asc_l + ev @ asc_v
             g[3] = el @ asc_v + ev @ asc_l
-            g[4:4 + n] = np.bincount(il, el, n) + np.bincount(iv, ev, n) + 2 * ridge * att
-            g[4 + n:] = np.bincount(iv, el, n) + np.bincount(il, ev, n) + 2 * ridge * dfn
+            g[4:4 + n] = np.bincount(il, el, n) + np.bincount(iv, ev, n) + 2 * ridge * desvio[:n]
+            g[4 + n:] = np.bincount(iv, el, n) + np.bincount(il, ev, n) + 2 * ridge * desvio[n:]
             return valor, g
 
         theta0 = np.zeros(4 + 2 * n)
         theta0[0] = np.log(max((yl.mean() + yv.mean()) / 2, 0.1))
-        res = minimize(objetivo, theta0, jac=True, method="L-BFGS-B")
-        self.base, self.local, self.asc_att, self.asc_def = (float(x) for x in res.x[:4])
-        self.att = dict(zip(self.equipos, res.x[4:4 + n].astype(float)))
-        self.dfn = dict(zip(self.equipos, res.x[4 + n:].astype(float)))
+        centro = np.zeros(2 * n)
+        theta = minimize(objetivo, theta0, args=(centro,), jac=True, method="L-BFGS-B").x
 
-        # Equipo sin historia: promedio de los DEBILES_REF más débiles de la última temporada completa.
-        ultima = self.por_temporada[ultima_completa(self.por_temporada)]
-        fuerza = pd.Series({e: self.att[e] - self.dfn[e] for e in ultima})
-        debiles = fuerza.nsmallest(DEBILES_REF).index
-        self.att_nuevo = float(np.mean([self.att[e] for e in debiles]))
-        self.dfn_nuevo = float(np.mean([self.dfn[e] for e in debiles]))
+        # Los más débiles del torneo anterior. Su promedio es también la fuerza de un equipo sin historia.
+        previa = None if temporada is None or equipos is None else self.por_temporada.get(temporada - 1)
+        ref = previa or self.por_temporada[ultima_completa(self.por_temporada)]
+        fuerza = pd.Series({e: theta[4 + idx[e]] - theta[4 + n + idx[e]] for e in ref})
+        debiles = np.array([idx[e] for e in fuerza.nsmallest(DEBILES_REF).index])
+        self.att_nuevo, self.dfn_nuevo = float(theta[4 + debiles].mean()), float(theta[4 + n + debiles].mean())
+
+        suben = [idx[e] for e in equipos if e in idx and e not in previa] if previa and not self.ascenso else []
+        if suben:
+            suben = np.array(suben)
+            centro[suben], centro[n + suben] = self.att_nuevo, self.dfn_nuevo
+            theta = minimize(objetivo, theta, args=(centro,), jac=True, method="L-BFGS-B").x
+
+        self.base, self.local, self.asc_att, self.asc_def = (float(x) for x in theta[:4])
+        self.att = dict(zip(self.equipos, theta[4:4 + n].astype(float)))
+        self.dfn = dict(zip(self.equipos, theta[4 + n:].astype(float)))
 
         self.rho = 0.0
         if self.dixon_coles:
@@ -242,6 +256,12 @@ class ModeloDixonColes(ModeloGoles):
 
     def __init__(self):
         super().__init__(vida_media_dias=VIDA_MEDIA_DIAS, ridge=RIDGE, ascenso=False, dixon_coles=True)
+
+
+def modelo_vigente(equipos: list[str] | None = None) -> ModeloDixonColes:
+    """El modelo que usan la página, la API, Streamlit, la simulación, el registro y los goleadores: entrenado con todo
+    lo jugado y con los participantes de TEMPORADA (los de src/torneo.py, u otros en `equipos`)."""
+    return ModeloDixonColes().entrenar(cargar_partidos(), TEMPORADA, equipos_torneo() if equipos is None else equipos)
 
 
 # ---------------------------------------------------------------- modelo anterior (solo para comparar)
@@ -327,7 +347,7 @@ if __name__ == "__main__":
     elif args[0] == "evaluar":
         evaluar()
     else:
-        modelo = ModeloDixonColes().entrenar(cargar_partidos())
+        modelo = modelo_vigente()
         if args[0] == "equipos":
             print("\n".join(modelo.equipos))
         elif args[0] == "predecir" and len(args) == 3:
