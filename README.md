@@ -79,6 +79,32 @@ Mismo modelo y mismos parámetros; solo se agregan 1.132 partidos de entrenamien
 
 La mejora es pequeña: solo en la validación estática el intervalo queda completo bajo cero. Casi toda viene de 2023 (1.0952 a 1.0868 en modo móvil), cuando había una sola temporada previa. En los partidos con ascendidos no hay mejora demostrada. 2026 es una prueba ya mirada en experimentos anteriores. Reproduce con `python src/experimentos.py historia` y `python src/experimentos.py historia-probar`.
 
+### Primera B y Copa Chile: no mejoraron el modelo
+
+`src/divisiones.py` entrena Primera, Primera B (2.251 partidos) y los cruces de Copa Chile entre ambas (355), de 2017 a 2026, con los mismos hiperparámetros y un parámetro extra: la diferencia de nivel. Un ascendido llega así con la fuerza que mostró en Primera B, en vez del promedio de los 4 más débiles.
+
+El ridge acerca a cada equipo al centro de su división y no al de Primera: `3 · Σ[(ataque + nivel·s)² + (defensa − nivel·s)²]`, donde `s` es la parte (con peso temporal) de sus partidos que jugó estando en Primera B. El nivel no lleva penalización y sale de la Copa Chile y de los equipos que subieron o bajaron. Con todos los datos, el equipo medio de Primera le saca 0,66 goles al de Primera B en cancha neutral (IC 95 %: 0,50 a 0,82).
+
+El criterio se fijó antes de medir: adoptarlo si en 2023–2025 bajaba el log loss de los partidos con ascendidos en modo móvil y en estático, sin empeorar el total. Δ es contra el modelo actual (negativo = mejor), con intervalo bootstrap del 95 % por fecha.
+
+| 2023–2025 | Total (720), móvil | Con ascendidos (174), móvil | Total, estática | Con ascendidos, estática |
+|---|---|---|---|---|
+| Modelo actual (log loss) | 1.0396 | 0.9925 | 1.0614 | 0.9926 |
+| **Dos divisiones (principal)** | +0.0011 [−0.0057, +0.0076] | +0.0039 [−0.0196, +0.0274] | +0.0003 [−0.0065, +0.0069] | +0.0221 [−0.0003, +0.0452] |
+| Variante: ridge hacia un solo centro | +0.0027 [−0.0050, +0.0100] | +0.0074 [−0.0198, +0.0345] | +0.0026 [−0.0049, +0.0099] | +0.0278 [+0.0015, +0.0548] |
+| Variante: sin Copa Chile | +0.0019 [−0.0043, +0.0079] | +0.0044 [−0.0180, +0.0267] | +0.0036 [−0.0031, +0.0101] | +0.0254 [+0.0025, +0.0489] |
+| Variante: ρ solo con Primera | −0.0006 [−0.0070, +0.0056] | +0.0037 [−0.0197, +0.0268] | −0.0007 [−0.0073, +0.0058] | +0.0209 [−0.0014, +0.0438] |
+
+| 2026 (prueba ya mirada) | Total (238), móvil | Con ascendidos (58), móvil | Total, estática | Con ascendidos, estática |
+|---|---|---|---|---|
+| Modelo actual (log loss) | 1.0256 | 1.0086 | 1.0338 | 1.0456 |
+| **Dos divisiones (principal)** | −0.0017 [−0.0138, +0.0101] | +0.0037 [−0.0230, +0.0321] | −0.0057 [−0.0211, +0.0094] | −0.0130 [−0.0553, +0.0326] |
+| Variante: ridge hacia un solo centro | −0.0026 [−0.0144, +0.0090] | +0.0037 [−0.0220, +0.0294] | −0.0073 [−0.0198, +0.0047] | −0.0148 [−0.0391, +0.0104] |
+| Variante: sin Copa Chile | +0.0000 [−0.0127, +0.0124] | +0.0103 [−0.0194, +0.0413] | −0.0038 [−0.0189, +0.0113] | −0.0079 [−0.0517, +0.0399] |
+| Variante: ρ solo con Primera | −0.0026 [−0.0109, +0.0054] | −0.0023 [−0.0257, +0.0217] | −0.0075 [−0.0193, +0.0038] | −0.0194 [−0.0599, +0.0223] |
+
+No cumplió el criterio, así que el modelo, la página y la proyección 2027 siguen igual. Son solo 8 ascendidos en cuatro años y los intervalos son anchos: esto no demuestra que la Primera B no sirva, solo que aquí no se vio una mejora. Reproduce con `python src/experimentos.py divisiones`, `python src/experimentos.py divisiones-probar` y `python src/divisiones.py` (nivel, ascendidos uno por uno y proyección 2027 con ambos modelos).
+
 ### Experimentos que no cambiaron el modelo (diciembre de 2026)
 
 Estos experimentos entrenaron con datos desde 2022, antes de agregar 2017–2021. Se probaron alternativas eligiendo todo con 2023–2025 en modo móvil (720 partidos) y midiendo una sola vez en 2026 (238 partidos). Δ es la diferencia de log loss contra el modelo actual (negativo = mejor), con intervalo bootstrap del 95 % que remuestrea fechas completas.
@@ -172,6 +198,7 @@ Con `--push` solo se hace commit de `web/datos.js` y `data/predicciones.csv`, co
 ```bash
 # Descargar datos
 python src/historica.py importar      # 2017–2021, una sola vez por base
+python src/primera_b.py importar      # opcional: Primera B y Copa Chile, solo para los experimentos
 python src/datos.py descargar 265 2022 2023 2024
 python src/espn.py descargar 2025 2026
 python src/espn.py goles 2025 2026
@@ -186,6 +213,7 @@ python src/modelo.py predecir "coquimbo" "colo"
 python src/comparar.py
 python src/experimentos.py validar   # alternativas probadas, solo 2023–2025
 python src/experimentos.py historia  # con y sin 2017–2021, solo 2023–2025
+python src/experimentos.py divisiones  # con y sin Primera B y Copa Chile, solo 2023–2025
 
 # Simulaciones
 python src/simulacion.py 2026
@@ -196,6 +224,7 @@ python src/predicciones.py registrar
 python src/predicciones.py evaluar
 python tests/test_predicciones.py    # pruebas con partidos ficticios, en una base temporal
 python tests/test_historica.py       # prueba del importador de 2017–2021, sin red ni base
+python tests/test_divisiones.py      # pruebas de Primera B y Copa Chile, en una base temporal
 
 # Goleadores
 python src/goleadores.py tabla 2026
@@ -257,6 +286,8 @@ liga-chilena/
 │   ├── datos.py              # descarga desde API-Football
 │   ├── espn.py               # descarga desde ESPN (partidos, goles y planillas)
 │   ├── historica.py          # importa Primera 2017–2021
+│   ├── primera_b.py          # importa Primera B y Copa Chile (tabla otros_partidos)
+│   ├── divisiones.py         # modelo con las dos divisiones juntas (no se usa en la página)
 │   ├── goleadores.py         # tabla de goleadores, rachas y probabilidad de marcar
 │   ├── migrar.py             # copia SQLite → PostgreSQL
 │   ├── nombres.py            # unificación de nombres de equipos
@@ -272,6 +303,7 @@ liga-chilena/
 │   ├── app.py                # página con Streamlit
 │   └── tabla.py              # tabla de posiciones (ejercicio inicial)
 ├── tests/
+│   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
 │   ├── test_historica.py     # prueba del importador de 2017–2021
 │   └── test_predicciones.py  # pruebas del registro en una base temporal
 ├── web/
@@ -283,13 +315,24 @@ liga-chilena/
 └── requirements.txt
 ```
 
-## Fuente de los datos 2017–2021 y licencia
+## Fuentes y licencia
+
+### Primera 2017–2021
 
 Los partidos de 2017 a 2021 provienen de [chile-primera-historica](https://github.com/miguelcarcamov/chile-primera-historica), que los extrae de las páginas de temporada de la Primera División de Chile en Wikipedia en español y sus anexos (autoría: contribuyentes de Wikipedia). Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es).
 
 - Este repositorio no incluye esos partidos: `src/historica.py` los descarga de un commit fijo de la fuente. `web/datos.js` solo trae las fuerzas que calcula el modelo.
 - Cambios sobre los datos originales: solo la fase regular, nombres de equipos unificados y una fecha agregada desde ESPN (U. de Concepción 1-2 U. Católica, 14 de febrero de 2021).
 - Si redistribuyes esos partidos o una versión modificada, tienes que mantener la atribución y la misma licencia.
+
+### Primera B y Copa Chile 2017–2026
+
+La Primera B sale de las páginas de cada temporada en Wikipedia en español (autoría: contribuyentes de Wikipedia), licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). Se descarga siempre la misma revisión: [2017](https://es.wikipedia.org/w/index.php?oldid=176104790), [2018](https://es.wikipedia.org/w/index.php?oldid=176582110), [2019](https://es.wikipedia.org/w/index.php?oldid=174797494), [2020](https://es.wikipedia.org/w/index.php?oldid=174797519), [2021](https://es.wikipedia.org/w/index.php?oldid=176582112), [2022](https://es.wikipedia.org/w/index.php?oldid=176060792), [2023](https://es.wikipedia.org/w/index.php?oldid=176425186), [2024](https://es.wikipedia.org/w/index.php?oldid=172616349), [2025](https://es.wikipedia.org/w/index.php?oldid=173802802) y [2026](https://es.wikipedia.org/w/index.php?oldid=176768105). La Copa Chile sale de la API pública de ESPN.
+
+- Tampoco se incluyen aquí: `src/primera_b.py` los descarga y se detiene si no son los mismos con los que se midió el modelo.
+- Van a la tabla `otros_partidos`, con la división de cada equipo. Nada de lo que muestra la página lee esa tabla.
+- Cambios sobre los originales: solo la fase regular; resultado de cancha en vez del administrativo (`MARCADORES` en `src/primera_b.py`, con el motivo de cada uno); sin 4 partidos de 2024 que no se jugaron; y 3 partidos de 2020 sin día llevan la fecha de su jornada.
+- De la Copa solo están los cruces entre Primera y Primera B, con el marcador de los 90 minutos. ESPN no dice si la cancha es neutral: hay 8 marcadas a mano (`NEUTRALES`) y 40 sin estadio que se tratan como local normal.
 
 ## Limitaciones
 
@@ -310,8 +353,8 @@ Los partidos de 2017 a 2021 provienen de [chile-primera-historica](https://githu
 - [x] API con FastAPI (`src/api.py`)
 - [x] Página web (HTML en `web/` y Streamlit en `src/app.py`)
 - [x] Historia de Primera 2017–2021 (`src/historica.py`)
-- [ ] Datos de Primera B
-- [ ] Copa Chile y Copa de la Liga
+- [x] Datos de Primera B y Copa Chile (`src/primera_b.py`; no mejoraron el modelo)
+- [ ] Copa de la Liga
 
 ---
 Proyecto de Diego Malebran — Ingeniería Civil en Computación e Informática, UCN Coquimbo.
