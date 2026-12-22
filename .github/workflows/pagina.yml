@@ -1,0 +1,44 @@
+# Publica la carpeta web/ en GitHub Pages: https://trizkix10.github.io/liga-chilena/
+name: Publicar la página
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**"]
+
+# Sin permisos por defecto: cada trabajo pide solo los que usa.
+permissions: {}
+
+# Una publicación a la vez. La que está en curso termina; de las que esperan, queda la última.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: web
+          persist-credentials: false
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+
+  publicar:
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
