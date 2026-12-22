@@ -2,6 +2,8 @@
 
 **El fútbol chileno, partido a partido y con datos**
 
+**Página:** https://trizkix10.github.io/liga-chilena/
+
 Predice partidos de la Primera División de Chile, simula el campeonato en curso y proyecta el torneo siguiente.
 
 - **Partidos:** probabilidad de victoria local / empate / visita, goles esperados y probabilidad de cada marcador.
@@ -212,6 +214,8 @@ Si la conexión falla, los scripts muestran un mensaje que explica qué revisar.
 ./actualizar.sh --push   # además, si web/datos.js o data/predicciones.csv cambiaron, commit de esos archivos y git push
 ```
 
+Cada push a `main` que cambia `web/` publica esa carpeta, y nada más del repo, en https://trizkix10.github.io/liga-chilena/ (`.github/workflows/pagina.yml`). `./actualizar.sh --push` la actualiza así con los datos nuevos.
+
 Se puede correr desde cualquier carpeta. El script:
 
 1. Activa `venv/`.
@@ -373,6 +377,7 @@ liga-chilena/
 ├── web/
 │   ├── index.html            # página sin servidor
 │   ├── icono.svg, icono.png  # ícono de la página y de Streamlit
+│   ├── compartir.png         # imagen que se ve al compartir el link
 │   └── datos.js              # generado por src/exportar.py (no editar a mano)
 ├── actualizar.sh             # actualiza base, datos de ESPN y web/datos.js
 ├── docker-compose.yml        # PostgreSQL en 127.0.0.1:5433
