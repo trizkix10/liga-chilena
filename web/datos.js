@@ -87,13 +87,6 @@ const DATOS = {
  "resultados": [
   {
    "fecha": "2026-12-06",
-   "local": "O'Higgins",
-   "visita": "Coquimbo Unido",
-   "gl": 2,
-   "gv": 1
-  },
-  {
-   "fecha": "2026-12-06",
    "local": "U. de Chile",
    "visita": "U. La Calera",
    "gl": 0,
@@ -105,6 +98,13 @@ const DATOS = {
    "visita": "Colo-Colo",
    "gl": 1,
    "gv": 0
+  },
+  {
+   "fecha": "2026-12-06",
+   "local": "O'Higgins",
+   "visita": "Coquimbo Unido",
+   "gl": 2,
+   "gv": 1
   },
   {
    "fecha": "2026-12-06",
@@ -143,13 +143,6 @@ const DATOS = {
   },
   {
    "fecha": "2026-11-29",
-   "local": "Ñublense",
-   "visita": "Cobresal",
-   "gl": 2,
-   "gv": 0
-  },
-  {
-   "fecha": "2026-11-29",
    "local": "Everton",
    "visita": "O'Higgins",
    "gl": 2,
@@ -168,6 +161,13 @@ const DATOS = {
    "visita": "U. de Concepción",
    "gl": 2,
    "gv": 1
+  },
+  {
+   "fecha": "2026-11-29",
+   "local": "Ñublense",
+   "visita": "Cobresal",
+   "gl": 2,
+   "gv": 0
   },
   {
    "fecha": "2026-11-29",
@@ -852,7 +852,7 @@ const DATOS = {
     },
     {
      "j": "Maxi Romero",
-     "t": 0.13037
+     "t": 0.13036
     },
     {
      "j": "Marco Bolados",
