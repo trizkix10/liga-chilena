@@ -47,6 +47,19 @@ def validar_ascendidos(ascienden: list[str], en_primera: list[str]) -> list[str]
     return suben + [pendiente(i + 1) for i in range(len(suben), DESCENSOS)]
 
 
+def fuerzas_torneo(modelo: ModeloDixonColes, siguen: list[str], suben: list[str],
+                   regresion: float = REGRESION) -> tuple[float, float, pd.DataFrame]:
+    """(base, localía, fuerzas) para proyectar un torneo completo: las de los que siguen, acercadas al promedio
+    (`regresion`; 1.0 las deja como están), y para cada ascendido el promedio de los más débiles de los que siguen."""
+    base, local, f = modelo.fuerzas()
+    f = f * regresion
+    fuerza = f.loc[siguen, "ataque"] - f.loc[siguen, "defensa"]
+    ref = f.loc[fuerza.nsmallest(DEBILES_REF).index].mean()
+    for e in suben:
+        f.loc[e] = ref
+    return base, local, f
+
+
 def simular_2027(equipos: list[str], f: pd.DataFrame, base: float, local: float, rho: float,
                  n: int = 10_000, semilla: int = 0) -> pd.DataFrame:
     idx = {e: i for i, e in enumerate(equipos)}
@@ -76,14 +89,7 @@ def proyectar_2027(ascienden: list[str] | None = None, n: int = 10_000):
     suben = validar_ascendidos(ascienden or [], list(sim26.index))
 
     modelo = ModeloDixonColes().entrenar(cargar_partidos())
-    base, local, f = modelo.fuerzas()
-    f = f * REGRESION
-
-    fuerza = f.loc[siguen, "ataque"] - f.loc[siguen, "defensa"]
-    ref = f.loc[fuerza.nsmallest(DEBILES_REF).index].mean()
-    for e in suben:
-        f.loc[e] = ref
-
+    base, local, f = fuerzas_torneo(modelo, siguen, suben)
     res = simular_2027(siguen + suben, f, base, local, modelo.rho, n)
     return res, bajan, suben
 

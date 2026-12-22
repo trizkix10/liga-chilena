@@ -16,6 +16,8 @@ Uso:
     python src/experimentos.py historia-probar   # lo mismo en 2026, una sola vez
     python src/experimentos.py divisiones        # ¿sirve entrenar con Primera B y Copa Chile? (src/primera_b.py)
     python src/experimentos.py divisiones-probar # lo mismo en 2026, una sola vez
+    python src/experimentos.py regresion         # ¿conviene REGRESION = 0.7 o 1.0 al proyectar un torneo completo?
+    python src/experimentos.py regresion-probar  # lo mismo en 2026, una sola vez
 """
 import os
 
@@ -32,10 +34,11 @@ from scipy.optimize import minimize
 
 from comparar import PRUEBA, VALIDACION, Elo, Frecuencias, Goles, estatica, ic_bootstrap, metricas, movil, por_partido, resultado
 from modelo import (DEBILES_REF, ModeloDixonColes, ModeloGoles, ajustar_rho, cargar_partidos, es_ascendido,
-                    pesos_temporales, temporadas_por_equipo)
+                    matriz_marcadores, pesos_temporales, resultado_1x2, temporadas_por_equipo)
 from divisiones import ModeloDivisiones, cargar_otros
 from modelos_nuevos import ModeloPi
-from simulacion import estadisticas
+from prediccion_2027 import fuerzas_torneo, simular_2027
+from simulacion import DESCENSOS, estadisticas
 
 BASE = dict(vida_media_dias=365, ridge=3.0)   # el modelo antes de estos experimentos
 # Elegido con `validar` y fijado antes de correr `probar`.
@@ -392,6 +395,61 @@ def divisiones(df: pd.DataFrame, otros: pd.DataFrame, temporadas: list[int]) -> 
                                 for n, p in probs.items()}).T.to_string(float_format=lambda x: f"{x:.4f}"))
 
 
+# ---------------------------------------------------------------- REGRESION de la proyección
+# Fijado antes de medir: solo estos dos valores, y 1.0 se adopta únicamente si en 2023–2025 baja el log loss
+# estático y también el error medio en puntos de todos los equipos.
+REGRESIONES = [0.7, 1.0]
+
+
+def regresion(df: pd.DataFrame, temporadas: list[int]) -> None:
+    """Proyecta cada torneo con lo jugado antes de empezar, igual que src/prediccion_2027.py. Los puntos se comparan
+    en los mismos partidos (sin los resueltos por secretaría); quién bajó sale de la tabla oficial, que sí los cuenta."""
+    pt, oficiales = temporadas_por_equipo(df), cargar_partidos(con_secretaria=True)
+    test = pd.concat([df[df["temporada"] == t] for t in temporadas])
+    y, dias = resultado(test["gl"], test["gv"]), test["dia"].to_numpy()
+    perdidas, equipos = {}, []
+    for r in REGRESIONES:
+        probs = []
+        for t in temporadas:
+            modelo = ModeloDixonColes().entrenar(df[df["temporada"] < t])
+            suben = sorted(pt[t] - pt[t - 1])
+            siguen = sorted(pt[t] & pt[t - 1])
+            base, local, f = fuerzas_torneo(modelo, siguen, suben, r)
+            att, dfn = f["ataque"], f["defensa"]
+            torneo = df[df["temporada"] == t]
+            p = np.array([resultado_1x2(matriz_marcadores(np.exp(base + local + att[l] + dfn[v]), np.exp(base + att[v] + dfn[l]), modelo.rho))
+                          for l, v in zip(torneo["local"], torneo["visita"])])
+            probs.append(p)
+            real = estadisticas(torneo)
+            tabla = estadisticas(oficiales[oficiales["temporada"] == t]).sort_values(["pts", "dif", "gf"], ascending=False)
+            esperados = pd.Series(np.concatenate([p @ [3, 1, 0], p @ [0, 1, 3]])).groupby(
+                np.concatenate([torneo["local"], torneo["visita"]])).sum()
+            baja = simular_2027(siguen + suben, f, base, local, modelo.rho)["desciende"]
+            equipos += [{"regresion": r, "año": t, "equipo": e, "asciende": e in suben, "pts": esperados[e], "real": real.loc[e, "pts"],
+                         "p_baja": baja[e], "bajo": e in tabla.index[-DESCENSOS:]} for e in sorted(pt[t])]
+        perdidas[r] = por_partido(np.vstack(probs), y)
+        m = metricas(np.vstack(probs), y)
+        print(f"REGRESION {r}: log loss estático {m['log loss']:.4f}   RPS {m['RPS']:.4f}   por año "
+              + "  ".join(f"{t} {perdidas[r][(test['temporada'] == t).to_numpy()].mean():.4f}" for t in temporadas))
+    d, lo, hi = ic_bootstrap(perdidas[1.0], perdidas[0.7], dias)
+    print(f"Diferencia (1.0 − 0.7): {d:+.4f} [{lo:+.4f}, {hi:+.4f}], {len(y)} partidos, {len(set(dias))} fechas")
+
+    q = pd.DataFrame(equipos).assign(error=lambda x: (x["pts"] - x["real"]).abs())
+    print("\nError absoluto medio en puntos:")
+    print(pd.DataFrame({"todos": q.groupby("regresion")["error"].mean(),
+                        "ascendidos": q[q["asciende"]].groupby("regresion")["error"].mean(),
+                        **{str(t): q[q["año"] == t].groupby("regresion")["error"].mean() for t in temporadas}}).to_string(float_format=lambda x: f"{x:.2f}"))
+    print(f"  ({len(q) // 2} equipos-torneo, {int(q['asciende'].sum() // 2)} ascendidos)")
+
+    print("\nDescensos esperados contra reales:")
+    print(q.groupby(["regresion", "asciende"]).agg(equipos=("bajo", "size"), esperados=("p_baja", "sum"), reales=("bajo", "sum"))
+          .to_string(float_format=lambda x: f"{x:.2f}"))
+    print("Brier de la probabilidad de descender: " + "   ".join(
+        f"{r}: {((g['p_baja'] - g['bajo']) ** 2).mean():.4f}" for r, g in q.groupby("regresion")))
+    print("Probabilidad que tenía cada equipo que bajó:")
+    print(q[q["bajo"]].pivot(index=["año", "equipo", "asciende"], columns="regresion", values="p_baja").to_string(float_format=lambda x: f"{x:.1%}"))
+
+
 if __name__ == "__main__":
     datos = cargar_partidos()
     datos["dia"] = datos["fecha"].dt.tz_convert("America/Santiago").dt.date
@@ -404,6 +462,8 @@ if __name__ == "__main__":
         historia(datos, VALIDACION)
     elif sys.argv[1:] == ["historia-probar"]:
         historia(datos, [PRUEBA])
+    elif sys.argv[1:] in (["regresion"], ["regresion-probar"]):
+        regresion(datos, VALIDACION if sys.argv[1] == "regresion" else [PRUEBA])
     elif sys.argv[1:] in (["divisiones"], ["divisiones-probar"]):
         otros = cargar_otros()
         if otros.empty:

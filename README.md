@@ -105,6 +105,20 @@ El criterio se fijó antes de medir: adoptarlo si en 2023–2025 bajaba el log l
 
 No cumplió el criterio, así que el modelo, la página y la proyección 2027 siguen igual. Son solo 8 ascendidos en cuatro años y los intervalos son anchos: esto no demuestra que la Primera B no sirva, solo que aquí no se vio una mejora. Reproduce con `python src/experimentos.py divisiones`, `python src/experimentos.py divisiones-probar` y `python src/divisiones.py` (nivel, ascendidos uno por uno y proyección 2027 con ambos modelos).
 
+### Acercar las fuerzas al promedio al proyectar un torneo
+
+La proyección de un torneo completo multiplica las fuerzas por `REGRESION = 0.7` (`src/prediccion_2027.py`), porque entre temporadas cambian los planteles. Se comparó con no hacerlo (1.0), proyectando cada torneo con lo jugado antes de empezar. El criterio, fijado antes de medir: usar 1.0 solo si en 2023–2025 bajaban el log loss estático y el error en puntos de todos los equipos.
+
+| | 0.7 | 1.0 | Diferencia [IC 95 %] |
+|---|---|---|---|
+| **2023–2025:** log loss estático (720 partidos) | 1.0582 | 1.0631 | +0.0049 [+0.0001, +0.0098] |
+| Error medio en puntos, 48 equipos | 9.58 | 9.65 | +0.07 |
+| Error medio en puntos, 6 ascendidos | 7.42 | 6.34 | −1.08 |
+| **2026 (prueba ya mirada):** log loss estático (238 partidos) | 1.0291 | 1.0299 | +0.0009 [−0.0073, +0.0095] |
+| Error medio en puntos, 16 equipos | 6.47 | 6.46 | −0.01 |
+
+1.0 no cumplió ninguna de las dos condiciones, así que se mantiene 0.7. Reproduce con `python src/experimentos.py regresion` y `python src/experimentos.py regresion-probar`.
+
 ### Experimentos que no cambiaron el modelo (diciembre de 2026)
 
 Estos experimentos entrenaron con datos desde 2022, antes de agregar 2017–2021. Se probaron alternativas eligiendo todo con 2023–2025 en modo móvil (720 partidos) y midiendo una sola vez en 2026 (238 partidos). Δ es la diferencia de log loss contra el modelo actual (negativo = mejor), con intervalo bootstrap del 95 % que remuestrea fechas completas.
