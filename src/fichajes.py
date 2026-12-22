@@ -1,0 +1,260 @@
+"""Mercado de pases: revisa data/fichajes.csv y data/tecnicos.csv y los pasa a la página (web/fichajes.js).
+
+Los dos archivos se llenan a mano, con hechos y links; no se copian textos de la prensa. Una celda vacía es "sin dato".
+
+data/fichajes.csv, una fila por jugador (un traspaso entre dos equipos de Primera es una sola fila):
+    jugador, puesto (Arquero, Defensa, Medio, Delantero), sale_de, llega_a,
+    tipo (compra, libre, préstamo, retorno: vuelve de un préstamo, retiro: deja el fútbol),
+    fecha (la del anuncio o, si no se sabe, la de la nota enlazada), estado (oficial, por confirmar),
+    anuncia (club, si lo dijo un club; prensa, si no), link, link_2 (otra fuente), revisado, nota
+data/tecnicos.csv: tecnico, movimiento (llega, sale), equipo, y desde fecha las mismas columnas.
+
+"oficial" exige que lo anuncie un club o que lo confirmen dos sitios distintos.
+
+Uso:
+    python src/fichajes.py validar             # columnas, equipos, duplicados, fechas y links (los abre todos)
+    python src/fichajes.py validar --sin-red   # lo mismo, sin abrir los links
+    python src/fichajes.py exportar            # valida sin red y genera web/fichajes.js
+"""
+import csv
+import difflib
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import pandas as pd
+import requests
+
+from nombres import NOMBRES, canonico, clave, clave_jugador
+from torneo import ANTERIOR, TEMPORADA, equipos_torneo
+
+RAIZ = Path(__file__).resolve().parent.parent
+FICHAJES, TECNICOS = RAIZ / "data" / "fichajes.csv", RAIZ / "data" / "tecnicos.csv"
+SALIDA = RAIZ / "web" / "fichajes.js"
+COMUNES = ["fecha", "estado", "anuncia", "link", "link_2", "revisado", "nota"]
+COLUMNAS = {FICHAJES.name: ["jugador", "puesto", "sale_de", "llega_a", "tipo", *COMUNES],
+            TECNICOS.name: ["tecnico", "movimiento", "equipo", *COMUNES]}
+VALORES = {"puesto": ("Arquero", "Defensa", "Medio", "Delantero"), "tipo": ("compra", "libre", "préstamo", "retorno", "retiro"),
+           "estado": ("oficial", "por confirmar"), "anuncia": ("club", "prensa"), "movimiento": ("llega", "sale")}
+OBLIGATORIAS = ("jugador", "tecnico", "movimiento", "equipo", "estado", "anuncia", "link", "revisado")
+ABRE_MERCADO = date(ANTERIOR, 10, 1)   # antes de esta fecha, un movimiento es de otro mercado
+
+# Jugadores que ESPN llama de otra forma: (club, nombre en el CSV) -> id de ESPN. Solo con la identidad comprobada.
+OTRO_NOMBRE = {
+    ("Huachipato", "ezequiel canete"): "301984",   # "Martín Cañete": Martín Ezequiel, mismo nacimiento (17-06-1999) y número 10
+}
+
+
+# ---------------------------------------------------------------- lectura y revisión
+def leer_csv(ruta: Path) -> list[dict]:
+    """Las filas del archivo, sin espacios sobrantes y con su número de línea."""
+    with open(ruta, encoding="utf-8-sig", newline="") as f:
+        lector = csv.DictReader(f)
+        if lector.fieldnames != COLUMNAS[ruta.name]:
+            raise ValueError(f"{ruta.name}: las columnas deben ser {', '.join(COLUMNAS[ruta.name])}.")
+        filas = []
+        for fila in lector:
+            if None in fila or None in fila.values():
+                raise ValueError(f"{ruta.name}, línea {lector.line_num}: sobra o falta una coma. Si un texto lleva coma, va entre comillas.")
+            if any(v.strip() for v in fila.values()):
+                filas.append({**{k: v.strip() for k, v in fila.items()}, "linea": lector.line_num})
+    return filas
+
+
+def sitio(link: str) -> str:
+    return urlsplit(link).netloc.lower().removeprefix("www.")
+
+
+def error_club(nombre: str) -> str | None:
+    """Un club chileno va siempre con el nombre de src/nombres.py. Los de otras ligas se escriben libremente."""
+    if clave(nombre) in NOMBRES:
+        return None if canonico(nombre) == nombre else f'escribe "{canonico(nombre)}" en vez de "{nombre}"'
+    if parecido := difflib.get_close_matches(nombre, NOMBRES.values(), n=1, cutoff=0.88):
+        return f'"{nombre}" no existe; ¿quisiste decir "{parecido[0]}"?'
+    return None
+
+
+def errores_comunes(f: dict, hoy: date) -> list[str]:
+    malos = [f"falta {c}" for c in OBLIGATORIAS if c in f and not f[c]]
+    malos += [f'{c}: "{f[c]}" no vale; usa {", ".join(v)}' for c, v in VALORES.items() if f.get(c) and f[c] not in v]
+    fechas = {}
+    for c in ("fecha", "revisado"):
+        if f[c]:
+            try:
+                fechas[c] = date.fromisoformat(f[c])
+                if fechas[c].isoformat() != f[c]:
+                    raise ValueError
+            except ValueError:
+                fechas.pop(c, None)
+                malos.append(f'{c}: "{f[c]}" debe ir como AAAA-MM-DD')
+    malos += [f"{c}: {d} todavía no llega" for c, d in fechas.items() if d > hoy]
+    if "fecha" in fechas and fechas["fecha"] < ABRE_MERCADO:
+        malos.append(f"fecha: {fechas['fecha']} es anterior a este mercado")
+    if len(fechas) == 2 and fechas["revisado"] < fechas["fecha"]:
+        malos.append("revisado es anterior a la fecha del movimiento")
+    for c in ("link", "link_2"):
+        u = urlsplit(f[c])
+        if f[c] and (u.scheme not in ("http", "https") or "." not in u.netloc or " " in f[c]):
+            malos.append(f'{c}: "{f[c]}" no es una dirección web')
+    if f["estado"] == "oficial" and f["anuncia"] != "club" and (not f["link_2"] or sitio(f["link"]) == sitio(f["link_2"])):
+        malos.append("oficial exige el anuncio de un club o dos links de sitios distintos")
+    return malos
+
+
+def revisar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], hoy: date | None = None) -> list[str]:
+    """Los errores de los dos archivos, uno por línea. Lista vacía: están bien."""
+    hoy, errores, vistos = hoy or date.today(), [], {}
+    for f in fichajes:
+        malos = errores_comunes(f, hoy)
+        clubes = [f[c] for c in ("sale_de", "llega_a") if f[c]]
+        malos += [e for c in clubes if (e := error_club(c))]
+        if not set(clubes) & set(equipos):
+            malos.append(f"ni sale_de ni llega_a es un equipo del torneo {TEMPORADA}")
+        if len(clubes) == 2 and clubes[0] == clubes[1]:
+            malos.append("sale y llega al mismo club")
+        if f["tipo"] == "retiro" and f["llega_a"]:
+            malos.append("un retiro no lleva llega_a")
+        # El mismo jugador no puede salir dos veces de un club ni llegar dos veces a otro.
+        for c in ("sale_de", "llega_a"):
+            if f[c] and (antes := vistos.setdefault((clave_jugador(f["jugador"]), c, f[c]), f["linea"])) != f["linea"]:
+                malos.append(f"repetido: ya está en la línea {antes}")
+                break
+        errores += [f"{FICHAJES.name}, línea {f['linea']} ({f['jugador'] or 'sin nombre'}): {m}" for m in malos]
+    for t in tecnicos:
+        malos = errores_comunes(t, hoy)
+        if t["equipo"] and t["equipo"] not in equipos:
+            malos.append(error_club(t["equipo"]) or f'"{t["equipo"]}" no juega el torneo {TEMPORADA}')
+        k = (clave_jugador(t["tecnico"]), t["movimiento"], t["equipo"])
+        if (antes := vistos.setdefault(k, t["linea"])) != t["linea"]:
+            malos.append(f"repetido: ya está en la línea {antes}")
+        errores += [f"{TECNICOS.name}, línea {t['linea']} ({t['tecnico'] or 'sin nombre'}): {m}" for m in malos]
+    return errores
+
+
+def abrir_links(filas: list[dict]) -> tuple[list[str], list[str]]:
+    """(rotos, sin comprobar). Roto: el sitio dice que la página no existe. Un sitio que bloquea o no responde no es
+    un error del archivo: se avisa para abrirlo a mano."""
+    lineas = {}
+    for f in filas:
+        for c in ("link", "link_2"):
+            if f[c]:
+                lineas.setdefault(f[c], f.get("jugador") or f.get("tecnico"))
+
+    def estado(link: str) -> int:
+        try:
+            with requests.get(link, timeout=20, stream=True, headers={
+                    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"}) as r:
+                return r.status_code
+        except requests.RequestException:
+            return 0
+    with ThreadPoolExecutor(12) as varios:
+        estados = dict(zip(lineas, varios.map(estado, lineas)))
+    rotos = [f"{lineas[k]}: {k} (código {e})" for k, e in estados.items() if e in (404, 410)]
+    dudosos = [f"{lineas[k]}: {k} ({f'código {e}' if e else 'no respondió'})" for k, e in estados.items() if e not in (200, 404, 410)]
+    return rotos, dudosos
+
+
+# ---------------------------------------------------------------- partidos y goles del año anterior
+def buscar_jugador(f: dict, temporada: pd.DataFrame) -> tuple[str | None, bool]:
+    """(id de ESPN, hay duda). `temporada`: una fila por jugador y equipo, con jugador_id, jugador, equipo, pj y goles.
+
+    Se une solo si el nombre completo coincide en el club del que sale (o, si vuelve de un préstamo, en el club al que
+    vuelve) y es un solo jugador. Hay duda si en ese club hay alguien con un apellido en común: puede ser el mismo
+    escrito de otra forma, y no se une."""
+    nombre, duda = clave_jugador(f["jugador"]), False
+    for club in [f["sale_de"]] + ([f["llega_a"]] if f["tipo"] == "retorno" else []):
+        if otro := OTRO_NOMBRE.get((club, nombre)):
+            return otro, False
+        plantel = temporada[temporada["equipo"] == club]
+        claves = plantel["jugador"].map(clave_jugador)
+        iguales = plantel[claves == nombre]["jugador_id"].unique()
+        if len(iguales) == 1:
+            return iguales[0], False
+        apellidos = set(nombre.split()[1:])
+        duda |= len(iguales) > 1 or any(apellidos & set(c.split()) and c.split()[0][0] == nombre[0] for c in claves if c)
+        duda |= any(c in apellidos for c in claves)   # ESPN solo trae el apellido ("Zambrano")
+    return None, duda
+
+
+def por_temporada(anio: int) -> pd.DataFrame:
+    """Partidos y goles de cada jugador en cada equipo de Primera durante `anio`."""
+    from goleadores import cargar_detalle
+    apar, _ = cargar_detalle()
+    a = apar[apar["temporada"] == anio]
+    return (a.groupby(["jugador_id", "jugador", "equipo"]).agg(pj=("partido_id", "nunique"), goles=("goles", "sum")).reset_index())
+
+
+# ---------------------------------------------------------------- página
+def armar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], temporada: pd.DataFrame) -> dict:
+    """Lo que lee la página. `g`: partidos y goles en Primera el año anterior (None: no jugó o es de otra liga;
+    "duda": hay alguien parecido y no se unió). `goles`: por equipo, los que llegan y los que se van (None: sin dato)."""
+    movimientos, primera = [], set(temporada["equipo"])
+    llegan, salen = ({e: None for e in equipos} for _ in range(2))
+    for f in sorted(fichajes, key=lambda f: (f["fecha"], f["jugador"]), reverse=True):
+        quien, duda = buscar_jugador(f, temporada)
+        suyos = temporada[temporada["jugador_id"] == quien]
+        g = "duda" if duda and quien is None else None
+        if len(suyos):
+            g = {"pj": int(suyos["pj"].sum()), "goles": int(suyos["goles"].sum()), "en": suyos["equipo"].tolist()}
+            if f["llega_a"] in llegan:
+                llegan[f["llega_a"]] = (llegan[f["llega_a"]] or 0) + g["goles"]
+            if f["sale_de"] in salen and f["sale_de"] in g["en"]:
+                salen[f["sale_de"]] = (salen[f["sale_de"]] or 0) + int(suyos[suyos["equipo"] == f["sale_de"]]["goles"].sum())
+        movimientos.append({"j": f["jugador"], "puesto": f["puesto"], "de": f["sale_de"], "a": f["llega_a"], "tipo": f["tipo"],
+                            "fecha": f["fecha"], "estado": f["estado"], "links": [x for x in (f["link"], f["link_2"]) if x],
+                            "nota": f["nota"], "g": g})
+    return {
+        "temporada": TEMPORADA, "anio": ANTERIOR,
+        "revisado": max(f["revisado"] for f in fichajes + tecnicos),
+        "goles": {e: {"llegan": llegan[e], "salen": salen[e]} for e in equipos},
+        "sin_primera": [e for e in equipos if e not in primera],   # el año anterior no jugaron en Primera
+        "movimientos": movimientos,
+        "tecnicos": [{"t": t["tecnico"], "mov": t["movimiento"], "equipo": t["equipo"], "fecha": t["fecha"], "estado": t["estado"],
+                      "links": [x for x in (t["link"], t["link_2"]) if x], "nota": t["nota"]} for t in tecnicos],
+    }
+
+
+def cargar(con_red: bool) -> tuple[list[dict], list[dict], list[str]]:
+    """Lee y revisa los dos archivos. Termina con la lista de errores si hay alguno."""
+    try:
+        fichajes, tecnicos, equipos = leer_csv(FICHAJES), leer_csv(TECNICOS), equipos_torneo()
+    except (ValueError, OSError) as e:
+        sys.exit(f"❌ {e}")
+    if errores := revisar(fichajes, tecnicos, equipos):
+        sys.exit("\n".join(f"❌ {e}" for e in errores))
+    if con_red:
+        rotos, dudosos = abrir_links(fichajes + tecnicos)
+        for d in dudosos:
+            print(f"⚠️  No pude comprobar este link; ábrelo a mano. {d}")
+        if rotos:
+            sys.exit("\n".join(f"❌ Link roto. {r}" for r in rotos))
+    oficiales = sum(f["estado"] == "oficial" for f in fichajes)
+    print(f"✅ {len(fichajes)} fichajes ({oficiales} oficiales, {len(fichajes) - oficiales} por confirmar) y {len(tecnicos)} "
+          f"movimientos de técnicos, sin errores{'' if con_red else '. No abrí los links'}.")
+    return fichajes, tecnicos, equipos
+
+
+def exportar() -> None:
+    fichajes, tecnicos, equipos = cargar(con_red=False)
+    datos = armar(fichajes, tecnicos, equipos, por_temporada(ANTERIOR))
+    SALIDA.write_text("// Se genera con: python src/fichajes.py exportar. Los datos se editan en data/fichajes.csv y data/tecnicos.csv.\n"
+                      f"window.FICHAJES = {json.dumps(datos, ensure_ascii=False, indent=1)};\n", encoding="utf-8")
+    unidos = sum(isinstance(m["g"], dict) for m in datos["movimientos"])
+    print(f"Listo: {SALIDA}. {unidos} jugadores con sus partidos y goles en Primera {ANTERIOR}.")
+    if dudas := [f"{m['j']} ({m['de'] or 'sin dato'})" for m in datos["movimientos"] if m["g"] == "duda"]:
+        print(f"⚠️  Sin unir, por dudas con el nombre: {', '.join(dudas)}.")
+
+
+if __name__ == "__main__":
+    match sys.argv[1:]:
+        case ["validar"]:
+            cargar(con_red=True)
+        case ["validar", "--sin-red"]:
+            cargar(con_red=False)
+        case ["exportar"]:
+            exportar()
+        case _:
+            print(__doc__)

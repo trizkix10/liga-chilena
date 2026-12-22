@@ -808,11 +808,11 @@ const DATOS = {
    "Audax Italiano": [
     {
      "j": "Franco Troyansky",
-     "t": 0.12468
+     "t": 0.12469
     },
     {
      "j": "Giovani Chiaverano",
-     "t": 0.12411
+     "t": 0.1241
     },
     {
      "j": "Michael Fuentes",
@@ -820,11 +820,11 @@ const DATOS = {
     },
     {
      "j": "Diego Coelho",
-     "t": 0.09913
+     "t": 0.09914
     },
     {
      "j": "César Pinares",
-     "t": 0.07377
+     "t": 0.07376
     }
    ],
    "Cobreloa": [],
@@ -835,7 +835,7 @@ const DATOS = {
     },
     {
      "j": "Julián Brea",
-     "t": 0.13075
+     "t": 0.13073
     },
     {
      "j": "Franco Farías",
@@ -843,7 +843,7 @@ const DATOS = {
     },
     {
      "j": "Martín Espinoza",
-     "t": 0.0634
+     "t": 0.06341
     },
     {
      "j": "Janpol Morales",
@@ -853,7 +853,7 @@ const DATOS = {
    "Colo-Colo": [
     {
      "j": "Marcelo Correa",
-     "t": 0.15419
+     "t": 0.15418
     },
     {
      "j": "Maxi Romero",
@@ -861,11 +861,11 @@ const DATOS = {
     },
     {
      "j": "Marco Bolados",
-     "t": 0.10094
+     "t": 0.10095
     },
     {
      "j": "Lautaro Pastrán",
-     "t": 0.08528
+     "t": 0.08529
     },
     {
      "j": "Leandro Hernández",
@@ -883,11 +883,11 @@ const DATOS = {
     },
     {
      "j": "Guido Vadalá",
-     "t": 0.09426
+     "t": 0.09424
     },
     {
      "j": "Facundo Pons",
-     "t": 0.06268
+     "t": 0.06269
     },
     {
      "j": "Pablo Rodríguez",
@@ -897,15 +897,15 @@ const DATOS = {
    "Deportes Concepción": [
     {
      "j": "Joaquín Larrivey",
-     "t": 0.19818
+     "t": 0.19816
     },
     {
      "j": "Jorge Henríquez",
-     "t": 0.10289
+     "t": 0.10287
     },
     {
      "j": "Aldrix Jara",
-     "t": 0.07551
+     "t": 0.0755
     },
     {
      "j": "Ethan Espinoza",
@@ -913,13 +913,13 @@ const DATOS = {
     },
     {
      "j": "Carlos Escobar",
-     "t": 0.05631
+     "t": 0.05633
     }
    ],
    "Everton": [
     {
      "j": "Alan Medina",
-     "t": 0.13761
+     "t": 0.13759
     },
     {
      "j": "Nicolás Montiel",
@@ -927,21 +927,21 @@ const DATOS = {
     },
     {
      "j": "Cristian Palacios",
-     "t": 0.08784
+     "t": 0.08785
     },
     {
      "j": "Julián Alfaro",
-     "t": 0.07623
+     "t": 0.07622
     },
     {
      "j": "Josué Ovalle",
-     "t": 0.07297
+     "t": 0.07296
     }
    ],
    "Huachipato": [
     {
      "j": "Lionel Altamirano",
-     "t": 0.1816
+     "t": 0.18159
     },
     {
      "j": "Maximiliano Rodríguez",
@@ -953,7 +953,7 @@ const DATOS = {
     },
     {
      "j": "Cris Martínez",
-     "t": 0.08833
+     "t": 0.08832
     },
     {
      "j": "Martín Torrejón",
@@ -963,15 +963,15 @@ const DATOS = {
    "La Serena": [
     {
      "j": "Jeisson Vargas",
-     "t": 0.16162
+     "t": 0.1616
     },
     {
      "j": "Diego Rubio",
-     "t": 0.12592
+     "t": 0.12593
     },
     {
      "j": "Matías Marín",
-     "t": 0.11889
+     "t": 0.11888
     },
     {
      "j": "Gonzalo Figueroa",
@@ -979,13 +979,13 @@ const DATOS = {
     },
     {
      "j": "Ángelo Henríquez",
-     "t": 0.11522
+     "t": 0.11523
     }
    ],
    "Limache": [
     {
      "j": "Daniel Castro",
-     "t": 0.21248
+     "t": 0.21245
     },
     {
      "j": "Gonzalo Sosa",
@@ -1001,13 +1001,13 @@ const DATOS = {
     },
     {
      "j": "Carlos Morales",
-     "t": 0.06814
+     "t": 0.06816
     }
    ],
    "O'Higgins": [
     {
      "j": "Arnaldo Castillo",
-     "t": 0.18991
+     "t": 0.1899
     },
     {
      "j": "Esteban Moreira",
@@ -1019,25 +1019,25 @@ const DATOS = {
     },
     {
      "j": "Tomás Avilés",
-     "t": 0.08147
+     "t": 0.08146
     },
     {
      "j": "Bryan Rabello",
-     "t": 0.05962
+     "t": 0.05961
     }
    ],
    "Palestino": [
     {
      "j": "Joe Abrigo",
-     "t": 0.09986
+     "t": 0.09985
     },
     {
      "j": "Gonzalo Tapia",
-     "t": 0.08996
+     "t": 0.08995
     },
     {
      "j": "Ronnie Fernández",
-     "t": 0.08917
+     "t": 0.08918
     },
     {
      "j": "Marcelo Eggel",
@@ -1045,48 +1045,48 @@ const DATOS = {
     },
     {
      "j": "Sebastián Gallegos",
-     "t": 0.0551
+     "t": 0.05509
     }
    ],
    "San Luis": [],
    "U. Católica": [
     {
      "j": "Fernando Zampedri",
-     "t": 0.31558
+     "t": 0.31554
     },
     {
      "j": "Clemente Montes",
-     "t": 0.08635
+     "t": 0.08634
     },
     {
      "j": "Justo Giani",
-     "t": 0.08462
+     "t": 0.08461
     },
     {
      "j": "Martín Gómez",
-     "t": 0.05027
+     "t": 0.05026
     },
     {
      "j": "Diego Valencia",
-     "t": 0.04903
+     "t": 0.04904
     }
    ],
    "U. de Chile": [
     {
      "j": "Eduardo Vargas",
-     "t": 0.16183
+     "t": 0.16182
     },
     {
      "j": "Octavio Rivero",
-     "t": 0.11789
+     "t": 0.1179
     },
     {
      "j": "Agustín Arce",
-     "t": 0.09618
+     "t": 0.09617
     },
     {
      "j": "Juan Martín Lucero",
-     "t": 0.08563
+     "t": 0.08564
     },
     {
      "j": "Maximiliano Guerrero",
@@ -1104,15 +1104,15 @@ const DATOS = {
     },
     {
      "j": "Lucas Molina",
-     "t": 0.10277
+     "t": 0.10278
     },
     {
      "j": "Gabriel Graciani",
-     "t": 0.08714
+     "t": 0.08713
     },
     {
      "j": "Matías Plaza",
-     "t": 0.08326
+     "t": 0.08325
     }
    ]
   },
@@ -2981,6 +2981,3481 @@ const DATOS = {
     "seguidos": 0
    }
   ]
+ },
+ "historial": {
+  "desde": "2017-07-28",
+  "cruces": {
+   "Audax Italiano|Cobreloa": {
+    "g": 2,
+    "e": 0,
+    "p": 0,
+    "ultimos": [
+     {
+      "fecha": "2024-09-14",
+      "local": "Audax Italiano",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-04-21",
+      "local": "Cobreloa",
+      "gl": 0,
+      "gv": 3
+     }
+    ]
+   },
+   "Audax Italiano|Cobresal": {
+    "g": 10,
+    "e": 2,
+    "p": 3,
+    "ultimos": [
+     {
+      "fecha": "2026-11-20",
+      "local": "Cobresal",
+      "gl": 3,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-05-23",
+      "local": "Audax Italiano",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-10-31",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-05-17",
+      "local": "Cobresal",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-09-25",
+      "local": "Cobresal",
+      "gl": 0,
+      "gv": 1
+     }
+    ]
+   },
+   "Audax Italiano|Colo-Colo": {
+    "g": 4,
+    "e": 3,
+    "p": 12,
+    "ultimos": [
+     {
+      "fecha": "2026-08-30",
+      "local": "Colo-Colo",
+      "gl": 5,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-03-07",
+      "local": "Audax Italiano",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-12-07",
+      "local": "Colo-Colo",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-06-22",
+      "local": "Audax Italiano",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-10-06",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "Audax Italiano|Coquimbo Unido": {
+    "g": 3,
+    "e": 4,
+    "p": 7,
+    "ultimos": [
+     {
+      "fecha": "2026-11-08",
+      "local": "Audax Italiano",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-05-15",
+      "local": "Coquimbo Unido",
+      "gl": 3,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-08-23",
+      "local": "Audax Italiano",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-03-30",
+      "local": "Coquimbo Unido",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-08-24",
+      "local": "Coquimbo Unido",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "Audax Italiano|Deportes Concepción": {
+    "g": 2,
+    "e": 0,
+    "p": 0,
+    "ultimos": [
+     {
+      "fecha": "2026-09-04",
+      "local": "Deportes Concepción",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-03-13",
+      "local": "Audax Italiano",
+      "gl": 3,
+      "gv": 0
+     }
+    ]
+   },
+   "Audax Italiano|Everton": {
+    "g": 7,
+    "e": 3,
+    "p": 8,
+    "ultimos": [
+     {
+      "fecha": "2026-08-15",
+      "local": "Everton",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-02-22",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-11-21",
+      "local": "Audax Italiano",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-05-31",
+      "local": "Everton",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-08-28",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 2
+     }
+    ]
+   },
+   "Audax Italiano|Huachipato": {
+    "g": 4,
+    "e": 4,
+    "p": 11,
+    "ultimos": [
+     {
+      "fecha": "2026-10-23",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-04-19",
+      "local": "Huachipato",
+      "gl": 3,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-11-09",
+      "local": "Huachipato",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-05-26",
+      "local": "Audax Italiano",
+      "gl": 4,
+      "gv": 3
+     },
+     {
+      "fecha": "2024-10-20",
+      "local": "Audax Italiano",
+      "gl": 0,
+      "gv": 2
+     }
+    ]
+   },
+   "Audax Italiano|La Serena": {
+    "g": 6,
+    "e": 2,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2026-12-05",
+      "local": "La Serena",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-06-12",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-10-25",
+      "local": "La Serena",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-05-04",
+      "local": "Audax Italiano",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2022-11-06",
+      "local": "Audax Italiano",
+      "gl": 3,
+      "gv": 0
+     }
+    ]
+   },
+   "Audax Italiano|Limache": {
+    "g": 1,
+    "e": 1,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2026-11-02",
+      "local": "Limache",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-04-24",
+      "local": "Audax Italiano",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-08-11",
+      "local": "Limache",
+      "gl": 4,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-03-08",
+      "local": "Audax Italiano",
+      "gl": 3,
+      "gv": 1
+     }
+    ]
+   },
+   "Audax Italiano|O'Higgins": {
+    "g": 8,
+    "e": 5,
+    "p": 5,
+    "ultimos": [
+     {
+      "fecha": "2026-09-13",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-04-03",
+      "local": "O'Higgins",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-08-30",
+      "local": "O'Higgins",
+      "gl": 3,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-04-12",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-09-30",
+      "local": "Audax Italiano",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "Audax Italiano|Palestino": {
+    "g": 7,
+    "e": 5,
+    "p": 7,
+    "ultimos": [
+     {
+      "fecha": "2026-11-29",
+      "local": "Audax Italiano",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-05-31",
+      "local": "Palestino",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-08-01",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-03-01",
+      "local": "Palestino",
+      "gl": 0,
+      "gv": 2
+     },
+     {
+      "fecha": "2024-11-10",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "Audax Italiano|San Luis": {
+    "g": 0,
+    "e": 3,
+    "p": 0,
+    "ultimos": [
+     {
+      "fecha": "2018-09-01",
+      "local": "San Luis",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2018-04-15",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2017-12-09",
+      "local": "San Luis",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "Audax Italiano|U. Católica": {
+    "g": 4,
+    "e": 7,
+    "p": 7,
+    "ultimos": [
+     {
+      "fecha": "2026-10-28",
+      "local": "U. Católica",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-04-11",
+      "local": "Audax Italiano",
+      "gl": 3,
+      "gv": 4
+     },
+     {
+      "fecha": "2025-07-20",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-02-17",
+      "local": "U. Católica",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-08-18",
+      "local": "Audax Italiano",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "Audax Italiano|U. de Chile": {
+    "g": 9,
+    "e": 4,
+    "p": 6,
+    "ultimos": [
+     {
+      "fecha": "2026-07-26",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-01-30",
+      "local": "U. de Chile",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-08-17",
+      "local": "U. de Chile",
+      "gl": 1,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-03-14",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-07-28",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 0
+     }
+    ]
+   },
+   "Audax Italiano|Ñublense": {
+    "g": 6,
+    "e": 1,
+    "p": 5,
+    "ultimos": [
+     {
+      "fecha": "2026-08-10",
+      "local": "Audax Italiano",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-02-15",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-12-01",
+      "local": "Audax Italiano",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-06-15",
+      "local": "Ñublense",
+      "gl": 2,
+      "gv": 3
+     },
+     {
+      "fecha": "2024-08-04",
+      "local": "Audax Italiano",
+      "gl": 0,
+      "gv": 1
+     }
+    ]
+   },
+   "Cobreloa|Cobresal": {
+    "g": 1,
+    "e": 0,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2024-08-04",
+      "local": "Cobresal",
+      "gl": 3,
+      "gv": 2
+     },
+     {
+      "fecha": "2024-03-01",
+      "local": "Cobreloa",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "Cobreloa|Colo-Colo": {
+    "g": 1,
+    "e": 0,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2024-09-01",
+      "local": "Cobreloa",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-04-15",
+      "local": "Colo-Colo",
+      "gl": 0,
+      "gv": 2
+     }
+    ]
+   },
+   "Cobreloa|Coquimbo Unido": {
+    "g": 1,
+    "e": 0,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2024-08-27",
+      "local": "Cobreloa",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-04-07",
+      "local": "Coquimbo Unido",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "Cobreloa|Everton": {
+    "g": 0,
+    "e": 0,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2024-09-28",
+      "local": "Everton",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-05-05",
+      "local": "Cobreloa",
+      "gl": 1,
+      "gv": 2
+     }
+    ]
+   },
+   "Cobreloa|Huachipato": {
+    "g": 0,
+    "e": 2,
+    "p": 0,
+    "ultimos": [
+     {
+      "fecha": "2024-07-19",
+      "local": "Huachipato",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-02-18",
+      "local": "Cobreloa",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "Cobreloa|O'Higgins": {
+    "g": 1,
+    "e": 0,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2024-11-10",
+      "local": "O'Higgins",
+      "gl": 0,
+      "gv": 3
+     },
+     {
+      "fecha": "2024-05-31",
+      "local": "Cobreloa",
+      "gl": 0,
+      "gv": 4
+     }
+    ]
+   },
+   "Cobreloa|Palestino": {
+    "g": 1,
+    "e": 0,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2024-07-29",
+      "local": "Cobreloa",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-02-24",
+      "local": "Palestino",
+      "gl": 5,
+      "gv": 0
+     }
+    ]
+   },
+   "Cobreloa|U. Católica": {
+    "g": 0,
+    "e": 1,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2024-11-02",
+      "local": "Cobreloa",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2024-05-25",
+      "local": "U. Católica",
+      "gl": 4,
+      "gv": 1
+     }
+    ]
+   },
+   "Cobreloa|U. de Chile": {
+    "g": 0,
+    "e": 0,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2024-08-23",
+      "local": "U. de Chile",
+      "gl": 4,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-03-31",
+      "local": "Cobreloa",
+      "gl": 1,
+      "gv": 3
+     }
+    ]
+   },
+   "Cobreloa|Ñublense": {
+    "g": 0,
+    "e": 0,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2024-09-24",
+      "local": "Cobreloa",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-04-27",
+      "local": "Ñublense",
+      "gl": 6,
+      "gv": 0
+     }
+    ]
+   },
+   "Cobresal|Colo-Colo": {
+    "g": 6,
+    "e": 3,
+    "p": 7,
+    "ultimos": [
+     {
+      "fecha": "2026-12-06",
+      "local": "Cobresal",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-06-13",
+      "local": "Colo-Colo",
+      "gl": 3,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-11-28",
+      "local": "Cobresal",
+      "gl": 3,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-06-17",
+      "local": "Colo-Colo",
+      "gl": 4,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-09-28",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "Cobresal|Coquimbo Unido": {
+    "g": 5,
+    "e": 1,
+    "p": 7,
+    "ultimos": [
+     {
+      "fecha": "2026-09-12",
+      "local": "Cobresal",
+      "gl": 3,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-04-03",
+      "local": "Coquimbo Unido",
+      "gl": 3,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-08-10",
+      "local": "Cobresal",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-03-09",
+      "local": "Coquimbo Unido",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-10-20",
+      "local": "Coquimbo Unido",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "Cobresal|Deportes Concepción": {
+    "g": 0,
+    "e": 1,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-08-16",
+      "local": "Cobresal",
+      "gl": 0,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-02-20",
+      "local": "Deportes Concepción",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "Cobresal|Everton": {
+    "g": 3,
+    "e": 8,
+    "p": 5,
+    "ultimos": [
+     {
+      "fecha": "2026-11-01",
+      "local": "Cobresal",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-04-26",
+      "local": "Everton",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-11-09",
+      "local": "Cobresal",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-05-24",
+      "local": "Everton",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2024-10-05",
+      "local": "Cobresal",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "Cobresal|Huachipato": {
+    "g": 6,
+    "e": 5,
+    "p": 5,
+    "ultimos": [
+     {
+      "fecha": "2026-07-25",
+      "local": "Huachipato",
+      "gl": 3,
+      "gv": 3
+     },
+     {
+      "fecha": "2026-01-31",
+      "local": "Cobresal",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-09-13",
+      "local": "Cobresal",
+      "gl": 3,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-04-19",
+      "local": "Huachipato",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-08-09",
+      "local": "Huachipato",
+      "gl": 0,
+      "gv": 0
+     }
+    ]
+   },
+   "Cobresal|La Serena": {
+    "g": 5,
+    "e": 2,
+    "p": 3,
+    "ultimos": [
+     {
+      "fecha": "2026-08-23",
+      "local": "La Serena",
+      "gl": 3,
+      "gv": 3
+     },
+     {
+      "fecha": "2026-02-27",
+      "local": "Cobresal",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-07-26",
+      "local": "La Serena",
+      "gl": 0,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-02-23",
+      "local": "Cobresal",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2022-08-06",
+      "local": "Cobresal",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "Cobresal|Limache": {
+    "g": 1,
+    "e": 0,
+    "p": 3,
+    "ultimos": [
+     {
+      "fecha": "2026-09-07",
+      "local": "Limache",
+      "gl": 3,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-03-15",
+      "local": "Cobresal",
+      "gl": 2,
+      "gv": 5
+     },
+     {
+      "fecha": "2025-10-18",
+      "local": "Limache",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-04-26",
+      "local": "Cobresal",
+      "gl": 3,
+      "gv": 1
+     }
+    ]
+   },
+   "Cobresal|O'Higgins": {
+    "g": 5,
+    "e": 6,
+    "p": 5,
+    "ultimos": [
+     {
+      "fecha": "2026-10-24",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-04-19",
+      "local": "Cobresal",
+      "gl": 2,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-08-16",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-03-16",
+      "local": "Cobresal",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-11-02",
+      "local": "Cobresal",
+      "gl": 3,
+      "gv": 1
+     }
+    ]
+   },
+   "Cobresal|Palestino": {
+    "g": 8,
+    "e": 0,
+    "p": 8,
+    "ultimos": [
+     {
+      "fecha": "2026-08-28",
+      "local": "Cobresal",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-03-08",
+      "local": "Palestino",
+      "gl": 4,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-09-07",
+      "local": "Cobresal",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-02-15",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-08-25",
+      "local": "Palestino",
+      "gl": 3,
+      "gv": 0
+     }
+    ]
+   },
+   "Cobresal|U. Católica": {
+    "g": 3,
+    "e": 3,
+    "p": 10,
+    "ultimos": [
+     {
+      "fecha": "2026-08-07",
+      "local": "U. Católica",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-02-14",
+      "local": "Cobresal",
+      "gl": 3,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-08-30",
+      "local": "U. Católica",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-04-12",
+      "local": "Cobresal",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-08-28",
+      "local": "Cobresal",
+      "gl": 3,
+      "gv": 1
+     }
+    ]
+   },
+   "Cobresal|U. de Chile": {
+    "g": 8,
+    "e": 5,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2026-11-08",
+      "local": "U. de Chile",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-05-17",
+      "local": "Cobresal",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-08-04",
+      "local": "U. de Chile",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-03-02",
+      "local": "Cobresal",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-07-21",
+      "local": "Cobresal",
+      "gl": 3,
+      "gv": 3
+     }
+    ]
+   },
+   "Cobresal|Ñublense": {
+    "g": 2,
+    "e": 4,
+    "p": 6,
+    "ultimos": [
+     {
+      "fecha": "2026-11-29",
+      "local": "Ñublense",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-05-29",
+      "local": "Cobresal",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-12-07",
+      "local": "Ñublense",
+      "gl": 5,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-06-22",
+      "local": "Cobresal",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-09-14",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 0
+     }
+    ]
+   },
+   "Colo-Colo|Coquimbo Unido": {
+    "g": 6,
+    "e": 3,
+    "p": 4,
+    "ultimos": [
+     {
+      "fecha": "2026-10-11",
+      "local": "Coquimbo Unido",
+      "gl": 5,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-05-03",
+      "local": "Colo-Colo",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-10-19",
+      "local": "Coquimbo Unido",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-04-26",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-08-16",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "Colo-Colo|Deportes Concepción": {
+    "g": 1,
+    "e": 1,
+    "p": 0,
+    "ultimos": [
+     {
+      "fecha": "2026-09-13",
+      "local": "Colo-Colo",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-04-05",
+      "local": "Deportes Concepción",
+      "gl": 0,
+      "gv": 1
+     }
+    ]
+   },
+   "Colo-Colo|Everton": {
+    "g": 12,
+    "e": 5,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-08-01",
+      "local": "Everton",
+      "gl": 3,
+      "gv": 4
+     },
+     {
+      "fecha": "2026-02-07",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-08-10",
+      "local": "Everton",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-03-09",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-08-25",
+      "local": "Everton",
+      "gl": 0,
+      "gv": 1
+     }
+    ]
+   },
+   "Colo-Colo|Huachipato": {
+    "g": 11,
+    "e": 5,
+    "p": 3,
+    "ultimos": [
+     {
+      "fecha": "2026-09-06",
+      "local": "Huachipato",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-03-16",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-08-03",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-03-02",
+      "local": "Huachipato",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-10-13",
+      "local": "Huachipato",
+      "gl": 1,
+      "gv": 2
+     }
+    ]
+   },
+   "Colo-Colo|La Serena": {
+    "g": 7,
+    "e": 2,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-11-28",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-05-30",
+      "local": "La Serena",
+      "gl": 2,
+      "gv": 4
+     },
+     {
+      "fecha": "2025-07-19",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-02-16",
+      "local": "La Serena",
+      "gl": 1,
+      "gv": 3
+     },
+     {
+      "fecha": "2022-07-11",
+      "local": "Colo-Colo",
+      "gl": 3,
+      "gv": 0
+     }
+    ]
+   },
+   "Colo-Colo|Limache": {
+    "g": 1,
+    "e": 1,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2026-07-24",
+      "local": "Colo-Colo",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-01-31",
+      "local": "Limache",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-10-27",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-05-02",
+      "local": "Limache",
+      "gl": 1,
+      "gv": 0
+     }
+    ]
+   },
+   "Colo-Colo|O'Higgins": {
+    "g": 7,
+    "e": 6,
+    "p": 6,
+    "ultimos": [
+     {
+      "fecha": "2026-08-16",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-02-21",
+      "local": "O'Higgins",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-07-27",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-02-24",
+      "local": "Colo-Colo",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-07-27",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "Colo-Colo|Palestino": {
+    "g": 8,
+    "e": 6,
+    "p": 5,
+    "ultimos": [
+     {
+      "fecha": "2026-10-25",
+      "local": "Palestino",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-04-19",
+      "local": "Colo-Colo",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-08-22",
+      "local": "Palestino",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-03-27",
+      "local": "Colo-Colo",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-10-20",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 3
+     }
+    ]
+   },
+   "Colo-Colo|San Luis": {
+    "g": 2,
+    "e": 0,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2018-08-12",
+      "local": "Colo-Colo",
+      "gl": 3,
+      "gv": 2
+     },
+     {
+      "fecha": "2018-04-08",
+      "local": "San Luis",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2017-09-22",
+      "local": "Colo-Colo",
+      "gl": 3,
+      "gv": 0
+     }
+    ]
+   },
+   "Colo-Colo|U. Católica": {
+    "g": 8,
+    "e": 5,
+    "p": 5,
+    "ultimos": [
+     {
+      "fecha": "2026-11-22",
+      "local": "Colo-Colo",
+      "gl": 3,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-05-24",
+      "local": "U. Católica",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-08-16",
+      "local": "Colo-Colo",
+      "gl": 1,
+      "gv": 4
+     },
+     {
+      "fecha": "2025-07-06",
+      "local": "U. Católica",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-10-03",
+      "local": "Colo-Colo",
+      "gl": 1,
+      "gv": 0
+     }
+    ]
+   },
+   "Colo-Colo|U. de Chile": {
+    "g": 10,
+    "e": 6,
+    "p": 3,
+    "ultimos": [
+     {
+      "fecha": "2026-08-23",
+      "local": "U. de Chile",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-03-01",
+      "local": "Colo-Colo",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-08-31",
+      "local": "Colo-Colo",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-07-12",
+      "local": "U. de Chile",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-08-10",
+      "local": "U. de Chile",
+      "gl": 0,
+      "gv": 0
+     }
+    ]
+   },
+   "Colo-Colo|Ñublense": {
+    "g": 5,
+    "e": 4,
+    "p": 3,
+    "ultimos": [
+     {
+      "fecha": "2026-11-08",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-05-17",
+      "local": "Colo-Colo",
+      "gl": 6,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-11-01",
+      "local": "Ñublense",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-05-19",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2024-08-29",
+      "local": "Colo-Colo",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "Coquimbo Unido|Deportes Concepción": {
+    "g": 0,
+    "e": 1,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-08-23",
+      "local": "Deportes Concepción",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-02-28",
+      "local": "Coquimbo Unido",
+      "gl": 0,
+      "gv": 1
+     }
+    ]
+   },
+   "Coquimbo Unido|Everton": {
+    "g": 6,
+    "e": 4,
+    "p": 4,
+    "ultimos": [
+     {
+      "fecha": "2026-11-21",
+      "local": "Coquimbo Unido",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-05-22",
+      "local": "Everton",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-08-17",
+      "local": "Coquimbo Unido",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-03-15",
+      "local": "Everton",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-09-24",
+      "local": "Coquimbo Unido",
+      "gl": 2,
+      "gv": 2
+     }
+    ]
+   },
+   "Coquimbo Unido|Huachipato": {
+    "g": 5,
+    "e": 3,
+    "p": 5,
+    "ultimos": [
+     {
+      "fecha": "2026-09-16",
+      "local": "Coquimbo Unido",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-03-07",
+      "local": "Huachipato",
+      "gl": 1,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-08-30",
+      "local": "Huachipato",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-04-12",
+      "local": "Coquimbo Unido",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-09-30",
+      "local": "Huachipato",
+      "gl": 3,
+      "gv": 2
+     }
+    ]
+   },
+   "Coquimbo Unido|La Serena": {
+    "g": 5,
+    "e": 2,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-08-08",
+      "local": "Coquimbo Unido",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-02-14",
+      "local": "La Serena",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-11-22",
+      "local": "Coquimbo Unido",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-05-31",
+      "local": "La Serena",
+      "gl": 2,
+      "gv": 4
+     },
+     {
+      "fecha": "2022-07-23",
+      "local": "Coquimbo Unido",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "Coquimbo Unido|Limache": {
+    "g": 4,
+    "e": 0,
+    "p": 0,
+    "ultimos": [
+     {
+      "fecha": "2026-11-28",
+      "local": "Coquimbo Unido",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-05-31",
+      "local": "Limache",
+      "gl": 2,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-08-02",
+      "local": "Coquimbo Unido",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-02-28",
+      "local": "Limache",
+      "gl": 1,
+      "gv": 2
+     }
+    ]
+   },
+   "Coquimbo Unido|O'Higgins": {
+    "g": 6,
+    "e": 2,
+    "p": 5,
+    "ultimos": [
+     {
+      "fecha": "2026-12-06",
+      "local": "O'Higgins",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-06-13",
+      "local": "Coquimbo Unido",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-10-26",
+      "local": "O'Higgins",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-05-03",
+      "local": "Coquimbo Unido",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-09-14",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "Coquimbo Unido|Palestino": {
+    "g": 3,
+    "e": 7,
+    "p": 4,
+    "ultimos": [
+     {
+      "fecha": "2026-08-01",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-02-07",
+      "local": "Coquimbo Unido",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-11-08",
+      "local": "Palestino",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-05-24",
+      "local": "Coquimbo Unido",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-10-06",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "Coquimbo Unido|U. Católica": {
+    "g": 6,
+    "e": 1,
+    "p": 7,
+    "ultimos": [
+     {
+      "fecha": "2026-08-26",
+      "local": "Coquimbo Unido",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-02-21",
+      "local": "U. Católica",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-07-27",
+      "local": "U. Católica",
+      "gl": 0,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-02-22",
+      "local": "Coquimbo Unido",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-11-09",
+      "local": "U. Católica",
+      "gl": 1,
+      "gv": 2
+     }
+    ]
+   },
+   "Coquimbo Unido|U. de Chile": {
+    "g": 4,
+    "e": 6,
+    "p": 4,
+    "ultimos": [
+     {
+      "fecha": "2026-09-05",
+      "local": "U. de Chile",
+      "gl": 4,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-03-14",
+      "local": "Coquimbo Unido",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-12-02",
+      "local": "U. de Chile",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-06-15",
+      "local": "Coquimbo Unido",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-08-31",
+      "local": "Coquimbo Unido",
+      "gl": 0,
+      "gv": 1
+     }
+    ]
+   },
+   "Coquimbo Unido|Ñublense": {
+    "g": 3,
+    "e": 3,
+    "p": 4,
+    "ultimos": [
+     {
+      "fecha": "2026-10-25",
+      "local": "Ñublense",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-04-19",
+      "local": "Coquimbo Unido",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-09-12",
+      "local": "Coquimbo Unido",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-04-20",
+      "local": "Ñublense",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-07-20",
+      "local": "Coquimbo Unido",
+      "gl": 1,
+      "gv": 0
+     }
+    ]
+   },
+   "Deportes Concepción|Everton": {
+    "g": 1,
+    "e": 0,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-11-07",
+      "local": "Everton",
+      "gl": 0,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-05-17",
+      "local": "Deportes Concepción",
+      "gl": 0,
+      "gv": 2
+     }
+    ]
+   },
+   "Deportes Concepción|Huachipato": {
+    "g": 1,
+    "e": 1,
+    "p": 0,
+    "ultimos": [
+     {
+      "fecha": "2026-11-22",
+      "local": "Huachipato",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-05-24",
+      "local": "Deportes Concepción",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "Deportes Concepción|La Serena": {
+    "g": 0,
+    "e": 1,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-10-24",
+      "local": "La Serena",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-04-18",
+      "local": "Deportes Concepción",
+      "gl": 3,
+      "gv": 3
+     }
+    ]
+   },
+   "Deportes Concepción|Limache": {
+    "g": 1,
+    "e": 0,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-12-05",
+      "local": "Limache",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-06-14",
+      "local": "Deportes Concepción",
+      "gl": 3,
+      "gv": 2
+     }
+    ]
+   },
+   "Deportes Concepción|O'Higgins": {
+    "g": 1,
+    "e": 0,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-07-26",
+      "local": "Deportes Concepción",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-02-02",
+      "local": "O'Higgins",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "Deportes Concepción|Palestino": {
+    "g": 2,
+    "e": 0,
+    "p": 0,
+    "ultimos": [
+     {
+      "fecha": "2026-11-02",
+      "local": "Deportes Concepción",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-04-23",
+      "local": "Palestino",
+      "gl": 0,
+      "gv": 1
+     }
+    ]
+   },
+   "Deportes Concepción|U. Católica": {
+    "g": 1,
+    "e": 0,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-08-02",
+      "local": "Deportes Concepción",
+      "gl": 3,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-02-08",
+      "local": "U. Católica",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "Deportes Concepción|U. de Chile": {
+    "g": 0,
+    "e": 0,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2026-11-29",
+      "local": "Deportes Concepción",
+      "gl": 1,
+      "gv": 5
+     },
+     {
+      "fecha": "2026-05-30",
+      "local": "U. de Chile",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "Deportes Concepción|Ñublense": {
+    "g": 1,
+    "e": 0,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-08-29",
+      "local": "Ñublense",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-03-06",
+      "local": "Deportes Concepción",
+      "gl": 0,
+      "gv": 2
+     }
+    ]
+   },
+   "Everton|Huachipato": {
+    "g": 6,
+    "e": 4,
+    "p": 8,
+    "ultimos": [
+     {
+      "fecha": "2026-08-08",
+      "local": "Huachipato",
+      "gl": 1,
+      "gv": 4
+     },
+     {
+      "fecha": "2026-02-13",
+      "local": "Everton",
+      "gl": 0,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-07-26",
+      "local": "Everton",
+      "gl": 4,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-02-23",
+      "local": "Huachipato",
+      "gl": 4,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-11-02",
+      "local": "Everton",
+      "gl": 1,
+      "gv": 0
+     }
+    ]
+   },
+   "Everton|La Serena": {
+    "g": 5,
+    "e": 2,
+    "p": 3,
+    "ultimos": [
+     {
+      "fecha": "2026-10-11",
+      "local": "Everton",
+      "gl": 3,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-04-11",
+      "local": "La Serena",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-08-28",
+      "local": "Everton",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-04-13",
+      "local": "La Serena",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2022-08-26",
+      "local": "Everton",
+      "gl": 4,
+      "gv": 0
+     }
+    ]
+   },
+   "Everton|Limache": {
+    "g": 2,
+    "e": 2,
+    "p": 0,
+    "ultimos": [
+     {
+      "fecha": "2026-08-29",
+      "local": "Limache",
+      "gl": 0,
+      "gv": 3
+     },
+     {
+      "fecha": "2026-03-07",
+      "local": "Everton",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-07-18",
+      "local": "Everton",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-02-16",
+      "local": "Limache",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "Everton|O'Higgins": {
+    "g": 3,
+    "e": 6,
+    "p": 9,
+    "ultimos": [
+     {
+      "fecha": "2026-11-29",
+      "local": "Everton",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-05-31",
+      "local": "O'Higgins",
+      "gl": 2,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-12-06",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-06-22",
+      "local": "Everton",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-08-03",
+      "local": "Everton",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "Everton|Palestino": {
+    "g": 7,
+    "e": 4,
+    "p": 7,
+    "ultimos": [
+     {
+      "fecha": "2026-12-05",
+      "local": "Palestino",
+      "gl": 0,
+      "gv": 3
+     },
+     {
+      "fecha": "2026-06-13",
+      "local": "Everton",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-10-24",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-05-03",
+      "local": "Everton",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2024-07-21",
+      "local": "Palestino",
+      "gl": 1,
+      "gv": 4
+     }
+    ]
+   },
+   "Everton|San Luis": {
+    "g": 3,
+    "e": 0,
+    "p": 0,
+    "ultimos": [
+     {
+      "fecha": "2018-11-28",
+      "local": "San Luis",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2018-03-02",
+      "local": "Everton",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2017-08-05",
+      "local": "Everton",
+      "gl": 4,
+      "gv": 0
+     }
+    ]
+   },
+   "Everton|U. Católica": {
+    "g": 3,
+    "e": 6,
+    "p": 10,
+    "ultimos": [
+     {
+      "fecha": "2026-09-05",
+      "local": "Everton",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-03-14",
+      "local": "U. Católica",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-10-19",
+      "local": "Everton",
+      "gl": 0,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-04-25",
+      "local": "U. Católica",
+      "gl": 6,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-08-11",
+      "local": "Everton",
+      "gl": 0,
+      "gv": 0
+     }
+    ]
+   },
+   "Everton|U. de Chile": {
+    "g": 5,
+    "e": 7,
+    "p": 6,
+    "ultimos": [
+     {
+      "fecha": "2026-10-26",
+      "local": "U. de Chile",
+      "gl": 4,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-04-18",
+      "local": "Everton",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-11-05",
+      "local": "U. de Chile",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-03-27",
+      "local": "Everton",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-11-10",
+      "local": "U. de Chile",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "Everton|Ñublense": {
+    "g": 3,
+    "e": 5,
+    "p": 4,
+    "ultimos": [
+     {
+      "fecha": "2026-09-12",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 3
+     },
+     {
+      "fecha": "2026-04-04",
+      "local": "Everton",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-08-03",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-03-01",
+      "local": "Everton",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2024-08-17",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "Huachipato|La Serena": {
+    "g": 3,
+    "e": 5,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2026-11-01",
+      "local": "Huachipato",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-04-26",
+      "local": "La Serena",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-08-24",
+      "local": "La Serena",
+      "gl": 0,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-03-30",
+      "local": "Huachipato",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2022-08-14",
+      "local": "La Serena",
+      "gl": 0,
+      "gv": 1
+     }
+    ]
+   },
+   "Huachipato|Limache": {
+    "g": 2,
+    "e": 0,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2026-08-22",
+      "local": "Huachipato",
+      "gl": 1,
+      "gv": 3
+     },
+     {
+      "fecha": "2026-02-28",
+      "local": "Limache",
+      "gl": 3,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-08-17",
+      "local": "Huachipato",
+      "gl": 4,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-03-14",
+      "local": "Limache",
+      "gl": 2,
+      "gv": 3
+     }
+    ]
+   },
+   "Huachipato|O'Higgins": {
+    "g": 9,
+    "e": 3,
+    "p": 7,
+    "ultimos": [
+     {
+      "fecha": "2026-10-10",
+      "local": "Huachipato",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-04-10",
+      "local": "O'Higgins",
+      "gl": 0,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-07-21",
+      "local": "Huachipato",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-02-15",
+      "local": "O'Higgins",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-09-08",
+      "local": "Huachipato",
+      "gl": 1,
+      "gv": 0
+     }
+    ]
+   },
+   "Huachipato|Palestino": {
+    "g": 4,
+    "e": 6,
+    "p": 9,
+    "ultimos": [
+     {
+      "fecha": "2026-08-17",
+      "local": "Palestino",
+      "gl": 5,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-02-21",
+      "local": "Huachipato",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-12-05",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-06-21",
+      "local": "Huachipato",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2024-08-29",
+      "local": "Huachipato",
+      "gl": 2,
+      "gv": 2
+     }
+    ]
+   },
+   "Huachipato|San Luis": {
+    "g": 1,
+    "e": 1,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2018-09-28",
+      "local": "San Luis",
+      "gl": 2,
+      "gv": 4
+     },
+     {
+      "fecha": "2018-02-11",
+      "local": "Huachipato",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2017-07-28",
+      "local": "San Luis",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "Huachipato|U. Católica": {
+    "g": 5,
+    "e": 3,
+    "p": 10,
+    "ultimos": [
+     {
+      "fecha": "2026-11-29",
+      "local": "U. Católica",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-05-31",
+      "local": "Huachipato",
+      "gl": 0,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-11-29",
+      "local": "Huachipato",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-06-14",
+      "local": "U. Católica",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-08-25",
+      "local": "U. Católica",
+      "gl": 4,
+      "gv": 0
+     }
+    ]
+   },
+   "Huachipato|U. de Chile": {
+    "g": 5,
+    "e": 4,
+    "p": 9,
+    "ultimos": [
+     {
+      "fecha": "2026-08-02",
+      "local": "U. de Chile",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-02-08",
+      "local": "Huachipato",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-11-02",
+      "local": "Huachipato",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-05-18",
+      "local": "U. de Chile",
+      "gl": 5,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-09-24",
+      "local": "U. de Chile",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "Huachipato|Ñublense": {
+    "g": 5,
+    "e": 3,
+    "p": 4,
+    "ultimos": [
+     {
+      "fecha": "2026-12-05",
+      "local": "Huachipato",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-06-13",
+      "local": "Ñublense",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-11-24",
+      "local": "Ñublense",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-05-31",
+      "local": "Huachipato",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-11-10",
+      "local": "Huachipato",
+      "gl": 1,
+      "gv": 0
+     }
+    ]
+   },
+   "La Serena|Limache": {
+    "g": 2,
+    "e": 1,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-11-22",
+      "local": "Limache",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-05-24",
+      "local": "La Serena",
+      "gl": 4,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-12-06",
+      "local": "Limache",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-06-22",
+      "local": "La Serena",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "La Serena|O'Higgins": {
+    "g": 2,
+    "e": 5,
+    "p": 3,
+    "ultimos": [
+     {
+      "fecha": "2026-08-02",
+      "local": "La Serena",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-02-07",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-08-09",
+      "local": "La Serena",
+      "gl": 3,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-03-09",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2022-07-03",
+      "local": "La Serena",
+      "gl": 1,
+      "gv": 0
+     }
+    ]
+   },
+   "La Serena|Palestino": {
+    "g": 4,
+    "e": 2,
+    "p": 4,
+    "ultimos": [
+     {
+      "fecha": "2026-11-07",
+      "local": "La Serena",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-05-15",
+      "local": "Palestino",
+      "gl": 5,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-11-29",
+      "local": "La Serena",
+      "gl": 0,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-06-14",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2022-10-23",
+      "local": "Palestino",
+      "gl": 5,
+      "gv": 0
+     }
+    ]
+   },
+   "La Serena|U. Católica": {
+    "g": 2,
+    "e": 2,
+    "p": 6,
+    "ultimos": [
+     {
+      "fecha": "2026-07-25",
+      "local": "U. Católica",
+      "gl": 3,
+      "gv": 3
+     },
+     {
+      "fecha": "2026-02-01",
+      "local": "La Serena",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-11-08",
+      "local": "La Serena",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-05-25",
+      "local": "U. Católica",
+      "gl": 1,
+      "gv": 3
+     },
+     {
+      "fecha": "2022-09-10",
+      "local": "La Serena",
+      "gl": 0,
+      "gv": 4
+     }
+    ]
+   },
+   "La Serena|U. de Chile": {
+    "g": 0,
+    "e": 4,
+    "p": 6,
+    "ultimos": [
+     {
+      "fecha": "2026-09-13",
+      "local": "La Serena",
+      "gl": 0,
+      "gv": 3
+     },
+     {
+      "fecha": "2026-04-05",
+      "local": "U. de Chile",
+      "gl": 4,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-09-28",
+      "local": "La Serena",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-04-17",
+      "local": "U. de Chile",
+      "gl": 3,
+      "gv": 1
+     },
+     {
+      "fecha": "2022-10-09",
+      "local": "La Serena",
+      "gl": 1,
+      "gv": 2
+     }
+    ]
+   },
+   "La Serena|Ñublense": {
+    "g": 4,
+    "e": 2,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2026-09-06",
+      "local": "La Serena",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-03-15",
+      "local": "Ñublense",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-10-18",
+      "local": "La Serena",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-04-25",
+      "local": "Ñublense",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2022-07-30",
+      "local": "La Serena",
+      "gl": 3,
+      "gv": 0
+     }
+    ]
+   },
+   "Limache|O'Higgins": {
+    "g": 2,
+    "e": 1,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-08-09",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 3
+     },
+     {
+      "fecha": "2026-02-14",
+      "local": "Limache",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-08-22",
+      "local": "Limache",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-03-29",
+      "local": "O'Higgins",
+      "gl": 3,
+      "gv": 1
+     }
+    ]
+   },
+   "Limache|Palestino": {
+    "g": 0,
+    "e": 1,
+    "p": 3,
+    "ultimos": [
+     {
+      "fecha": "2026-10-11",
+      "local": "Limache",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-04-11",
+      "local": "Palestino",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-11-03",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-05-18",
+      "local": "Limache",
+      "gl": 0,
+      "gv": 1
+     }
+    ]
+   },
+   "Limache|U. Católica": {
+    "g": 0,
+    "e": 0,
+    "p": 4,
+    "ultimos": [
+     {
+      "fecha": "2026-11-08",
+      "local": "U. Católica",
+      "gl": 3,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-05-16",
+      "local": "Limache",
+      "gl": 0,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-09-13",
+      "local": "Limache",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-04-19",
+      "local": "U. Católica",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "Limache|U. de Chile": {
+    "g": 1,
+    "e": 1,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2026-08-15",
+      "local": "Limache",
+      "gl": 1,
+      "gv": 3
+     },
+     {
+      "fecha": "2026-02-22",
+      "local": "U. de Chile",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-11-09",
+      "local": "U. de Chile",
+      "gl": 4,
+      "gv": 3
+     },
+     {
+      "fecha": "2025-05-23",
+      "local": "Limache",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "Limache|Ñublense": {
+    "g": 1,
+    "e": 2,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2026-09-02",
+      "local": "Limache",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-02-08",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-07-25",
+      "local": "Limache",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-02-22",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "O'Higgins|Palestino": {
+    "g": 7,
+    "e": 4,
+    "p": 7,
+    "ultimos": [
+     {
+      "fecha": "2026-08-23",
+      "local": "O'Higgins",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-02-28",
+      "local": "Palestino",
+      "gl": 4,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-09-13",
+      "local": "Palestino",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-04-20",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-08-09",
+      "local": "Palestino",
+      "gl": 4,
+      "gv": 1
+     }
+    ]
+   },
+   "O'Higgins|San Luis": {
+    "g": 1,
+    "e": 0,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2018-08-05",
+      "local": "San Luis",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2018-03-31",
+      "local": "O'Higgins",
+      "gl": 4,
+      "gv": 0
+     },
+     {
+      "fecha": "2017-09-30",
+      "local": "San Luis",
+      "gl": 2,
+      "gv": 1
+     }
+    ]
+   },
+   "O'Higgins|U. Católica": {
+    "g": 8,
+    "e": 2,
+    "p": 9,
+    "ultimos": [
+     {
+      "fecha": "2026-08-31",
+      "local": "U. Católica",
+      "gl": 3,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-03-07",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-11-02",
+      "local": "U. Católica",
+      "gl": 0,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-05-17",
+      "local": "O'Higgins",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-10-06",
+      "local": "O'Higgins",
+      "gl": 0,
+      "gv": 2
+     }
+    ]
+   },
+   "O'Higgins|U. de Chile": {
+    "g": 5,
+    "e": 2,
+    "p": 11,
+    "ultimos": [
+     {
+      "fecha": "2026-11-21",
+      "local": "O'Higgins",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-06-18",
+      "local": "U. de Chile",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-11-23",
+      "local": "O'Higgins",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-05-31",
+      "local": "U. de Chile",
+      "gl": 6,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-08-17",
+      "local": "O'Higgins",
+      "gl": 0,
+      "gv": 4
+     }
+    ]
+   },
+   "O'Higgins|Ñublense": {
+    "g": 5,
+    "e": 4,
+    "p": 3,
+    "ultimos": [
+     {
+      "fecha": "2026-10-31",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-04-25",
+      "local": "Ñublense",
+      "gl": 0,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-11-08",
+      "local": "O'Higgins",
+      "gl": 4,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-05-25",
+      "local": "Ñublense",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-10-19",
+      "local": "O'Higgins",
+      "gl": 1,
+      "gv": 3
+     }
+    ]
+   },
+   "Palestino|San Luis": {
+    "g": 1,
+    "e": 0,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2018-08-26",
+      "local": "Palestino",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2018-02-24",
+      "local": "San Luis",
+      "gl": 0,
+      "gv": 1
+     },
+     {
+      "fecha": "2017-08-26",
+      "local": "Palestino",
+      "gl": 1,
+      "gv": 3
+     }
+    ]
+   },
+   "Palestino|U. Católica": {
+    "g": 5,
+    "e": 3,
+    "p": 10,
+    "ultimos": [
+     {
+      "fecha": "2026-09-12",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 3
+     },
+     {
+      "fecha": "2026-04-02",
+      "local": "U. Católica",
+      "gl": 6,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-11-22",
+      "local": "U. Católica",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-06-01",
+      "local": "Palestino",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-08-03",
+      "local": "U. Católica",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "Palestino|U. de Chile": {
+    "g": 5,
+    "e": 7,
+    "p": 7,
+    "ultimos": [
+     {
+      "fecha": "2026-08-09",
+      "local": "U. de Chile",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2026-02-13",
+      "local": "Palestino",
+      "gl": 0,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-10-13",
+      "local": "U. de Chile",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-04-27",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 3
+     },
+     {
+      "fecha": "2024-09-15",
+      "local": "U. de Chile",
+      "gl": 1,
+      "gv": 0
+     }
+    ]
+   },
+   "Palestino|Ñublense": {
+    "g": 2,
+    "e": 5,
+    "p": 5,
+    "ultimos": [
+     {
+      "fecha": "2026-07-26",
+      "local": "Ñublense",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-02-01",
+      "local": "Palestino",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2025-08-16",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-03-16",
+      "local": "Palestino",
+      "gl": 2,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-09-01",
+      "local": "Palestino",
+      "gl": 1,
+      "gv": 1
+     }
+    ]
+   },
+   "San Luis|U. Católica": {
+    "g": 1,
+    "e": 1,
+    "p": 1,
+    "ultimos": [
+     {
+      "fecha": "2018-09-22",
+      "local": "U. Católica",
+      "gl": 2,
+      "gv": 1
+     },
+     {
+      "fecha": "2018-04-29",
+      "local": "San Luis",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2017-11-04",
+      "local": "U. Católica",
+      "gl": 0,
+      "gv": 2
+     }
+    ]
+   },
+   "San Luis|U. de Chile": {
+    "g": 1,
+    "e": 0,
+    "p": 2,
+    "ultimos": [
+     {
+      "fecha": "2018-11-10",
+      "local": "San Luis",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2018-02-16",
+      "local": "U. de Chile",
+      "gl": 3,
+      "gv": 0
+     },
+     {
+      "fecha": "2017-08-13",
+      "local": "San Luis",
+      "gl": 2,
+      "gv": 0
+     }
+    ]
+   },
+   "U. Católica|U. de Chile": {
+    "g": 8,
+    "e": 3,
+    "p": 8,
+    "ultimos": [
+     {
+      "fecha": "2026-11-01",
+      "local": "U. Católica",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-04-25",
+      "local": "U. de Chile",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-10-26",
+      "local": "U. Católica",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-05-03",
+      "local": "U. de Chile",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-10-19",
+      "local": "U. Católica",
+      "gl": 1,
+      "gv": 2
+     }
+    ]
+   },
+   "U. Católica|Ñublense": {
+    "g": 6,
+    "e": 3,
+    "p": 3,
+    "ultimos": [
+     {
+      "fecha": "2026-08-22",
+      "local": "U. Católica",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2026-03-01",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-10-09",
+      "local": "U. Católica",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-03-08",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 1
+     },
+     {
+      "fecha": "2024-07-28",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 2
+     }
+    ]
+   },
+   "U. de Chile|Ñublense": {
+    "g": 4,
+    "e": 4,
+    "p": 4,
+    "ultimos": [
+     {
+      "fecha": "2026-10-12",
+      "local": "U. de Chile",
+      "gl": 6,
+      "gv": 0
+     },
+     {
+      "fecha": "2026-04-12",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 0
+     },
+     {
+      "fecha": "2025-07-20",
+      "local": "Ñublense",
+      "gl": 2,
+      "gv": 2
+     },
+     {
+      "fecha": "2025-02-15",
+      "local": "U. de Chile",
+      "gl": 5,
+      "gv": 0
+     },
+     {
+      "fecha": "2024-11-03",
+      "local": "Ñublense",
+      "gl": 1,
+      "gv": 4
+     }
+    ]
+   }
+  }
  },
  "registro": {
   "predicciones": 0,

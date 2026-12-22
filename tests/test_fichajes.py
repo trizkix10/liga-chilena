@@ -1,0 +1,104 @@
+"""Pruebas de los fichajes (validador y unión con los goles) y del historial entre equipos, sin red ni base.
+
+Uso:
+    python tests/test_fichajes.py
+"""
+import json
+import unittest
+from datetime import date
+
+import base_temporal   # noqa: F401  (primero: aparta la base de .env y agrega src/ a la ruta)
+
+import pandas as pd
+
+import exportar
+import fichajes as f
+
+EQUIPOS = ["Colo-Colo", "Huachipato", "Ñublense", "San Luis"]
+HOY = date(2026, 12, 22)
+
+
+def fila(**cambios) -> dict:
+    base = {"jugador": "Juan Pérez", "puesto": "Medio", "sale_de": "Huachipato", "llega_a": "Ñublense", "tipo": "libre",
+            "fecha": "2026-12-10", "estado": "oficial", "anuncia": "club", "link": "https://club.cl/nota", "link_2": "",
+            "revisado": "2026-12-20", "nota": "", "linea": 2}
+    return {**base, **cambios}
+
+
+def errores(*filas) -> str:
+    return "\n".join(f.revisar(list(filas), [], EQUIPOS, HOY))
+
+
+class Validar(unittest.TestCase):
+    def test_fila_buena_y_datos_que_faltan(self):
+        self.assertEqual(errores(fila()), "")
+        self.assertEqual(errores(fila(puesto="", llega_a="", tipo="", fecha="")), "")   # vacío es "sin dato", no un error
+
+    def test_equipos(self):
+        self.assertIn('escribe "Ñublense"', errores(fila(llega_a="Nublense")))
+        self.assertIn("quisiste decir", errores(fila(llega_a="Huachipatoo")))
+        self.assertIn("es un equipo del torneo", errores(fila(sale_de="Belgrano", llega_a="Lanús")))
+        self.assertEqual(errores(fila(llega_a="Belgrano")), "")                          # un club de otra liga se escribe libre
+
+    def test_duplicados(self):
+        self.assertIn("ya está en la línea 2", errores(fila(), fila(jugador="JUAN PEREZ", linea=3)))
+        self.assertEqual(errores(fila(), fila(sale_de="Colo-Colo", llega_a="San Luis", linea=3)), "")
+
+    def test_fechas_y_links(self):
+        self.assertIn("AAAA-MM-DD", errores(fila(fecha="10-12-2026")))
+        self.assertIn("todavía no llega", errores(fila(fecha="2026-12-30", revisado="2026-12-30")))
+        self.assertIn("anterior a este mercado", errores(fila(fecha="2025-12-10")))
+        self.assertIn("revisado es anterior", errores(fila(revisado="2026-12-01")))
+        self.assertIn("no es una dirección web", errores(fila(link="club.cl/nota")))
+
+    def test_oficial_exige_club_o_dos_sitios(self):
+        una = fila(anuncia="prensa")
+        self.assertIn("oficial exige", errores(una))
+        self.assertIn("oficial exige", errores({**una, "link_2": "https://www.club.cl/otra"}))
+        self.assertEqual(errores({**una, "link_2": "https://diario.cl/otra"}), "")
+        self.assertEqual(errores({**una, "estado": "por confirmar"}), "")
+
+    def test_los_archivos_del_proyecto(self):
+        pagina = json.loads(f.SALIDA.read_text(encoding="utf-8").split("window.FICHAJES = ")[1].rstrip(";\n"))
+        todo = f.leer_csv(f.FICHAJES), f.leer_csv(f.TECNICOS)
+        self.assertEqual(f.revisar(*todo, list(pagina["goles"])), [])
+        self.assertEqual([len(x) for x in todo], [len(pagina["movimientos"]), len(pagina["tecnicos"])])
+
+
+class Goles(unittest.TestCase):
+    TEMPORADA = pd.DataFrame([("1", "Juan Perez", "Huachipato", 20, 5), ("1", "Juan Perez", "Colo-Colo", 4, 1),
+                              ("2", "Zambrano", "Huachipato", 4, 0), ("3", "Pedro Soto", "Ñublense", 9, 2)],
+                             columns=["jugador_id", "jugador", "equipo", "pj", "goles"])
+
+    def armar(self, *filas):
+        return f.armar(list(filas), [], EQUIPOS, self.TEMPORADA)
+
+    def test_suma_en_ambos_equipos(self):
+        d = self.armar(fila())
+        self.assertEqual(d["movimientos"][0]["g"], {"pj": 24, "goles": 6, "en": ["Huachipato", "Colo-Colo"]})
+        self.assertEqual(d["goles"]["Ñublense"], {"llegan": 6, "salen": None})     # sin dato, no 0
+        self.assertEqual(d["goles"]["Huachipato"], {"llegan": None, "salen": 5})   # solo los que hizo ahí
+
+    def test_otro_club_o_duda_no_se_une(self):
+        self.assertIsNone(self.armar(fila(sale_de="San Luis"))["movimientos"][0]["g"])
+        self.assertEqual(self.armar(fila(jugador="Cristóbal Zambrano"))["movimientos"][0]["g"], "duda")
+        self.assertEqual(self.armar(fila(jugador="José Pérez"))["movimientos"][0]["g"], "duda")
+        self.assertIsNone(self.armar(fila(jugador="Diego Muñoz"))["movimientos"][0]["g"])
+
+
+class Historial(unittest.TestCase):
+    def test_cuenta_desde_el_primero_en_orden_alfabetico(self):
+        juegos = [("Ñublense", "Colo-Colo", 2, 0), ("Colo-Colo", "Ñublense", 1, 1), ("Colo-Colo", "Ñublense", 3, 0),
+                  ("Ñublense", "Colo-Colo", 0, 1), ("Colo-Colo", "Ñublense", 0, 0), ("Ñublense", "Colo-Colo", 1, 2),
+                  ("Colo-Colo", "Rangers", 9, 0)]
+        p = pd.DataFrame(juegos, columns=["local", "visita", "gl", "gv"])
+        p["fecha"] = pd.date_range("2020-01-01 20:00", periods=len(p), freq="100D", tz="UTC")
+        h = exportar.historial(p, EQUIPOS)
+        self.assertEqual(list(h["cruces"]), ["Colo-Colo|Ñublense"])
+        c = h["cruces"]["Colo-Colo|Ñublense"]
+        self.assertEqual((c["g"], c["e"], c["p"], len(c["ultimos"])), (3, 2, 1, 5))
+        self.assertEqual((c["ultimos"][0]["local"], c["ultimos"][0]["gl"], c["ultimos"][0]["gv"]), ("Ñublense", 1, 2))
+
+
+if __name__ == "__main__":
+    unittest.main()

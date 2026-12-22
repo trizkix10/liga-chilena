@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Actualiza los datos de la liga: levanta PostgreSQL (Docker), descarga de ESPN los partidos y los
-# goles del torneo en curso, guarda las predicciones nuevas y regenera web/datos.js.
+# goles del torneo en curso, guarda las predicciones nuevas y regenera web/datos.js y web/fichajes.js.
 #
 # Uso:
 #   ./actualizar.sh          # actualiza y muestra un resumen
-#   ./actualizar.sh --push   # además, si web/datos.js o data/predicciones.csv cambiaron, commit de esos archivos y git push
+#   ./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones o fichajes), commit de esos archivos y git push
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -110,6 +110,14 @@ python src/espn.py goles $TORNEOS || fallar "Falló la descarga de goles desde E
 paso "Generando web/datos.js"
 python src/exportar.py || fallar "src/exportar.py falló (detalle arriba)."
 
+# Los fichajes se anotan a mano: un error en data/fichajes.csv no detiene lo demás y deja la versión anterior en la página.
+paso "Generando web/fichajes.js"
+FICHAJES="al día"
+if ! python src/fichajes.py exportar; then
+  FICHAJES="NO se actualizaron: corrige data/fichajes.csv o data/tecnicos.csv (detalle arriba)"
+  echo "⚠️  Sigo con los fichajes que ya estaban en la página."
+fi
+
 # ---------------------------------------------------------------- resumen
 JUGADOS_DESPUES="$(consultar jugados)" || fallar "No pude leer la base de datos (detalle arriba)."
 ULTIMO="$(consultar ultimo)" || fallar "No pude leer la base de datos (detalle arriba)."
@@ -121,6 +129,7 @@ echo "──────── Resumen ────────"
 echo "Último partido guardado:  $ULTIMO"
 echo "Partidos nuevos ($TORNEOS):   $NUEVOS (jugados en total: $JUGADOS_DESPUES)"
 echo "web/datos.js cambió:      $CAMBIO"
+echo "Fichajes:                 $FICHAJES"
 
 # ---------------------------------------------------------------- git (opcional)
 if (( PUSH )); then
@@ -128,8 +137,13 @@ if (( PUSH )); then
   SUBIR=()
   git diff --quiet -I'"generado"' HEAD -- web/datos.js || SUBIR+=(web/datos.js)
   [[ -z "$(git status --porcelain -- data/predicciones.csv)" ]] || SUBIR+=(data/predicciones.csv)
+  if [[ "$FICHAJES" == "al día" ]]; then
+    for archivo in data/fichajes.csv data/tecnicos.csv web/fichajes.js; do
+      [[ -z "$(git status --porcelain -- "$archivo")" ]] || SUBIR+=("$archivo")
+    done
+  fi
   if (( ${#SUBIR[@]} == 0 )); then
-    echo "Ni web/datos.js (aparte de la fecha) ni data/predicciones.csv cambiaron desde el último commit. No hay nada que subir."
+    echo "Ni la página (aparte de la fecha), ni las predicciones, ni los fichajes cambiaron desde el último commit. No hay nada que subir."
   else
     FECHA="$(date +%Y-%m-%d)"
     git add -- "${SUBIR[@]}"

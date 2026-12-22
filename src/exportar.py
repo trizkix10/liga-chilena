@@ -24,6 +24,7 @@ from simulacion import sin_programar, tabla_torneo
 from torneo import ANTERIOR, DESCENSOS, NOTA_ASCENDIDOS, TEMPORADA, avisos, equipos_torneo, hay_fixture, vigente
 
 RESULTADOS_RECIENTES = 24
+ULTIMOS_CRUCES = 5
 RUTA_SALIDA = Path(__file__).resolve().parent.parent / "web" / "datos.js"
 
 
@@ -62,6 +63,22 @@ def goleadores(equipos: list[str], temporada: int) -> dict | None:
                  for e in equipos}
     tabla = tabla_goleadores(apar, eqp, temporada).drop(columns="jugador_id")
     return {"nota": NOTA, "probables": probables, "tabla": json.loads(tabla.to_json(orient="records"))}
+
+
+def historial(partidos: pd.DataFrame, equipos: list[str]) -> dict:
+    """Los partidos de Primera entre cada par de `equipos`. En la clave "A|B", A va primero en orden alfabético:
+    `g` son los que ganó A, `e` los empates, `p` los que perdió y `ultimos` los más recientes primero. Un par que
+    nunca se ha enfrentado no aparece."""
+    p = partidos[partidos["local"].isin(equipos) & partidos["visita"].isin(equipos)].sort_values("fecha", ascending=False)
+    cruces: dict[str, dict] = {}
+    for dia, local, visita, gl, gv in zip(dia_chile(p["fecha"]), p["local"], p["visita"], p["gl"].astype(int), p["gv"].astype(int)):
+        a, b = sorted((local, visita))
+        c = cruces.setdefault(f"{a}|{b}", {"g": 0, "e": 0, "p": 0, "ultimos": []})
+        de_a, de_b = (gl, gv) if local == a else (gv, gl)
+        c["g" if de_a > de_b else "e" if de_a == de_b else "p"] += 1
+        if len(c["ultimos"]) < ULTIMOS_CRUCES:
+            c["ultimos"].append({"fecha": dia, "local": local, "gl": gl, "gv": gv})
+    return {"desde": min(dia_chile(partidos["fecha"])), "cruces": dict(sorted(cruces.items()))}
 
 
 def construir() -> dict:
@@ -125,6 +142,7 @@ def construir() -> dict:
         "proyeccion": proyeccion,
         "control": control,
         "goleadores": goleadores(equipos, muestra),
+        "historial": historial(con_secretaria, equipos),
         "registro": resumen(),
     }
 
