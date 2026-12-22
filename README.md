@@ -5,7 +5,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
 - **Partidos:** probabilidad de victoria local / empate / visita, goles esperados y probabilidad de cada marcador.
 - **Campeonato:** probabilidad de salir campeón, terminar top 3 o descender (Monte Carlo, 10.000 simulaciones).
 - **Goleadores:** tabla de la temporada (goles, penales, partidos y rachas) y, en el Predictor, los 3 jugadores de cada equipo con más probabilidad de marcar.
-- **Próximo torneo:** proyección completa del torneo 2027.
+- **Próximo torneo:** proyección completa del torneo 2027, hasta que se publique su fixture.
 - **Registro:** cada predicción se guarda antes del partido y la página muestra cómo le ha ido al modelo.
 
 ## Cómo funciona
@@ -231,7 +231,8 @@ python src/experimentos.py divisiones  # con y sin Primera B y Copa Chile, solo 
 
 # Simulaciones
 python src/simulacion.py 2026
-python src/prediccion_2027.py --ascienden "Equipo 1" "Equipo 2"
+python src/torneo.py                 # torneo que se muestra, sus equipos y si ya hay fixture
+python src/prediccion_2027.py        # proyección, con los equipos de src/torneo.py
 
 # Todas las pruebas juntas, cada clase en su propia base temporal (o python -m pytest tests, si instalas pytest)
 python -m unittest discover tests
@@ -242,6 +243,7 @@ python src/predicciones.py evaluar
 python tests/test_predicciones.py    # pruebas con partidos ficticios, en una base temporal
 python tests/test_historica.py       # prueba del importador de 2017–2021, sin red ni base
 python tests/test_divisiones.py      # pruebas de Primera B y Copa Chile, en una base temporal
+python tests/test_torneo.py          # paso de un torneo a otro, en una base temporal
 
 # Goleadores
 python src/goleadores.py tabla 2026
@@ -270,25 +272,45 @@ open http://127.0.0.1:8000/docs
 | `GET /pendientes` | Partidos por jugar con su predicción |
 | `GET /resultados?equipo=coquimbo&limite=5` | Últimos resultados |
 | `GET /tabla` | Posiciones + probabilidad de campeón, top 3 y descenso |
-| `GET /proyeccion-2027` | Torneo 2027 simulado |
+| `GET /proyeccion-2027` | Torneo 2027 simulado, mientras no haya fixture |
 | `GET /goleadores` | Tabla de goleadores |
 | `GET /goleadores/probables?local=coquimbo&visita=colo` | Jugadores con más probabilidad de marcar |
 | `POST /recargar` | Recalcula tras `./actualizar.sh` |
 
-Los equipos se pueden escribir en parte (`colo`, `coquimbo`). Un nombre que no existe responde 404; uno ambiguo, 400.
+Los equipos se pueden escribir en parte (`colo`, `coquimbo`). Un nombre que no existe responde 404; uno ambiguo, 400. Sin `temporada`, `/tabla`, `/resultados` y `/goleadores` responden con el torneo en curso o, si aún no hay fixture, con el anterior.
 
 ### Cuando empiece un torneo nuevo
 
-La descarga y el registro de predicciones cambian solos de torneo. La página no: `src/exportar.py` avisa cuando el torneo en curso no es `TEMPORADA`. Para pasar de 2026 a 2027 hay que cambiar:
+Qué torneo se muestra, cuántos bajan, quién bajó y quién subió está solo en `src/torneo.py`. Lo usan `src/exportar.py` (y con él la página), `src/app.py`, `src/api.py`, la simulación y la proyección. `python src/torneo.py` muestra lo que quedó y si ya hay fixture.
 
-1. `TEMPORADA` en `src/exportar.py` (también la usa la API) y en `src/app.py`.
-2. La proyección: `src/prediccion_2027.py` simula 2026 para saber quién baja (`simular(2026)`) y `ASCENDIDOS_2027` en `src/exportar.py` dice quién sube. Durante 2027 hay que ocultarla o pasarla a 2028, junto con `GET /proyeccion-2027`, la pestaña de `src/app.py` y los textos "2027" de `web/index.html`.
-3. Antes de la primera fecha, `src/exportar.py` falla porque `src/simulacion.py` no acepta un torneo sin partidos jugados, y la página espera una tabla con al menos un equipo.
-4. Si aún no hay goles descargados del torneo nuevo, `src/exportar.py` falla en `goleadores()` (la tabla vacía no trae `jugador_id`).
-5. Los equipos de la página salen de los partidos jugados: un equipo que no ha debutado no aparece. Hay que sumar los de los partidos pendientes.
-6. Si cambia el número de descensos, `DESCENSOS` en `src/simulacion.py` y las zonas de la tabla en `web/index.html`.
+La página cambia sola según lo que haya en la base:
+
+| | Sin fixture | Con fixture, desde antes de la primera fecha |
+|---|---|---|
+| Proyección del torneo | Sí | No (`GET /proyeccion-2027` responde 404) |
+| Tabla, resultados y goleadores | Los finales del torneo anterior | Los del torneo, con todos sus equipos aunque no hayan debutado |
+| Equipos del Predictor | Los del torneo anterior, menos `DESCIENDEN`, más `ASCIENDEN` | Los del fixture |
+
+Si ESPN publica el fixture por partes, los partidos que faltan se simulan igual y `src/exportar.py` lo avisa. También avisa si el fixture trae un equipo que no corresponde a `src/torneo.py`.
+
+**Si un fallo cambia quién bajó en 2026,** edita solo `DESCIENDEN` en `src/torneo.py` y corre `./actualizar.sh`. Cambian la proyección, los equipos, la tabla final (marca a los que dice ese archivo, aunque no sean los dos últimos) y la API. Los puntos de la tabla no cambian: si el fallo también modifica un resultado, agrégalo en `SECRETARIA` de `src/espn.py`.
+
+**Para pasar a 2028,** cuando termine 2027: `TEMPORADA`, `DESCIENDEN`, `ASCIENDEN` y, si cambia, `DESCENSOS`. Si falta definir un ascendido, déjalo fuera de la lista y queda como "Ascendido 2".
 
 `VALIDACION` y `PRUEBA` en `src/comparar.py` son de los experimentos y no se tocan.
+
+#### Qué cambia al pasar de la proyección al torneo en curso
+
+Las probabilidades de campeón y descenso saltan el día que aparece el fixture, aunque no se haya jugado nada, porque se calculan distinto:
+
+| | Proyección (sin fixture) | Torneo en curso y predicciones de partidos |
+|---|---|---|
+| Fuerzas de los equipos | Acercadas al promedio: por `REGRESION = 0.7` | Las del modelo, sin `REGRESION` |
+| Ascendidos | Todos la misma: el promedio de los 4 más débiles que siguen | La de sus propios partidos en Primera; si no tiene ninguno en la base, el promedio de los 4 más débiles |
+
+Las predicciones de partidos (página, Predictor, API y registro) nunca usan `REGRESION`, tampoco mientras se muestra la proyección.
+
+Con los datos al 22 de diciembre de 2026 y ningún partido de 2027 jugado, U. de Chile pasa de 29,9 % a 39,3 % de ser campeón. La probabilidad de descender de Cobreloa sube de 19,5 % a 55,0 %, por su mala campaña de 2024, y la de San Luis baja de 19,2 % a 13,1 %: sus últimos partidos en Primera son de 2018, casi no pesan, y el ridge lo deja cerca del promedio de todos los equipos. Por lo mismo, sus primeros resultados lo mueven mucho.
 
 ## Estructura
 
@@ -313,6 +335,7 @@ liga-chilena/
 │   ├── modelos_nuevos.py     # Elo y pi-ratings (candidatos comparados)
 │   ├── experimentos.py       # ascendidos, vida media × ridge, ratings y combinación
 │   ├── predicciones.py       # registro de predicciones y su evaluación
+│   ├── torneo.py             # qué torneo se muestra, quién bajó y quién subió (lo único que se edita)
 │   ├── simulacion.py         # Monte Carlo del torneo en curso
 │   ├── prediccion_2027.py    # proyección del torneo siguiente
 │   ├── exportar.py           # genera web/datos.js
@@ -323,7 +346,8 @@ liga-chilena/
 │   ├── base_temporal.py      # una base temporal nueva para cada clase de pruebas
 │   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
 │   ├── test_historica.py     # prueba del importador de 2017–2021
-│   └── test_predicciones.py  # pruebas del registro en una base temporal
+│   ├── test_predicciones.py  # pruebas del registro en una base temporal
+│   └── test_torneo.py        # sin fixture, sin jugar, primera fecha a medias y en curso
 ├── web/
 │   ├── index.html            # página sin servidor
 │   └── datos.js              # generado por src/exportar.py (no editar a mano)
