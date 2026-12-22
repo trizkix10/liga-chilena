@@ -74,9 +74,9 @@ Es una corrección de lógica, no una mejora: en 2023–2025 el error no cambia 
 
 | 2023–2025 | Hacia 0 | Hacia los 4 más débiles | Δ [IC 95 %] |
 |---|---|---|---|
-| Móvil, total (720 partidos) | 1.0396 | 1.0393 | −0.0003 [−0.0017, +0.0012] |
-| — solo con ascendidos (174) | 0.9925 | 0.9914 | −0.0011 [−0.0071, +0.0051] |
-| Estática, total | 1.0614 | 1.0617 | +0.0003 [−0.0006, +0.0013] |
+| Móvil, total (720 partidos) | 1.0395 | 1.0393 | −0.0003 [−0.0017, +0.0012] |
+| — solo con ascendidos (174) | 0.9923 | 0.9911 | −0.0011 [−0.0072, +0.0051] |
+| Estática, total | 1.0614 | 1.0617 | +0.0003 [−0.0006, +0.0012] |
 | — solo con ascendidos | 0.9926 | 0.9938 | +0.0012 [−0.0026, +0.0051] |
 
 Reproduce con `python src/experimentos.py ascendidos`. Las secciones que siguen, salvo la de `REGRESION`, se midieron antes de esta corrección, y sus comandos siguen usando el modelo de entonces.
@@ -87,16 +87,16 @@ Mismo modelo y mismos parámetros; solo se agregan 1.132 partidos de entrenamien
 
 | Prueba | Partidos | Desde 2022 | Desde 2017 | Δ [IC 95 %] |
 |---|---|---|---|---|
-| Validación 2023–2025, móvil | 720 | 1.0430 | 1.0396 | −0.0034 [−0.0083, +0.0013] |
-| — solo con ascendidos | 174 | 0.9913 | 0.9925 | +0.0012 [−0.0080, +0.0102] |
-| Validación 2023–2025, estática | 720 | 1.0726 | 1.0614 | −0.0111 [−0.0190, −0.0037] |
-| — solo con ascendidos | 174 | 0.9906 | 0.9926 | +0.0021 [−0.0140, +0.0173] |
+| Validación 2023–2025, móvil | 720 | 1.0429 | 1.0395 | −0.0034 [−0.0082, +0.0014] |
+| — solo con ascendidos | 174 | 0.9910 | 0.9923 | +0.0013 [−0.0078, +0.0103] |
+| Validación 2023–2025, estática | 720 | 1.0725 | 1.0614 | −0.0111 [−0.0188, −0.0036] |
+| — solo con ascendidos | 174 | 0.9905 | 0.9926 | +0.0021 [−0.0139, +0.0173] |
 | 2026, móvil | 238 | 1.0275 | 1.0256 | −0.0019 [−0.0043, +0.0003] |
 | — solo con ascendidos | 58 | 1.0140 | 1.0086 | −0.0055 [−0.0134, +0.0003] |
-| 2026, estática | 238 | 1.0305 | 1.0338 | +0.0033 [−0.0040, +0.0106] |
+| 2026, estática | 238 | 1.0305 | 1.0338 | +0.0033 [−0.0040, +0.0107] |
 | — solo con ascendidos | 58 | 1.0275 | 1.0456 | +0.0181 [−0.0105, +0.0457] |
 
-La mejora es pequeña: solo en la validación estática el intervalo queda completo bajo cero. Casi toda viene de 2023 (1.0952 a 1.0868 en modo móvil), cuando había una sola temporada previa. En los partidos con ascendidos no hay mejora demostrada. 2026 es una prueba ya mirada en experimentos anteriores. Reproduce con `python src/experimentos.py historia` y `python src/experimentos.py historia-probar`.
+La mejora es pequeña: solo en la validación estática el intervalo queda completo bajo cero. Casi toda viene de 2023 (1.0951 a 1.0868 en modo móvil), cuando había una sola temporada previa. En los partidos con ascendidos no hay mejora demostrada. 2026 es una prueba ya mirada en experimentos anteriores. Reproduce con `python src/experimentos.py historia` y `python src/experimentos.py historia-probar`.
 
 ### Primera B y Copa Chile: no mejoraron el modelo
 
@@ -108,11 +108,11 @@ El criterio se fijó antes de medir: adoptarlo si en 2023–2025 bajaba el log l
 
 | 2023–2025 | Total (720), móvil | Con ascendidos (174), móvil | Total, estática | Con ascendidos, estática |
 |---|---|---|---|---|
-| Modelo actual (log loss) | 1.0396 | 0.9925 | 1.0614 | 0.9926 |
-| **Dos divisiones (principal)** | +0.0011 [−0.0057, +0.0076] | +0.0039 [−0.0196, +0.0274] | +0.0003 [−0.0065, +0.0069] | +0.0221 [−0.0003, +0.0452] |
-| Variante: ridge hacia un solo centro | +0.0027 [−0.0050, +0.0100] | +0.0074 [−0.0198, +0.0345] | +0.0026 [−0.0049, +0.0099] | +0.0278 [+0.0015, +0.0548] |
-| Variante: sin Copa Chile | +0.0019 [−0.0043, +0.0079] | +0.0044 [−0.0180, +0.0267] | +0.0036 [−0.0031, +0.0101] | +0.0254 [+0.0025, +0.0489] |
-| Variante: ρ solo con Primera | −0.0006 [−0.0070, +0.0056] | +0.0037 [−0.0197, +0.0268] | −0.0007 [−0.0073, +0.0058] | +0.0209 [−0.0014, +0.0438] |
+| Modelo actual (log loss) | 1.0395 | 0.9923 | 1.0614 | 0.9926 |
+| **Dos divisiones (principal)** | +0.0011 [−0.0058, +0.0080] | +0.0039 [−0.0196, +0.0275] | +0.0003 [−0.0065, +0.0071] | +0.0221 [−0.0002, +0.0451] |
+| Variante: ridge hacia un solo centro | +0.0027 [−0.0051, +0.0102] | +0.0075 [−0.0198, +0.0346] | +0.0026 [−0.0047, +0.0101] | +0.0278 [+0.0015, +0.0548] |
+| Variante: sin Copa Chile | +0.0019 [−0.0044, +0.0081] | +0.0045 [−0.0180, +0.0268] | +0.0036 [−0.0029, +0.0102] | +0.0254 [+0.0025, +0.0489] |
+| Variante: ρ solo con Primera | −0.0006 [−0.0071, +0.0059] | +0.0037 [−0.0196, +0.0268] | −0.0007 [−0.0074, +0.0060] | +0.0209 [−0.0014, +0.0438] |
 
 | 2026 (prueba ya mirada) | Total (238), móvil | Con ascendidos (58), móvil | Total, estática | Con ascendidos, estática |
 |---|---|---|---|---|
@@ -130,7 +130,7 @@ La proyección de un torneo completo multiplica las fuerzas por `REGRESION = 0.7
 
 | | 0.7 | 1.0 | Diferencia [IC 95 %] |
 |---|---|---|---|
-| **2023–2025:** log loss estático (720 partidos) | 1.0582 | 1.0631 | +0.0049 [+0.0001, +0.0099] |
+| **2023–2025:** log loss estático (720 partidos) | 1.0581 | 1.0630 | +0.0049 [+0.0002, +0.0096] |
 | Error medio en puntos, 48 equipos | 9.58 | 9.65 | +0.07 |
 | Error medio en puntos, 6 ascendidos | 7.42 | 6.34 | −1.08 |
 | **2026 (prueba ya mirada):** log loss estático (238 partidos) | 1.0291 | 1.0299 | +0.0009 [−0.0073, +0.0095] |
@@ -144,21 +144,21 @@ Estos experimentos entrenaron con datos desde 2022, antes de agregar 2017–2021
 
 | Validación 2023–2025, móvil | Log loss | RPS | Δ log loss [IC 95 %] |
 |---|---|---|---|
-| **Modelo actual** (vida media 365, ridge 3) | 1.0430 | 0.2268 | — |
-| Parámetro `ascenso` | 1.0437 | 0.2271 | +0.0008 [−0.0031, +0.0049] |
-| Ascendido hereda de un descendido (Smit et al., 2020) | 1.0403 | 0.2257 | −0.0027 [−0.0078, +0.0023] |
-| Ridge de los ascendidos hacia δ = 0.15 | 1.0427 | 0.2267 | −0.0003 [−0.0027, +0.0021] |
-| Vida media 120, ridge 5 | 1.0358 | 0.2243 | −0.0072 [−0.0153, +0.0009] |
-| Vida media 90, ridge 8, δ = 0.15 (**candidato**) | 1.0326 | 0.2233 | −0.0103 [−0.0203, −0.0005] |
-| Pi-ratings (Constantinou y Fenton, 2013) | 1.0368 | 0.2243 | −0.0061 [−0.0202, +0.0078] |
-| Elo | 1.0354 | 0.2239 | −0.0075 [−0.0223, +0.0067] |
+| **Modelo actual** (vida media 365, ridge 3) | 1.0429 | 0.2268 | — |
+| Parámetro `ascenso` | 1.0437 | 0.2270 | +0.0008 [−0.0030, +0.0047] |
+| Ascendido hereda de un descendido (Smit et al., 2020) | 1.0402 | 0.2257 | −0.0026 [−0.0077, +0.0023] |
+| Ridge de los ascendidos hacia δ = 0.15 | 1.0426 | 0.2266 | −0.0003 [−0.0027, +0.0022] |
+| Vida media 120, ridge 5 | 1.0357 | 0.2243 | −0.0072 [−0.0152, +0.0007] |
+| Vida media 90, ridge 8, δ = 0.15 (**candidato**) | 1.0325 | 0.2233 | −0.0104 [−0.0204, −0.0004] |
+| Pi-ratings (Constantinou y Fenton, 2013) | 1.0370 | 0.2243 | −0.0059 [−0.0198, +0.0078] |
+| Elo | 1.0355 | 0.2239 | −0.0074 [−0.0220, +0.0070] |
 
 | Prueba 2026 | Log loss actual | Log loss candidato | Δ [IC 95 %] |
 |---|---|---|---|
-| Móvil | 1.0262 | 1.0355 | +0.0093 [−0.0034, +0.0217] |
+| Móvil | 1.0262 | 1.0355 | +0.0093 [−0.0033, +0.0217] |
 | Estática | 1.0305 | 1.0443 | +0.0138 [+0.0018, +0.0257] |
 
-El candidato ganó en la validación, pero en 2026 no lo confirmó y en modo estático (el que se parece a proyectar un torneo completo) empeoró con claridad, así que el modelo sigue igual. Combinar el candidato con Elo (60/40) bajó la validación a 1.0301, pero no da marcadores, que la simulación y los goleadores necesitan. Limitación: 2026 ya se había mirado al mantener la vida media de 365 días, lo que favorece al modelo actual en esa prueba. "Modelo actual" es el de antes de corregir la referencia de los 4 más débiles al inicio del torneo: con la corrección la validación queda igual (1.0430) y 2026 móvil pasa de 1.026 a 1.028. Reproduce con `python src/experimentos.py validar` y `python src/experimentos.py probar`.
+El candidato ganó en la validación, pero en 2026 no lo confirmó y en modo estático (el que se parece a proyectar un torneo completo) empeoró con claridad, así que el modelo sigue igual. Combinar el candidato con Elo (60/40) bajó la validación a 1.0301, pero no da marcadores, que la simulación y los goleadores necesitan. Limitación: 2026 ya se había mirado al mantener la vida media de 365 días, lo que favorece al modelo actual en esa prueba. "Modelo actual" es el de antes de corregir la referencia de los 4 más débiles al inicio del torneo: con la corrección la validación queda igual (1.0429) y 2026 móvil pasa de 1.026 a 1.028. Reproduce con `python src/experimentos.py validar` y `python src/experimentos.py probar`.
 
 ### Registro de predicciones
 
@@ -260,6 +260,7 @@ python src/datos.py descargar 265 2022 2023 2024
 python src/espn.py descargar 2025 2026
 python src/espn.py goles 2025 2026
 python src/datos.py resumen
+python src/correcciones.py aplicar    # solo si la base ya tenía partidos de antes de data/correcciones.csv
 python src/estadisticas.py enlazar 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026    # qué evento de ESPN es cada partido
 python src/estadisticas.py descargar 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026  # solo lo que falta
 python src/estadisticas.py arbitros   # árbitro y público
@@ -296,6 +297,7 @@ python tests/test_predicciones.py    # pruebas con partidos ficticios, en una ba
 python tests/test_historica.py       # prueba del importador de 2017–2021, sin red ni base
 python tests/test_divisiones.py      # pruebas de Primera B y Copa Chile, en una base temporal
 python tests/test_torneo.py          # paso de un torneo a otro, en una base temporal
+python tests/test_correcciones.py    # fechas corregidas, en una base temporal
 python tests/test_copas.py           # copas 2026 y camino a Primera, sin red ni base
 python tests/test_fichajes.py        # fichajes e historial entre equipos, sin red ni base
 python tests/test_estadisticas.py    # estadísticas por partido y planteles, sin red y en una base temporal
@@ -376,10 +378,12 @@ liga-chilena/
 │   ├── partidos.csv          # datos de ejemplo (solo lo usa tabla.py)
 │   ├── fichajes.csv          # mercado de pases, se llena a mano
 │   ├── tecnicos.csv          # cambios de técnico, se llena a mano
+│   ├── correcciones.csv      # fechas de partidos corregidas, con sus fuentes
 │   └── predicciones.csv      # registro de predicciones (lo crea actualizar.sh; no editar a mano)
 ├── src/
 │   ├── db.py                 # conexión a PostgreSQL o SQLite
 │   ├── datos.py              # descarga desde API-Football
+│   ├── correcciones.py       # aplica data/correcciones.csv al guardar partidos
 │   ├── espn.py               # descarga desde ESPN (partidos, goles y planillas)
 │   ├── historica.py          # importa Primera 2017–2021
 │   ├── primera_b.py          # importa Primera B y Copa Chile (tabla otros_partidos)
@@ -405,6 +409,7 @@ liga-chilena/
 │   └── tabla.py              # tabla de posiciones (ejercicio inicial)
 ├── tests/
 │   ├── base_temporal.py      # una base temporal nueva para cada clase de pruebas
+│   ├── test_correcciones.py  # fechas corregidas: volver a descargar no devuelve la mala
 │   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
 │   ├── test_estadisticas.py  # enlace con ESPN, datos que faltan, descarga y planteles
 │   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
@@ -456,7 +461,7 @@ La Primera B sale de las páginas de cada temporada en Wikipedia en español (au
 
 Tarjetas, córners, tapadas, tiros, faltas y posesión salen de la API pública de ESPN. El árbitro y el público, de [chile-primera-historica](https://github.com/miguelcarcamov/chile-primera-historica) (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)), en el mismo commit fijo de arriba; si ahí faltan, de ESPN. Van en tablas aparte (`enlaces_espn`, `estadisticas_equipo`, `estadisticas_jugador` y `arbitro_publico`), no en este repositorio, y `partidos` no cambia.
 
-- Los partidos de 2017–2024 se enlazan con ESPN por temporada, local y visita, y se comprueban la fecha y el marcador. Están los 2.332. En 9 la fecha difiere, y Coquimbo Unido 2-1 Cobresal (2023) aparece en ESPN con el 0-3 del tribunal (`EN_CANCHA` en `src/estadisticas.py`).
+- Los partidos de 2017–2024 se enlazan con ESPN por temporada, local y visita, y se comprueban la fecha y el marcador. Están los 2.332. En 2 la fecha difiere en un día (2017 y 2018): ahí la distinta es la de ESPN y no se usa. Coquimbo Unido 2-1 Cobresal (2023) aparece en ESPN con el 0-3 del tribunal (`EN_CANCHA` en `src/estadisticas.py`).
 - Un dato que falta queda vacío, nunca en 0. ESPN no siguió 6 partidos (los muestra en 0 o vacíos). De Santiago Wanderers faltan las estadísticas en 22 partidos de 2020. Las tapadas faltan en otros 16 partidos, casi todos de febrero de 2021.
 - Un expulsado cuenta solo como roja: ESPN no suma la amarilla que ya tenía.
 - Comparación con API-Football en 30 partidos de 2022–2024 elegidos al azar (60 equipos): iguales las tapadas y los tiros al arco en 57, los córners en 56, las faltas en 54, las amarillas en 50 y los tiros en 48. Córners, tapadas y tiros al arco nunca difieren en más de 1. En las rojas, los 24 casos con dato coinciden. La posesión difiere en menos de 1 punto.
@@ -471,6 +476,23 @@ Salen de ESPN (tabla `planteles`, tampoco incluida aquí) y son los de la tempor
 ### Fichajes
 
 `data/fichajes.csv` y `data/tecnicos.csv` se llenan a mano con anuncios de los clubes, notas de prensa y el [anexo de transferencias 2027](https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027) de Wikipedia en español (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)). Cada fila lleva el link de su fuente. De la prensa se toman solo los hechos: no se copian textos. Los partidos y goles de cada jugador son de ESPN.
+
+### Fechas corregidas
+
+API-Football traía mal la fecha de 7 partidos de 2022–2024: seis por un día y U. de Chile–U. Católica 2023 por casi dos meses (30 de abril en vez del 28 de junio). No era la zona horaria: comparadas en hora de Chile, ESPN y Wikipedia coinciden entre sí en día y hora, y la fecha de API-Football es la distinta. Las buenas están en `data/correcciones.csv`, con sus fuentes, y se aplican cada vez que se guarda un partido.
+
+Con la fecha mala, el modelo conocía ese clásico (3-0) antes de que se jugara al predecir mayo y junio de 2023. Se volvió a medir todo sin cambiar hiperparámetros, y ninguna conclusión de este README cambió:
+
+| Log loss, Dixon-Coles + ridge | Antes | Después |
+|---|---|---|
+| 2023–2025, móvil (720 partidos) | 1.0393 | 1.0393 |
+| — solo 2023 | 1.0867 | 1.0867 |
+| — solo 2024 | 1.0327 | 1.0326 |
+| — solo con ascendidos (174) | 0.9914 | 0.9911 |
+| 2023–2025, estática | 1.0617 | 1.0617 |
+| — solo 2024 | 1.0456 | 1.0454 |
+
+En 2026 (238 partidos) no cambia ningún valor a tres decimales, ni en modo móvil (1.026) ni en estático (1.030).
 
 ## Limitaciones
 

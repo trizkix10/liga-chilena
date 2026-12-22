@@ -14,6 +14,8 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import OperationalError
 
+import correcciones
+
 RAIZ = Path(__file__).resolve().parent.parent
 RUTA_SQLITE = RAIZ / "data" / "liga.db"
 COLUMNAS_OTROS = ["id", "competencia", "temporada", "fecha", "ronda", "division_local", "division_visita", "neutral",
@@ -254,10 +256,13 @@ def asegurar_tabla() -> None:
 
 
 def guardar(filas: list[tuple]) -> int:
-    """Inserta partidos; si el id ya existe, lo actualiza (upsert)."""
+    """Inserta partidos; si el id ya existe, lo actualiza (upsert). Aplica las fechas de data/correcciones.csv."""
     if not filas:
         return 0
     asegurar_tabla()
+    malas = correcciones.leer_csv()
+    id, fecha, local, visita = (COLUMNAS.index(c) for c in ("id", "fecha", "local", "visita"))
+    filas = [(*f[:fecha], correcciones.fecha_corregida(malas, f[id], f[fecha], f[local], f[visita]), *f[fecha + 1:]) for f in filas]
     actualizar = ", ".join(f"{c} = excluded.{c}" for c in COLUMNAS[1:])
     sql = text(
         f"INSERT INTO partidos ({', '.join(COLUMNAS)}) "
