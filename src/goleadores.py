@@ -33,6 +33,7 @@ ALFA = 20.0                 # medido con `evaluar` (log loss mínimo en la segun
 P_JUEGA = {0: 0.08, 1: 0.30, 2: 0.49, 3: 0.63, 4: 0.74, 5: 0.84}   # ídem: P(juega | jugó n de los últimos 5)
 ULTIMOS = 5                 # partidos del equipo que se miran para la racha y para p_juega
 PLANTEL_DIAS = 365          # un jugador sigue en el plantel si jugó por el equipo en este plazo
+DURACION = pd.Timedelta(minutes=115)   # lo que dura un partido con entretiempo y descuentos
 MOSTRAR = 5                 # jugadores por equipo que se exportan a la página
 NOTA = "No considera alineaciones, lesiones ni suspensiones."
 
@@ -133,13 +134,13 @@ def tabla_goleadores(apar: pd.DataFrame, eqp: pd.DataFrame, temporada: int) -> p
 
 # ---------------------------------------------------------------- modelo
 class Goleadores:
-    """Calcula, para una fecha `hasta`, los rasgos de cada jugador con lo jugado antes de esa fecha."""
+    """Calcula, para una fecha `hasta`, los rasgos de cada jugador con los partidos ya terminados en esa fecha."""
 
     def __init__(self, apar: pd.DataFrame, eqp: pd.DataFrame, vida_media_dias: float = VIDA_MEDIA_DIAS):
         self.apar, self.eqp, self.vida = apar, eqp, vida_media_dias
 
     def ajustar(self, hasta: pd.Timestamp) -> "Goleadores":
-        h = self.apar[self.apar["fecha"] < hasta]
+        h = self.apar[self.apar["fecha"] < hasta - DURACION]
         w = 0.5 ** ((hasta - h["fecha"]).dt.total_seconds().to_numpy() / 86400 / self.vida)
         h = h.assign(w=w, wg=w * h["goles"], wgt=w * h["gt"])
 
@@ -159,7 +160,7 @@ class Goleadores:
         j["prior"] = j["grupo"].map(self.prior).fillna(0)
 
         # Cuántos de los últimos 5 partidos de su equipo jugó.
-        previos = self.eqp[self.eqp["fecha"] < hasta]
+        previos = self.eqp[self.eqp["fecha"] < hasta - DURACION]
         ult = previos.groupby("equipo").tail(ULTIMOS)[["partido_id", "equipo"]]
         jugo = h.merge(ult, on=["partido_id", "equipo"]).groupby(["jugador_id", "equipo"]).size().rename("n5")
         j = j.join(jugo, on=["jugador_id", "equipo"]).fillna({"n5": 0})
@@ -191,8 +192,8 @@ def modelo_actual() -> tuple[Goleadores, pd.DataFrame, pd.DataFrame]:
 
 # ---------------------------------------------------------------- evaluación
 def registros(apar, eqp, partidos, temporada: int, desde: str | None = None) -> pd.DataFrame:
-    """Una fila por (partido, jugador del plantel) de `temporada`: rasgos calculados solo con lo anterior
-    al partido (también el λ de Dixon-Coles, reentrenado con los partidos previos) y si marcó."""
+    """Una fila por (partido, jugador del plantel) de `temporada`: rasgos calculados solo con lo
+    terminado antes del partido (también el λ de Dixon-Coles, reentrenado con esos partidos) y si marcó."""
     objetivo = eqp[eqp["temporada"] == temporada]
     if desde:
         objetivo = objetivo[objetivo["fecha"] >= pd.Timestamp(desde, tz="UTC")]
@@ -201,7 +202,7 @@ def registros(apar, eqp, partidos, temporada: int, desde: str | None = None) -> 
     filas = []
     for hasta, grupo in objetivo.groupby("fecha"):
         g.ajustar(hasta)
-        dc = ModeloDixonColes().entrenar(partidos[partidos["fecha"] < hasta])
+        dc = ModeloDixonColes().entrenar(partidos[partidos["fecha"] < hasta - DURACION])
         for p in grupo.itertuples():
             if p.es_local:
                 lam = dc.goles_esperados(p.equipo, p.rival)[0]
