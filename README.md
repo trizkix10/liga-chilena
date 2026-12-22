@@ -219,6 +219,9 @@ python src/experimentos.py divisiones  # con y sin Primera B y Copa Chile, solo 
 python src/simulacion.py 2026
 python src/prediccion_2027.py --ascienden "Equipo 1" "Equipo 2"
 
+# Todas las pruebas juntas, cada clase en su propia base temporal (o python -m pytest tests, si instalas pytest)
+python -m unittest discover tests
+
 # Registro de predicciones
 python src/predicciones.py registrar
 python src/predicciones.py evaluar
@@ -303,6 +306,7 @@ liga-chilena/
 │   ├── app.py                # página con Streamlit
 │   └── tabla.py              # tabla de posiciones (ejercicio inicial)
 ├── tests/
+│   ├── base_temporal.py      # una base temporal nueva para cada clase de pruebas
 │   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
 │   ├── test_historica.py     # prueba del importador de 2017–2021
 │   └── test_predicciones.py  # pruebas del registro en una base temporal

@@ -3,11 +3,9 @@
 Uso:
     python tests/test_historica.py
 """
-import sys
 import unittest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import base_temporal   # primero: aparta la base de .env y agrega src/ a la ruta
 
 import pandas as pd
 

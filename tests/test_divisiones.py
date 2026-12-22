@@ -3,15 +3,9 @@
 Uso:
     python tests/test_divisiones.py
 """
-import os
-import sys
-import tempfile
 import unittest
-from pathlib import Path
 
-CARPETA = tempfile.TemporaryDirectory()
-os.environ["DATABASE_URL"] = f"sqlite:///{CARPETA.name}/prueba.db"   # antes de importar db: nunca la base real
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from base_temporal import BaseTemporal   # primero: aparta la base de .env y agrega src/ a la ruta
 
 import numpy as np
 import pandas as pd
@@ -125,6 +119,8 @@ class Modelo(unittest.TestCase):
         for l, v in [("P0", "P1"), ("P5", "P9")]:
             np.testing.assert_allclose(a.probabilidades(l, v), b.probabilidades(l, v), atol=1e-3)
 
+
+class Separados(BaseTemporal):
     def test_no_entran_en_lo_que_es_solo_primera(self):
         from db import guardar, guardar_otros
         guardar([(1, 265, 2025, "2025-03-01T12:00:00+00:00", None, "FT", "Everton", "Colo-Colo", 1, 0)])

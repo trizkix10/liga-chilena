@@ -5,16 +5,11 @@ Uso:
     PRUEBA_DATABASE_URL=postgresql+psycopg://... python tests/test_predicciones.py   # una base VACÍA de prueba
 """
 import os
-import sys
-import tempfile
 import time
 import unittest
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
-TMP = Path(tempfile.mkdtemp(prefix="predicciones-"))
-os.environ["DATABASE_URL"] = os.environ.get("PRUEBA_DATABASE_URL") or f"sqlite:///{TMP / 'prueba.db'}"   # gana sobre .env
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from base_temporal import BaseTemporal   # primero: aparta la base de .env y agrega src/ a la ruta
 
 import numpy as np
 from sqlalchemy import text
@@ -43,11 +38,12 @@ def registrar():
     return pr.registrar()
 
 
-class Registro(unittest.TestCase):
+class Registro(BaseTemporal):
+    url = os.environ.get("PRUEBA_DATABASE_URL")
+
     @classmethod
     def setUpClass(cls):
-        if len(db.leer("SELECT id FROM partidos")):
-            sys.exit("La base de prueba no está vacía: no la toco.")
+        super().setUpClass()
         rng, historia, k = np.random.default_rng(0), [], 0
         for vuelta in range(4):
             for l in EQUIPOS:
@@ -118,7 +114,7 @@ class Registro(unittest.TestCase):
         self.assertEqual(pr.resumen()["evaluados"], 1)
 
     def test_6_csv(self):
-        ruta, registro = TMP / "predicciones.csv", pr.leer_registro()
+        ruta, registro = self.carpeta / "predicciones.csv", pr.leer_registro()
         self.assertEqual(pr.exportar_csv(ruta), len(registro))
         original = ruta.read_text()
         lineas = original.splitlines()
