@@ -791,17 +791,19 @@
 
   /* ---------- Cartelera: la proyección del torneo, con los nombres según sus opciones ---------- */
   const POCOS = 5, AVISO_POCOS = "Con pocos partidos, esta cifra cambia mucho de una fecha a otra";
+  // El aviso va solo con el torneo en curso: antes del primer partido no hay cifra que cambie de una fecha a otra.
+  const enCurso = !P && empezo;
   // Con fixture ya no viene la proyección: los ascendidos se conocen por su camino a Primera.
   const ascendidos = P ? P.suben : C && C.temporada + 1 === D.temporada ? C.camino.map((c) => c.equipo) : [];
   function pintarCartelera() {
     const filas = (P || D).tabla.slice().sort((a, b) => b.campeon - a.campeon || b.pts_esperados - a.pts_esperados), max = filas[0].campeon || 1;
     $("cartelera-titulo").textContent = "Cartelera " + D.temporada;
     const cuerpo = filas.map((f, i) => {
-      const d = P ? {} : decidido(posicion[f.equipo]), sube = ascendidos.includes(f.equipo), pj = P ? 0 : f.pj;
+      const d = P ? {} : decidido(posicion[f.equipo]), sube = ascendidos.includes(f.equipo);
       return "<tr" + (i === 0 ? ' class="primero"' : "") + '><td class="pos">' + (i + 1) + '</td><th scope="row" class="quien"><div><b style="--t:' + Math.sqrt(f.campeon / max).toFixed(3) + '">' + esc(f.equipo) + "</b>" +
         (sube ? "<small>" + (P ? "asciende" : "ascendido") + "</small>" : "") + '</div></th><td class="ancho">' + num(f.pts_esperados, 1) + '</td><td class="titulo">' + textoProb(f.campeon, d.campeon) +
         '</td><td class="ancho">' + textoProb(f.top3, d.top3) + "</td><td>" + textoProb(f.desciende, d.desciende) + "</td></tr>" +
-        (sube && pj < POCOS && d.desciende == null ? '<tr><td colspan="6" class="ojo">' + AVISO_POCOS + "</td></tr>" : "");
+        (enCurso && sube && f.pj < POCOS && d.desciende == null ? '<tr><td colspan="6" class="ojo">' + AVISO_POCOS + "</td></tr>" : "");
     }).join("");
     $("cartelera-cuerpo").innerHTML = '<p class="bajada">Mientras más grande el nombre, más opciones de salir campeón. ' +
       (P ? "Son 10.000 torneos simulados, sin fichajes ni cambios de DT: tómalo como una referencia." : "Son 10.000 simulaciones de lo que falta del torneo.") + "</p>" +
