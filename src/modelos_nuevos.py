@@ -1,8 +1,9 @@
-"""Modelo Elo, candidato que se comparó con el modelo principal (src/modelo.py).
+"""Candidatos que se compararon con el modelo principal (src/modelo.py). No se usan en la página.
 
-ModeloElo: ratings Elo con localía y margen de goles, convertidos a
-probabilidades con una regresión logística ordinal. No se usa en la página;
-lo importa src/comparar.py para la tabla comparativa.
+ModeloElo: ratings Elo con localía y margen de goles.
+ModeloPi: pi-ratings de Constantinou y Fenton (2013), un rating de local y otro de visita por equipo.
+Los dos pasan a probabilidades 1X2 con una regresión logística ordinal.
+Los importan src/comparar.py y src/experimentos.py.
 """
 import numpy as np
 import pandas as pd
@@ -90,6 +91,78 @@ class ModeloElo:
     def probabilidades(self, local: str, visita: str, temporada: int | None = None) -> np.ndarray:
         x = self._x(local, visita)
         return probs_ordinal(x, self.beta, self.c1, self.c2)
+
+
+class ModeloPi:
+    """Pi-ratings: cada equipo tiene un rating de local y otro de visita, en escala de diferencia de goles.
+
+    Diferencia esperada = g(R_local en casa) − g(R_visita fuera), con g(R) = signo(R) · (10^(|R|/3) − 1).
+    El error e actualiza los ratings con ψ(e) = 3 · log10(1 + |e|), así una goleada pesa menos que
+    proporcionalmente. lam: cuánto se aprende de cada partido; gamma: cuánto pasa al otro rating del equipo.
+    Agregados al método original, iguales a los de ModeloElo: arrastre entre temporadas (1 = sin arrastre)
+    y un ascendido entra con el promedio de los que bajaron.
+    """
+    B, C = 10.0, 3.0
+
+    def __init__(self, lam: float = 0.035, gamma: float = 0.7, arrastre: float = 1.0):
+        self.lam, self.gamma, self.arrastre = lam, gamma, arrastre
+
+    def _g(self, r: float) -> float:
+        return float(np.sign(r) * (self.B ** (abs(r) / self.C) - 1))
+
+    def _inicio_temporada(self, temporada: int, equipos: set[str]) -> None:
+        previos = self.por_temporada.get(self.temporada_actual, set())
+        bajaron = sorted(previos - equipos)
+        for r in (self.casa, self.fuera):
+            ref = np.mean([r[e] for e in bajaron]) if bajaron else 0.0
+            for e in equipos - previos:
+                r[e] = ref
+            prom = np.mean([r[e] for e in sorted(equipos)])
+            for e in equipos:
+                r[e] = prom + self.arrastre * (r[e] - prom)
+        self.temporada_actual = temporada
+
+    def _x(self, local: str, visita: str) -> float:
+        return self._g(self.casa[local]) - self._g(self.fuera[visita])
+
+    def _jugar(self, p) -> None:
+        error = (p.gl - p.gv) - self._x(p.local, p.visita)
+        cambio = self.lam * float(np.sign(error)) * self.C * np.log10(1 + abs(error))
+        self.casa[p.local] += cambio
+        self.fuera[p.local] += self.gamma * cambio
+        self.fuera[p.visita] -= cambio
+        self.casa[p.visita] -= self.gamma * cambio
+
+    def entrenar(self, df: pd.DataFrame, temporada_siguiente: int | None = None,
+                 equipos_siguiente: set[str] | None = None) -> "ModeloPi":
+        """Recorre los partidos en orden. La regresión usa la diferencia esperada ANTES de cada partido."""
+        self.por_temporada = temporadas_por_equipo(df)
+        self.casa: dict[str, float] = {}
+        self.fuera: dict[str, float] = {}
+        self.temporada_actual = None
+        xs, ys, temps = [], [], []
+        for p in df.itertuples():
+            if p.temporada != self.temporada_actual:
+                self._inicio_temporada(int(p.temporada), self.por_temporada[int(p.temporada)])
+            xs.append(self._x(p.local, p.visita))
+            ys.append(0 if p.gl > p.gv else (1 if p.gl == p.gv else 2))
+            temps.append(p.temporada)
+            self._jugar(p)
+        # Sin la primera temporada (calentamiento), si hay más de una.
+        xs, ys, temps = np.array(xs), np.array(ys), np.array(temps)
+        usar = temps > temps.min() if len(set(temps)) > 1 else np.ones(len(xs), bool)
+        self.beta, self.c1, self.c2 = ajustar_ordinal(xs[usar], ys[usar])
+        if temporada_siguiente is not None and temporada_siguiente != self.temporada_actual:
+            self._inicio_temporada(temporada_siguiente, equipos_siguiente or set(self.casa))
+        return self
+
+    def actualizar(self, df: pd.DataFrame) -> None:
+        """Agrega partidos nuevos (de la misma temporada) sin reajustar la regresión."""
+        for p in df.itertuples():
+            self._jugar(p)
+
+    def probabilidades(self, local: str, visita: str, temporada: int | None = None) -> np.ndarray:
+        return probs_ordinal(self._x(local, visita), self.beta, self.c1, self.c2)
 
 
 def probs_ordinal(x, beta, c1, c2) -> np.ndarray:

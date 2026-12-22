@@ -1,0 +1,339 @@
+"""Experimentos para mejorar el modelo, uno a la vez y sin mirar 2026 al elegir.
+
+  1. Ascendidos: distintas fuerzas para un equipo recién ascendido.
+  2. Vida media y ridge: grilla conjunta.
+  3. Pi-ratings y Elo, con regresión logística ordinal.
+  4. Combinación de Dixon-Coles con el mejor alternativo.
+
+`validar` usa solo 2023–2025 (descarta la prueba antes de calcular) en modo móvil: antes de cada
+día reentrena con lo anterior. `probar` compara en 2026 la línea base con la configuración FINAL.
+Los intervalos remuestrean fechas completas (todos los partidos de un día juntos).
+
+Uso:
+    python src/experimentos.py validar
+    python src/experimentos.py probar
+"""
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")   # el paralelismo es por proceso, no dentro de cada ajuste
+
+import itertools
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize
+
+from comparar import PRUEBA, VALIDACION, Elo, Frecuencias, Goles, estatica, metricas, movil, por_partido, resultado
+from modelo import (DEBILES_REF, ModeloDixonColes, ModeloGoles, ajustar_rho, cargar_partidos, es_ascendido,
+                    pesos_temporales, temporadas_por_equipo)
+from modelos_nuevos import ModeloPi
+from simulacion import estadisticas
+
+BASE = dict(vida_media_dias=365, ridge=3.0)   # el modelo antes de estos experimentos
+# Elegido con `validar` y fijado antes de correr `probar`.
+CANDIDATO = dict(vida_media_dias=90, ridge=8.0, centro_ascendido=0.15)
+ELO = dict(k=2, h=150, arrastre=0.15)
+PESO_DC = 0.6                                 # Dixon-Coles + Elo: solo informativo, no da marcadores
+PROCESOS = max(1, min(8, (os.cpu_count() or 2) - 2))
+
+
+# ---------------------------------------------------------------- modelos
+class ModeloVariante(ModeloGoles):
+    """ModeloGoles con otras formas de tratar a los ascendidos (sin opciones da lo mismo que ModeloGoles).
+
+    ref_completa: busca los 4 más débiles en la última temporada con todos sus equipos. En las primeras fechas
+        de un torneo ModeloGoles los busca solo entre los pocos equipos que ya debutaron.
+    centro_ascendido: hacia dónde acerca el ridge a los ascendidos (los demás, hacia 0).
+        None = hacia 0; un número δ = hacia ataque −δ y defensa +δ; "debiles" = hacia los 4 más débiles.
+    """
+
+    def __init__(self, ref_completa: bool = False, centro_ascendido: float | str | None = None, **cfg):
+        super().__init__(**cfg)
+        self.ref_completa, self.centro_ascendido = ref_completa, centro_ascendido
+
+    def entrenar(self, df: pd.DataFrame) -> "ModeloVariante":
+        if self.ascenso:
+            return super().entrenar(df)
+        local, visita, temps = df["local"].tolist(), df["visita"].tolist(), df["temporada"].tolist()
+        self.por_temporada = {}
+        for t, e in {*zip(temps, local), *zip(temps, visita)}:
+            self.por_temporada.setdefault(t, set()).add(e)
+        self.equipos = sorted(set(local) | set(visita))
+        n, idx = len(self.equipos), {e: i for i, e in enumerate(self.equipos)}
+        il, iv = np.array([idx[e] for e in local]), np.array([idx[e] for e in visita])
+        yl, yv = df["gl"].to_numpy(float), df["gv"].to_numpy(float)
+        w = pesos_temporales(df["fecha"], self.vida_media_dias)
+        ascendidos = {e for t, eqs in self.por_temporada.items() for e in eqs if es_ascendido(e, t, self.por_temporada)}
+        es_asc = np.array([e in ascendidos for e in self.equipos], float)
+
+        def ajustar(centro_att: float, centro_dfn: float) -> None:
+            centro = np.concatenate([[0, 0], centro_att * es_asc, centro_dfn * es_asc])
+
+            def objetivo(theta):   # el mismo de ModeloGoles, con el ridge medido desde `centro`
+                att, dfn = theta[2:2 + n], theta[2 + n:]
+                log_l, log_v = theta[0] + theta[1] + att[il] + dfn[iv], theta[0] + att[iv] + dfn[il]
+                lam_l, lam_v = np.exp(log_l), np.exp(log_v)
+                desvio = theta - centro
+                desvio[:2] = 0
+                el, ev = w * (lam_l - yl), w * (lam_v - yv)
+                g = 2 * self.ridge * desvio
+                g[0], g[1] = el.sum() + ev.sum(), el.sum()
+                g[2:2 + n] += np.bincount(il, el, n) + np.bincount(iv, ev, n)
+                g[2 + n:] += np.bincount(iv, el, n) + np.bincount(il, ev, n)
+                return np.sum(w * (lam_l - yl * log_l + lam_v - yv * log_v)) + self.ridge * (desvio @ desvio), g
+
+            theta0 = np.zeros(2 + 2 * n)
+            theta0[0] = np.log(max((yl.mean() + yv.mean()) / 2, 0.1))
+            theta = minimize(objetivo, theta0, jac=True, method="L-BFGS-B").x
+            self.base, self.local, self.asc_att, self.asc_def = float(theta[0]), float(theta[1]), 0.0, 0.0
+            self.v_att, self.v_dfn = theta[2:2 + n], theta[2 + n:]
+            t = max(self.por_temporada)
+            previa = self.por_temporada.get(t - 1, set())
+            if self.ref_completa and len(self.por_temporada[t]) < len(previa):
+                t -= 1
+            i = np.array([idx[e] for e in self.por_temporada[t]])
+            i = i[np.argsort(self.v_att[i] - self.v_dfn[i])[:DEBILES_REF]]
+            self.att_nuevo, self.dfn_nuevo = float(self.v_att[i].mean()), float(self.v_dfn[i].mean())
+
+        if self.centro_ascendido is None:
+            ajustar(0.0, 0.0)
+        elif self.centro_ascendido == "debiles":
+            ajustar(0.0, 0.0)
+            ajustar(self.att_nuevo, self.dfn_nuevo)
+        else:
+            ajustar(-self.centro_ascendido, self.centro_ascendido)
+            self.att_nuevo, self.dfn_nuevo = -self.centro_ascendido, self.centro_ascendido
+
+        self.att = dict(zip(self.equipos, self.v_att.tolist()))
+        self.dfn = dict(zip(self.equipos, self.v_dfn.tolist()))
+        lam_l = np.exp(self.base + self.local + self.v_att[il] + self.v_dfn[iv])
+        lam_v = np.exp(self.base + self.v_att[iv] + self.v_dfn[il])
+        self.rho = ajustar_rho(yl, yv, lam_l, lam_v, w) if self.dixon_coles else 0.0
+        return self
+
+
+class Variante(Goles):
+    def entrenar(self, df, **_):
+        self.m = ModeloVariante(**self.cfg).entrenar(df)
+        return self
+
+
+class Pi(Elo):
+    def entrenar(self, df, temporada=None, equipos=None):
+        self.m = ModeloPi(**self.cfg).entrenar(df, temporada, equipos)
+        return self
+
+
+_CUPOS: dict = {}   # se repiten todos los días de una temporada
+
+
+def cupos_de(df: pd.DataFrame, temporada: int, equipos: set[str]) -> dict[int, dict[str, str]]:
+    """{temporada: {equipo: cupo}}. El que baja deja su cupo y el que sube lo toma. Los que bajan se ordenan
+    por la tabla; el orden de los que suben no está en los datos, así que van por orden alfabético."""
+    anteriores = df[df["temporada"] < temporada]
+    llave = (temporada, len(anteriores), frozenset(equipos))
+    if llave not in _CUPOS:
+        por_temp = temporadas_por_equipo(anteriores) | {temporada: set(equipos)}
+        orden = sorted(por_temp)
+        cupos = {orden[0]: {e: f"cupo {i}" for i, e in enumerate(sorted(por_temp[orden[0]]))}}
+        for previa, t in zip(orden, orden[1:]):
+            tabla = estadisticas(anteriores[anteriores["temporada"] == previa]).sort_values(["pts", "dif", "gf"], ascending=False)
+            bajan = [e for e in tabla.index if e not in por_temp[t]]
+            suben = sorted(por_temp[t] - por_temp[previa])
+            cupos[t] = {e: c for e, c in cupos[previa].items() if e in por_temp[t]}
+            cupos[t] |= {e: cupos[previa][b] for e, b in zip(suben, bajan)}
+        _CUPOS[llave] = cupos
+    return _CUPOS[llave]
+
+
+class Heredado(Variante):
+    """Smit, Ravazzolo y Rossini (2020): cada ascendido sigue con los parámetros de un equipo que bajó."""
+
+    def entrenar(self, df, temporada=None, equipos=None):
+        cupos = cupos_de(df, temporada, equipos)
+        self.cupo = cupos[temporada]
+        nombres = {c: [cupos[t][e] for t, e in zip(df["temporada"], df[c])] for c in ("local", "visita")}
+        return super().entrenar(df.assign(**nombres))
+
+    def probabilidades(self, local, visita, temporada=None):
+        return super().probabilidades(self.cupo[local], self.cupo[visita], temporada)
+
+
+TIPOS = {"goles": Variante, "elo": Elo, "pi": Pi, "heredado": Heredado, "frecuencias": lambda **_: Frecuencias()}
+
+
+# ---------------------------------------------------------------- cálculo en paralelo
+def _iniciar(df: pd.DataFrame) -> None:
+    global _DF
+    _DF = df
+
+
+SMIT = "hereda de un descendido (Smit)"
+
+
+def _tarea(args) -> np.ndarray:
+    tipo, cfg, temporada, protocolo = args
+    return protocolo(_DF, lambda: TIPOS[tipo](**cfg), temporada)
+
+
+def predecir(pool, tipo: str, configs: list[dict], temporadas: list[int], protocolo=movil) -> list[np.ndarray]:
+    """Probabilidades de cada configuración, con las temporadas una tras otra."""
+    tareas = [(tipo, c, t, protocolo) for c in configs for t in temporadas]
+    r = list(pool.map(_tarea, tareas))
+    k = len(temporadas)
+    return [np.vstack(r[i * k:(i + 1) * k]) for i in range(len(configs))]
+
+
+# ---------------------------------------------------------------- medidas
+def ic_por_fecha(a: np.ndarray, b: np.ndarray, dias, n: int = 10_000, semilla: int = 0) -> tuple[float, float, float]:
+    """Diferencia media (a − b) con intervalo del 95 %, remuestreando fechas completas."""
+    g = pd.DataFrame({"d": a - b, "dia": list(dias)}).groupby("dia")["d"].agg(["sum", "size"]).to_numpy()
+    i = np.random.default_rng(semilla).integers(0, len(g), (n, len(g)))
+    medias = g[i, 0].sum(1) / g[i, 1].sum(1)
+    return float((a - b).mean()), float(np.percentile(medias, 2.5)), float(np.percentile(medias, 97.5))
+
+
+class Partidos:
+    """Los partidos de unas temporadas, con lo necesario para medir."""
+
+    def __init__(self, df: pd.DataFrame, temporadas: list[int]):
+        d = pd.concat([df[df["temporada"] == t] for t in temporadas])
+        pt = temporadas_por_equipo(df)
+        self.y, self.dias, self.temp = resultado(d["gl"], d["gv"]), d["dia"].to_numpy(), d["temporada"].to_numpy()
+        self.asc = np.array([es_ascendido(l, t, pt) or es_ascendido(v, t, pt)
+                             for l, v, t in zip(d["local"], d["visita"], d["temporada"])])
+
+    def ll(self, p: np.ndarray) -> float:
+        return metricas(p, self.y)["log loss"]
+
+    def tabla(self, probs: dict[str, np.ndarray], ref: str) -> pd.DataFrame:
+        base, filas = por_partido(probs[ref], self.y), {}
+        for nombre, p in probs.items():
+            perdida, a = por_partido(p, self.y), self.asc
+            f = {**metricas(p, self.y), **{str(t): perdida[self.temp == t].mean() for t in sorted(set(self.temp))}}
+            m = metricas(p[a], self.y[a])
+            f |= {"asc LL": m["log loss"], "asc RPS": m["RPS"], "asc Brier": m["Brier"], "asc acierto": m["acierto"], "asc ECE": m["ECE"]}
+            if nombre != ref:
+                f["Δ LL [IC 95%]"] = "{:+.4f} [{:+.4f}, {:+.4f}]".format(*ic_por_fecha(perdida, base, self.dias))
+                f["Δ LL asc [IC 95%]"] = "{:+.4f} [{:+.4f}, {:+.4f}]".format(*ic_por_fecha(perdida[a], base[a], self.dias[a]))
+            filas[nombre] = f
+        return pd.DataFrame(filas).T.fillna("—")
+
+
+def mostrar(t: pd.DataFrame) -> None:
+    print(t.to_string(float_format=lambda x: f"{x:.4f}"))
+
+
+def hacia_adelante(v: Partidos, probs: list[np.ndarray], ref: np.ndarray) -> str:
+    """¿Sirve elegir por validación? Elige con las temporadas previas y mide en la siguiente."""
+    salida = []
+    for t in VALIDACION[1:]:
+        antes, ahora = v.temp < t, v.temp == t
+        i = int(np.argmin([por_partido(p[antes], v.y[antes]).mean() for p in probs]))
+        d = por_partido(probs[i][ahora], v.y[ahora]).mean() - por_partido(ref[ahora], v.y[ahora]).mean()
+        salida.append(f"{t}: {d:+.4f}")
+    return ", ".join(salida)
+
+
+# ---------------------------------------------------------------- 2023–2025
+ASCENDIDOS = {
+    "actual": {},
+    "4 débiles, temporada completa": dict(ref_completa=True),
+    "parámetro ascenso": dict(ascenso=True),
+    "ridge hacia los 4 débiles": dict(ref_completa=True, centro_ascendido="debiles"),
+    **{f"ridge hacia δ={d}": dict(centro_ascendido=d) for d in (0.05, 0.1, 0.15, 0.2, 0.25, 0.3)},
+}
+VIDAS = [45, 60, 75, 90, 120, 180, 270, 365, 730, None]
+RIDGES = [1, 3, 5, 8, 12, 20, 30]
+
+
+def validar(df: pd.DataFrame) -> None:
+    df = df[df["temporada"] <= max(VALIDACION)].copy()   # la prueba no entra ni por error
+    df = df.astype({"local": object, "visita": object})  # texto de Python: se recorre mucho más rápido
+    v = Partidos(df, VALIDACION)
+    a, b = ModeloDixonColes().entrenar(df), ModeloVariante(**BASE).entrenar(df)
+    assert max(abs(a.att[e] - b.att[e]) + abs(a.dfn[e] - b.dfn[e]) for e in a.att) < 1e-4, "la línea base no es la de src/modelo.py"
+    print(f"Validación {VALIDACION}: {len(v.y)} partidos, {v.asc.sum()} con ascendidos, {len(set(v.dias))} fechas\n")
+    with ProcessPoolExecutor(PROCESOS, initializer=_iniciar, initargs=(df,)) as pool:
+        print("1) ASCENDIDOS (vida media 365, ridge 3)")
+        ps = predecir(pool, "goles", [{**BASE, **c} for c in ASCENDIDOS.values()], VALIDACION)
+        probs = dict(zip(ASCENDIDOS, ps))
+        probs[SMIT] = predecir(pool, "heredado", [BASE], VALIDACION)[0]
+        elegidas = {"actual": ("goles", BASE)}
+        base = probs["actual"]
+        mostrar(v.tabla(probs, "actual"))
+
+        print("\n2) VIDA MEDIA × RIDGE (log loss)")
+        grilla = [dict(vida_media_dias=a, ridge=float(r)) for a, r in itertools.product(VIDAS, RIDGES)]
+        for nombre in ["actual", "ridge hacia los 4 débiles", "ridge hacia δ=0.15", SMIT]:
+            tipo = "heredado" if nombre == SMIT else "goles"
+            cfgs = [{**c, **ASCENDIDOS.get(nombre, {})} for c in grilla]
+            ps = predecir(pool, tipo, cfgs, VALIDACION)
+            lls = np.array([v.ll(p) for p in ps])
+            i = int(lls.argmin())
+            print(f"\nAscendidos: {nombre}. Mejor {cfgs[i]}")
+            print(pd.DataFrame(lls.reshape(len(VIDAS), -1), index=[str(x) for x in VIDAS], columns=RIDGES).to_string(float_format=lambda x: f"{x:.4f}"))
+            print("  elegir con el pasado y medir en la temporada siguiente:", hacia_adelante(v, ps, base))
+            probs[f"grilla + {nombre}"] = ps[i]
+            elegidas[f"grilla + {nombre}"] = (tipo, cfgs[i])
+        mostrar(v.tabla({k: p for k, p in probs.items() if k == "actual" or k.startswith("grilla")}, "actual"))
+
+        print("\nControl, modo estático (predice la temporada completa antes de que empiece, como la proyección)")
+        ps = [predecir(pool, tipo, [c], VALIDACION, estatica)[0] for tipo, c in elegidas.values()]
+        mostrar(v.tabla(dict(zip(elegidas, ps)), "actual"))
+
+        print("\n3) RATINGS")
+        alternativos = {}
+        for tipo, cfgs in {
+            "pi": [dict(lam=a, gamma=g, arrastre=r) for a, g, r in itertools.product(
+                [0.035, 0.07, 0.1, 0.15, 0.2, 0.3], [0.1, 0.3, 0.5, 0.7], [0.0, 0.2, 0.4, 0.7, 1.0])],
+            "elo": [dict(k=k, h=h, arrastre=r) for k, h, r in itertools.product(
+                [2, 3, 5, 10, 20], [90, 110, 130, 150], [0.0, 0.15, 0.3, 0.5, 0.8, 1.0])],
+        }.items():
+            ps = predecir(pool, tipo, cfgs, VALIDACION)
+            i = int(np.argmin([v.ll(p) for p in ps]))
+            print(f"{tipo}: {len(cfgs)} configuraciones, mejor {cfgs[i]}; hacia adelante: {hacia_adelante(v, ps, base)}")
+            alternativos[tipo] = ps[i]
+        mostrar(v.tabla({"actual": base, **alternativos}, "actual"))
+
+        print("\n4) COMBINACIÓN (peso de Dixon-Coles)")
+        goles = min((k for k in elegidas), key=lambda k: v.ll(probs[k]))
+        print(f"Dixon-Coles usado: {goles}")
+        pesos = np.round(np.arange(0, 1.01, 0.1), 1)
+        for tipo, p in alternativos.items():
+            print(f"  con {tipo}: " + "  ".join(f"{w}: {v.ll(w * probs[goles] + (1 - w) * p):.4f}" for w in pesos))
+            w = min(pesos, key=lambda w: v.ll(w * probs[goles] + (1 - w) * p))
+            alternativos[tipo] = w * probs[goles] + (1 - w) * p
+        mostrar(v.tabla({"actual": base, "solo Dixon-Coles": probs[goles],
+                         **{f"DC + {t}": p for t, p in alternativos.items()}}, "solo Dixon-Coles"))
+
+
+# ---------------------------------------------------------------- 2026
+def probar(df: pd.DataFrame) -> None:
+    """Se corre una vez, con todo fijado. Limitación: 2026 ya se había mirado al elegir la vida media de BASE."""
+    df = df.astype({"local": object, "visita": object})
+    v = Partidos(df, [PRUEBA])
+    print(f"Prueba {PRUEBA}: {len(v.y)} partidos, {v.asc.sum()} con ascendidos, {len(set(v.dias))} fechas")
+    modelos = {"línea base": ("goles", BASE), "candidato": ("goles", CANDIDATO), "elo": ("elo", ELO),
+               "frecuencias": ("frecuencias", {})}
+    with ProcessPoolExecutor(PROCESOS, initializer=_iniciar, initargs=(df,)) as pool:
+        for modo, protocolo in [("móvil", movil), ("estático", estatica)]:
+            futuros = {k: pool.submit(_tarea, (tipo, c, PRUEBA, protocolo)) for k, (tipo, c) in modelos.items()}
+            probs = {k: f.result() for k, f in futuros.items()}
+            probs["candidato + elo (info)"] = PESO_DC * probs["candidato"] + (1 - PESO_DC) * probs["elo"]
+            print(f"\nModo {modo}")
+            mostrar(v.tabla(probs, "línea base"))
+
+
+if __name__ == "__main__":
+    datos = cargar_partidos()
+    datos["dia"] = datos["fecha"].dt.tz_convert("America/Santiago").dt.date
+    if sys.argv[1:] == ["validar"]:
+        validar(datos)
+    elif sys.argv[1:] == ["probar"]:
+        probar(datos)
+    else:
+        print(__doc__)

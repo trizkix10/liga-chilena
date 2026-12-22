@@ -61,6 +61,28 @@ Antes de cada partido de 2026 se recalcula todo con lo jugado hasta ese momento 
 
 > **Nota sobre la vida media:** la vida media de 365 días no se eligió a ciegas respecto de 2026. Con 2023–2025 la mejor era 120 días, pero en 2026 rindió peor, y se mantuvo el valor que ya tenía el proyecto. Por eso las cifras de 2026 del modelo elegido pueden ser algo optimistas. Las mejoras sobre el modelo anterior son pequeñas en la evaluación estática; la ganancia clara es que el modelo ya no da probabilidades extremas a los equipos con pocos partidos.
 
+### Experimentos que no cambiaron el modelo (diciembre de 2026)
+
+Se probaron alternativas eligiendo todo con 2023–2025 en modo móvil (720 partidos) y midiendo una sola vez en 2026 (238 partidos). Δ es la diferencia de log loss contra el modelo actual (negativo = mejor), con intervalo bootstrap del 95 % que remuestrea fechas completas.
+
+| Validación 2023–2025, móvil | Log loss | RPS | Δ log loss [IC 95 %] |
+|---|---|---|---|
+| **Modelo actual** (vida media 365, ridge 3) | 1.0430 | 0.2268 | — |
+| Parámetro `ascenso` | 1.0437 | 0.2271 | +0.0008 [−0.0031, +0.0049] |
+| Ascendido hereda de un descendido (Smit et al., 2020) | 1.0403 | 0.2257 | −0.0027 [−0.0078, +0.0023] |
+| Ridge de los ascendidos hacia δ = 0.15 | 1.0427 | 0.2267 | −0.0003 [−0.0027, +0.0021] |
+| Vida media 120, ridge 5 | 1.0358 | 0.2243 | −0.0072 [−0.0153, +0.0009] |
+| Vida media 90, ridge 8, δ = 0.15 (**candidato**) | 1.0326 | 0.2233 | −0.0103 [−0.0203, −0.0005] |
+| Pi-ratings (Constantinou y Fenton, 2013) | 1.0368 | 0.2243 | −0.0061 [−0.0202, +0.0078] |
+| Elo | 1.0354 | 0.2239 | −0.0075 [−0.0223, +0.0067] |
+
+| Prueba 2026 | Log loss actual | Log loss candidato | Δ [IC 95 %] |
+|---|---|---|---|
+| Móvil | 1.0262 | 1.0355 | +0.0093 [−0.0034, +0.0217] |
+| Estática | 1.0305 | 1.0443 | +0.0138 [+0.0018, +0.0257] |
+
+El candidato ganó en la validación, pero en 2026 no lo confirmó y en modo estático (el que se parece a proyectar un torneo completo) empeoró con claridad, así que el modelo sigue igual. Combinar el candidato con Elo (60/40) bajó la validación a 1.0301, pero no da marcadores, que la simulación y los goleadores necesitan. Limitación: 2026 ya se había mirado al mantener la vida media de 365 días, lo que favorece al modelo actual en esa prueba. Reproduce con `python src/experimentos.py validar` y `python src/experimentos.py probar`.
+
 ## Instalación
 
 Requiere **Python 3.15.2** (las versiones de `requirements.txt` están fijadas con esa versión). La página de Streamlit necesita Streamlit 1.49 o superior, porque usa `width="stretch"`.
@@ -133,6 +155,7 @@ python src/nombres.py
 python src/modelo.py evaluar
 python src/modelo.py predecir "coquimbo" "colo"
 python src/comparar.py
+python src/experimentos.py validar   # alternativas probadas, solo 2023–2025
 
 # Simulaciones
 python src/simulacion.py 2026
@@ -188,7 +211,8 @@ liga-chilena/
 │   ├── nombres.py            # unificación de nombres de equipos
 │   ├── modelo.py             # modelo Dixon-Coles + ridge y evaluación
 │   ├── comparar.py           # comparación de modelos (estática y móvil)
-│   ├── modelos_nuevos.py     # modelo Elo (candidato comparado)
+│   ├── modelos_nuevos.py     # Elo y pi-ratings (candidatos comparados)
+│   ├── experimentos.py       # ascendidos, vida media × ridge, ratings y combinación
 │   ├── simulacion.py         # Monte Carlo del torneo en curso
 │   ├── prediccion_2027.py    # proyección del torneo siguiente
 │   ├── exportar.py           # genera web/datos.js
