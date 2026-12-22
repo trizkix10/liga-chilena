@@ -466,6 +466,10 @@
         <table id="mini-tabla"></table>
       </div>
     </div>
+    <div class="caja" id="registro" style="margin-top:16px">
+      <div class="caja-titulo"><h2>Cómo le ha ido al modelo</h2><small id="registro-nota"></small></div>
+      <div class="caja-cuerpo" id="registro-cuerpo"></div>
+    </div>
   </section>
 
   <section id="tabla" role="tabpanel" aria-labelledby="tab-tabla" hidden>
@@ -789,6 +793,34 @@
     if (fila) irAPredictor(fila.dataset.local, fila.dataset.visita);
   });
 
+  /* ---------- Cómo le ha ido al modelo: predicciones guardadas antes de cada partido ---------- */
+  function pintarRegistro() {
+    const R = D.registro || { predicciones: 0, evaluados: 0 };
+    const plural = (k, uno, varios) => num(k) + " " + (k === 1 ? uno : varios);
+    if (!R.evaluados) {
+      $("registro-cuerpo").innerHTML = '<p class="nota" style="margin:0">Aún no hay partidos evaluados. ' + (R.predicciones
+        ? "Hay " + plural(R.partidos, "partido con predicción guardada", "partidos con predicción guardada") + "; aquí se verá el resultado cuando se jueguen."
+        : "El registro empieza con los próximos partidos por jugar: cada predicción se guarda antes de que empiecen.") + "</p>";
+      return;
+    }
+    const m = R.modelo, b = R.base, gana = R.dif < 0;
+    $("registro-nota").textContent = plural(R.evaluados, "partido evaluado", "partidos evaluados") + " · registro desde el " + fmtLargo.format(fechaLocal(R.desde));
+    const signo = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), 3);
+    const conclusion = !R.ic
+      ? "Con tan pocos partidos todavía no se puede concluir nada."
+      : R.ic[1] < 0 ? "El modelo le gana a la base con claridad."
+      : R.ic[0] > 0 ? "La base le gana al modelo con claridad."
+      : "La diferencia todavía puede ser azar.";
+    $("registro-cuerpo").innerHTML =
+      '<dl class="cifras">' +
+        "<div><dt>Log loss</dt><dd>" + num(m.log_loss, 3) + "<small>Base: " + num(b.log_loss, 3) + ". Más bajo es mejor</small></dd></div>" +
+        "<div><dt>Acierto</dt><dd>" + pct(m.acierto, 1) + "<small>Base: " + pct(b.acierto, 1) + "</small></dd></div>" +
+        "<div><dt>Contra la base</dt><dd>" + signo(R.dif) + "<small>" + (R.dif === 0 ? "Iguales" : gana ? "Mejor el modelo" : "Mejor la base") + "</small></dd></div>" +
+      "</dl>" +
+      '<p class="nota" style="margin:0">' + conclusion + (R.ic ? " Intervalo del 95 %: " + signo(R.ic[0]) + " a " + signo(R.ic[1]) + "." : "") +
+      " Se usa la última predicción guardada antes del inicio de cada partido. La base da siempre las frecuencias históricas de local, empate y visita.</p>";
+  }
+
   const n = D.tabla.length;
   $("mini-nota").textContent = D.pendientes.length + " partidos por jugar";
   $("mini-tabla").innerHTML =
@@ -960,6 +992,7 @@
   }
   pintarHero();
   pintarLista("proximos");
+  pintarRegistro();
   pintarGoleadores();
   pintarPredictor();
   const inicial = location.hash.slice(1);

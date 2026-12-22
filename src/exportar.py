@@ -13,11 +13,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from db import leer
+from db import leer, torneo_en_curso
 from goleadores import MOSTRAR, NOTA, modelo_actual, tabla_goleadores
 from modelo import ESTADOS_PENDIENTES, ModeloDixonColes, cargar_partidos
 from nombres import canonico
 from prediccion_2027 import proyectar_2027
+from predicciones import resumen
 from simulacion import estadisticas, simular
 
 TEMPORADA = 2026
@@ -65,6 +66,9 @@ def goleadores(equipos: list[str]) -> dict | None:
 
 
 if __name__ == "__main__":
+    if (torneo := torneo_en_curso()) != TEMPORADA:
+        print(f"⚠️  El torneo en curso es {torneo}, pero la página sigue en {TEMPORADA}. "
+              "Mira en el README la sección «Cuando empiece un torneo nuevo».")
     partidos = cargar_partidos()
     modelo = ModeloDixonColes().entrenar(partidos)
     base, local, f = modelo.fuerzas()
@@ -118,6 +122,7 @@ if __name__ == "__main__":
         "torneo2027": {"bajan": bajan, "suben": suben, "tabla": a_registros(res27)},
         "control": control,
         "goleadores": goleadores(equipos),
+        "registro": resumen(),
     }
 
     RUTA_SALIDA.parent.mkdir(exist_ok=True)

@@ -6,6 +6,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
 - **Campeonato:** probabilidad de salir campeón, terminar top 3 o descender (Monte Carlo, 10.000 simulaciones).
 - **Goleadores:** tabla de la temporada (goles, penales, partidos y rachas) y, en el Predictor, los 3 jugadores de cada equipo con más probabilidad de marcar.
 - **Próximo torneo:** proyección completa del torneo 2027.
+- **Registro:** cada predicción se guarda antes del partido y la página muestra cómo le ha ido al modelo.
 
 ## Cómo funciona
 
@@ -83,6 +84,15 @@ Se probaron alternativas eligiendo todo con 2023–2025 en modo móvil (720 part
 
 El candidato ganó en la validación, pero en 2026 no lo confirmó y en modo estático (el que se parece a proyectar un torneo completo) empeoró con claridad, así que el modelo sigue igual. Combinar el candidato con Elo (60/40) bajó la validación a 1.0301, pero no da marcadores, que la simulación y los goleadores necesitan. Limitación: 2026 ya se había mirado al mantener la vida media de 365 días, lo que favorece al modelo actual en esa prueba. "Modelo actual" es el de antes de corregir la referencia de los 4 más débiles al inicio del torneo: con la corrección la validación queda igual (1.0430) y 2026 móvil pasa de 1.026 a 1.028. Reproduce con `python src/experimentos.py validar` y `python src/experimentos.py probar`.
 
+### Registro de predicciones
+
+`src/predicciones.py` guarda en la tabla `predicciones` lo que dice el modelo antes de cada partido: 1X2, goles esperados, versión (hash del commit, con `+cambios` si `src/` tenía cambios sin commit) y fecha y hora en UTC.
+
+- Solo se guardan partidos que no han empezado. Un postergado espera a tener fecha nueva; lo ya predicho sigue valiendo.
+- Una predicción guardada no se modifica ni se borra: la base lo rechaza. Si cambia la predicción o la fecha del partido, se agrega otra fila. Que cambie solo la versión no agrega filas.
+- Se evalúa la última predicción anterior al inicio de cada partido, contra las frecuencias históricas de local, empate y visita que se conocían en ese momento. Los partidos por secretaría no cuentan. El intervalo se muestra desde 30 partidos.
+- `data/predicciones.csv` es la copia que va en git. Sirve como prueba de la fecha solo si se sube antes del partido (`./actualizar.sh --push`). Con una base nueva, las predicciones se recuperan desde ese archivo.
+
 ## Instalación
 
 Requiere **Python 3.15.2** (las versiones de `requirements.txt` están fijadas con esa versión). La página de Streamlit necesita Streamlit 1.49 o superior, porque usa `width="stretch"`.
@@ -124,8 +134,8 @@ Si la conexión falla, los scripts muestran un mensaje que explica qué revisar.
 ### Actualizar todo con un comando
 
 ```bash
-./actualizar.sh          # Docker + partidos y goles de ESPN de la temporada actual + web/datos.js
-./actualizar.sh --push   # además, si web/datos.js cambió, hace commit de ese archivo y git push
+./actualizar.sh          # Docker + partidos y goles de ESPN del torneo en curso + predicciones + web/datos.js
+./actualizar.sh --push   # además, si web/datos.js o data/predicciones.csv cambiaron, commit de esos archivos y git push
 ```
 
 Se puede correr desde cualquier carpeta. El script:
@@ -133,11 +143,12 @@ Se puede correr desde cualquier carpeta. El script:
 1. Activa `venv/`.
 2. Abre Docker Desktop si está cerrado y espera hasta 90 segundos a que responda.
 3. Corre `docker compose up -d` y espera a que `liga-db` esté *healthy*.
-4. Descarga los partidos y los goles del año en curso (`date +%Y`). Los goles solo se piden para los partidos que todavía no están en la base.
-5. Corre `src/exportar.py`.
-6. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
+4. Descarga los partidos y los goles del torneo en curso. Usa el año del torneo, no el de hoy: es el más antiguo con partidos por jugar y, si ya no le queda ninguno, pide también el siguiente. Los goles solo se piden para los partidos que todavía no están en la base.
+5. Guarda las predicciones nuevas y actualiza `data/predicciones.csv`.
+6. Corre `src/exportar.py`.
+7. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
 
-Con `--push` solo se hace commit de `web/datos.js`, con el mensaje `Actualiza datos de la liga (AAAA-MM-DD)`. Si el archivo no cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+Con `--push` solo se hace commit de `web/datos.js` y `data/predicciones.csv`, con el mensaje `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
 
 ### Paso a paso
 
@@ -160,6 +171,11 @@ python src/experimentos.py validar   # alternativas probadas, solo 2023–2025
 # Simulaciones
 python src/simulacion.py 2026
 python src/prediccion_2027.py --ascienden "Equipo 1" "Equipo 2"
+
+# Registro de predicciones
+python src/predicciones.py registrar
+python src/predicciones.py evaluar
+python tests/test_predicciones.py    # pruebas con partidos ficticios, en una base temporal
 
 # Goleadores
 python src/goleadores.py tabla 2026
@@ -195,13 +211,27 @@ open http://127.0.0.1:8000/docs
 
 Los equipos se pueden escribir en parte (`colo`, `coquimbo`). Un nombre que no existe responde 404; uno ambiguo, 400.
 
+### Cuando empiece un torneo nuevo
+
+La descarga y el registro de predicciones cambian solos de torneo. La página no: `src/exportar.py` avisa cuando el torneo en curso no es `TEMPORADA`. Para pasar de 2026 a 2027 hay que cambiar:
+
+1. `TEMPORADA` en `src/exportar.py` (también la usa la API) y en `src/app.py`.
+2. La proyección: `src/prediccion_2027.py` simula 2026 para saber quién baja (`simular(2026)`) y `ASCENDIDOS_2027` en `src/exportar.py` dice quién sube. Durante 2027 hay que ocultarla o pasarla a 2028, junto con `GET /proyeccion-2027`, la pestaña de `src/app.py` y los textos "2027" de `web/index.html`.
+3. Antes de la primera fecha, `src/exportar.py` falla porque `src/simulacion.py` no acepta un torneo sin partidos jugados, y la página espera una tabla con al menos un equipo.
+4. Si aún no hay goles descargados del torneo nuevo, `src/exportar.py` falla en `goleadores()` (la tabla vacía no trae `jugador_id`).
+5. Los equipos de la página salen de los partidos jugados: un equipo que no ha debutado no aparece. Hay que sumar los de los partidos pendientes.
+6. Si cambia el número de descensos, `DESCENSOS` en `src/simulacion.py` y las zonas de la tabla en `web/index.html`.
+
+`VALIDACION` y `PRUEBA` en `src/comparar.py` son de los experimentos y no se tocan.
+
 ## Estructura
 
 ```
 liga-chilena/
 ├── data/
 │   ├── liga.db               # base SQLite (no se sube a git)
-│   └── partidos.csv          # datos de ejemplo (solo lo usa tabla.py)
+│   ├── partidos.csv          # datos de ejemplo (solo lo usa tabla.py)
+│   └── predicciones.csv      # registro de predicciones (lo crea actualizar.sh; no editar a mano)
 ├── src/
 │   ├── db.py                 # conexión a PostgreSQL o SQLite
 │   ├── datos.py              # descarga desde API-Football
@@ -213,12 +243,15 @@ liga-chilena/
 │   ├── comparar.py           # comparación de modelos (estática y móvil)
 │   ├── modelos_nuevos.py     # Elo y pi-ratings (candidatos comparados)
 │   ├── experimentos.py       # ascendidos, vida media × ridge, ratings y combinación
+│   ├── predicciones.py       # registro de predicciones y su evaluación
 │   ├── simulacion.py         # Monte Carlo del torneo en curso
 │   ├── prediccion_2027.py    # proyección del torneo siguiente
 │   ├── exportar.py           # genera web/datos.js
 │   ├── api.py                # API con FastAPI
 │   ├── app.py                # página con Streamlit
 │   └── tabla.py              # tabla de posiciones (ejercicio inicial)
+├── tests/
+│   └── test_predicciones.py  # pruebas del registro en una base temporal
 ├── web/
 │   ├── index.html            # página sin servidor
 │   └── datos.js              # generado por src/exportar.py (no editar a mano)
