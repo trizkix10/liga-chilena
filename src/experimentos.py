@@ -14,6 +14,8 @@ Uso:
     python src/experimentos.py probar
     python src/experimentos.py historia          # ¿sirve entrenar también con 2017–2021? (src/historica.py)
     python src/experimentos.py historia-probar   # lo mismo en 2026, una sola vez
+    python src/experimentos.py divisiones        # ¿sirve entrenar con Primera B y Copa Chile? (src/primera_b.py)
+    python src/experimentos.py divisiones-probar # lo mismo en 2026, una sola vez
 """
 import os
 
@@ -31,6 +33,7 @@ from scipy.optimize import minimize
 from comparar import PRUEBA, VALIDACION, Elo, Frecuencias, Goles, estatica, ic_bootstrap, metricas, movil, por_partido, resultado
 from modelo import (DEBILES_REF, ModeloDixonColes, ModeloGoles, ajustar_rho, cargar_partidos, es_ascendido,
                     pesos_temporales, temporadas_por_equipo)
+from divisiones import ModeloDivisiones, cargar_otros
 from modelos_nuevos import ModeloPi
 from simulacion import estadisticas
 
@@ -134,6 +137,18 @@ class Desde(Goles):
         return super().entrenar(df[df["temporada"] >= self.desde])
 
 
+class Divisiones(Goles):
+    """Primera y Primera B juntas (src/divisiones.py). copa=False deja fuera la Copa Chile."""
+
+    def __init__(self, copa: bool = True, **cfg):
+        super().__init__(**cfg)
+        self.copa = copa
+
+    def entrenar(self, df, otros, **_):
+        self.m = ModeloDivisiones(**self.cfg).entrenar(df, otros if self.copa else otros[otros["competencia"] != "Copa Chile"])
+        return self
+
+
 class Pi(Elo):
     def entrenar(self, df, temporada=None, equipos=None):
         self.m = ModeloPi(**self.cfg).entrenar(df, temporada, equipos)
@@ -175,13 +190,13 @@ class Heredado(Variante):
         return super().probabilidades(self.cupo[local], self.cupo[visita], temporada)
 
 
-TIPOS = {"desde": Desde, "goles": Variante, "elo": Elo, "pi": Pi, "heredado": Heredado, "frecuencias": lambda **_: Frecuencias()}
+TIPOS = {"desde": Desde, "divisiones": Divisiones, "goles": Variante, "elo": Elo, "pi": Pi, "heredado": Heredado, "frecuencias": lambda **_: Frecuencias()}
 
 
 # ---------------------------------------------------------------- cálculo en paralelo
-def _iniciar(df: pd.DataFrame) -> None:
-    global _DF
-    _DF = df
+def _iniciar(df: pd.DataFrame, otros: pd.DataFrame | None = None) -> None:
+    global _DF, _OTROS
+    _DF, _OTROS = df, otros
 
 
 SMIT = "hereda de un descendido (Smit)"
@@ -189,7 +204,7 @@ SMIT = "hereda de un descendido (Smit)"
 
 def _tarea(args) -> np.ndarray:
     tipo, cfg, temporada, protocolo = args
-    return protocolo(_DF, lambda: TIPOS[tipo](**cfg), temporada)
+    return protocolo(_DF, lambda: TIPOS[tipo](**cfg), temporada, _OTROS if tipo == "divisiones" else None)
 
 
 def predecir(pool, tipo: str, configs: list[dict], temporadas: list[int], protocolo=movil) -> list[np.ndarray]:
@@ -349,6 +364,34 @@ def historia(df: pd.DataFrame, temporadas: list[int]) -> None:
             mostrar(v.tabla({"desde 2022": ps[0], f"desde {desde}": ps[1]}, "desde 2022"))
 
 
+# ---------------------------------------------------------------- Primera B y Copa Chile
+# Fijado antes de medir. Se adopta la especificación principal si, en 2023–2025, el log loss de los partidos con
+# ascendidos baja en modo móvil y en estático, y el del total no sube en ninguno de los dos. Las variantes solo
+# muestran de qué depende el resultado: no compiten por el puesto.
+DIVISIONES = {
+    "dos divisiones (principal)": {},
+    "variante: ridge hacia un solo centro": dict(centro_comun=True),
+    "variante: sin Copa Chile": dict(copa=False),
+    "variante: ρ solo con Primera": dict(rho_primera=True),
+}
+
+
+def divisiones(df: pd.DataFrame, otros: pd.DataFrame, temporadas: list[int]) -> None:
+    df = df[df["temporada"] <= max(temporadas)].astype({"local": object, "visita": object})
+    otros = otros[otros["temporada"] <= max(temporadas)].astype({"local": object, "visita": object})
+    v, ref = Partidos(df, temporadas), "actual (solo Primera)"
+    print(f"{temporadas}: {len(v.y)} partidos, {v.asc.sum()} con ascendidos, {len(set(v.dias))} fechas")
+    with ProcessPoolExecutor(PROCESOS, initializer=_iniciar, initargs=(df, otros)) as pool:
+        for modo, protocolo in [("móvil", movil), ("estático", estatica)]:
+            probs = {ref: predecir(pool, "desde", [dict(desde=2017)], temporadas, protocolo)[0]}
+            probs |= dict(zip(DIVISIONES, predecir(pool, "divisiones", list(DIVISIONES.values()), temporadas, protocolo)))
+            print(f"\nModo {modo}")
+            mostrar(v.tabla(probs, ref))
+            print("Log loss con ascendidos por año:")
+            print(pd.DataFrame({n: {t: por_partido(p, v.y)[v.asc & (v.temp == t)].mean() for t in temporadas}
+                                for n, p in probs.items()}).T.to_string(float_format=lambda x: f"{x:.4f}"))
+
+
 if __name__ == "__main__":
     datos = cargar_partidos()
     datos["dia"] = datos["fecha"].dt.tz_convert("America/Santiago").dt.date
@@ -361,5 +404,11 @@ if __name__ == "__main__":
         historia(datos, VALIDACION)
     elif sys.argv[1:] == ["historia-probar"]:
         historia(datos, [PRUEBA])
+    elif sys.argv[1:] in (["divisiones"], ["divisiones-probar"]):
+        otros = cargar_otros()
+        if otros.empty:
+            sys.exit("Faltan Primera B y Copa Chile: python src/primera_b.py importar")
+        otros["dia"] = otros["fecha"].dt.tz_convert("America/Santiago").dt.date
+        divisiones(datos, otros, VALIDACION if sys.argv[1] == "divisiones" else [PRUEBA])
     else:
         print(__doc__)

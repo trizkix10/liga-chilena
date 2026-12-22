@@ -156,15 +156,17 @@ def equipos_de(df, temporada) -> set[str]:
     return set(g["local"]) | set(g["visita"])
 
 
-def estatica(df, fabrica, temporada) -> np.ndarray:
-    """Entrena con todo lo anterior a `temporada` y la predice completa."""
+def estatica(df, fabrica, temporada, otros=None) -> np.ndarray:
+    """Entrena con todo lo anterior a `temporada` y la predice completa.
+    otros: partidos de fuera de Primera para entrenar; solo se usan los jugados antes del primer día del torneo."""
     train, test = df[df["temporada"] < temporada], df[df["temporada"] == temporada]
-    m = fabrica().entrenar(train, temporada=temporada, equipos=equipos_de(df, temporada))
+    extra = {} if otros is None else {"otros": otros[otros["dia"] < test["dia"].min()]}
+    m = fabrica().entrenar(train, temporada=temporada, equipos=equipos_de(df, temporada), **extra)
     return np.array([m.probabilidades(l, v, temporada) for l, v in zip(test["local"], test["visita"])])
 
 
-def movil(df, fabrica, temporada) -> np.ndarray:
-    """Antes de cada día de partidos reentrena con todo lo jugado antes de ese día.
+def movil(df, fabrica, temporada, otros=None) -> np.ndarray:
+    """Antes de cada día de partidos reentrena con todo lo jugado antes de ese día (también los de `otros`).
     Elo (y las combinaciones con Elo) se actualizan partido a partido, que es lo mismo."""
     test = df[df["temporada"] == temporada]
     dias = sorted(test["dia"].unique())
@@ -177,7 +179,8 @@ def movil(df, fabrica, temporada) -> np.ndarray:
     for d in dias:
         hoy = test[test["dia"] == d]
         if not incremental:
-            m = fabrica().entrenar(df[df["dia"] < d], temporada=temporada, equipos=equipos_de(df, temporada))
+            extra = {} if otros is None else {"otros": otros[otros["dia"] < d]}
+            m = fabrica().entrenar(df[df["dia"] < d], temporada=temporada, equipos=equipos_de(df, temporada), **extra)
         for i, p in hoy.iterrows():
             salida[pos[i]] = m.probabilidades(p["local"], p["visita"], temporada)
         if incremental:
