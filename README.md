@@ -381,6 +381,60 @@ open http://127.0.0.1:8000/docs
 
 Los equipos se pueden escribir en parte (`colo`, `coquimbo`). Un nombre que no existe responde 404; uno ambiguo, 400. Sin `temporada`, `/tabla`, `/resultados` y `/goleadores` responden con el torneo en curso o, si aún no hay fixture, con el anterior.
 
+### Qué hacer en cada torneo nuevo
+
+En orden, cuando ya se jugó todo el torneo anterior. El ejemplo pasa de 2027 a 2028; los comandos van con `venv` activado.
+
+1. **Cierra el torneo que terminó**, antes de tocar `src/torneo.py`. `evaluar` mira el torneo de `TEMPORADA`: dice cómo les fue a los córners y si las amarillas cumplen su regla.
+
+   ```bash
+   ./actualizar.sh --push
+   python src/registro_conteos.py evaluar
+   ```
+
+2. **Edita `src/torneo.py`:** `TEMPORADA = 2028`, `DESCIENDEN`, `ASCIENDEN`, `DESCENSOS` si cambia cuántos bajan, y las cifras de `NOTA_ASCENDIDOS`. Un ascendido sin definir se deja fuera de la lista.
+
+3. **Elige los parámetros de córners y amarillas**, y agrega lo que muestra a `ELEGIDO` en `src/conteos.py`, sin borrar los años anteriores.
+
+   ```bash
+   python src/conteos.py elegir 2028
+   ```
+
+4. **Revisa quién baja y quién sube.** Tienen que salir los equipos correctos. Agrega la página de Wikipedia de cada ascendido a `PAGINAS` en `src/planteles.py` y, si no tiene colores, ponlos en `CLUBES` de `web/index.html`.
+
+   ```bash
+   python src/torneo.py
+   ```
+
+5. **Empieza los fichajes de cero.** En `data/fichajes.csv` y `data/tecnicos.csv` deja solo la primera línea (los anteriores quedan en el historial de git) y anota los nuevos. Tiene que haber al menos uno entre los dos archivos: vacíos, no se puede generar la página de fichajes.
+
+   ```bash
+   python src/fichajes.py validar
+   ```
+
+6. **Revisa los planteles.** Borra de `data/planteles.csv` los arreglos que ya no correspondan y mira si a algún equipo le faltan jugadores.
+
+   ```bash
+   python src/planteles.py descargar
+   python src/planteles.py cobertura
+   python src/planteles.py comparar
+   ```
+
+7. **Prueba sin publicar.** Al terminar, abre `web/index.html` y revisa los avisos (⚠️) de la salida.
+
+   ```bash
+   ./actualizar.sh
+   ```
+
+8. **Guarda los cambios hechos a mano y publica.** `--push` no hace commit de `src/` ni de `web/index.html`, pero sí sube los commits pendientes.
+
+   ```bash
+   git add src data web && git commit -m "Pasa la página al torneo 2028"
+   ./actualizar.sh --push
+   ```
+
+Desde ahí basta con `./actualizar.sh --push`. Córrelo antes de cada fecha: una predicción solo cuenta si se guardó antes del partido. Cuando ESPN publique el fixture, la página pasa sola de la proyección al torneo.
+
 ### Cuando empiece un torneo nuevo
 
 Qué torneo se muestra, cuántos bajan, quién bajó y quién subió está solo en `src/torneo.py`. Lo usan `src/exportar.py` (y con él la página), `src/app.py`, `src/api.py`, la simulación y la proyección. `python src/torneo.py` muestra lo que quedó y si ya hay fixture.
@@ -397,7 +451,7 @@ Si ESPN publica el fixture por partes, los partidos que faltan se simulan igual 
 
 **Si un fallo cambia quién bajó en 2026,** edita solo `DESCIENDEN` en `src/torneo.py` y corre `./actualizar.sh`. Cambian la proyección, los equipos, la tabla final (marca a los que dice ese archivo, aunque no sean los dos últimos) y la API. Los puntos de la tabla no cambian: si el fallo también modifica un resultado, agrégalo en `SECRETARIA` de `src/espn.py`.
 
-**Para pasar a 2028,** cuando termine 2027: `TEMPORADA`, `DESCIENDEN`, `ASCIENDEN` y, si cambia, `DESCENSOS`. Si falta definir un ascendido, déjalo fuera de la lista y queda como "Ascendido 2". Además corre `python src/conteos.py elegir 2028` y agrega lo que muestra a `ELEGIDO` en `src/conteos.py`: son la vida media y el ridge de córners y amarillas. Si no lo haces, se usan los de 2027 y el script lo avisa.
+**Para pasar a 2028,** sigue «Qué hacer en cada torneo nuevo», más arriba. Un ascendido sin definir queda como "Ascendido 2".
 
 `VALIDACION` y `PRUEBA` en `src/comparar.py` son de los experimentos y no se tocan.
 
