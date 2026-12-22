@@ -160,6 +160,26 @@ Estos experimentos entrenaron con datos desde 2022, antes de agregar 2017–2021
 
 El candidato ganó en la validación, pero en 2026 no lo confirmó y en modo estático (el que se parece a proyectar un torneo completo) empeoró con claridad, así que el modelo sigue igual. Combinar el candidato con Elo (60/40) bajó la validación a 1.0301, pero no da marcadores, que la simulación y los goleadores necesitan. Limitación: 2026 ya se había mirado al mantener la vida media de 365 días, lo que favorece al modelo actual en esa prueba. "Modelo actual" es el de antes de corregir la referencia de los 4 más débiles al inicio del torneo: con la corrección la validación queda igual (1.0429) y 2026 móvil pasa de 1.026 a 1.028. Reproduce con `python src/experimentos.py validar` y `python src/experimentos.py probar`.
 
+### Córners, amarillas y tapadas: ¿se pueden predecir?
+
+`src/conteos.py` estima cuántos córners, amarillas y tapadas tendrá cada equipo, con equipo, rival y localía, acercado al promedio de la liga y con más peso a lo reciente. Las tapadas salen de los tiros al arco del rival. La especificación principal y la regla para publicar quedaron escritas en ese archivo antes de medir: hay que ganarles en log loss al promedio de la liga y al del equipo en 2021–2025, con el intervalo ajustado por mirar tres estadísticas (98,33 %), y repetirlo en 2026, que se midió una sola vez. **Por ahora no hay nada de esto en la página.**
+
+Diferencia de log loss contra cada base (negativo = mejor el modelo), con intervalo del 95 % por fechas completas:
+
+| | 2021–2025, liga | 2021–2025, equipo | 2026, liga | 2026, equipo | ¿Cumple la regla? |
+|---|---|---|---|---|---|
+| Córners | −0,0188 [−0,0256, −0,0117] | −0,0149 [−0,0204, −0,0094] | −0,0162 [−0,0363, +0,0036] | −0,0133 [−0,0266, +0,0000] | sí |
+| Amarillas (sin árbitro) | −0,0041 [−0,0070, −0,0012] | −0,0060 [−0,0101, −0,0020] | −0,0122 [−0,0188, −0,0052] | −0,0046 [−0,0150, +0,0059] | sí, por poco |
+| Tapadas | −0,0049 [−0,0115, +0,0020] | −0,0056 [−0,0116, +0,0004] | −0,0035 [−0,0192, +0,0133] | −0,0101 [−0,0299, +0,0095] | no |
+
+Error absoluto medio en 2026 (modelo / liga / equipo): córners 2,153 / 2,231 / 2,209; amarillas 1,064 / 1,086 / 1,065; tapadas 1,506 / 1,528 / 1,522. La ventaja es chica en las tres.
+
+- **Amarillas**: ESPN no suma al equipo la amarilla que ya tenía un expulsado. Se agrega con la lista de jugadas (347 en 4.630 registros de equipo y partido, ninguno sin resolver). Conocer al árbitro mejora el log loss en 2021–2025 (−0,0061 [−0,0085, −0,0036]); en 2026 la mejora no es clara (−0,0023 [−0,0065, +0,0021]).
+- **Tapadas**: quedan fuera 23 registros con más tapadas que tiros al arco del rival. Incluirlos no cambia el resultado.
+- **Sin público (2020–2021)**: la ventaja del local en córners baja de 1,23 a 1,16, pero la diferencia no es clara, y darle a esos partidos una localía propia no mejora ninguna de las tres.
+
+Todas las variantes están en `data/conteos_validacion.csv` y `data/conteos_2026.csv`.
+
 ### Registro de predicciones
 
 `src/predicciones.py` guarda en la tabla `predicciones` lo que dice el modelo antes de cada partido: 1X2, goles esperados, versión (hash del commit, con `+cambios` si `src/` tenía cambios sin commit) y fecha y hora en UTC.
@@ -264,6 +284,7 @@ python src/datos.py resumen
 python src/correcciones.py aplicar    # solo si la base ya tenía partidos de antes de data/correcciones.csv
 python src/estadisticas.py enlazar 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026    # qué evento de ESPN es cada partido
 python src/estadisticas.py descargar 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026  # solo lo que falta
+python src/estadisticas.py previas    # amarilla que ya tenía cada expulsado, si falta
 python src/estadisticas.py arbitros   # árbitro y público
 python src/estadisticas.py cobertura  # cuántos partidos tienen cada dato
 python src/estadisticas.py raros      # valores que conviene mirar
@@ -284,6 +305,12 @@ python src/experimentos.py ascendidos  # efecto de la corrección de los ascendi
 python src/experimentos.py validar   # alternativas probadas, solo 2023–2025
 python src/experimentos.py historia  # con y sin 2017–2021, solo 2023–2025
 python src/experimentos.py divisiones  # con y sin Primera B y Copa Chile, solo 2023–2025
+
+# Córners, amarillas y tapadas
+python src/conteos.py validar   # 2021–2025, todas las variantes
+python src/conteos.py localia   # localía con y sin público
+python src/conteos.py probar    # 2026: se mide una sola vez y no se repite
+python tests/test_conteos.py
 
 # Simulaciones
 python src/simulacion.py 2026
@@ -393,6 +420,7 @@ liga-chilena/
 │   ├── primera_b.py          # importa Primera B y Copa Chile (tabla otros_partidos)
 │   ├── copas.py              # genera web/copas.js: copas 2026 y camino a Primera (solo informativo)
 │   ├── fichajes.py           # revisa los fichajes y genera web/fichajes.js
+│   ├── conteos.py            # modelo de córners, amarillas y tapadas, con su validación (no está en la página)
 │   ├── estadisticas.py       # tarjetas, córners, tapadas, tiros, árbitro y público; genera web/estadisticas.js
 │   ├── planteles.py          # planteles con los fichajes aplicados; genera web/planteles.js
 │   ├── divisiones.py         # modelo con las dos divisiones juntas (no se usa en la página)
@@ -415,6 +443,7 @@ liga-chilena/
 │   ├── base_temporal.py      # una base temporal nueva para cada clase de pruebas
 │   ├── test_correcciones.py  # fechas corregidas: volver a descargar no devuelve la mala
 │   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
+│   ├── test_conteos.py       # modelo de córners, amarillas y tapadas, con datos inventados
 │   ├── test_estadisticas.py  # enlace con ESPN, datos que faltan, descarga y planteles
 │   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
 │   ├── test_historica.py     # prueba del importador de 2017–2021
