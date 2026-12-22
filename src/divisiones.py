@@ -27,6 +27,7 @@ from scipy.optimize import minimize
 from db import leer
 from modelo import (DEBILES_REF, ModeloDixonColes, ModeloGoles, ajustar_rho, cargar_partidos, es_ascendido, pesos_temporales,
                     temporadas_por_equipo, ultima_completa)
+from simulacion import estadisticas
 
 
 def cargar_otros() -> pd.DataFrame:
@@ -134,8 +135,9 @@ def informe_nivel(df: pd.DataFrame, otros: pd.DataFrame, n: int = 2000) -> None:
 
 
 def informe_ascendidos(df: pd.DataFrame, otros: pd.DataFrame) -> pd.DataFrame:
-    """Puntos y goles esperados de cada ascendido antes de empezar el torneo, contra los reales (sin secretaría)."""
-    pt, filas = temporadas_por_equipo(df), []
+    """Puntos esperados de cada ascendido antes de empezar el torneo contra los reales, ambos sin los partidos por
+    secretaría. El lugar real es el de la tabla oficial: puntos, diferencia de gol y goles a favor."""
+    pt, filas, oficiales = temporadas_por_equipo(df), [], cargar_partidos(con_secretaria=True)
     for t in (2023, 2024, 2025, 2026):
         torneo = df[df["temporada"] == t]
         previos, extra = df[df["temporada"] < t], otros[otros["dia"] < torneo["dia"].min()]
@@ -149,11 +151,12 @@ def informe_ascendidos(df: pd.DataFrame, otros: pd.DataFrame) -> pd.DataFrame:
                 x = m.probabilidades(p.local, p.visita)
                 esperados[nombre][p.local] += 3 * x[0] + x[1]
                 esperados[nombre][p.visita] += 3 * x[2] + x[1]
-        def lugar(puntos, e):
+        def lugar(puntos, e):   # son puntos esperados, con decimales: no hay empates
             return 1 + sum(v > puntos[e] for v in puntos.values())
+        final = estadisticas(oficiales[oficiales["temporada"] == t]).sort_values(["pts", "dif", "gf"], ascending=False).index
         for e in sorted(e for e in pt[t] if es_ascendido(e, t, pt)):
             filas.append({"año": t, "ascendido": e, **{f"pts {m}": round(esperados[m][e], 1) for m in modelos}, "pts real": reales[e],
-                          **{f"lugar {m}": lugar(esperados[m], e) for m in modelos}, "lugar real": lugar(reales, e)})
+                          **{f"lugar {m}": lugar(esperados[m], e) for m in modelos}, "lugar real": final.get_loc(e) + 1})
     r = pd.DataFrame(filas)
     print("\nAscendidos, antes de la primera fecha (puntos esperados en sus partidos y lugar según esos puntos):")
     print(r.to_string(index=False))
