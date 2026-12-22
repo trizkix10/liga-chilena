@@ -28,6 +28,7 @@
     /* Escala de espacios. */
     --e4: 4px; --e8: 8px; --e12: 12px; --e16: 16px; --e24: 24px; --e32: 32px; --e48: 48px; --e80: 80px;
     --lado: 32px;              /* margen de la página */
+    --barra: 54px;             /* alto del menú fijo: lo usan los encabezados de tabla y el salto a cada sección */
     --afiche: "League Gothic", "Arial Narrow", Impact, sans-serif;
     --texto: Besley, Georgia, serif;
     --maquina: "Courier Prime", "Courier New", monospace;
@@ -35,7 +36,7 @@
     --cruza: cubic-bezier(.77, 0, .175, 1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--papel); scroll-behavior: smooth; }
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--papel); scroll-padding-top: calc(var(--barra) + var(--e16)); }
   body { background: var(--papel); color: var(--tinta); font: 500 var(--t16)/1.5 var(--texto); padding: var(--e24) max(var(--lado), env(safe-area-inset-right)) calc(var(--e48) + env(safe-area-inset-bottom)) max(var(--lado), env(safe-area-inset-left)); }
   body > * { max-width: 1240px; margin-inline: auto; }
   ol, ul { list-style: none; }
@@ -46,7 +47,7 @@
   [hidden] { display: none !important; }
   .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .dato { font: 400 var(--t14)/1.35 var(--maquina); }
-  .aviso { border: 2px solid; padding: var(--e12) var(--e16); margin-bottom: var(--e24); }
+  .aviso { border: 2px solid; padding: var(--e12) var(--e16); margin-top: var(--e24); }
 
   /* ---------- Título: un boleto rojo de lado a lado, con los bordes picados ---------- */
   .marca { container-type: inline-size; }
@@ -55,11 +56,16 @@
     -webkit-mask: radial-gradient(circle var(--d) at 0 50%, #0000 96%, #000) 0 50%/51% var(--p) repeat-y, radial-gradient(circle var(--d) at 100% 50%, #0000 96%, #000) 100% 50%/51% var(--p) repeat-y;
     mask: radial-gradient(circle var(--d) at 0 50%, #0000 96%, #000) 0 50%/51% var(--p) repeat-y, radial-gradient(circle var(--d) at 100% 50%, #0000 96%, #000) 100% 50%/51% var(--p) repeat-y; }
   .marca h1 span { display: inline-block; letter-spacing: .075em; margin-right: -.075em; }
-  .bajo-titulo { display: flex; justify-content: space-between; align-items: center; gap: 0 var(--e24); border-bottom: 2px solid; margin-top: var(--e8); }
-  .bajo-titulo p { font-weight: 600; padding: var(--e8) 0; }
-  .bajo-titulo nav { display: flex; overflow-x: auto; scrollbar-width: none; }
-  .bajo-titulo nav a { flex: none; display: flex; align-items: center; min-height: 48px; padding: 0 var(--e12); font: 400 var(--t24)/1 var(--afiche); letter-spacing: .02em; text-transform: uppercase; text-decoration: none; }
+  /* Menú: queda fijo al bajar. En pantallas angostas va solo, sin la bajada, y muestra las ocho secciones a la vez. */
+  .bajo-titulo { display: flex; justify-content: space-between; align-items: center; gap: var(--e24); margin-top: var(--e8); }
+  .bajo-titulo, .bajo-titulo nav { background: var(--papel); }
+  .fija { position: sticky; top: 0; z-index: 5; height: var(--barra); border-bottom: 2px solid; box-shadow: 0 0 0 100vmax var(--papel); clip-path: inset(0 -100vmax -2px); }
+  .bajo-titulo p { font-weight: 600; }
+  .bajo-titulo nav { display: flex; }
+  .bajo-titulo nav a { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 10px; font: 400 var(--t24)/1 var(--afiche); letter-spacing: .02em; text-transform: uppercase; text-decoration: none; }
   .bajo-titulo nav a:focus-visible { outline-offset: -4px; }
+  .bajo-titulo nav a[aria-current] { background: var(--tinta); color: var(--papel); }
+  .bajo-titulo nav a[aria-current]:focus-visible { outline-color: var(--papel); outline-offset: -7px; outline-width: 3px; }
 
   /* ---------- Los colores de cada club ---------- */
   /* --c1 fondo, --ct texto sobre ese fondo, --tela dibujo de la camiseta. Los pone colores() en cada cruce. */
@@ -71,31 +77,35 @@
   .campo .tela { align-self: stretch; border-right: 2px solid var(--tinta); }
   .campo .quien { display: block; padding: var(--e8) 0; min-width: 0; }
   .campo .rol { display: block; font-size: var(--t14); font-weight: 600; line-height: 1.3; }
-  .campo .nombre { display: block; font: 400 var(--elegido)/1 var(--afiche); text-transform: uppercase; text-wrap: balance; }
+  .campo .nombre { display: block; font: 400 var(--elegido)/1 var(--afiche); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
   .campo svg { width: 22px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; }
   /* El <select> del sistema queda encima, transparente: se abre y se maneja con el teclado como siempre. */
   .campo select { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-appearance: none; appearance: none; opacity: 0; font-size: 16px; cursor: pointer; }
   .campo:focus-within { outline: 4px solid var(--tinta); outline-offset: 3px; }
-  .cambia { display: grid; place-items: center; min-height: 48px; transition: transform 140ms var(--sale), background-color 140ms ease; }
-  .cambia svg { width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 2.6; }
-  .cambia:active { transform: scale(.95); background: var(--tinta); color: var(--papel); }
+  .cambia { display: grid; place-items: center; min-height: 48px; transition: background-color 140ms ease; }
+  .cambia svg { transition: transform 140ms var(--sale); width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 2.6; }
+  .cambia:active svg { transform: scale(.95); } .cambia:active { background: var(--tinta); color: var(--papel); }
+  .cambia { position: relative; }
+  /* Texto del botón: al pasar el mouse o al llegar con el teclado. */
+  .pista { position: absolute; top: calc(100% + 8px); left: 50%; translate: -50% 0; z-index: 4; padding: var(--e8) var(--e12); background: var(--tinta); color: var(--claro); font-size: var(--t14); line-height: 1.3; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 125ms ease; }
+  .cambia:focus-visible .pista { opacity: 1; transition: none; }
 
   /* ---------- La entrada: cuerpo y talón ---------- */
-  .boleto { display: grid; grid-template-columns: minmax(0, 1fr) 348px; }
+  .boleto { display: grid; grid-template-columns: minmax(0, 1fr) 21.75rem; }
   .cuerpo, .talon { --r: 14px; background: var(--claro); padding: var(--e16); min-width: 0; }
   .cuerpo { -webkit-mask: radial-gradient(circle var(--r) at 100% 0, #0000 97%, #000) top/100% 51% no-repeat, radial-gradient(circle var(--r) at 100% 100%, #0000 97%, #000) bottom/100% 51% no-repeat;
     mask: radial-gradient(circle var(--r) at 100% 0, #0000 97%, #000) top/100% 51% no-repeat, radial-gradient(circle var(--r) at 100% 100%, #0000 97%, #000) bottom/100% 51% no-repeat; }
   .talon { display: flex; flex-direction: column; border-left: 3px dashed var(--linea); padding-inline: var(--e24);
     -webkit-mask: radial-gradient(circle var(--r) at 0 0, #0000 97%, #000) top/100% 51% no-repeat, radial-gradient(circle var(--r) at 0 100%, #0000 97%, #000) bottom/100% 51% no-repeat;
     mask: radial-gradient(circle var(--r) at 0 0, #0000 97%, #000) top/100% 51% no-repeat, radial-gradient(circle var(--r) at 0 100%, #0000 97%, #000) bottom/100% 51% no-repeat; }
-  .cab-boleto { display: flex; justify-content: space-between; gap: var(--e16); padding: 0 var(--e16) var(--e8) 0; }
-  .franja { position: relative; display: flex; flex-direction: column; height: 176px; padding: var(--e8) var(--e24) var(--e8) 48px; background: var(--c1); color: var(--ct); border: 2px solid var(--tinta); overflow: hidden; }
+  .cab-boleto, .entre { display: grid; align-items: center; gap: var(--e8); font-weight: 600; line-height: 1.3; }
+  .cab-boleto { grid-template-columns: minmax(0, 1fr) auto; padding: 0 var(--e16) var(--e8) 0; }
+  .entre { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); height: 44px; }
+  .franja { position: relative; height: 194px; padding: 0 var(--e24) 0 48px; background: var(--c1); color: var(--ct); border: 2px solid var(--tinta); overflow: hidden; }
   .franja::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 24px; background: var(--tela); border-right: 2px solid var(--tinta); }
-  .franja .rol { font-size: var(--t16); font-weight: 600; line-height: 1.3; }
-  .franja h2 { flex: 1; display: flex; align-items: center; font: 400 1em/1 var(--afiche); text-transform: uppercase; min-width: 0; }
-  .franja h2 span { font-size: 72px; line-height: .95; }
-  .contra { display: flex; justify-content: center; margin: -10px 0; position: relative; z-index: 1; }
-  .contra span { background: var(--claro); border: 2px solid; padding: 2px var(--e24) 6px; font: italic 800 var(--t24)/1.15 var(--texto); }
+  .franja h2 { height: 100%; display: flex; align-items: center; font: 400 1em/1 var(--afiche); text-transform: uppercase; }
+  .franja h2 span { position: relative; flex: none; font-size: 72px; line-height: 1; white-space: nowrap; }
+  .contra { border: 2px solid; padding: 1px var(--e24) 5px; font: italic 800 var(--t20)/1.15 var(--texto); }
 
   .talon h3 { font: 800 var(--t20)/1.3 var(--texto); }
   .probs { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding: var(--e8) 0; }
@@ -137,10 +147,11 @@
   .matriz td.fuerte { color: var(--claro); }
 
   /* ---------- Títulos de sección ---------- */
-  main > section { padding-top: var(--e80); scroll-margin-top: calc(var(--e24) - var(--e80)); }
-  main > section:first-of-type { padding-top: 0; scroll-margin-top: 0; }
+  main > section { padding-top: var(--e80); scroll-margin-top: calc(var(--e16) - var(--e80)); }
+  main > section:first-of-type { padding-top: 0; scroll-margin-top: calc(-1 * var(--e16)); }
   .tit { display: flex; align-items: center; gap: var(--e24); margin-bottom: var(--e24); font: 900 var(--t60)/1.05 var(--texto); text-align: center; }
   .tit::before, .tit::after { content: ""; flex: 1; height: 9px; border-block: 2px solid; }
+  .bajada { max-width: 68ch; margin: calc(-1 * var(--e8)) auto var(--e24); text-align: center; text-wrap: balance; }
   .elegir-lista { display: flex; justify-content: center; margin-bottom: var(--e24); }
   .elegir-lista button { min-height: 48px; padding: 0 var(--e24); font-weight: 700; }
   .elegir-lista button + button { border-left: 0; }
@@ -172,36 +183,143 @@
   button.partido { transition: transform 140ms var(--sale); }
   button.partido:active { transform: scale(.99); }
 
+  /* ---------- Tablas: Cartelera, posiciones y goleadores ---------- */
+  .tabla { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .tabla th { font: 700 var(--t14)/1.2 var(--texto); }
+  .tabla thead th { position: sticky; top: var(--barra); z-index: 2; height: 44px; background: var(--papel); border-bottom: 2px solid; vertical-align: middle; }
+  .tabla th, .tabla td { padding: 0 var(--e8); text-align: right; white-space: nowrap; }
+  .posiciones :is(th, td) { padding-inline: 15px; } .goleo :is(th, td), .cartel :is(th, td) { padding-inline: 20px; } .tabla .pos { padding-right: var(--e8); }
+  .tabla .quien, .tabla .izq { padding-left: var(--e8); }
+  .tabla abbr { text-decoration: none; }
+  .tabla .izq { text-align: left; } .tabla :is(th, td):first-child { padding-left: 0; } .tabla :is(th, td):last-child { padding-right: 0; }
+  .tabla tbody :is(th, td) { height: 52px; border-bottom: 1px solid var(--linea); font: 400 var(--t24)/1 var(--afiche); font-variant-numeric: tabular-nums; }
+  .tabla .pos { width: 40px; text-align: left; }
+  .tabla tbody .quien { width: 100%; white-space: normal; text-align: left; }
+  .goleo .quien { padding-block: 6px !important; }
+  .quien > div { display: flex; align-items: center; gap: var(--e12); min-width: 0; }
+  .quien .tela { flex: none; width: 18px; height: 34px; border: 2px solid var(--tinta); }
+  .quien b { font: 400 var(--t32)/1 var(--afiche); text-transform: uppercase; }
+  .posiciones small { margin-left: var(--e8); }
+  .quien small, .quien .jugador { font: 600 var(--t14)/1.25 var(--texto); } .quien .jugador { display: block; font-size: var(--t16); }
+  .tabla tbody .fuerte { font-size: var(--t32); }
+  .tabla .corte :is(th, td) { border-top: 3px dashed var(--tinta); }
+  .forma { display: inline-flex; gap: 2px; }
+  .forma i { display: grid; place-items: center; width: 24px; height: 26px; border: 2px solid var(--tinta); font: 400 var(--t16)/1 var(--afiche); }
+  .forma .G { background: var(--tinta); color: var(--papel); } .forma .P { border-style: dashed; }
+
+  /* Cartelera: el nombre crece con la opción de salir campeón (--t va de 0 a 1). */
+  .cartel { --min: 30px; --max: 104px; }
+  .cartel tbody :is(th, td) { height: auto; padding-block: var(--e8); border: 0; vertical-align: baseline; }
+  .cartel .quien > div { align-items: baseline; }
+  .cartel .quien b { font-size: calc(var(--min) + var(--t) * (var(--max) - var(--min))); line-height: .92; }
+  .cartel .quien > div::after { content: ""; flex: 1; min-width: 12px; border-bottom: 3px dotted var(--linea); }
+  .cartel .primero b, .cartel .primero .titulo { color: var(--rojo); } .cartel .titulo { font-size: var(--t32); }
+  .tabla tbody .ojo { height: auto; padding: 0 0 var(--e12); font: 500 var(--t14)/1.4 var(--texto); text-align: right; white-space: normal; }
+
+  /* ---------- Copas ---------- */
+  .timbre { align-self: center; justify-self: center; text-align: center; color: var(--rojo); border: 5px double; padding: var(--e8) var(--e16); font: 400 var(--t32)/1 var(--afiche); text-transform: uppercase; rotate: -5deg; }
+  .timbre small { display: block; font: 700 var(--t14)/1.25 var(--texto); text-transform: none; margin-top: var(--e4); }
+  .finales { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e24); }
+  .finales .boleto { grid-template-columns: minmax(0, 1fr) 208px; }
+  .finales .boleto:first-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 348px; }
+  .finales h3 { font: 900 var(--t24)/1.2 var(--texto); }
+  .finales .boleto:first-child h3 { font-size: var(--t32); }
+  .finales .talon { justify-content: center; align-items: center; gap: var(--e16); text-align: center; padding-inline: var(--e16); }
+  .marca-final { display: grid; grid-template-columns: 20px minmax(0, 1fr) 72px; align-items: center; min-height: 64px; border: 2px solid var(--tinta); background: var(--c1); color: var(--ct); }
+  .marca-final + .marca-final { margin-top: var(--e8); }
+  .marca-final .tela { align-self: stretch; border-right: 2px solid var(--tinta); }
+  .marca-final h4 { padding: var(--e8) var(--e16); font: 400 var(--t32)/1 var(--afiche); text-transform: uppercase; }
+  .marca-final b { align-self: stretch; display: grid; place-items: center; border-left: 2px solid var(--tinta); background: var(--claro); color: var(--tinta); font: 400 var(--t44)/1 var(--afiche); }
+  .marca-final.gana b { background: var(--tinta); color: var(--claro); }
+  .boleto:first-child .marca-final { min-height: 96px; grid-template-columns: 24px minmax(0, 1fr) 96px; }
+  .boleto:first-child .marca-final :is(h4, b) { font-size: var(--t60); }
+  .finales .cuerpo { display: flex; flex-direction: column; } .finales .cuerpo > p { margin-bottom: auto; padding-bottom: var(--e8); }
+  .boleto:first-child .timbre { font-size: var(--t44); }
+  .penales b { display: block; font: 400 var(--t60)/1 var(--afiche); } .penales { font-weight: 600; line-height: 1.3; }
+  .cuadro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e24); margin: var(--e48) 0 var(--e24); }
+  .cuadro > div { display: flex; flex-direction: column; }
+  .cuadro h3 { font: 800 var(--t20)/1.3 var(--texto); border-bottom: 2px solid; padding-bottom: var(--e4); }
+  .cuadro ol { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+  .cuadro li { padding: var(--e12) 0; }
+  .cuadro li p { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; gap: var(--e8); align-items: center; line-height: 1.3; }
+  .cuadro li p + p { margin-top: var(--e4); }
+  .cuadro .tela { align-self: stretch; min-height: 26px; border: 2px solid var(--tinta); }
+  .cuadro small { font-size: var(--t14); white-space: nowrap; }
+  .cuadro b { display: grid; place-items: center; width: 28px; height: 28px; font: 400 var(--t20)/1 var(--afiche); border: 2px solid transparent; }
+  .cuadro .pasa { font-weight: 800; } .cuadro .pasa b { background: var(--tinta); color: var(--claro); }
+
+  /* ---------- Camino a Primera ---------- */
+  .portadilla { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; background: var(--c1); color: var(--ct); border: 2px solid var(--tinta); }
+  .portadilla .tela { align-self: stretch; border-right: 2px solid var(--tinta); }
+  .portadilla h3 { padding: var(--e12) var(--e24); font: 400 var(--t88)/1 var(--afiche); text-transform: uppercase; }
+  .portadilla p { padding: var(--e12) var(--e24); text-align: right; font-weight: 600; }
+  .casillas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; background: var(--tinta); border: 2px solid var(--tinta); border-top: 0; }
+  .casillas li { display: flex; flex-direction: column; gap: var(--e4); padding: var(--e12); background: var(--claro); min-width: 0; }
+  .casillas li > p { font-size: var(--t14); line-height: 1.35; } .casillas p b { display: block; font-size: var(--t16); line-height: 1.25; }
+  .casillas .pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e4) var(--e8); margin-top: auto; padding-top: var(--e4); }
+  .casillas strong { font: 400 var(--t44)/1 var(--afiche); }
+  .sello { flex: none; display: grid; place-items: center; min-width: 72px; height: 34px; padding: 0 var(--e4); border: 2px solid; font: 700 var(--t14)/1 var(--maquina); font-style: normal; rotate: var(--g); }
+  .sello.G { color: var(--rojo); height: 44px; border: 5px double; border-radius: 50%; } .sello.P { border-style: dashed; }
+  .sub { margin: var(--e32) 0 var(--e12); font: 800 var(--t20)/1.3 var(--texto); }
+  .casillas.extra { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); border-top: 2px solid; }
+  .casillas.uno { max-width: 420px; }
+  .sub + .casillas { border-top: 2px solid; }
+  .casillas .etapa { font-weight: 800; font-size: var(--t16); }
+
+  /* ---------- Cómo le ha ido al modelo ---------- */
+  .informe { background: var(--claro); padding: var(--e32); }
+  .informe .grande { font: 800 var(--t24)/1.3 var(--texto); max-width: 34ch; text-wrap: balance; } .informe .grande + p { margin-top: var(--e8); max-width: 72ch; }
+  .informe dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e24); margin: var(--e24) 0; }
+  .informe dl > div { border-top: 2px solid; padding-top: var(--e8); }
+  .informe dt { font-weight: 800; font-size: var(--t20); line-height: 1.3; margin-bottom: var(--e4); }
+  .informe dd b { display: block; font: 400 var(--t60)/1.1 var(--afiche); }
+
   footer { margin-top: var(--e80); padding-top: var(--e16); border-top: 2px solid; font-size: var(--t14); }
   footer p { max-width: 96ch; }
 
   @media (hover: hover) and (pointer: fine) {
-    .bajo-titulo nav a:hover, .cambia:hover, .mas:hover { background: var(--tinta); color: var(--papel); }
+    .cambia:hover, .mas:hover { background: var(--tinta); color: var(--papel); }
+    /* En el menú y en los botones de opción, lo negro es lo elegido: al pasar el mouse solo se subraya. */
+    .bajo-titulo nav a:hover, .elegir-lista button:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+    .cambia:hover .pista { opacity: 1; transition-delay: 250ms; }
     button.partido:hover .n { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
   }
 
-  @media (max-width: 1099px) {
+  /* Los cortes van en em: si alguien agranda la letra del navegador, pasa antes al diseño angosto. */
+  /* La bajada queda bajo el título y el menú ocupa su propia línea. */
+  @media (max-width: 74.94em) {
+    .bajo-titulo { display: contents; }
+    .bajo-titulo > * { width: 100%; max-width: 1240px; margin-inline: auto; }
+    .bajo-titulo p { padding: var(--e12) 0 var(--e8); }
+    .bajo-titulo nav { border-top: 2px solid; justify-content: space-between; }
+    .bajo-titulo nav a { min-height: 50px; }
+  }
+  @media (max-width: 68.69em) {
     :root { --lado: 24px; --t44: 2.25rem; --t60: 3rem; --t88: 4.75rem; --elegido: 2.25rem; }
-    .boleto { grid-template-columns: minmax(0, 1fr) 288px; }
+    .boleto { grid-template-columns: minmax(0, 1fr) 18rem; }
     .talon { padding-inline: var(--e16); }
     .franja { height: 156px; }
-    .contra { justify-content: flex-end; padding-right: var(--e12); }   /* a la derecha: al centro taparía el lugar de la visita */
-    .bajo-titulo { flex-wrap: wrap; }
-    .bajo-titulo nav { width: 100%; border-top: 1px solid var(--linea); }
-    .bajo-titulo nav a:first-child { padding-left: 0; }
+    .cartel { --max: 84px; }
+    .casillas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .finales .boleto, .finales .boleto:first-child { grid-template-columns: minmax(0, 1fr) 220px; } .finales .boleto { grid-column: 1 / -1; }
+    .cuadro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .partido { grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr); }
     .dorso { gap: var(--e24); }
   }
-  @media (min-width: 700px) and (max-width: 1099px) { .puntos .gana-a { display: none; } }
+  /* Celular acostado: el menú fijo taparía mucho; se queda arriba. */
+  @media (max-height: 480px) { :root { --barra: 0px; } .fija { position: static; height: auto; } }
+  @media (min-width: 43.75em) and (max-width: 68.69em) { .puntos .gana-a { display: none; } }
 
-  @media (max-width: 699px) {
-    :root { --lado: 12px; --t44: 1.625rem; --t60: 2.125rem; --t88: 3.25rem; --elegido: 1.625rem; --e80: 56px; }
+  @media (max-width: 43.69em) {
+    :root { --lado: 12px; --t44: min(1.625rem, 7.3vw); --t60: 2.125rem; --t88: 3.25rem; --elegido: min(1.625rem, 7.3vw); --e80: 56px; --barra: 92px; }
     body { padding-top: max(var(--e8), env(safe-area-inset-top)); }
-    .bajo-titulo { margin-top: var(--e4); }
-    .bajo-titulo p { width: 100%; text-align: center; font-size: clamp(.875rem, 3.75vw, 1rem); letter-spacing: -.012em; padding: var(--e4) 0; text-wrap: balance; }
+    .bajo-titulo p { text-align: center; font-size: clamp(.875rem, 3.75vw, 1rem); letter-spacing: -.012em; padding: var(--e4) 0; }
+    /* Ocho secciones en dos líneas de cuatro: todas a la vista, sin desplazar hacia el lado. */
+    .bajo-titulo nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .bajo-titulo nav a { min-height: 44px; padding: 0; font-size: min(var(--t20), 5.4vw); }
     .elige { grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); gap: var(--e8); padding: var(--e12) 0; }
     /* La flecha sube a la línea de "Local", para que el nombre use todo el ancho. */
-    .campo { grid-template-columns: 12px minmax(0, 1fr) auto; align-content: center; gap: 2px var(--e8); min-height: 80px; padding: 0 var(--e8) 0 0; }
+    .campo { grid-template-columns: 12px minmax(0, 1fr) auto; align-content: space-between; gap: 2px var(--e8); min-height: 80px; padding: 6px var(--e8) 6px 0; }
     .campo .quien { display: contents; }
     .campo .tela { position: absolute; inset: 0 auto 0 0; width: 14px; }
     .campo .rol { grid-area: 1 / 2; } .campo svg { grid-area: 1 / 3; width: 16px; height: 11px; }
@@ -215,23 +333,22 @@
     .talon { border-left: 0; border-top: 3px dashed var(--linea); padding-top: var(--e16);
       -webkit-mask: radial-gradient(circle var(--r) at 0 0, #0000 97%, #000) left/51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 0, #0000 97%, #000) right/51% 100% no-repeat;
       mask: radial-gradient(circle var(--r) at 0 0, #0000 97%, #000) left/51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 0, #0000 97%, #000) right/51% 100% no-repeat; }
-    .cab-boleto { padding-right: 0; }
-    .franja { height: 108px; padding: var(--e4) var(--e12) var(--e4) 28px; }
+    .cab-boleto { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--e8); padding: 0 0 var(--e4); } .cab-boleto, .entre { font-size: var(--t14); }
+    .entre { height: 32px; grid-template-columns: minmax(0, 1fr) auto; } .entre::after { content: none; } .contra { font-size: var(--t16); padding: 0 var(--e12) 3px; }
+    .franja { height: 92px; padding: 0 var(--e12) 0 28px; }
     .franja::before { width: 16px; }
-    .franja .rol { font-size: var(--t14); }
-    .contra span { font-size: var(--t16); padding: 1px var(--e16) 4px; }
     .talon h3 { display: none; }
     .probs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 0 var(--e12); }
-    .probs li { flex-direction: column-reverse; justify-content: flex-end; align-items: center; gap: 0; text-align: center; padding: 0 var(--e4); }
+    .probs li { flex-direction: column-reverse; justify-content: flex-end; align-items: center; gap: 0; text-align: center; padding: 0 2px; }
     .probs li + li { border-top: 0; border-left: 1px solid var(--linea); }
-    .probs span { font-size: var(--t14); }
+    .probs span { font-size: min(var(--t14), max(14px, 4vw)); }
     .probs span i { display: block; }
     .probable b { font-size: var(--t32); }
     .dorso { grid-template-columns: minmax(0, 1fr); gap: var(--e24); padding-top: var(--e24); }
-    .tit { gap: var(--e12); white-space: nowrap; margin-bottom: var(--e16); }
+    .tit { font-size: min(var(--t60), 8.6vw); gap: var(--e12); white-space: nowrap; margin-bottom: var(--e16); }
     .partido { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); min-height: 64px; }
     .eq { gap: var(--e8); padding-right: var(--e8); } .eq.v { padding: 0 0 0 var(--e8); } .eq .tela { width: 12px; }
-    .eq .n { line-height: .98; }
+    .eq .n { line-height: .98; } .eq .p small { font-size: .62em; }
     .previa b { font-size: var(--t24); }
     /* Próximos en celular: la probabilidad va debajo del nombre */
     button.partido .eq { flex-wrap: wrap; align-content: center; position: relative; padding: var(--e8) var(--e8) var(--e8) 20px; gap: 0; }
@@ -241,23 +358,41 @@
     button.partido .eq .n, button.partido .eq .p { flex: 0 0 100%; padding: 0; margin: 0; }
     .elegir-lista button { flex: 1; }
     .matriz th, .matriz td { height: 40px; }
+    /* Tablas en celular: solo lo esencial, para no arrastrar hacia el lado. */
+    .ancho { display: none; }
+    .tabla th, .tabla td, .tabla .quien { padding-inline: 5px; } .tabla .pos { padding-right: 3px; } .tabla .izq { padding-left: 5px; } .posiciones small { display: block; margin-left: 0; }
+    .tabla tbody :is(th, td) { height: 48px; font-size: min(var(--t20), 5.7vw); }
+    .tabla thead th { font-size: min(var(--t14), max(14px, 4vw)); }
+    .quien > div { gap: var(--e8); } .quien .tela { width: 12px; height: 30px; }
+    .quien b { font-size: min(1.375rem, 6.2vw); } .tabla tbody .fuerte { font-size: min(var(--t24), 6.8vw); }
+    .cartel { --min: 22px; --max: 44px; } .cartel .quien > div::after { min-width: 0; } .cartel tbody :is(th, td) { height: auto; } .cartel .titulo { font-size: min(var(--t24), 6.8vw); }
+    .finales { gap: var(--e16); } .finales .boleto, .finales .boleto:first-child { grid-template-columns: minmax(0, 1fr); }
+    .finales .boleto:first-child h3 { font-size: var(--t24); }
+    .finales .talon { flex-direction: row; flex-wrap: wrap; justify-content: space-evenly; padding-block: var(--e16) var(--e16); min-height: 104px; }
+    .marca-final, .boleto:first-child .marca-final { grid-template-columns: 14px minmax(0, 1fr) 56px; min-height: 60px; } .marca-final h4 { padding-inline: var(--e12); }
+    .boleto:first-child .marca-final { min-height: 76px; }
+    .cuadro { grid-template-columns: minmax(0, 1fr); margin-top: var(--e32); } .cuadro li { border-bottom: 1px solid var(--linea); }
+    .portadilla { grid-template-columns: 16px minmax(0, 1fr); } .portadilla .tela { grid-row: 1 / 3; } .portadilla h3 { padding: var(--e8) var(--e12) 0; } .portadilla p { padding: 0 var(--e12) var(--e8); text-align: left; }
+    .casillas { grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr)); } .casillas li { padding: var(--e8); }
+    .casillas .pie { flex-direction: column; align-items: flex-start; } .casillas strong { font-size: var(--t32); }
+    .casillas.extra { grid-template-columns: minmax(0, 1fr); } .casillas.extra .pie { flex-direction: row; align-items: center; }
+    .tit.media { font-size: min(1.9rem, 7.8vw); }
+    .tit.larga { white-space: normal; } .tit.larga::before, .tit.larga::after { flex: 0 0 20px; } .tit.larga span { flex: 1; font-size: 1.875rem; text-wrap: balance; }
+    .informe { padding: var(--e16) var(--e12); } .informe dl { grid-template-columns: minmax(0, 1fr); gap: var(--e16); }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .cambia:active, .mas:active, button.partido:active { transform: none; }
+    .cambia:active svg, .mas:active, button.partido:active { transform: none; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="marca"><h1><span id="titulo">LA CABAPIO</span></h1></div>
-  <div class="bajo-titulo">
-    <p>El fútbol chileno, partido a partido y con datos</p>
-    <nav aria-label="Secciones" id="nav"></nav>
-  </div>
-</header>
+<header class="marca"><h1><span id="titulo">LA CABAPIO</span></h1></header>
+<div class="bajo-titulo" id="bajo">
+  <p>El fútbol chileno, partido a partido y con datos</p>
+  <nav aria-label="Secciones" id="nav"></nav>
+</div>
 
 <main>
   <section id="cruce" data-nav="Cruce" aria-label="Cruce">
@@ -269,8 +404,9 @@
         <svg viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2l9 9 9-9"/></svg>
         <select id="sel-local"></select>
       </div>
-      <button class="cambia" id="invertir" type="button" aria-label="Cambiar localía" title="Cambiar localía">
+      <button class="cambia" id="invertir" type="button" aria-label="Cambiar localía">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h23M20 4l7 7-7 7M28 22H5M12 15l-7 7 7 7"/></svg>
+        <span class="pista" aria-hidden="true">Cambiar localía</span>
       </button>
       <div class="campo" id="campo-visita">
         <i class="tela"></i>
@@ -291,11 +427,42 @@
     </div>
     <div id="lista-partidos"></div>
   </section>
+
+  <section id="cartelera" data-nav="Cartelera">
+    <h2 class="tit"><span id="cartelera-titulo">Cartelera</span></h2>
+    <div id="cartelera-cuerpo"></div>
+  </section>
+
+  <section id="tabla" data-nav="Tabla">
+    <h2 class="tit"><span id="tabla-titulo">Tabla</span></h2>
+    <div id="tabla-cuerpo"></div>
+  </section>
+
+  <section id="goleadores" data-nav="Goleadores">
+    <h2 class="tit"><span>Goleadores</span></h2>
+    <div id="goleadores-cuerpo"></div>
+  </section>
+
+  <section id="copas" data-nav="Copas">
+    <h2 class="tit"><span id="copas-titulo">Copas</span></h2>
+    <div id="copas-cuerpo"></div>
+  </section>
+
+  <section id="camino" data-nav="Camino">
+    <h2 class="tit media"><span>Camino a Primera</span></h2>
+    <div id="camino-cuerpo"></div>
+  </section>
+
+  <section id="modelo" data-nav="Modelo">
+    <h2 class="tit larga"><span>Cómo le ha ido al modelo</span></h2>
+    <div class="informe" id="modelo-cuerpo"></div>
+  </section>
 </main>
 
 <footer><p id="pie"></p></footer>
 
 <script src="datos.js"></script>
+<script src="copas.js"></script>
 <script>
 (function () {
   "use strict";
@@ -308,10 +475,10 @@
 
   if (typeof DATOS === "undefined") {
     $("aviso").innerHTML = '<div class="aviso"><b>Faltan los datos.</b> Genera el archivo con <code>python src/exportar.py</code> y recarga la página.</div>';
-    document.querySelector(".elige").hidden = $("partidos").hidden = true;
+    document.querySelectorAll(".elige, main > section:not(#cruce)").forEach((el) => (el.hidden = true));
     return;
   }
-  const D = DATOS;
+  const D = DATOS, C = window.COPAS || null;
   // Sin fixture del torneo, exportar.py manda la proyección, y la tabla, los resultados y los goleadores son los del
   // torneo anterior, ya terminado. Con fixture no hay proyección y todo es del torneo D.temporada.
   const P = D.proyeccion, final = !!P, anio = D.temporada_tabla;
@@ -416,15 +583,22 @@
     return t.charAt(0).toUpperCase() + t.slice(1);
   }
 
-  /* ---------- Ajuste de los nombres de afiche al ancho de su caja ---------- */
+  /* ---------- Ajuste de los nombres de afiche: llenan la franja a lo ancho o a lo alto ---------- */
+  // Se mide la tinta de las letras, no su caja, para usar todo el alto sin cortar tildes ("Ñublense", "U. Católica").
+  const lienzo = document.createElement("canvas").getContext("2d");
   function ajustar() {
-    const els = [...document.querySelectorAll("[data-ajusta]")];
-    els.forEach((el) => { el.style.whiteSpace = "nowrap"; el.style.fontSize = "20px"; });   // chico primero: el texto no debe ensanchar su caja
-    const medidas = els.map((el) => {
-      const caja = el.parentNode, s = getComputedStyle(caja);
-      return [caja.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), caja.clientHeight, el.getBoundingClientRect().width];
+    document.querySelectorAll(".franja h2 span").forEach((el) => {
+      const caja = el.parentNode, letra = getComputedStyle(el);
+      lienzo.font = letra.fontWeight + " 100px " + letra.fontFamily;
+      const m = lienzo.measureText(el.textContent.toUpperCase()), sube = m.actualBoundingBoxAscent, baja = m.actualBoundingBoxDescent;
+      const aire = Math.max(8, caja.clientHeight * 0.07);
+      const t = Math.min(caja.clientWidth * 0.985 / m.width, (caja.clientHeight - 2 * aire) / (sube + baja));
+      // Los nombres cortos topan con el alto: el ancho que sobra se reparte entre las letras, hasta 0,07 em.
+      const aireLetras = Math.min(0.07 * 100 * t, Math.max(0, caja.clientWidth * 0.985 - m.width * t) / el.textContent.length);
+      el.style.letterSpacing = aireLetras.toFixed(1) + "px";
+      el.style.fontSize = (100 * t).toFixed(1) + "px";
+      el.style.top = (((sube - baja) - (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent)) / 2 * t).toFixed(1) + "px";   // centro de la tinta = centro de la franja
     });
-    els.forEach((el, k) => { const [ancho, alto, real] = medidas[k]; el.style.fontSize = Math.min(20 * ancho / real * 0.985, alto * 1.04).toFixed(1) + "px"; });
     // El título llena el ancho con Besley (la medida está en el CSS); si carga otra letra, se corrige aquí.
     const h = $("titulo"), caja = h.parentNode, s = getComputedStyle(caja);
     h.style.fontSize = "";
@@ -444,12 +618,10 @@
     if (final && P.suben.includes(e)) return " · asciende";
     return f && empezo ? " · " + f.pos + "° en " + anio : "";
   }
-  function lado(e, rol, color) {
-    return '<div class="franja" style="' + color + '"><p class="rol">' + rol + situacion(e) + '</p><h2><span data-ajusta>' + esc(e) + "</span></h2></div>";
-  }
+  const lado = (e, color) => '<div class="franja" style="' + color + '"><h2><span>' + esc(e) + "</span></h2></div>";
   function dorso(local, visita, r) {
-    let ambos = 0, masDe2 = 0;
-    for (const m of r.marcadores) { if (m.i > 0 && m.j > 0) ambos += m.p; if (m.i + m.j > 2) masDe2 += m.p; }
+    let ambos = 0, tresOMas = 0;
+    for (const m of r.marcadores) { if (m.i > 0 && m.j > 0) ambos += m.p; if (m.i + m.j >= 3) tresOMas += m.p; }
     const linea = (t, v) => "<li><span>" + t + "</span><b>" + v + "</b></li>";
     const G = D.goleadores;
     // Los 3 jugadores de cada equipo con más probabilidad de marcar: p = 1 − exp(−λ · t), con t de exportar.py.
@@ -470,7 +642,7 @@
     }
     return '<div class="dorso">' +
       '<div><h3>Goles esperados</h3><ul class="puntos">' + linea(esc(local), num(r.lamL, 2)) + linea(esc(visita), num(r.lamV, 2)) +
-        linea("Marcan los dos", pct(ambos)) + linea("Más de 2,5 goles", pct(masDe2)) + "</ul></div>" +
+        linea("Los dos hacen gol", pct(ambos)) + linea("3 goles o más", pct(tresOMas)) + "</ul></div>" +
       '<div><h3>Otros marcadores</h3><ul class="puntos">' + r.marcadores.slice(1, 6).map((m) => linea("<strong>" + m.i + "–" + m.j + "</strong> " + (m.i === m.j ? "empate" : '<i class="gana-a">gana</i> ' + esc(corto(m.i > m.j ? local : visita))), pct(m.p, 1))).join("") + "</ul></div>" +
       (G ? '<div><h3>Quién marca</h3>' + marcan(local, r.lamL) + marcan(visita, r.lamV) + "</div>" : "") + "</div>" +
       (G ? '<p class="nota" style="margin-top:12px">Quién marca: probabilidad de hacer al menos un gol en este partido. ' + esc(G.nota) + "</p>" : "") +
@@ -491,8 +663,8 @@
     const prob = (texto, p) => "<li" + (p === mayor ? ' class="mayor"' : "") + "><span>" + texto + "</span><b>" + pctGrande(p) + "</b></li>";
     $("resultado").innerHTML =
       '<div class="boleto"><div class="cuerpo">' +
-        '<p class="cab-boleto dato"><span>Torneo ' + D.temporada + "</span><span>" + (partido ? esc(nombreDia(partido.fecha)) : final ? "Sin fecha todavía" : "") + "</span></p>" +
-        lado(L, "Local", cl) + '<p class="contra"><span>contra</span></p>' + lado(V, "Visita", cv) + "</div>" +
+        '<p class="cab-boleto"><span>Local' + situacion(L) + '</span><span class="dato">' + (partido ? esc(nombreDia(partido.fecha)) : "Torneo " + D.temporada + (final ? ", sin fecha" : "")) + "</span></p>" +
+        lado(L, cl) + '<p class="entre"><span>Visita' + situacion(V) + '</span><span class="contra">contra</span></p>' + lado(V, cv) + "</div>" +
       '<div class="talon"><h3>Pronóstico</h3><ul class="probs">' +
         prob(gana(L), r.pL) + prob("Empate", r.pE) + prob(gana(V), r.pV) + "</ul>" +
         '<div class="reparto" aria-hidden="true"><i style="' + cl + ";width:" + r.pL * 100 + '%"></i><i class="emp" style="width:' + r.pE * 100 + '%"></i><i style="' + cv + ';flex:1"></i></div>' +
@@ -505,7 +677,11 @@
 
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
   // Las cifras nuevas se imprimen en el talón: una aparición corta, para que se note que cambiaron.
+  let conTeclado = false;                // lo que se elige con el teclado cambia al instante, sin animación
+  addEventListener("keydown", () => { conTeclado = true; }, true);
+  addEventListener("pointerdown", () => { conTeclado = false; }, true);
   function imprimir() {
+    if (conTeclado) return;
     document.querySelectorAll(".probs b, .probable span").forEach((el) => el.animate &&
       el.animate(quieto.matches ? [{ opacity: 0.4 }, { opacity: 1 }] : [{ opacity: 0.2, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "cubic-bezier(.23,1,.32,1)" }));
   }
@@ -514,14 +690,15 @@
     elegir(...(sel.value === cruce[otro] ? [cruce.V, cruce.L] : este === "L" ? [sel.value, cruce.V] : [cruce.L, sel.value]));
     imprimir();
   });
-  $("invertir").addEventListener("click", (ev) => {
+  $("invertir").addEventListener("click", () => {
+    // Dónde está cada franja ahora mismo, también si el cambio anterior va a la mitad.
+    const alto = (el) => el.getBoundingClientRect().top, antes = [...document.querySelectorAll(".franja")].map(alto).reverse();
     elegir(cruce.V, cruce.L);
-    if (ev.detail === 0) return;        // con el teclado, sin animación
     imprimir();
-    if (quieto.matches) return;
+    if (conTeclado || quieto.matches) return;
     // Cada franja llega desde el lugar que tenía: se ve que los equipos cambiaron de lado.
-    const [a, b] = document.querySelectorAll(".franja"), d = b.offsetTop - a.offsetTop;
-    [[a, d], [b, -d]].forEach(([el, y]) => el.animate && el.animate([{ transform: "translateY(" + y + "px)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.77,0,.175,1)" }));
+    const franjas = [...document.querySelectorAll(".franja")], ahora = franjas.map(alto);
+    franjas.forEach((el, k) => el.animate && el.animate([{ transform: "translateY(" + (antes[k] - ahora[k]) + "px)" }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.77,0,.175,1)" }));
   });
 
   /* ---------- Partidos ---------- */
@@ -557,7 +734,7 @@
   }
   function pintarLista(cual) {
     const proximos = cual === "proximos", lista = proximos ? D.pendientes : D.resultados;
-    $("partidos-titulo").textContent = proximos ? "Próxima fecha" : "Última fecha";
+    $("partidos-titulo").textContent = !lista.length ? "Partidos" : proximos ? "Próxima fecha" : "Última fecha";
     if (!lista.length) { $("lista-partidos").innerHTML = "<p>Todavía no hay partidos en el torneo " + D.temporada + ".</p>"; return; }
     const n = largoFecha(lista), resto = lista.slice(n);
     let html = filasPartidos(lista.slice(0, n), proximos);
@@ -573,6 +750,7 @@
       $("lista-resto").hidden = abierto;
       ver.setAttribute("aria-expanded", !abierto);
       ver.textContent = abierto ? ver.dataset.texto : proximos ? "Mostrar solo la próxima fecha" : "Mostrar solo la última fecha";
+      if (abierto) $("partidos").scrollIntoView();   // la página se acorta: se vuelve al inicio de la lista
     });
   }
   const opciones = [...document.querySelectorAll("[data-lista]")];
@@ -588,19 +766,208 @@
     $("cruce").scrollIntoView();
   });
 
+  /* ---------- Lo que ya está decidido por puntos ---------- */
+  // 3 por partido que le queda a cada equipo; un empate en puntos cuenta como posible. Todos contra todos, ida y vuelta:
+  // no se cuentan los pendientes, porque el fixture puede estar publicado a medias.
+  const maximo = (f) => f.pts + 3 * (final ? 0 : Math.max(0, 2 * (D.tabla.length - 1) - f.pj));
+  function decidido(f) {
+    const otros = D.tabla.filter((g) => g !== f), n = D.tabla.length;
+    const loSuperan = otros.filter((g) => g.pts > maximo(f)).length;     // seguro terminan arriba
+    const loAlcanzan = otros.filter((g) => maximo(g) >= f.pts).length;   // podrían terminar arriba
+    return {
+      campeon: loAlcanzan === 0 ? true : loSuperan >= 1 ? false : null,
+      top3: loAlcanzan <= 2 ? true : loSuperan >= 3 ? false : null,
+      desciende: loSuperan >= n - D.descensos ? true : n - 1 - loAlcanzan >= D.descensos ? false : null,
+    };
+  }
+  // "100 %" y "—" solo aparecen cuando son ciertos; si no, un 0 o un 1 de las simulaciones es "<0,1 %" o ">99,9 %".
+  function textoProb(p, seguro) {
+    if (seguro === true) return "100\u00a0%";
+    if (seguro === false) return "—";
+    return p < 0.001 ? "<0,1\u00a0%" : p > 0.999 ? ">99,9\u00a0%" : pct(p, 1);
+  }
+  const th = (texto, clase = "") => '<th scope="col"' + (clase ? ' class="' + clase + '"' : "") + ">" + texto + "</th>";
+  const camiseta = (e) => '<i class="tela" style="' + estilo(club(e)) + '"></i>';
+
+  /* ---------- Cartelera: la proyección del torneo, con los nombres según sus opciones ---------- */
+  const POCOS = 5, AVISO_POCOS = "Con pocos partidos, esta cifra cambia mucho de una fecha a otra";
+  // Con fixture ya no viene la proyección: los ascendidos se conocen por su camino a Primera.
+  const ascendidos = P ? P.suben : C && C.temporada + 1 === D.temporada ? C.camino.map((c) => c.equipo) : [];
+  function pintarCartelera() {
+    const filas = (P || D).tabla.slice().sort((a, b) => b.campeon - a.campeon || b.pts_esperados - a.pts_esperados), max = filas[0].campeon || 1;
+    $("cartelera-titulo").textContent = "Cartelera " + D.temporada;
+    const cuerpo = filas.map((f, i) => {
+      const d = P ? {} : decidido(posicion[f.equipo]), sube = ascendidos.includes(f.equipo), pj = P ? 0 : f.pj;
+      return "<tr" + (i === 0 ? ' class="primero"' : "") + '><td class="pos">' + (i + 1) + '</td><th scope="row" class="quien"><div><b style="--t:' + Math.sqrt(f.campeon / max).toFixed(3) + '">' + esc(f.equipo) + "</b>" +
+        (sube ? "<small>" + (P ? "asciende" : "ascendido") + "</small>" : "") + '</div></th><td class="ancho">' + num(f.pts_esperados, 1) + '</td><td class="titulo">' + textoProb(f.campeon, d.campeon) +
+        '</td><td class="ancho">' + textoProb(f.top3, d.top3) + "</td><td>" + textoProb(f.desciende, d.desciende) + "</td></tr>" +
+        (sube && pj < POCOS && d.desciende == null ? '<tr><td colspan="6" class="ojo">' + AVISO_POCOS + "</td></tr>" : "");
+    }).join("");
+    $("cartelera-cuerpo").innerHTML = '<p class="bajada">Mientras más grande el nombre, más opciones de salir campeón. ' +
+      (P ? "Son 10.000 torneos simulados, sin fichajes ni cambios de DT: tómalo como una referencia." : "Son 10.000 simulaciones de lo que falta del torneo.") + "</p>" +
+      '<table class="tabla cartel"><caption class="oculto">Opciones de cada club en el torneo ' + D.temporada + "</caption><thead><tr>" +
+      th('<span class="oculto">Lugar</span>', "pos") + th("Club", "izq") + th("Puntos", "ancho") + th("Campeón") + th("Entre los 3", "ancho") + th("Baja") + "</tr></thead><tbody>" + cuerpo + "</tbody></table>" +
+      (P ? '<p class="nota" style="margin-top:16px">' + esc(P.nota) + "</p>" : /—/.test(cuerpo) ? '<p class="nota" style="margin-top:16px">— significa que por puntos ya no es posible.</p>' : "");
+  }
+
+  /* ---------- Tabla de posiciones ---------- */
+  function pintarTabla() {
+    const n = D.tabla.length;
+    $("tabla-titulo").textContent = (final ? "Tabla final " : "Tabla ") + anio;
+    const marca = (f, i) => (final && i === 0 ? "campeón" : final && P.bajan.includes(f.equipo) ? "desciende" : "");
+    $("tabla-cuerpo").innerHTML = '<table class="tabla posiciones"><caption class="oculto">Tabla de posiciones ' + anio + "</caption><thead><tr>" + th('<span class="oculto">Lugar</span>', "pos") + th("Club", "izq") +
+      [["PJ", "Partidos jugados"], ["G", "Ganados"], ["E", "Empatados"], ["P", "Perdidos"], ["GF", "Goles a favor", 1], ["GC", "Goles en contra", 1], ["DG", "Diferencia de goles"], ["Últimos 5", "", 1], ["Pts", "Puntos"]]
+        .map(([t, largo, ancho]) => th(largo ? '<abbr title="' + largo + '">' + t + "</abbr>" : t, ancho ? "ancho" : "")).join("") + "</tr></thead><tbody>" +
+      D.tabla.map((f, i) => "<tr" + (empezo && i === n - D.descensos ? ' class="corte"' : "") + '><td class="pos">' + (empezo ? i + 1 : "—") + '</td><th scope="row" class="quien"><div>' + camiseta(f.equipo) + "<span><b>" + esc(f.equipo) + "</b>" +
+        (marca(f, i) ? " <small>" + marca(f, i) + "</small>" : "") + "</span></div></th><td>" + f.pj + "</td><td>" + f.g + "</td><td>" + f.e + "</td><td>" + f.p + '</td><td class="ancho">' + f.gf + '</td><td class="ancho">' + f.gc + "</td><td>" + (f.dif > 0 ? "+" : f.dif < 0 ? "−" : "") + Math.abs(f.dif) +
+        '</td><td class="ancho"><span class="forma">' + [...(f.forma || "")].map((r) => '<i class="' + r + '">' + r + "</i>").join("") + '</span></td><td class="fuerte">' + f.pts + "</td></tr>").join("") + "</tbody></table>" +
+      '<p class="nota" style="margin-top:16px">' + (empezo ? "Bajo la línea cortada, " + (final ? "los que bajaron a Primera B. " : "los puestos de descenso. ") : "Todavía no se juega ningún partido. ") +
+      '<span class="ancho">Últimos 5: G ganó, E empató, P perdió; el más reciente, a la derecha.</span></p>';
+  }
+
+  /* ---------- Goleadores ---------- */
+  function pintarGoleadores() {
+    const G = D.goleadores, VISIBLES = 20;
+    if (!G || !G.tabla.length) { $("goleadores-cuerpo").innerHTML = '<p class="bajada">Todavía no hay goles registrados en ' + anio + ".</p>"; return; }
+    // Quienes tienen los mismos goles comparten el lugar.
+    const lugar = (f) => G.tabla.findIndex((x) => x.goles === f.goles) + 1, cero = (x) => x || "—";
+    const fila = (f) => '<tr><td class="pos">' + lugar(f) + '</td><th scope="row" class="quien"><div>' + camiseta(f.equipo) + '<span><span class="jugador">' + esc(f.jugador) + "</span><small>" + esc(f.equipo) + '</small></span></div></th><td class="ancho">' + cero(f.ult5) + '</td><td class="ancho">' + cero(f.seguidos) +
+      "</td><td>" + f.pj + "</td><td>" + cero(f.penales) + '</td><td class="fuerte">' + f.goles + "</td></tr>";
+    const resto = G.tabla.slice(VISIBLES), texto = "Ver a los " + G.tabla.length + " goleadores";
+    $("goleadores-cuerpo").innerHTML = '<p class="bajada">Torneo ' + anio + ", sin autogoles</p>" +
+      '<table class="tabla goleo"><caption class="oculto">Goleadores del torneo ' + anio + "</caption><thead><tr>" + th('<span class="oculto">Lugar</span>', "pos") + th("Jugador", "izq") + th("Últimos 5", "ancho") + th("Seguidos", "ancho") + th('<abbr title="Partidos jugados">PJ</abbr>') + th("Penales") + th("Goles") + "</tr></thead>" +
+      "<tbody>" + G.tabla.slice(0, VISIBLES).map(fila).join("") + "</tbody>" + (resto.length ? '<tbody id="goleadores-resto" hidden>' + resto.map(fila).join("") + "</tbody>" : "") + "</table>" +
+      (resto.length ? '<button type="button" class="mas" id="ver-goleadores" aria-expanded="false" aria-controls="goleadores-resto">' + texto + "</button>" : "") +
+      '<p class="nota" style="margin-top:16px">Los penales ya están incluidos en los goles. <span class="ancho">Últimos 5: goles en los últimos 5 partidos de su equipo. Seguidos: partidos seguidos marcando, hasta el último de su equipo.</span></p>';
+    const ver = $("ver-goleadores");
+    if (ver) ver.addEventListener("click", () => {
+      const abierto = ver.getAttribute("aria-expanded") === "true";
+      $("goleadores-resto").hidden = abierto;
+      ver.setAttribute("aria-expanded", !abierto);
+      ver.textContent = abierto ? texto : "Mostrar solo los " + VISIBLES + " primeros";
+      if (abierto) $("goleadores").scrollIntoView();
+    });
+  }
+
+  /* ---------- Copas y camino a Primera: solo informativo, desde web/copas.js ---------- */
+  const SOLO_INFO = "Solo informativo: estos partidos no cuentan para la tabla, la simulación, los goleadores ni el modelo.";
+  const LICENCIA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>';
+  const fuentes = (filtro) => "Fuente: Wikipedia en español, " + LICENCIA + ": " + C.fuentes.filter((f) => filtro.test(f.pagina)).map((f) => '<a href="' + esc(f.url) + '">' + esc(f.pagina.replace(/^Anexo:/, "")) + "</a>").join(", ") + ".";
+  const diaMes = (iso, largo) => new Intl.DateTimeFormat("es-CL", largo ? { day: "numeric", month: "long", year: "numeric" } : { day: "numeric", month: "short" }).format(fechaLocal(iso)).replace(".", "");
+
+  function pintarCopas() {
+    $("copas-titulo").textContent = "Copas " + C.temporada;
+    const entrada = ([copa, llave, dice]) => {
+      const col = colores(...llave.equipos), fecha = llave.partidos[llave.partidos.length - 1].fecha;
+      return '<article class="boleto"><div class="cuerpo"><h3>' + copa + '</h3><p class="dato">' + diaMes(fecha, true) + "</p>" +
+        llave.equipos.map((e, k) => '<div class="marca-final' + (llave.pasa === e ? " gana" : "") + '" style="' + col[k] + '"><i class="tela"></i><h4>' + esc(e) + "</h4><b>" + llave.global[k] + "</b></div>").join("") + "</div>" +
+        '<div class="talon">' + (llave.penales ? '<p class="penales"><b>' + llave.penales.join("–") + "</b>en penales</p>" : "") + '<p class="timbre">' + esc(llave.pasa) + "<small>" + dice + "</small></p></div></article>";
+    };
+    // Cada llave queda junto a la que se cruza con ella en la ronda siguiente.
+    const RONDAS = ["Octavos de final", "Cuartos de final", "Semifinales", "Final"], cuadro = [C.copa_chile.filter((l) => l.etapa === "Final")];
+    for (const r of RONDAS.slice(0, 3).reverse()) {
+      const llaves = C.copa_chile.filter((l) => l.etapa === r);
+      cuadro.unshift(cuadro[0].flatMap((l) => l.equipos.map((e) => llaves.find((x) => x.pasa === e)).filter(Boolean)));
+    }
+    const ultima = (l) => l[l.length - 1];
+    $("copas-cuerpo").innerHTML = '<p class="bajada">' + SOLO_INFO + '</p><div class="finales">' +
+      [["Final de la Copa Chile", ultima(C.copa_chile), "campeón"], ["Final de la Supercopa", ultima(C.supercopa), "campeón"], ["Cupo a la Libertadores", ultima(C.libertadores), "a la Libertadores " + (C.temporada + 1)]].map(entrada).join("") + "</div>" +
+      '<div class="cuadro">' + RONDAS.map((r, i) => "<div><h3>" + r + "</h3><ol>" + cuadro[i].map((l) => "<li>" + l.equipos.map((e, k) => "<p" + (l.pasa === e ? ' class="pasa"' : "") + ">" + camiseta(e) + "<span>" + esc(e) + (l.pasa === e ? '<span class="oculto"> (pasa)</span>' : "") + "</span><small>" + (l.penales ? "(" + l.penales[k] + ")" : "") + "</small><b>" + l.global[k] + "</b></p>").join("") + "</li>").join("") + "</ol></div>").join("") + "</div>" +
+      '<p class="nota">Copa Chile desde octavos: suma de ida y vuelta y, entre paréntesis, los penales. En negro, el que pasó.</p><p class="nota">' + fuentes(/Copa Chile|Supercopa|Libertadores/) + "</p>";
+  }
+
+  function pintarCamino() {
+    const SELLO = { G: "Ganó", E: "Empató", P: "Perdió" };
+    function casilla(p, i, equipo, extra) {
+      const casa = p.local === equipo, dar = (a) => (casa ? a : [a[1], a[0]]).join("–");
+      const titulo = extra && /título/.test(p.etapa), r = titulo && p.ganador ? (p.ganador === equipo ? "G" : "P") : p.resultado;
+      return "<li>" + (extra ? '<p class="etapa">' + esc(p.etapa.replace(" · ", ", ").replace(/, (.)/, (x) => x.toLowerCase())) + "</p>" : "") + '<time class="dato" datetime="' + p.fecha + '">' + diaMes(p.fecha) + "</time>" +
+        "<p>" + (extra && titulo ? "contra " : casa ? "recibió a " : "visitó a ") + "<b>" + esc(corto(casa ? p.visita : p.local)) + "</b></p>" +
+        '<div class="pie"><strong>' + dar([p.gl, p.gv]) + '</strong><em class="sello ' + r + '" style="--g:' + (((i * 37) % 9) - 4) + 'deg">' + (titulo && r === "G" ? "Campeón" : SELLO[r]) + "</em></div>" +
+        (p.penales ? "<p>" + dar(p.penales) + " en penales</p>" : "") + "</li>";
+    }
+    function pintar(k) {
+      const c = C.camino[k], r = c.resumen, regular = c.partidos.filter((p) => p.etapa === "Fase regular"), extra = c.partidos.filter((p) => p.etapa !== "Fase regular");
+      const campeon = extra.some((p) => /título/.test(p.etapa) && p.ganador === c.equipo);
+      $("camino-detalle").innerHTML = '<div class="portadilla" style="' + estilo(club(c.equipo)) + '"><i class="tela"></i><h3>' + esc(c.equipo) + "</h3><p>" + (campeon ? "Sube como campeón de Primera B" : "Sube por la liguilla") + "<br>" + r.pts + " puntos en " + r.pj + " fechas<br>" + r.g + " ganados, " + r.e + " empatados, " + r.p + " perdidos</p></div>" +
+        '<ol class="casillas">' + regular.map((p, i) => casilla(p, i, c.equipo)).join("") + "</ol>" +
+        (extra.length ? '<h3 class="sub">Después de las ' + r.pj + ' fechas</h3><ol class="casillas extra' + (extra.length === 1 ? " uno" : "") + '">' + extra.map((p, i) => casilla(p, i, c.equipo, true)).join("") + "</ol>" : "");
+      document.querySelectorAll("[data-camino]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.camino === k));
+    }
+    $("camino-cuerpo").innerHTML = '<p class="bajada">Cómo subieron ' + C.camino.map((c) => c.equipo).join(" y ") + ", partido a partido. " + SOLO_INFO + "</p>" +
+      '<div class="elegir-lista">' + C.camino.map((c, k) => '<button type="button" data-camino="' + k + '">' + esc(c.equipo) + "</button>").join("") + '</div><div id="camino-detalle"></div>' +
+      '<p class="nota" style="margin-top:16px">En cada marcador, el primer número son los goles del club que subió.</p><p class="nota">' + fuentes(/Ascenso/) + "</p>";
+    document.querySelectorAll("[data-camino]").forEach((b) => b.addEventListener("click", () => pintar(+b.dataset.camino)));
+    pintar(0);
+  }
+
+  /* ---------- Cómo le ha ido al modelo: predicciones guardadas antes de cada partido ---------- */
+  function pintarModelo() {
+    const R = D.registro || { predicciones: 0, evaluados: 0 };
+    const dato = (t, cifra, texto) => "<div><dt>" + t + "</dt><dd>" + (cifra ? "<b>" + cifra + "</b>" : "") + texto + "</dd></div>";
+    const BASE = "El pronóstico básico usa siempre los mismos porcentajes: cuántas veces ganó el local, empataron o ganó la visita en torneos anteriores.";
+    if (!R.evaluados) {
+      $("modelo-cuerpo").innerHTML = '<p class="grande">Todavía no hay partidos para evaluar.</p><p>' + (R.predicciones
+        ? "Ya hay " + num(R.partidos) + (R.partidos === 1 ? " partido con su predicción guardada" : " partidos con su predicción guardada") + ", desde el " + fmtLargo.format(fechaLocal(R.desde)) + ". Los resultados aparecerán aquí a medida que se jueguen."
+        : "Empieza con la primera fecha del torneo " + D.temporada + ". Cuando se publique el fixture, cada predicción se guardará antes de su partido y después se comparará con el resultado.") + "</p>" +
+        "<dl>" + dato("Aciertos", "", "En cuántos partidos se dio el resultado que el modelo veía más probable: local, empate o visita.") +
+        dato("Error", "", "Sube cuando el modelo daba por poco probable lo que terminó pasando. Mientras más bajo, mejor.") +
+        dato("Contra lo básico", "", "Si el modelo le gana a un pronóstico que usa siempre los mismos porcentajes.") + "</dl>" +
+        '<p class="nota">Con pocos partidos no se podrá concluir nada, y la página lo dirá.</p>';
+      return;
+    }
+    const m = R.modelo, b = R.base, signo = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), 3);
+    const conclusion = !R.ic ? "Con tan pocos partidos todavía no se puede concluir nada."
+      : R.ic[1] < 0 ? "El modelo le gana con claridad al pronóstico básico." : R.ic[0] > 0 ? "El pronóstico básico le gana con claridad al modelo." : "La diferencia con el pronóstico básico todavía puede ser azar.";
+    $("modelo-cuerpo").innerHTML = '<p class="grande">' + conclusion + "</p><p>" + num(R.evaluados) + (R.evaluados === 1 ? " partido evaluado" : " partidos evaluados") + ", con predicciones guardadas desde el " + fmtLargo.format(fechaLocal(R.desde)) + ".</p><dl>" +
+      dato("Aciertos", pct(m.acierto, 1), "Pronóstico básico: " + pct(b.acierto, 1) + ".") +
+      dato("Error", num(m.log_loss, 3), "Pronóstico básico: " + num(b.log_loss, 3) + ". Mientras más bajo, mejor (log loss).") +
+      dato("Contra lo básico", signo(R.dif), (R.dif === 0 ? "Van iguales." : R.dif < 0 ? "Va mejor el modelo." : "Va mejor el pronóstico básico.") + (R.ic ? " Intervalo del 95 %: " + signo(R.ic[0]) + " a " + signo(R.ic[1]) + "." : "")) + "</dl>" +
+      '<p class="nota">Se usa la última predicción guardada antes del inicio de cada partido. ' + BASE + "</p>";
+  }
+
+  /* ---------- Menú: marca la sección que se está leyendo ---------- */
+  function menu() {
+    const secciones = [...document.querySelectorAll("main > section[data-nav]:not([hidden])")];
+    $("nav").innerHTML = secciones.map((s) => '<a href="#' + s.id + '">' + s.dataset.nav + "</a>").join("");
+    const enlaces = [...$("nav").children];
+    // La parte fija es toda la línea en pantallas anchas y solo el menú en las angostas.
+    const angosta = matchMedia("(max-width: 74.94em)");
+    const fijar = () => { $("bajo").classList.toggle("fija", !angosta.matches); $("nav").classList.toggle("fija", angosta.matches); };
+    fijar();
+    angosta.addEventListener ? angosta.addEventListener("change", fijar) : angosta.addListener(fijar);
+    let actual = -1, pedido = 0;
+    function marcar() {
+      pedido = 0;
+      const linea = innerHeight * 0.4, alFinal = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      let i = 0;
+      secciones.forEach((s, k) => { if (s.getBoundingClientRect().top <= linea) i = k; });
+      if (alFinal && scrollY > 0) i = secciones.length - 1;
+      if (i === actual) return;
+      actual = i;
+      enlaces.forEach((a, k) => (k === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+    }
+    const pedir = () => { pedido = pedido || requestAnimationFrame(marcar); };
+    addEventListener("scroll", pedir, { passive: true });
+    addEventListener("resize", pedir);
+    marcar();
+  }
+
   /* ---------- Todo junto ---------- */
-  document.querySelectorAll("main > section[data-nav]").forEach((s) => $("nav").insertAdjacentHTML("beforeend", '<a href="#' + s.id + '">' + s.dataset.nav + "</a>"));
   $("elegir-lista").hidden = !D.pendientes.length || !D.resultados.length;
   // Partidos con fecha pasada y sin resultado: se dice en la página en vez de mostrarlos como próximos.
   const atrasados = D.pendientes.filter((p) => p.fecha < D.generado).length;
   if (atrasados) {
     $("aviso").innerHTML = '<div class="aviso" role="status"><b>' + atrasados + (atrasados === 1 ? " partido tiene" : " partidos tienen") +
-      " fecha pasada y aún no tiene" + (atrasados === 1 ? "" : "n") + " resultado.</b> Pueden estar postergados o faltar actualizar los datos. La simulación los cuenta como partidos por jugar.</div>";
+      " fecha pasada y aún no tiene" + (atrasados === 1 ? "" : "n") + " resultado.</b> " + (atrasados === 1 ? "Puede estar postergado o faltar actualizar los datos. La simulación lo cuenta como partido por jugar." : "Pueden estar postergados o faltar actualizar los datos. La simulación los cuenta como partidos por jugar.") + "</div>";
   }
   $("pie").textContent = "Datos: ESPN, API-Football y, para 2017–2021, Wikipedia a través de chile-primera-historica (CC BY-SA 4.0). Modelo entrenado con " + num(D.partidos_usados) +
     " partidos. Actualizado el " + fmtLargo.format(fechaLocal(D.generado)) + ". Las predicciones son estimaciones estadísticas, no certezas.";
   pintarLista(D.pendientes.length ? "proximos" : "resultados");
   pintarCruce();
+  pintarCartelera(); pintarTabla(); pintarGoleadores(); pintarModelo();
+  if (C) { pintarCopas(); pintarCamino(); } else $("copas").hidden = $("camino").hidden = true;
+  menu();
   let espera;
   addEventListener("resize", () => { cancelAnimationFrame(espera); espera = requestAnimationFrame(ajustar); });
   if (document.fonts) { document.fonts.ready.then(ajustar); if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ajustar); }
