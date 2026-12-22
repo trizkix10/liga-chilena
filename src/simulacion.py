@@ -4,6 +4,7 @@ Uso:
     python src/simulacion.py 2026            # 10.000 simulaciones
     python src/simulacion.py 2026 50000
 """
+import itertools
 import sys
 
 import numpy as np
@@ -12,8 +13,7 @@ import pandas as pd
 from db import leer
 from modelo import ESTADOS_PENDIENTES, ModeloDixonColes, cargar_partidos, sortear_marcadores
 from nombres import canonico
-
-DESCENSOS = 2
+from torneo import ANTERIOR, DESCENSOS, TEMPORADA, descendidos, equipos_en_base, equipos_torneo
 
 
 def partidos_pendientes(temporada: int) -> pd.DataFrame:
@@ -25,9 +25,32 @@ def partidos_pendientes(temporada: int) -> pd.DataFrame:
     return df
 
 
-def estadisticas(jugados: pd.DataFrame) -> pd.DataFrame:
+def equipos_de(temporada: int) -> list[str]:
+    """Equipos del torneo, hayan debutado o no."""
+    return equipos_torneo() if temporada == TEMPORADA else sorted(equipos_en_base(temporada))
+
+
+def sin_programar(temporada: int) -> pd.DataFrame:
+    """Cruces del todos contra todos (ida y vuelta) de TEMPORADA que aún no están en la base: ESPN puede publicar el
+    fixture por partes. Los torneos anteriores se quedan como están (el de 2019 se suspendió)."""
+    if temporada != TEMPORADA:
+        return pd.DataFrame(columns=["local", "visita"])
+    p = leer("SELECT local, visita FROM partidos WHERE temporada = :t", t=temporada)
+    programados = set(zip(p["local"].map(canonico), p["visita"].map(canonico)))
+    return pd.DataFrame([c for c in itertools.permutations(equipos_de(temporada), 2) if c not in programados],
+                        columns=["local", "visita"])
+
+
+def estadisticas(jugados: pd.DataFrame, equipos: list[str] | None = None) -> pd.DataFrame:
     """Tabla de posiciones: una fila por equipo con pj, g, e, p, gf, gc, forma (últimos 5), dif y pts.
-    Es la única tabla de puntos del proyecto: la usan la simulación, exportar.py y la página."""
+    Es la única tabla de puntos del proyecto: la usan la simulación, exportar.py y la página.
+    Con `equipos` incluye, en cero, a los que todavía no juegan."""
+    if equipos is not None:
+        cero = pd.DataFrame({c: 0 for c in ["pj", "g", "e", "p", "gf", "gc", "forma", "dif", "pts"]}, index=equipos).assign(forma="")
+        if jugados.empty:
+            return cero
+        t = estadisticas(jugados)
+        return pd.concat([t, cero.loc[[e for e in equipos if e not in t.index]]])
     local = pd.DataFrame({"equipo": jugados["local"], "gf": jugados["gl"], "gc": jugados["gv"], "fecha": jugados["fecha"]})
     visita = pd.DataFrame({"equipo": jugados["visita"], "gf": jugados["gv"], "gc": jugados["gl"], "fecha": jugados["fecha"]})
     filas = pd.concat([local, visita]).sort_values("fecha")
@@ -84,16 +107,15 @@ def simular(temporada: int, n: int = 10_000, semilla: int = 0) -> pd.DataFrame:
     # La tabla incluye los partidos ganados por secretaría (AWD, WO); el modelo no.
     con_secretaria = cargar_partidos(con_secretaria=True)
     jugados = con_secretaria[con_secretaria["temporada"] == temporada]
-    pendientes = partidos_pendientes(temporada)
+    pendientes = pd.concat([partidos_pendientes(temporada), sin_programar(temporada)], ignore_index=True)
 
-    base = estadisticas(jugados)[["pts", "dif", "gf"]]
-    equipos = sorted(set(base.index) | set(pendientes.local) | set(pendientes.visita))
-    base = base.reindex(equipos, fill_value=0)
+    equipos = equipos_de(temporada)
+    base = estadisticas(jugados, equipos)[["pts", "dif", "gf"]].loc[equipos]
     idx = {e: i for i, e in enumerate(equipos)}
 
     lam = np.array([modelo.goles_esperados(l, v) for l, v in zip(pendientes.local, pendientes.visita)])
-    il = pendientes.local.map(idx).to_numpy()
-    iv = pendientes.visita.map(idx).to_numpy()
+    il = pendientes.local.map(idx).to_numpy(dtype=int)
+    iv = pendientes.visita.map(idx).to_numpy(dtype=int)
 
     rng = np.random.default_rng(semilla)
     # Cada marcador se sortea desde la matriz de Dixon-Coles (no con dos Poisson independientes).
@@ -106,8 +128,18 @@ def simular(temporada: int, n: int = 10_000, semilla: int = 0) -> pd.DataFrame:
 
     res = resumir(pts, dif, gf, equipos, rng).drop(columns="pos_media")
     res.insert(0, "pts_actuales", base["pts"].reindex(res.index).to_numpy())
+    if temporada == ANTERIOR:   # ya terminó: baja quien diga src/torneo.py, aunque la tabla no lo muestre
+        res["desciende"] = res.index.isin(descendidos()).astype(float)
     res.attrs["pendientes"] = len(pendientes)
     return res
+
+
+def tabla_torneo(temporada: int) -> pd.DataFrame:
+    """Posiciones de la temporada (con los partidos por secretaría) y probabilidades de cada equipo."""
+    df = cargar_partidos(con_secretaria=True)
+    t = estadisticas(df[df["temporada"] == temporada], equipos_de(temporada))
+    t = t.join(simular(temporada)[["pts_esperados", "campeon", "top3", "desciende"]])
+    return t.sort_index().sort_values(["pts", "dif", "gf"], ascending=False, kind="stable")
 
 
 if __name__ == "__main__":

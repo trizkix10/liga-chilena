@@ -1,6 +1,8 @@
 const DATOS = {
  "generado": "2026-12-22",
- "temporada": 2026,
+ "temporada": 2027,
+ "temporada_tabla": 2026,
+ "descensos": 2,
  "partidos_usados": 2330,
  "temporadas": [
   2017,
@@ -21,6 +23,10 @@ const DATOS = {
   "Audax Italiano": {
    "a": -0.0393,
    "d": -0.0467
+  },
+  "Cobreloa": {
+   "a": -0.0822,
+   "d": 0.2187
   },
   "Cobresal": {
    "a": 0.0531,
@@ -62,21 +68,17 @@ const DATOS = {
    "a": 0.0437,
    "d": -0.0758
   },
+  "San Luis": {
+   "a": -0.0086,
+   "d": 0.0028
+  },
   "U. Católica": {
    "a": 0.2574,
    "d": -0.1475
   },
-  "U. La Calera": {
-   "a": -0.2116,
-   "d": -0.0869
-  },
   "U. de Chile": {
    "a": 0.2773,
    "d": -0.3281
-  },
-  "U. de Concepción": {
-   "a": -0.312,
-   "d": 0.2686
   },
   "Ñublense": {
    "a": -0.0732,
@@ -84,6 +86,7 @@ const DATOS = {
   }
  },
  "pendientes": [],
+ "sin_programar": 0,
  "resultados": [
   {
    "fecha": "2026-12-06",
@@ -512,7 +515,7 @@ const DATOS = {
    "desciende": 1.0
   }
  ],
- "torneo2027": {
+ "proyeccion": {
   "bajan": [
    "U. La Calera",
    "U. de Concepción"
@@ -521,6 +524,7 @@ const DATOS = {
    "Cobreloa",
    "San Luis"
   ],
+  "nota": "Los ascendidos parten con la misma fuerza estimada, porque el modelo no distingue entre ellos. En 2023–2026 bajaron más de lo esperado: 3 de 8, contra 1,8 esperados.",
   "tabla": [
    {
     "equipo": "U. de Chile",
@@ -655,11 +659,20 @@ const DATOS = {
  "control": [
   {
    "local": "Audax Italiano",
+   "visita": "Cobreloa",
+   "p": [
+    0.5855,
+    0.1913,
+    0.2232
+   ]
+  },
+  {
+   "local": "Cobreloa",
    "visita": "Cobresal",
    "p": [
-    0.5093,
-    0.205,
-    0.2857
+    0.4149,
+    0.2025,
+    0.3826
    ]
   },
   {
@@ -745,47 +758,38 @@ const DATOS = {
   },
   {
    "local": "Palestino",
+   "visita": "San Luis",
+   "p": [
+    0.5216,
+    0.2092,
+    0.2692
+   ]
+  },
+  {
+   "local": "San Luis",
    "visita": "U. Católica",
    "p": [
-    0.3929,
-    0.2146,
-    0.3924
+    0.3525,
+    0.2119,
+    0.4356
    ]
   },
   {
    "local": "U. Católica",
-   "visita": "U. La Calera",
-   "p": [
-    0.6337,
-    0.1886,
-    0.1777
-   ]
-  },
-  {
-   "local": "U. La Calera",
    "visita": "U. de Chile",
    "p": [
-    0.2616,
-    0.2307,
-    0.5077
+    0.4194,
+    0.2152,
+    0.3654
    ]
   },
   {
    "local": "U. de Chile",
-   "visita": "U. de Concepción",
-   "p": [
-    0.8194,
-    0.1089,
-    0.0716
-   ]
-  },
-  {
-   "local": "U. de Concepción",
    "visita": "Ñublense",
    "p": [
-    0.3127,
-    0.2245,
-    0.4629
+    0.6713,
+    0.1743,
+    0.1543
    ]
   },
   {
@@ -823,6 +827,7 @@ const DATOS = {
      "t": 0.07378
     }
    ],
+   "Cobreloa": [],
    "Cobresal": [
     {
      "j": "Stefan Pino",
@@ -874,7 +879,7 @@ const DATOS = {
     },
     {
      "j": "Lucas Pratto",
-     "t": 0.11042
+     "t": 0.11043
     },
     {
      "j": "Guido Vadalá",
@@ -970,7 +975,7 @@ const DATOS = {
     },
     {
      "j": "Gonzalo Figueroa",
-     "t": 0.11669
+     "t": 0.11668
     },
     {
      "j": "Ángelo Henríquez",
@@ -980,7 +985,7 @@ const DATOS = {
    "Limache": [
     {
      "j": "Daniel Castro",
-     "t": 0.2125
+     "t": 0.21249
     },
     {
      "j": "Gonzalo Sosa",
@@ -1043,6 +1048,7 @@ const DATOS = {
      "t": 0.0551
     }
    ],
+   "San Luis": [],
    "U. Católica": [
     {
      "j": "Fernando Zampedri",
@@ -1065,28 +1071,6 @@ const DATOS = {
      "t": 0.04902
     }
    ],
-   "U. La Calera": [
-    {
-     "j": "Sebastián Sáez",
-     "t": 0.22899
-    },
-    {
-     "j": "Brian Nicolas Ferreyra",
-     "t": 0.20116
-    },
-    {
-     "j": "Matías Campos López",
-     "t": 0.14037
-    },
-    {
-     "j": "Bayron Oyarzo",
-     "t": 0.07257
-    },
-    {
-     "j": "Kevin Méndez",
-     "t": 0.05518
-    }
-   ],
    "U. de Chile": [
     {
      "j": "Eduardo Vargas",
@@ -1106,29 +1090,7 @@ const DATOS = {
     },
     {
      "j": "Maximiliano Guerrero",
-     "t": 0.06001
-    }
-   ],
-   "U. de Concepción": [
-    {
-     "j": "Cecilio Waterman",
-     "t": 0.16182
-    },
-    {
-     "j": "Daniel Barrea",
-     "t": 0.0942
-    },
-    {
-     "j": "Luis Rojas",
-     "t": 0.09323
-    },
-    {
-     "j": "Jeison Fuentealba",
-     "t": 0.09303
-    },
-    {
-     "j": "Cristopher Mesías",
-     "t": 0.0882
+     "t": 0.06
     }
    ],
    "Ñublense": [

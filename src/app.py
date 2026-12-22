@@ -11,9 +11,8 @@ from db import leer
 from goleadores import NOTA, modelo_actual, tabla_goleadores
 from modelo import ModeloDixonColes, cargar_partidos
 from prediccion_2027 import proyectar_2027
-from simulacion import partidos_pendientes, simular
-
-TEMPORADA = 2026
+from simulacion import partidos_pendientes, simular, tabla_torneo
+from torneo import ANTERIOR, NOTA_ASCENDIDOS, TEMPORADA, equipos_torneo, hay_fixture, vigente
 
 st.set_page_config(page_title="Predictor Liga Chilena", page_icon="⚽", layout="centered")
 
@@ -34,8 +33,13 @@ def obtener_pendientes(temporada: int) -> pd.DataFrame:
 
 
 @st.cache_data
-def obtener_2027(ascienden: tuple[str, ...]):
-    return proyectar_2027(list(ascienden))
+def obtener_2027():
+    return proyectar_2027()
+
+
+@st.cache_data
+def obtener_tabla(temporada: int) -> pd.DataFrame:
+    return tabla_torneo(temporada)
 
 
 @st.cache_resource
@@ -44,13 +48,6 @@ def obtener_goleadores():
     if leer("SELECT COUNT(*) AS n FROM detalle_partidos")["n"].iloc[0] == 0:
         return None
     return modelo_actual()
-
-
-def equipos_actuales() -> list[str]:
-    """Equipos que juegan la temporada actual (no los que ya descendieron)."""
-    df = cargar_partidos()
-    df = df[df["temporada"] == TEMPORADA]
-    return sorted(set(df["local"]) | set(df["visita"]))
 
 
 def tabla_probabilidades(df: pd.DataFrame, columnas: dict[str, str]) -> None:
@@ -69,13 +66,17 @@ st.title("⚽ Predictor Liga Chilena")
 st.caption("Modelo Dixon-Coles (Poisson con corrección de marcadores bajos) entrenado con los partidos de Primera División desde 2017.")
 
 modelo = obtener_modelo()
-equipos = equipos_actuales()
+equipos = equipos_torneo()
+en_curso, muestra = hay_fixture(), vigente()   # sin fixture: la proyección y la tabla final del torneo anterior
 
 goleadores = obtener_goleadores()
 
-tab_partido, tab_fecha, tab_torneo, tab_goles, tab_2027 = st.tabs(
-    ["Partido", "Partidos pendientes", f"Campeonato {TEMPORADA}", "Goleadores", "Torneo 2027"]
-)
+if en_curso:
+    tab_partido, tab_fecha, tab_torneo, tab_goles = st.tabs(
+        ["Partido", "Partidos pendientes", f"Campeonato {TEMPORADA}", "Goleadores"])
+else:
+    tab_2027, tab_final, tab_partido, tab_goles = st.tabs(
+        [f"Torneo {TEMPORADA}", f"Tabla final {ANTERIOR}", "Partido", "Goleadores"])
 
 with tab_partido:
     col_l, col_v = st.columns(2)
@@ -119,7 +120,7 @@ with tab_partido:
 
         st.subheader("Goleadores probables")
         if goleadores is None:
-            st.info("Sin goles descargados: python src/espn.py goles 2026")
+            st.info(f"Sin goles descargados: python src/espn.py goles {muestra}")
         else:
             modelo_gol = goleadores[0]
             col_a, col_b = st.columns(2)
@@ -138,44 +139,45 @@ with tab_partido:
                 )
             st.caption(f"Probabilidad de marcar al menos un gol en este partido. {NOTA}")
 
-with tab_fecha:
-    pendientes = obtener_pendientes(TEMPORADA)
-    if pendientes.empty:
-        st.info(f"No quedan partidos por jugar en {TEMPORADA}.")
-    else:
-        filas = []
-        for p in pendientes.itertuples():
-            r = modelo.predecir(p.local, p.visita)
-            filas.append({
-                "Local": p.local,
-                "Visita": p.visita,
-                "Marcador": r["marcador_probable"],
-                "p_local": r["p_local"],
-                "p_empate": r["p_empate"],
-                "p_visita": r["p_visita"],
-            })
-        st.write(f"Quedan **{len(filas)} partidos** por jugar. Predicción de cada uno:")
-        tabla_probabilidades(
-            pd.DataFrame(filas).set_index("Local"),
-            {"p_local": "Gana local", "p_empate": "Empate", "p_visita": "Gana visita"},
-        )
+if en_curso:
+    with tab_fecha:
+        pendientes = obtener_pendientes(TEMPORADA)
+        if pendientes.empty:
+            st.info(f"No quedan partidos por jugar en {TEMPORADA}.")
+        else:
+            filas = []
+            for p in pendientes.itertuples():
+                r = modelo.predecir(p.local, p.visita)
+                filas.append({
+                    "Local": p.local,
+                    "Visita": p.visita,
+                    "Marcador": r["marcador_probable"],
+                    "p_local": r["p_local"],
+                    "p_empate": r["p_empate"],
+                    "p_visita": r["p_visita"],
+                })
+            st.write(f"Quedan **{len(filas)} partidos** por jugar. Predicción de cada uno:")
+            tabla_probabilidades(
+                pd.DataFrame(filas).set_index("Local"),
+                {"p_local": "Gana local", "p_empate": "Empate", "p_visita": "Gana visita"},
+            )
 
-with tab_torneo:
-    sim = obtener_simulacion(TEMPORADA)
-    st.write(
-        f"Se juegan los **{sim.attrs.get('pendientes', len(obtener_pendientes(TEMPORADA)))} partidos** "
-        "que faltan 10.000 veces y se cuenta dónde termina cada equipo."
-    )
-    tabla = sim.rename(columns={"pts_actuales": "Pts hoy", "pts_esperados": "Pts finales (esperados)"})
-    tabla_probabilidades(tabla, {"campeon": "Campeón", "top3": "Top 3", "desciende": "Desciende"})
+    with tab_torneo:
+        sim = obtener_simulacion(TEMPORADA)
+        st.write(
+            f"Se juegan los **{sim.attrs.get('pendientes', len(obtener_pendientes(TEMPORADA)))} partidos** "
+            "que faltan 10.000 veces y se cuenta dónde termina cada equipo."
+        )
+        tabla = sim.rename(columns={"pts_actuales": "Pts hoy", "pts_esperados": "Pts finales (esperados)"})
+        tabla_probabilidades(tabla, {"campeon": "Campeón", "top3": "Top 3", "desciende": "Desciende"})
 
 with tab_goles:
     if goleadores is None:
-        st.info("Todavía no hay goles descargados. Corre python src/espn.py goles 2026 y recarga.")
+        st.info(f"Todavía no hay goles descargados. Corre python src/espn.py goles {muestra} y recarga.")
     else:
         _, apar, eqp = goleadores
-        tabla = tabla_goleadores(apar, eqp, TEMPORADA)
-        st.write(f"Goleadores de la temporada {TEMPORADA} (sin autogoles; los penales ya están incluidos en Goles).")
+        tabla = tabla_goleadores(apar, eqp, muestra)
+        st.write(f"Goleadores de la temporada {muestra} (sin autogoles; los penales ya están incluidos en Goles).")
         st.dataframe(
             tabla.drop(columns="jugador_id").rename(columns={
                 "jugador": "Jugador", "equipo": "Equipo", "goles": "Goles", "penales": "Penales", "pj": "PJ",
@@ -185,20 +187,20 @@ with tab_goles:
         )
         st.caption("Goles últ. 5: goles en los últimos 5 partidos de su equipo. " + NOTA)
 
-with tab_2027:
-    st.write(
-        "Proyección del torneo completo, todos contra todos. Es mucho más incierta que la de "
-        f"{TEMPORADA}: no considera fichajes ni cambios de DT."
-    )
-    c1, c2 = st.columns(2)
-    sube1 = c1.text_input("Ascendido 1 (opcional)")
-    sube2 = c2.text_input("Ascendido 2 (opcional)")
-    ascienden = tuple(s.strip() for s in (sube1, sube2) if s.strip())
-    try:
-        res, bajan, suben = obtener_2027(ascienden)
-    except ValueError as e:
-        st.warning(f"{e} O deja ambos en blanco.")
-    else:
-        st.write(f"**Bajan (estimado):** {', '.join(bajan)} · **Suben:** {', '.join(suben)}")
+if not en_curso:
+    with tab_2027:
+        st.write(
+            f"Proyección del torneo {TEMPORADA} completo, todos contra todos. No considera fichajes ni cambios de DT: "
+            "tómala como una referencia."
+        )
+        res, bajan, suben = obtener_2027()
+        st.write(f"**Bajaron en {ANTERIOR}:** {', '.join(bajan)} · **Suben:** {', '.join(suben)}")
         tabla = res.rename(columns={"pts_esperados": "Pts esperados", "pos_media": "Posición media"})
         tabla_probabilidades(tabla, {"campeon": "Campeón", "top3": "Top 3", "desciende": "Desciende"})
+        st.caption(NOTA_ASCENDIDOS)
+
+    with tab_final:
+        final = obtener_tabla(ANTERIOR)
+        final["Desciende"] = final["desciende"].eq(1).map({True: "Sí", False: ""})
+        st.dataframe(final[["pj", "g", "e", "p", "gf", "gc", "dif", "pts", "Desciende"]].rename(columns=str.upper),
+                     width="stretch", height=38 * (len(final) + 1))

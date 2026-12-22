@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4f1ea">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Probabilidades de cada partido, de la tabla final, de los goleadores y del torneo 2027 de la Primera División de Chile, según un modelo estadístico.">
+<meta name="description" content="Probabilidades de cada partido, de la tabla final, de los goleadores y del próximo torneo de la Primera División de Chile, según un modelo estadístico.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316191c'/%3E%3Ccircle cx='16' cy='10.5' r='3.2' fill='%23f4f1ea'/%3E%3Ccircle cx='16' cy='21.5' r='3.2' fill='%23f4f1ea'/%3E%3C/svg%3E">
 <title>Predictor Liga Chilena</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,7 +48,7 @@
   }
   ::selection { background: var(--tinta); color: var(--papel); }
   /* Archivo angosta para títulos y cifras (misma familia, eje de ancho). */
-  .angosta, .liga h1, .caja-titulo h2, .sobre h2, .versus .nombre, .duelo .nombre, .placa, .kpi .valor, .carrera b, .marcadores b {
+  .angosta, .liga h1, .caja-titulo h2, .sobre h2, .versus .nombre, .duelo .nombre, .placa, .kpi .valor, .carrera li > b, .marcadores b {
     font-stretch: 75%; font-variant-numeric: tabular-nums;
   }
   .ancho { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
@@ -134,6 +134,7 @@
   .kpi .valor small { font-size: 16px; color: var(--tinta-2); font-weight: 700; margin-left: 3px; }
   .kpi .pie { display: flex; align-items: center; gap: 8px; color: var(--tinta-2); font-size: 12px; min-width: 0; margin-top: auto; }
   .kpi .pie span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kpi .pie.completo span { white-space: normal; }
 
   /* ---------- Cajas ---------- */
   #mini-tabla th, #mini-tabla td { padding: 8px 5px; }
@@ -245,6 +246,7 @@
 
   /* ---------- Carreras ---------- */
   .carreras { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .carreras[hidden] { display: none; }
   .carreras .caja + .caja { margin-top: 0; }
   .carrera { list-style: none; margin: 0; padding: 8px 16px 14px; display: grid; gap: 4px; }
   .carrera li { display: grid; grid-template-columns: 26px minmax(0, 150px) 1fr 52px; gap: 10px; align-items: center; padding: 5px 0; }
@@ -253,7 +255,7 @@
   .carrera li.definido .n { white-space: normal; }
   .carrera .pista { height: 10px; border-radius: 5px; background: var(--pista); overflow: hidden; }
   .carrera .pista i { display: block; height: 100%; border-radius: 5px; }
-  .carrera b { text-align: right; font-size: 18px; font-weight: 800; }
+  .carrera li > b { text-align: right; font-size: 18px; font-weight: 800; }
 
   /* ---------- Predictor ---------- */
   .duelo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 26px 16px 10px; text-align: center; }
@@ -384,7 +386,7 @@
     .duelo .forma { gap: 2px; }
     .duelo .forma i { width: 15px; height: 15px; font-size: 9px; border-radius: 4px; }
     .duelo .nombre { font-size: 16px; }
-    .pestanas button .largo { display: none; }   /* "Torneo 2027" pasa a "2027" y "Goleadores" a "Goles" (el nombre accesible sigue completo) */
+    .pestanas button .largo { display: none; }   /* "Proyección 2027" pasa a "2027" y "Goleadores" a "Goles" (el nombre accesible sigue completo) */
     .pestanas button .corto { display: inline; }
     .jug { max-width: 140px; }
     /* Goleadores probables: nombre y % arriba, barra abajo, para que el nombre no se corte. */
@@ -436,8 +438,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 21v-2a6 6 0 0112 0v2"/></svg><span class="largo">Goleadores</span><span class="corto">Goles</span></button>
       <button role="tab" id="tab-predictor" data-tab="predictor" aria-controls="predictor" aria-selected="false" tabindex="-1">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Predictor</button>
-      <button role="tab" id="tab-t2027" data-tab="t2027" aria-controls="t2027" aria-selected="false" tabindex="-1" aria-label="Torneo 2027">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 6h3v2a3 3 0 01-3 3M7 6H4v2a3 3 0 003 3"/></svg><span><span class="largo">Torneo </span>2027</span></button>
+      <button role="tab" id="tab-proyeccion" data-tab="proyeccion" aria-controls="proyeccion" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 6h3v2a3 3 0 01-3 3M7 6H4v2a3 3 0 003 3"/></svg><span><span class="largo">Proyección </span><span class="anio"></span></span></button>
     </div>
   </div>
 </nav>
@@ -462,7 +464,7 @@
         <div id="lista-partidos"></div>
       </div>
       <div class="caja">
-        <div class="caja-titulo"><h2>Posiciones</h2><small id="mini-nota"></small></div>
+        <div class="caja-titulo"><h2 id="mini-titulo">Posiciones</h2><small id="mini-nota"></small></div>
         <table id="mini-tabla"></table>
       </div>
     </div>
@@ -473,7 +475,7 @@
   </section>
 
   <section id="tabla" role="tabpanel" aria-labelledby="tab-tabla" hidden>
-    <div class="carreras">
+    <div class="carreras" id="carreras">
       <div class="caja">
         <div class="caja-titulo"><h2>Carrera por el título</h2><small>Probabilidad de ser campeón</small></div>
         <ul class="carrera" id="carrera-titulo"></ul>
@@ -484,7 +486,7 @@
       </div>
     </div>
     <div class="caja">
-      <div class="caja-titulo"><h2>Tabla de posiciones</h2><small>Probabilidades según 10.000 simulaciones de lo que falta</small></div>
+      <div class="caja-titulo"><h2 id="tabla-titulo">Tabla de posiciones</h2><small id="tabla-nota">Probabilidades según 10.000 simulaciones de lo que falta</small></div>
       <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla de posiciones, se desplaza hacia el lado"><table class="ancha" id="tabla-completa"></table></div>
       <div class="leyenda-zonas">
         <span><i style="background:var(--oro)"></i>Líder y campeón</span>
@@ -515,11 +517,12 @@
     </div>
   </section>
 
-  <section id="t2027" role="tabpanel" aria-labelledby="tab-t2027" hidden>
+  <section id="proyeccion" role="tabpanel" aria-labelledby="tab-proyeccion" hidden>
     <div class="caja">
-      <div class="caja-titulo"><h2>Proyección del torneo 2027</h2><small>Sin fichajes ni cambios de DT: tómalo como una referencia</small></div>
-      <div class="resumen" id="resumen-2027"></div>
-      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Proyección 2027, se desplaza hacia el lado"><table id="tabla-2027" style="min-width:680px"></table></div>
+      <div class="caja-titulo"><h2>Proyección del torneo <span class="anio"></span></h2><small>Sin fichajes ni cambios de DT: tómalo como una referencia</small></div>
+      <div class="resumen" id="proyeccion-resumen"></div>
+      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Proyección del torneo, se desplaza hacia el lado"><table id="proyeccion-tabla" style="min-width:680px"></table></div>
+      <div class="leyenda-zonas"><span id="proyeccion-nota"></span></div>
     </div>
   </section>
 </main>
@@ -542,6 +545,10 @@
     return;
   }
   const D = DATOS;
+  // Sin fixture del torneo, exportar.py manda la proyección, y la tabla, los resultados y los goleadores son los del
+  // torneo anterior, ya terminado. Con fixture no hay proyección y todo es del torneo D.temporada.
+  const P = D.proyeccion, final = !!P, anio = D.temporada_tabla;
+  const empezo = D.tabla.some((f) => f.pj > 0);
   const equipos = Object.keys(D.fuerzas).sort((a, b) => a.localeCompare(b, "es"));
   const posicion = {};
   D.tabla.forEach((f, i) => (posicion[f.equipo] = Object.assign({ pos: i + 1 }, f)));
@@ -653,7 +660,8 @@
   }
   // Lo que ya está decidido por puntos (3 por partido que le queda a cada equipo; un empate en puntos cuenta como posible).
   const quedan = {};
-  D.pendientes.forEach((p) => { quedan[p.local] = (quedan[p.local] || 0) + 1; quedan[p.visita] = (quedan[p.visita] || 0) + 1; });
+  // Todos contra todos, ida y vuelta. No se cuentan los pendientes: el fixture puede estar publicado a medias.
+  D.tabla.forEach((f) => (quedan[f.equipo] = final ? 0 : Math.max(0, 2 * (D.tabla.length - 1) - f.pj)));
   const maximo = (f) => f.pts + 3 * (quedan[f.equipo] || 0);
   function decidido(f) {
     const otros = D.tabla.filter((g) => g !== f);
@@ -663,14 +671,18 @@
     return {
       campeon: loAlcanzan === 0 ? true : loSuperan >= 1 ? false : null,
       top3: loAlcanzan <= 2 ? true : loSuperan >= 3 ? false : null,
-      desciende: loSuperan >= n - 2 ? true : n - 1 - loAlcanzan >= 2 ? false : null,
+      desciende: loSuperan >= n - D.descensos ? true : n - 1 - loAlcanzan >= D.descensos ? false : null,
     };
   }
   const estado = {};
   D.tabla.forEach((f) => (estado[f.equipo] = decidido(f)));
   function zona(i, n) {
-    return i === 0 ? " z-lider" : i < 3 ? " z-copas" : i >= n - 2 ? " z-descenso" : "";
+    if (!empezo) return "";
+    const baja = final ? P.bajan.includes(D.tabla[i].equipo) : i >= n - D.descensos;   // al terminar, lo confirmado
+    return baja ? " z-descenso" : i === 0 ? " z-lider" : i < 3 ? " z-copas" : "";
   }
+  // Lugar en la tabla: "3°"; "3° en 2026" si es la del torneo anterior; nada si todavía no juega nadie.
+  const lugar = (f) => (f && empezo ? " · " + f.pos + "°" + (final ? " en " + anio : "") : "");
   const fmtDia = new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "long" });
   function fechaLocal(iso) {
     const [a, m, d] = iso.split("-").map(Number);
@@ -683,13 +695,13 @@
 
   /* ---------- Hero: partido destacado y cifras ---------- */
   function pintarHero() {
-    const proximo = D.pendientes.find((p) => D.fuerzas[p.local] && D.fuerzas[p.visita]);
+    const proximo = D.pendientes[0];
     const el = $("destacado");
     if (proximo) {
       const r = predecir(proximo.local, proximo.visita), m = r.marcadores[0];
       const dias = Math.round((fechaLocal(proximo.fecha) - fechaLocal(D.generado)) / 86400000);
       const cuando = dias < 0 ? "sin resultado aún" : dias === 0 ? "Hoy" : dias === 1 ? "Mañana" : "En " + dias + " días";
-      const lado = (e, rol) => { const f = posicion[e]; return '<div class="lado">' + insignia(e, true) + '<div class="nombre">' + esc(e) + '</div><div class="dato">' + rol + (f ? " · " + f.pos + "°" : "") + "</div></div>"; };
+      const lado = (e, rol) => { const f = posicion[e]; return '<div class="lado">' + insignia(e, true) + '<div class="nombre">' + esc(e) + '</div><div class="dato">' + rol + lugar(f) + "</div></div>"; };
       el.innerHTML =
         '<div class="sobre"><h2>Próximo partido</h2><span>' + esc(nombreDia(proximo.fecha)) + " · " + cuando + "</span></div>" +
         '<div class="versus">' + lado(proximo.local, "Local") +
@@ -699,33 +711,51 @@
         '<div class="leyenda-barra"><span>' + pct(r.pL) + " local</span><span>" + pct(r.pE) + " empate</span><span>" + pct(r.pV) + " visita</span></div>" +
         '<button class="boton" id="ver-destacado">Ver análisis completo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>';
       $("ver-destacado").addEventListener("click", () => irAPredictor(proximo.local, proximo.visita));
+    } else if (final) {
+      el.innerHTML = '<div class="sobre"><h2>Torneo ' + D.temporada + '</h2><span>Sin fixture todavía</span></div>' +
+        '<p class="nota">Aquí estarán los partidos cuando se publique el fixture. Mientras tanto: la proyección del torneo ' + D.temporada + " y la tabla final de " + anio + ".</p>" +
+        '<button class="boton" id="ver-proyeccion">Ver la proyección ' + D.temporada + "</button>";
+      $("ver-proyeccion").addEventListener("click", () => { abrir("proyeccion"); window.scrollTo(0, 0); });
     } else {
-      el.innerHTML = '<div class="sobre"><h2>Temporada ' + D.temporada + '</h2></div><p class="nota">No quedan partidos por jugar. Revisa la proyección del torneo 2027.</p>';
+      el.innerHTML = '<div class="sobre"><h2>Torneo ' + D.temporada + '</h2></div><p class="nota">No quedan partidos por jugar.</p>';
     }
 
     const lider = D.tabla[0];
+    if (final) {
+      const f = P.tabla.slice().sort((a, b) => b.campeon - a.campeon)[0];
+      const kpi = (rotulo, valor, pie) => '<div class="kpi"><div class="rotulo">' + rotulo + '</div><div class="valor">' + valor + '</div><div class="pie completo">' + pie + "</div></div>";
+      const equipo = (e) => insignia(e) + "<span>" + esc(e) + "</span>";
+      $("kpis").innerHTML =
+        kpi("Campeón " + anio, lider.pts + "<small>pts</small>", equipo(lider.equipo)) +
+        kpi("Favorito " + D.temporada, esc(textoProb(f.campeon, null, 0)), equipo(f.equipo)) +
+        kpi("Bajaron en " + anio, P.bajan.length, "<span>" + esc(P.bajan.join(" y ")) + "</span>") +
+        kpi("Suben a Primera", P.suben.length, "<span>" + esc(P.suben.join(" y ")) + "</span>");
+      return;
+    }
     const favorito = D.tabla.slice().sort((a, b) => b.campeon - a.campeon)[0];
     const goles = D.resultados.length ? D.resultados.reduce((s, p) => s + p.gl + p.gv, 0) / D.resultados.length : 0;
     const yaCampeon = estado[favorito.equipo].campeon === true;
     let fechas = 0;
     for (let resto = D.pendientes; resto.length; fechas++) resto = resto.slice(largoFecha(resto));
     $("kpis").innerHTML =
-      '<div class="kpi"><div class="rotulo">Líder</div><div class="valor">' + lider.pts + "<small>pts</small></div>" +
-        '<div class="pie">' + insignia(lider.equipo) + "<span>" + esc(lider.equipo) + "</span></div></div>" +
+      '<div class="kpi"><div class="rotulo">Líder</div><div class="valor">' + (empezo ? lider.pts + "<small>pts</small>" : "—") + "</div>" +
+        '<div class="pie">' + (empezo ? insignia(lider.equipo) + "<span>" + esc(lider.equipo) + "</span>" : "<span>Todavía no empieza</span>") + "</div></div>" +
       '<div class="kpi"><div class="rotulo">' + (yaCampeon ? "Campeón asegurado" : "Favorito al título") + '</div><div class="valor">' + esc(textoProb(favorito.campeon, yaCampeon || null, 0)) + "</div>" +
         '<div class="pie">' + insignia(favorito.equipo) + "<span>" + esc(favorito.equipo) + "</span></div></div>" +
-      '<div class="kpi"><div class="rotulo">Goles por partido</div><div class="valor">' + num(goles, 2) + "</div>" +
-        '<div class="pie"><span>En los últimos ' + D.resultados.length + " partidos jugados</span></div></div>" +
-      '<div class="kpi"><div class="rotulo">Por jugar</div><div class="valor">' + D.pendientes.length + "</div>" +
-        '<div class="pie"><span>Partidos en ' + fechas + (fechas === 1 ? " fecha" : " fechas") + "</span></div></div>";
+      '<div class="kpi"><div class="rotulo">Goles por partido</div><div class="valor">' + (empezo ? num(goles, 2) : "—") + "</div>" +
+        '<div class="pie"><span>' + (!empezo ? "Aún sin partidos" : D.resultados.length === 1 ? "En el único partido jugado" : "En los últimos " + D.resultados.length + " partidos") + "</span></div></div>" +
+      '<div class="kpi"><div class="rotulo">Por jugar</div><div class="valor">' + (D.pendientes.length + D.sin_programar) + "</div>" +
+        '<div class="pie"><span>' + (D.sin_programar ? D.sin_programar + " aún sin programar" : "Partidos en " + fechas + (fechas === 1 ? " fecha" : " fechas")) + "</span></div></div>";
   }
 
-  // Una "fecha" (jornada) = partidos en orden hasta que un equipo se repite. Los datos no traen el número de fecha.
+  // Una "fecha" (jornada) = partidos en orden hasta que un equipo se repite o pasan más de 3 días sin partidos (si una
+  // fecha va a medias, los que faltan no se juntan con la siguiente). Los datos no traen el número de fecha.
   function largoFecha(lista) {
     const vistos = new Set();
     let n = 0;
     for (const p of lista) {
       if (vistos.has(p.local) || vistos.has(p.visita)) break;
+      if (n && Math.abs(fechaLocal(p.fecha) - fechaLocal(lista[n - 1].fecha)) > 3.5 * 86400000) break;
       vistos.add(p.local); vistos.add(p.visita); n++;
     }
     return n || lista.length;
@@ -757,14 +787,14 @@
   }
   function pintarLista(cual) {
     const proximos = cual === "proximos";
-    const lista = (proximos ? D.pendientes : D.resultados).filter((p) => D.fuerzas[p.local] && D.fuerzas[p.visita]);
+    const lista = proximos ? D.pendientes : D.resultados;
     if (!lista.length) {
-      $("lista-partidos").innerHTML = '<div class="caja-cuerpo nota">' + (proximos ? "No quedan partidos por jugar en " + D.temporada + "." : "Todavía no hay resultados.") + "</div>";
+      $("lista-partidos").innerHTML = '<div class="caja-cuerpo nota">' + (!proximos ? "Todavía no hay resultados." : final ? "El fixture " + D.temporada + " todavía no se publica." : "No quedan partidos por jugar en " + D.temporada + ".") + "</div>";
       $("lista-nota").textContent = "";
       return;
     }
     const n = largoFecha(lista), resto = lista.slice(n);
-    $("lista-nota").textContent = (proximos ? "Próxima fecha" : "Última fecha") + " · " + n + " partidos";
+    $("lista-nota").textContent = (proximos ? "Próxima fecha" : "Última fecha") + (final ? " de " + anio : "") + " · " + n + (n === 1 ? " partido" : " partidos");
     let html = filasPartidos(lista.slice(0, n), proximos);
     if (resto.length) {
       const texto = proximos ? "Ver las fechas restantes (" + resto.length + " partidos)" : "Ver resultados anteriores (" + resto.length + ")";
@@ -822,15 +852,20 @@
   }
 
   const n = D.tabla.length;
-  $("mini-nota").textContent = D.pendientes.length + " partidos por jugar";
+  if (final) {
+    $("mini-titulo").textContent = $("tabla-titulo").textContent = "Tabla final " + anio;
+    $("tabla-nota").textContent = "Bajaron " + P.bajan.join(" y ");
+    $("carreras").hidden = true;
+  }
+  $("mini-nota").textContent = final ? "Torneo terminado" : D.pendientes.length + D.sin_programar + " partidos por jugar";
   $("mini-tabla").innerHTML =
     '<thead><tr><th>#</th><th class="izq">Equipo</th><th>PJ</th><th>DG</th><th>Pts</th></tr></thead><tbody>' +
     D.tabla.map((f, i) => '<tr><td class="pos' + zona(i, n) + '"><span>' + (i + 1) + '</span></td><td class="club"><div>' + insignia(f.equipo) + "<span>" + esc(f.equipo) + "</span></div></td><td>" + f.pj + "</td><td>" + (f.dif > 0 ? "+" : "") + f.dif + '</td><td class="pts">' + f.pts + "</td></tr>").join("") + "</tbody>";
 
   $("tabla-completa").innerHTML =
-    '<thead><tr><th>#</th><th class="izq">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th><th>Forma</th><th>Pts finales</th><th>Campeón</th><th>Top 3</th><th>Desciende</th></tr></thead><tbody>' +
-    D.tabla.map((f, i) => '<tr><td class="pos' + zona(i, n) + '"><span>' + (i + 1) + '</span></td><td class="club"><div>' + insignia(f.equipo) + "<span>" + esc(f.equipo) + "</span></div></td><td>" + f.pj + "</td><td>" + f.g + "</td><td>" + f.e + "</td><td>" + f.p + "</td><td>" + f.gf + "</td><td>" + f.gc + "</td><td>" + (f.dif > 0 ? "+" : "") + f.dif + '</td><td class="pts">' + f.pts + "</td><td>" + forma(f.forma) + "</td><td>" + num(f.pts_esperados, 1) + "</td>" +
-      celdaProb(f.campeon, "var(--oro)", estado[f.equipo].campeon) + celdaProb(f.top3, "var(--copas)", estado[f.equipo].top3) + celdaProb(f.desciende, "var(--descenso)", estado[f.equipo].desciende) + "</tr>").join("") + "</tbody>";
+    '<thead><tr><th>#</th><th class="izq">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th><th>Forma</th>' + (final ? "" : "<th>Pts finales</th><th>Campeón</th><th>Top 3</th><th>Desciende</th>") + "</tr></thead><tbody>" +
+    D.tabla.map((f, i) => '<tr><td class="pos' + zona(i, n) + '"><span>' + (i + 1) + '</span></td><td class="club"><div>' + insignia(f.equipo) + "<span>" + esc(f.equipo) + "</span>" + (final && P.bajan.includes(f.equipo) ? '<span class="etiqueta">desciende</span>' : final && i === 0 ? '<span class="etiqueta">campeón</span>' : "") + "</div></td><td>" + f.pj + "</td><td>" + f.g + "</td><td>" + f.e + "</td><td>" + f.p + "</td><td>" + f.gf + "</td><td>" + f.gc + "</td><td>" + (f.dif > 0 ? "+" : "") + f.dif + '</td><td class="pts">' + f.pts + "</td><td>" + forma(f.forma) + "</td>" + (final ? "" : "<td>" + num(f.pts_esperados, 1) + "</td>" +
+      celdaProb(f.campeon, "var(--oro)", estado[f.equipo].campeon) + celdaProb(f.top3, "var(--copas)", estado[f.equipo].top3) + celdaProb(f.desciende, "var(--descenso)", estado[f.equipo].desciende)) + "</tr>").join("") + "</tbody>";
 
   function carrera(id, campo, color) {
     const filas = D.tabla.filter((f) => f[campo] >= 0.005 || estado[f.equipo][campo] === true).sort((a, b) => b[campo] - a[campo]).slice(0, 6);
@@ -852,7 +887,7 @@
 
   function lado(equipo, rol) {
     const f = posicion[equipo];
-    return '<div class="lado">' + insignia(equipo, true) + '<div class="nombre">' + esc(equipo) + '</div><div class="dato">' + rol + (f ? " · " + f.pos + "° · " + f.pts + " pts" : "") + "</div>" + (f ? forma(f.forma) : "") + "</div>";
+    return '<div class="lado">' + insignia(equipo, true) + '<div class="nombre">' + esc(equipo) + '</div><div class="dato">' + rol + lugar(f) + (f && empezo && !final ? " · " + f.pts + " pts" : "") + "</div>" + (f && f.forma ? forma(f.forma) : "") + "</div>";
   }
   function pintarPredictor() {
     const local = selL.value, visita = selV.value;
@@ -914,14 +949,14 @@
   function pintarGoleadores() {
     const G = D.goleadores;
     if (!G || !G.tabla.length) {
-      $("goleadores-cuerpo").innerHTML = '<div class="caja-cuerpo nota">Todavía no hay goles descargados. Corre <code>python src/espn.py goles ' + D.temporada + "</code> y <code>python src/exportar.py</code>.</div>";
+      $("goleadores-cuerpo").innerHTML = '<div class="caja-cuerpo nota">Todavía no hay goles registrados en ' + anio + ".</div>";
       return;
     }
-    $("goleadores-nota").textContent = "Temporada " + D.temporada + " · " + G.tabla.length + " jugadores con goles";
+    $("goleadores-nota").textContent = "Temporada " + anio + " · " + G.tabla.length + " jugadores con goles";
     const resto = G.tabla.slice(VISIBLES);
     $("goleadores-cuerpo").innerHTML =
       '<div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla de goleadores, se desplaza hacia el lado"><table id="tabla-goleadores" style="min-width:560px">' +
-      '<caption class="solo-lector">Goleadores de la temporada ' + D.temporada + "</caption>" +
+      '<caption class="solo-lector">Goleadores de la temporada ' + anio + "</caption>" +
       '<thead><tr><th scope="col">#</th><th scope="col" class="izq">Jugador</th><th scope="col">Goles</th><th scope="col"><abbr title="Goles de penal (incluidos en Goles)">Penales</abbr></th><th scope="col"><abbr title="Partidos jugados">PJ</abbr></th><th scope="col"><abbr title="Goles en los últimos 5 partidos de su equipo">Últ. 5</abbr></th><th scope="col"><abbr title="Partidos seguidos marcando">Seguidos</abbr></th></tr></thead>' +
       "<tbody>" + G.tabla.slice(0, VISIBLES).map(filaGoleador).join("") + "</tbody>" +
       (resto.length ? '<tbody id="goleadores-resto" hidden>' + resto.map((f, k) => filaGoleador(f, VISIBLES + k)).join("") + "</tbody>" : "") +
@@ -940,14 +975,22 @@
   selV.addEventListener("change", pintarPredictor);
   $("invertir").addEventListener("click", () => { const t = selL.value; selL.value = selV.value; selV.value = t; pintarPredictor(); });
 
-  const T = D.torneo2027;
-  $("resumen-2027").innerHTML = "<span><b>Bajan (estimado):</b> " + esc(T.bajan.join(", ")) + "</span><span><b>Suben:</b> " + esc(T.suben.join(", ")) + "</span>";
-  $("tabla-2027").innerHTML =
-    '<thead><tr><th>#</th><th class="izq">Equipo</th><th>Pts esperados</th><th>Posición media</th><th>Campeón</th><th>Top 3</th><th>Desciende</th></tr></thead><tbody>' +
-    T.tabla.map((f, i) => '<tr><td class="pos">' + (i + 1) + '</td><td class="club"><div>' + insignia(f.equipo) + "<span>" + esc(f.equipo) + "</span>" + (T.suben.includes(f.equipo) ? '<span class="etiqueta">asciende</span>' : "") + "</div></td><td>" + num(f.pts_esperados, 1) + "</td><td>" + num(f.pos_media, 1) + "</td>" +
-      celdaProb(f.campeon, "var(--oro)") + celdaProb(f.top3, "var(--copas)") + celdaProb(f.desciende, "var(--descenso)") + "</tr>").join("") + "</tbody>";
+  document.querySelectorAll(".anio").forEach((el) => (el.textContent = D.temporada));
+  if (final) {
+    $("tab-proyeccion").parentNode.prepend($("tab-proyeccion"));   // mientras no haya fixture es lo principal
+    $("tab-proyeccion").setAttribute("aria-label", "Proyección " + D.temporada);
+    $("proyeccion-nota").textContent = P.nota;
+    $("proyeccion-resumen").innerHTML = "<span><b>Bajaron en " + anio + ":</b> " + esc(P.bajan.join(", ")) + "</span><span><b>Suben:</b> " + esc(P.suben.join(", ")) + "</span>";
+    $("proyeccion-tabla").innerHTML =
+      '<thead><tr><th>#</th><th class="izq">Equipo</th><th>Pts esperados</th><th>Posición media</th><th>Campeón</th><th>Top 3</th><th>Desciende</th></tr></thead><tbody>' +
+      P.tabla.map((f, i) => '<tr><td class="pos">' + (i + 1) + '</td><td class="club"><div>' + insignia(f.equipo) + "<span>" + esc(f.equipo) + "</span>" + (P.suben.includes(f.equipo) ? '<span class="etiqueta">asciende</span>' : "") + "</div></td><td>" + num(f.pts_esperados, 1) + "</td><td>" + num(f.pos_media, 1) + "</td>" +
+        celdaProb(f.campeon, "var(--oro)") + celdaProb(f.top3, "var(--copas)") + celdaProb(f.desciende, "var(--descenso)") + "</tr>").join("") + "</tbody>";
+  } else {   // con fixture, la proyección ya no va
+    $("tab-proyeccion").remove();
+    $("proyeccion").remove();
+  }
 
-  $("temporada").textContent = "Temporada " + D.temporada;
+  $("temporada").textContent = "Torneo " + D.temporada;
   $("bajada").textContent = "Primera División de Chile · modelo entrenado con " + D.partidos_usados.toLocaleString("es-CL") + " partidos";
   const fmtLargo = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric" });
   $("pie").textContent = "Datos: ESPN, API-Football y, para 2017–2021, Wikipedia a través de chile-primera-historica (CC BY-SA 4.0). Actualizado el " + fmtLargo.format(fechaLocal(D.generado)) + ". Las predicciones son estimaciones estadísticas, no certezas. Escudos: ESPN.";
@@ -992,11 +1035,13 @@
   }
   pintarHero();
   pintarLista("proximos");
+  if (final) document.querySelector('.chips [data-lista="resultados"]').click();   // no hay próximos: los últimos del torneo anterior
   pintarRegistro();
   pintarGoleadores();
   pintarPredictor();
   const inicial = location.hash.slice(1);
-  if (inicial && document.querySelector('[data-tab="' + inicial + '"]')) abrir(inicial);
+  if (botones.some((b) => b.dataset.tab === inicial)) abrir(inicial);
+  else if (final) abrir("proyeccion");
 })();
 </script>
 </body>

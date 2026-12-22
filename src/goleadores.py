@@ -107,7 +107,7 @@ def tabla_goleadores(apar: pd.DataFrame, eqp: pd.DataFrame, temporada: int) -> p
     equipo y partidos seguidos marcando (contando hacia atrás desde el último partido del equipo)."""
     a = apar[apar["temporada"] == temporada]
     if a.empty:
-        return pd.DataFrame(columns=["jugador", "equipo", "goles", "penales", "pj", "ult5", "seguidos"])
+        return pd.DataFrame(columns=["jugador_id", "jugador", "equipo", "goles", "penales", "pj", "ult5", "seguidos"])
     ultimo = a.sort_values("fecha").groupby("jugador_id").tail(1).set_index("jugador_id")
     t = a.groupby("jugador_id").agg(goles=("goles", "sum"), penales=("penales", "sum"), pj=("partido_id", "size"))
     t["jugador"] = ultimo["jugador"]

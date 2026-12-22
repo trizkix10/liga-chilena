@@ -8,23 +8,22 @@ Uso:
     open web/index.html
 """
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
 import pandas as pd
 
-from db import leer, torneo_en_curso
+from db import leer, partidos_futuros, torneo_en_curso
 from goleadores import MOSTRAR, NOTA, modelo_actual, tabla_goleadores
 from modelo import ESTADOS_PENDIENTES, ModeloDixonColes, cargar_partidos
 from nombres import canonico
 from prediccion_2027 import proyectar_2027
 from predicciones import resumen
-from simulacion import estadisticas, simular
+from simulacion import sin_programar, tabla_torneo
+from torneo import ANTERIOR, DESCENSOS, NOTA_ASCENDIDOS, TEMPORADA, avisos, equipos_torneo, hay_fixture, vigente
 
-TEMPORADA = 2026
 RESULTADOS_RECIENTES = 24
-# Ascendidos a Primera 2027. Cobreloa: campeón de la Primera B 2026. San Luis: ganador de la Liguilla de Ascenso.
-ASCENDIDOS_2027 = ["Cobreloa", "San Luis"]
 RUTA_SALIDA = Path(__file__).resolve().parent.parent / "web" / "datos.js"
 
 
@@ -49,11 +48,11 @@ def a_registros(df: pd.DataFrame) -> list[dict]:
     return json.loads(df.reset_index(names="equipo").to_json(orient="records"))
 
 
-def goleadores(equipos: list[str]) -> dict | None:
-    """Tabla de goleadores de la temporada y, por equipo, los jugadores con más probabilidad de marcar.
+def goleadores(equipos: list[str], temporada: int) -> dict | None:
+    """Tabla de goleadores de `temporada` y, por equipo, los jugadores con más probabilidad de marcar.
     La página calcula la probabilidad con el λ del partido: p = 1 − exp(−λ · t)."""
     if leer("SELECT COUNT(*) AS n FROM detalle_partidos")["n"].iloc[0] == 0:
-        print("⚠️  Sin goles descargados: la página no mostrará goleadores (python src/espn.py goles 2026).")
+        print(f"⚠️  Sin goles descargados: la página no mostrará goleadores (python src/espn.py goles {temporada}).")
         return None
     modelo_gol, apar, eqp = modelo_actual()
     j = modelo_gol.jugadores.assign(tasa=modelo_gol.tasas())
@@ -61,28 +60,27 @@ def goleadores(equipos: list[str]) -> dict | None:
     probables = {e: [{"j": f.jugador, "t": round(float(f.tasa), 5)}
                      for f in j[j["equipo"] == e].nlargest(MOSTRAR, "tasa").itertuples()]
                  for e in equipos}
-    tabla = tabla_goleadores(apar, eqp, TEMPORADA).drop(columns="jugador_id")
+    tabla = tabla_goleadores(apar, eqp, temporada).drop(columns="jugador_id")
     return {"nota": NOTA, "probables": probables, "tabla": json.loads(tabla.to_json(orient="records"))}
 
 
-if __name__ == "__main__":
-    if (torneo := torneo_en_curso()) != TEMPORADA:
-        print(f"⚠️  El torneo en curso es {torneo}, pero la página sigue en {TEMPORADA}. "
-              "Mira en el README la sección «Cuando empiece un torneo nuevo».")
+def construir() -> dict:
+    """Todo lo que muestra la página. Sin fixture de TEMPORADA: la proyección y la tabla final del torneo anterior.
+    Con fixture, aunque no se haya jugado nada: el torneo, sin la proyección."""
     partidos = cargar_partidos()
     modelo = ModeloDixonColes().entrenar(partidos)
     base, local, f = modelo.fuerzas()
+    equipos, muestra = equipos_torneo(), vigente()
+    # Un equipo sin partidos en la base recibe la misma fuerza que le da el modelo, en la escala centrada de f.
+    medias = pd.Series(modelo.att).mean(), pd.Series(modelo.dfn).mean()
+    for e in equipos:
+        if e not in f.index:
+            f.loc[e] = modelo.att_nuevo - medias[0], modelo.dfn_nuevo - medias[1]
 
     # La tabla incluye los partidos ganados por secretaría (AWD, WO); el modelo no.
     con_secretaria = cargar_partidos(con_secretaria=True)
-    actuales = con_secretaria[con_secretaria["temporada"] == TEMPORADA]
-    equipos = sorted(set(actuales["local"]) | set(actuales["visita"]))
-
-    sim = simular(TEMPORADA)
-    tabla = estadisticas(actuales).join(sim[["pts_esperados", "campeon", "top3", "desciende"]])
-    tabla = tabla.sort_values(["pts", "dif", "gf"], ascending=False)
-
-    recientes = actuales.sort_values("fecha", ascending=False).head(RESULTADOS_RECIENTES)
+    recientes = (con_secretaria[con_secretaria["temporada"] == muestra]
+                 .sort_values("fecha", ascending=False).head(RESULTADOS_RECIENTES))
     resultados = pd.DataFrame({
         "fecha": dia_chile(recientes["fecha"]),
         "local": recientes["local"],
@@ -91,7 +89,10 @@ if __name__ == "__main__":
         "gv": recientes["gv"].astype(int),
     })
 
-    res27, bajan, suben = proyectar_2027(ASCENDIDOS_2027)
+    proyeccion = None
+    if not hay_fixture():
+        res, bajan, suben = proyectar_2027()
+        proyeccion = {"bajan": bajan, "suben": suben, "nota": NOTA_ASCENDIDOS, "tabla": a_registros(res)}
     pendientes = pendientes_con_fecha(TEMPORADA)
 
     # Control: la página repite el modelo en JavaScript (funciona sin servidor). Estas probabilidades,
@@ -101,14 +102,15 @@ if __name__ == "__main__":
     cruces = list(zip(pendientes["local"], pendientes["visita"])) + list(zip(equipos, equipos[1:] + equipos[:1]))
     control = []
     for l, v in dict.fromkeys(cruces):
-        if l in f.index and v in f.index:
-            r = modelo.predecir(l, v)
-            control.append({"local": l, "visita": v,
-                            "p": [round(r["p_local"], 4), round(r["p_empate"], 4), round(r["p_visita"], 4)]})
+        r = modelo.predecir(l, v)
+        control.append({"local": l, "visita": v,
+                        "p": [round(r["p_local"], 4), round(r["p_empate"], 4), round(r["p_visita"], 4)]})
 
-    datos = {
+    return {
         "generado": date.today().isoformat(),
         "temporada": TEMPORADA,
+        "temporada_tabla": muestra,          # la de la tabla, los resultados y los goleadores
+        "descensos": DESCENSOS,
         "partidos_usados": len(partidos),
         "temporadas": sorted(int(t) for t in partidos["temporada"].unique()),
         "base": round(float(base), 4),
@@ -117,14 +119,29 @@ if __name__ == "__main__":
         "fuerzas": {e: {"a": round(float(f.loc[e, "ataque"]), 4), "d": round(float(f.loc[e, "defensa"]), 4)}
                     for e in equipos},
         "pendientes": pendientes.to_dict(orient="records"),
+        "sin_programar": 0 if proyeccion else len(sin_programar(TEMPORADA)),
         "resultados": resultados.to_dict(orient="records"),
-        "tabla": a_registros(tabla),
-        "torneo2027": {"bajan": bajan, "suben": suben, "tabla": a_registros(res27)},
+        "tabla": a_registros(tabla_torneo(muestra)),
+        "proyeccion": proyeccion,
         "control": control,
-        "goleadores": goleadores(equipos),
+        "goleadores": goleadores(equipos, muestra),
         "registro": resumen(),
     }
 
+
+if __name__ == "__main__":
+    if (torneo := torneo_en_curso()) not in (ANTERIOR, TEMPORADA) or (torneo == ANTERIOR and len(partidos_futuros())):
+        print(f"⚠️  El torneo en curso es {torneo}, pero la página está en {TEMPORADA}. "
+              "Mira en el README la sección «Cuando empiece un torneo nuevo».")
+    for a in avisos():
+        print(f"⚠️  {a}")
+    try:
+        datos = construir()
+    except ValueError as e:
+        sys.exit(str(e))
+    if datos["sin_programar"]:
+        print(f"⚠️  Al fixture {TEMPORADA} le faltan {datos['sin_programar']} partidos: se simulan igual, sin fecha.")
     RUTA_SALIDA.parent.mkdir(exist_ok=True)
     RUTA_SALIDA.write_text("const DATOS = " + json.dumps(datos, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
-    print(f"Listo: {RUTA_SALIDA} ({len(equipos)} equipos, {len(datos['pendientes'])} partidos pendientes)")
+    print(f"Listo: {RUTA_SALIDA} (torneo {TEMPORADA}, {'proyección' if datos['proyeccion'] else 'en curso'}, "
+          f"{len(datos['fuerzas'])} equipos, {len(datos['pendientes'])} partidos pendientes)")

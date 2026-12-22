@@ -16,12 +16,13 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from exportar import ASCENDIDOS_2027, TEMPORADA, dia_chile, pendientes_con_fecha
+from exportar import dia_chile, pendientes_con_fecha
 from goleadores import NOTA, modelo_actual, tabla_goleadores
 from modelo import ModeloDixonColes, cargar_partidos
 from nombres import clave
 from prediccion_2027 import proyectar_2027
-from simulacion import estadisticas, simular
+from simulacion import equipos_de, tabla_torneo
+from torneo import NOTA_ASCENDIDOS, TEMPORADA, hay_fixture, vigente
 
 app = FastAPI(
     title="Predictor Liga Chilena",
@@ -44,8 +45,8 @@ def partidos_tabla() -> pd.DataFrame:
 
 
 @lru_cache
-def simulacion(temporada: int) -> pd.DataFrame:
-    return simular(temporada)
+def posiciones(temporada: int) -> pd.DataFrame:
+    return tabla_torneo(temporada)
 
 
 @lru_cache
@@ -55,13 +56,7 @@ def goleadores_modelo():
 
 @lru_cache
 def proyeccion_2027():
-    return proyectar_2027(ASCENDIDOS_2027)
-
-
-def equipos_de(temporada: int) -> list[str]:
-    df = partidos_tabla()
-    df = df[df["temporada"] == temporada]
-    return sorted(set(df["local"]) | set(df["visita"]))
+    return proyectar_2027()
 
 
 def buscar(nombre: str, temporada: int = TEMPORADA) -> str:
@@ -102,7 +97,7 @@ class Probable(BaseModel):
 # ---------------------------------------------------------------- endpoints
 @app.get("/", tags=["General"])
 def inicio():
-    return {"api": "Predictor Liga Chilena", "temporada": TEMPORADA, "docs": "/docs"}
+    return {"api": "Predictor Liga Chilena", "temporada": TEMPORADA, "en_curso": hay_fixture(), "docs": "/docs"}
 
 
 @app.get("/equipos", tags=["General"])
@@ -146,8 +141,10 @@ def pendientes(temporada: int = TEMPORADA):
 
 
 @app.get("/resultados", tags=["Partidos"])
-def resultados(temporada: int = TEMPORADA, equipo: str | None = None, limite: int = Query(20, ge=1, le=500)):
-    """Últimos resultados de la temporada; con `equipo`, solo los de ese equipo."""
+def resultados(temporada: int | None = None, equipo: str | None = None, limite: int = Query(20, ge=1, le=500)):
+    """Últimos resultados de la temporada; con `equipo`, solo los de ese equipo.
+    Sin `temporada`: el torneo en curso o, si aún no hay fixture, el anterior."""
+    temporada = temporada or vigente()
     df = partidos_tabla()
     df = df[df["temporada"] == temporada]
     if equipo:
@@ -159,27 +156,30 @@ def resultados(temporada: int = TEMPORADA, equipo: str | None = None, limite: in
 
 
 @app.get("/tabla", tags=["Campeonato"])
-def tabla(temporada: int = TEMPORADA):
-    """Tabla de posiciones con probabilidad de campeón, top 3 y descenso."""
-    df = partidos_tabla()
-    jugados = df[df["temporada"] == temporada]
-    if jugados.empty:
+def tabla(temporada: int | None = None):
+    """Tabla de posiciones con probabilidad de campeón, top 3 y descenso.
+    Sin `temporada`: el torneo en curso o, si aún no hay fixture, el anterior."""
+    temporada = temporada or vigente()
+    if (temporada == TEMPORADA and not hay_fixture()) or not equipos_de(temporada):
         raise HTTPException(404, f"No hay partidos de la temporada {temporada}.")
-    t = estadisticas(jugados).join(simulacion(temporada)[["pts_esperados", "campeon", "top3", "desciende"]])
-    t = t.sort_values(["pts", "dif", "gf"], ascending=False)
+    t = posiciones(temporada).copy()
     t.insert(0, "pos", range(1, len(t) + 1))
     return registros(t.reset_index(names="equipo"))
 
 
-@app.get("/proyeccion-2027", tags=["Campeonato"])
+@app.get(f"/proyeccion-{TEMPORADA}", tags=["Campeonato"])
 def proyeccion():
-    """Torneo 2027 simulado: quién baja, quién sube y probabilidades de cada equipo."""
+    """Torneo siguiente simulado completo: quién bajó, quién sube y probabilidades de cada equipo. Solo sin fixture."""
+    if hay_fixture():
+        raise HTTPException(404, f"El torneo {TEMPORADA} ya tiene fixture: mira GET /tabla.")
     res, bajan, suben = proyeccion_2027()
-    return {"bajan": bajan, "suben": suben, "tabla": registros(res.reset_index(names="equipo"))}
+    return {"bajan": bajan, "suben": suben, "nota": NOTA_ASCENDIDOS, "tabla": registros(res.reset_index(names="equipo"))}
 
 
 @app.get("/goleadores", tags=["Goleadores"])
-def goleadores(temporada: int = TEMPORADA, limite: int = Query(20, ge=1, le=500)):
+def goleadores(temporada: int | None = None, limite: int = Query(20, ge=1, le=500)):
+    """Tabla de goleadores. Sin `temporada`: el torneo en curso o, si aún no hay fixture, el anterior."""
+    temporada = temporada or vigente()
     _, apar, eqp = goleadores_modelo()
     t = tabla_goleadores(apar, eqp, temporada).drop(columns="jugador_id", errors="ignore").head(limite)
     if t.empty:
@@ -206,6 +206,6 @@ def probables(local: str, visita: str, n: int = Query(3, ge=1, le=10)):
 @app.post("/recargar", tags=["General"])
 def recargar():
     """Borra la caché: los próximos pedidos recalculan con lo que haya en la base."""
-    for f in (modelo, partidos_tabla, simulacion, goleadores_modelo, proyeccion_2027):
+    for f in (modelo, partidos_tabla, posiciones, goleadores_modelo, proyeccion_2027):
         f.cache_clear()
     return {"ok": True, "recargado": datetime.now(timezone.utc).isoformat(timespec="seconds")}
