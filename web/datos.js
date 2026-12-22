@@ -919,7 +919,7 @@ const DATOS = {
    "Everton": [
     {
      "j": "Alan Medina",
-     "t": 0.13759
+     "t": 0.13758
     },
     {
      "j": "Nicolás Montiel",
@@ -2063,6 +2063,15 @@ const DATOS = {
     "seguidos": 0
    },
    {
+    "jugador": "Mario Sandoval",
+    "equipo": "Deportes Concepción",
+    "goles": 2,
+    "penales": 0,
+    "pj": 23,
+    "ult5": 0,
+    "seguidos": 0
+   },
+   {
     "jugador": "Matías Zaldivia",
     "equipo": "U. de Chile",
     "goles": 2,
@@ -2222,15 +2231,6 @@ const DATOS = {
     "penales": 0,
     "pj": 30,
     "ult5": 1,
-    "seguidos": 0
-   },
-   {
-    "jugador": "Mario Sandoval",
-    "equipo": "Deportes Concepción",
-    "goles": 2,
-    "penales": 0,
-    "pj": 38,
-    "ult5": 0,
     "seguidos": 0
    },
    {

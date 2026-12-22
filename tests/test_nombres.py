@@ -24,6 +24,11 @@ class ConTilde(unittest.TestCase):
             self.assertTrue(ident.isdigit())
             self.assertNotEqual(nombre.lower(), clave_jugador(nombre))
 
+    def test_dos_personas_con_el_mismo_id(self):
+        antes = pd.DataFrame({"jugador_id": ["222007"] * 3, "jugador": ["Mario Sandoval"] * 3,
+                              "equipo": ["Audax Italiano", "Deportes Concepción", "Limache"]})
+        self.assertEqual(list(unificar_jugadores(antes)["jugador_id"]), ["222007-audax", "222007", "222007"])
+
 
 if __name__ == "__main__":
     unittest.main()

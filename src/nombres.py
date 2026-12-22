@@ -148,11 +148,21 @@ CON_TILDE = {
     "345276": "Agustín Arce",            # U. de Chile
     "205198": "Fabián Hormazábal",       # U. de Chile
     "256113": "Moisés Torres",           # U. de Concepción
+    "209622": "Nicolás Araya",           # Deportes Concepción
+    "253932": "Matías Bórquez",          # Limache
+    "286861": "José Sanhueza",           # U. de Concepción
+}
+
+
+# ESPN junta en un id a dos personas. (id, equipo del que no es dueño del id): id propio.
+DOS_PERSONAS = {
+    ("222007", "Audax Italiano"): "222007-audax",   # Mario Sandoval Molina; el otro es Mario Sandoval Toro (Limache y D. Concepción)
 }
 
 
 def unificar_jugadores(df):
     """Recibe un DataFrame con jugador_id, jugador y equipo (ya unificado) y devuelve una copia donde:
+      - las dos personas que ESPN junta en un id quedan con ids distintos (DOS_PERSONAS);
       - cada jugador_id tiene un solo nombre (mejor_nombre de sus variantes, o el de CON_TILDE);
       - dos ids con el mismo nombre (sin tildes ni mayúsculas) en el mismo equipo pasan a ser uno;
       - una fila sin id o con nombre abreviado ('J. Giani') toma el id del jugador del mismo equipo
@@ -162,6 +172,8 @@ def unificar_jugadores(df):
 
     df = df.copy()
     df["jugador_id"] = df["jugador_id"].astype("string")
+    for (ident, equipo), propio in DOS_PERSONAS.items():
+        df.loc[(df["jugador_id"] == ident) & (df["equipo"] == equipo), "jugador_id"] = propio
     df["clave_j"] = df["jugador"].map(clave_jugador)
 
     # 1) Ids distintos con la misma clave en el mismo equipo: se queda el id con más filas.
