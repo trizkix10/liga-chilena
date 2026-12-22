@@ -173,6 +173,15 @@ TABLAS = [
         PRIMARY KEY (partido_id, jugador_id)
     )
     """,
+    # Amarillas que ESPN no suma al equipo: la que ya tenía un expulsado. NULL = no se sabe.
+    """
+    CREATE TABLE IF NOT EXISTS amarillas_previas (
+        partido_id  BIGINT NOT NULL,
+        lado        TEXT NOT NULL,        -- 'local' o 'visita'
+        previas     INTEGER,              -- amarillas totales = estadisticas_equipo.amarillas + previas
+        PRIMARY KEY (partido_id, lado)
+    )
+    """,
     # Árbitro (nombre unificado) y público de cada partido, con la fuente de cada dato. NULL = sin dato.
     """
     CREATE TABLE IF NOT EXISTS arbitro_publico (

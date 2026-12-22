@@ -3,6 +3,7 @@
 Uso:
     python src/estadisticas.py enlazar 2017 2018     # busca en ESPN los partidos que vienen de otra fuente
     python src/estadisticas.py descargar 2017 2018   # tarjetas, córners, tapadas, tiros, faltas y posesión que falten
+    python src/estadisticas.py previas               # amarilla que ya tenía cada expulsado, si falta (una vez)
     python src/estadisticas.py arbitros              # árbitro y público de 2017–2026
     python src/estadisticas.py actualizar 2027       # lo que falte de esos torneos (lo usa actualizar.sh)
     python src/estadisticas.py cobertura             # cuántos partidos tienen cada dato, por temporada
@@ -177,6 +178,26 @@ def tarjetas_de_jugadas(datos: dict) -> dict[str, dict]:
     return tarjetas
 
 
+def amarillas_previas(partido_id: int, datos: dict, equipos: list[dict]) -> list[dict]:
+    """La amarilla que ya tenía cada expulsado y que ESPN no suma al equipo, según la lista de jugadas. Nunca corrige más
+    que eso: si las jugadas difieren de la planilla por otra razón, manda la planilla. Sin jugadas y con un expulsado, None."""
+    comp = datos["header"]["competitions"][0]
+    lado = {c["team"]["id"]: LADOS[c["homeAway"]] for c in comp["competitors"]}
+    amonestados, expulsados = {"local": set(), "visita": set()}, {"local": set(), "visita": set()}
+    jugadas = datos.get("keyEvents") or []
+    for k in jugadas:
+        tipo, equipo = k["type"]["text"], lado.get(k.get("team", {}).get("id"))
+        if tipo in ("Yellow Card", "Red Card") and k.get("participants") and equipo:
+            (amonestados if tipo == "Yellow Card" else expulsados)[equipo].add(k["participants"][0]["athlete"]["id"])
+    filas = []
+    for e in equipos:
+        a, x = amonestados[e["lado"]], expulsados[e["lado"]]
+        falta = not jugadas and e["rojas"] != 0
+        previas = None if falta or e["amarillas"] is None else min(max(len(a) - e["amarillas"], 0), len(a & x))
+        filas.append({"partido_id": partido_id, "lado": e["lado"], "previas": previas})
+    return filas
+
+
 def leer_detalle(partido_id: int, datos: dict) -> tuple[list[dict], list[dict]]:
     """Del JSON de summary saca (estadísticas por equipo, arqueros que jugaron y jugadores con tarjetas)."""
     comp = datos["header"]["competitions"][0]
@@ -233,6 +254,7 @@ def guardar_detalle(partido_id: int, datos: dict) -> bool:
     equipos, jugadores = leer_detalle(partido_id, datos)
     reemplazar("estadisticas_equipo", equipos, partido_id=partido_id)
     reemplazar("estadisticas_jugador", jugadores, partido_id=partido_id)
+    reemplazar("amarillas_previas", amarillas_previas(partido_id, datos, equipos), partido_id=partido_id)
     info = datos.get("gameInfo", {})
     oficiales = sorted(info.get("officials") or [], key=lambda o: o.get("order", 99))
     previo = leer("SELECT * FROM arbitro_publico WHERE partido_id = :p", p=partido_id)
@@ -255,6 +277,30 @@ def guardar_detalle(partido_id: int, datos: dict) -> bool:
     enlace["descargado"] = None if reciente and not equipos else ahora.isoformat(timespec="seconds")
     reemplazar("enlaces_espn", [enlace], partido_id=partido_id)
     return bool(equipos)
+
+
+def completar_previas() -> int:
+    """Pide de nuevo el detalle de los partidos que ya tienen estadísticas, pero no amarillas_previas (los descargados
+    antes de que existiera esa tabla). Devuelve cuántos fallaron."""
+    faltan = leer("SELECT DISTINCT x.partido_id, x.evento_id FROM enlaces_espn x JOIN estadisticas_equipo e ON e.partido_id = x.partido_id "
+                  "LEFT JOIN amarillas_previas a ON a.partido_id = x.partido_id WHERE a.partido_id IS NULL ORDER BY x.partido_id")
+    equipos, fallas = leer("SELECT * FROM estadisticas_equipo"), 0
+    for k, p in enumerate(faltan.itertuples(), 1):
+        try:
+            r = espn.SESION.get(espn.URL_DETALLE, params={"event": p.evento_id}, timeout=30)
+            r.raise_for_status()
+            suyas = [{c: None if pd.isna(v) else v for c, v in f.items()} for f in equipos[equipos["partido_id"] == p.partido_id].to_dict("records")]
+            filas = amarillas_previas(p.partido_id, r.json(), suyas)
+            reemplazar("amarillas_previas", [f | {"previas": None if f["previas"] is None else int(f["previas"])} for f in filas],
+                       partido_id=int(p.partido_id))
+        except (requests.RequestException, KeyError, IndexError, TypeError, ValueError) as e:
+            fallas += 1
+            print(f"  ⚠️  evento {p.evento_id}: {type(e).__name__}")
+        if k % 100 == 0:
+            print(f"  {k}/{len(faltan)}")
+        time.sleep(PAUSA)
+    print(f"Amarillas previas: {len(faltan)} partidos por completar, {fallas} fallaron")
+    return fallas
 
 
 def descargar(temporada: int) -> int:
@@ -528,6 +574,8 @@ if __name__ == "__main__":
                 {"enlazar": enlazar, "descargar": descargar}[orden](int(t))
         elif orden == "actualizar" and resto:
             actualizar([int(t) for t in resto])
+        elif orden == "previas":
+            sys.exit(1 if completar_previas() else 0)
         elif orden == "arbitros":
             importar_arbitros()
         elif orden == "cobertura":

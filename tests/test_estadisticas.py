@@ -111,6 +111,19 @@ class Detalle(unittest.TestCase):
         _, j = estadisticas.leer_detalle(7, d)
         self.assertEqual([(x["jugador_id"], x["amarillas"], x["rojas"]) for x in j], [("2", 1, 0), ("3", 0, 1)])
 
+    def test_amarilla_previa_del_expulsado(self):
+        jugada = lambda equipo, id, tipo: {"type": {"text": tipo}, "team": {"id": equipo}, "participants": [{"athlete": {"id": id}}]}
+        previas = lambda d: [f["previas"] for f in estadisticas.amarillas_previas(7, d, estadisticas.leer_detalle(7, d)[0])]
+        d = detalle({"yellowCards": 1, "redCards": 1}, {"yellowCards": 2, "redCards": 1})
+        d["keyEvents"] = [jugada("1", "2", "Yellow Card"), jugada("1", "3", "Yellow Card"), jugada("1", "3", "Red Card"),
+                          jugada("2", "4", "Yellow Card"), jugada("2", "5", "Yellow Card"), jugada("2", "5", "Red Card")]
+        self.assertEqual(previas(d), [1, 0])   # la del local falta en la cuenta del equipo; la de la visita ya está
+        d["keyEvents"] = [jugada("1", "2", "Yellow Card"), jugada("1", "3", "Yellow Card"), jugada("1", "9", "Red Card")]
+        self.assertEqual(previas(d), [0, 0])   # roja directa: lo que sobra no es de un expulsado
+        del d["keyEvents"]
+        self.assertEqual(previas(d), [None, None])
+        self.assertEqual(previas(detalle({}, {})), [0, 0])   # sin jugadas, pero sin expulsados
+
     def test_un_solo_arquero_en_cero_toma_las_del_equipo(self):
         _, j = estadisticas.leer_detalle(7, detalle({"saves": 4}, {}, [jugador(1, saves=0)]))
         self.assertEqual((j[0]["tapadas"], j[0]["deducida"]), (4, 1))
