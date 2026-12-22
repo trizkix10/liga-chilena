@@ -65,12 +65,13 @@ def por_partido(p: np.ndarray, y: np.ndarray) -> np.ndarray:
     return -np.log(np.clip(p[np.arange(len(y)), y], 1e-12, 1))
 
 
-def ic_bootstrap(a: np.ndarray, b: np.ndarray, n: int = 4000, semilla: int = 0) -> tuple[float, float, float]:
-    """Diferencia media (a − b) con intervalo del 95 % por bootstrap pareado."""
-    rng = np.random.default_rng(semilla)
-    d = a - b
-    medias = d[rng.integers(0, len(d), (n, len(d)))].mean(1)
-    return float(d.mean()), float(np.percentile(medias, 2.5)), float(np.percentile(medias, 97.5))
+def ic_bootstrap(a: np.ndarray, b: np.ndarray, dias, n: int = 10_000, semilla: int = 0) -> tuple[float, float, float]:
+    """Diferencia media (a − b) con intervalo del 95 % por bootstrap pareado, remuestreando fechas completas:
+    los partidos de un mismo día (`dias`, uno por partido) entran o salen juntos."""
+    g = pd.DataFrame({"d": a - b, "dia": list(dias)}).groupby("dia")["d"].agg(["sum", "size"]).to_numpy()
+    i = np.random.default_rng(semilla).integers(0, len(g), (n, len(g)))
+    medias = g[i, 0].sum(1) / g[i, 1].sum(1)
+    return float((a - b).mean()), float(np.percentile(medias, 2.5)), float(np.percentile(medias, 97.5))
 
 
 # ---------------------------------------------------------------- modelos
@@ -259,7 +260,7 @@ def main(rapido: bool = False) -> None:
         tabla = pd.DataFrame(filas).set_index("modelo")
         ref = perdidas["Actual (Poisson, vm 365 d)"]
         tabla["Δ log loss vs actual [IC 95%]"] = [
-            "—" if n.startswith("Actual") else "{:+.3f} [{:+.3f}, {:+.3f}]".format(*ic_bootstrap(perdidas[n], ref))
+            "—" if n.startswith("Actual") else "{:+.3f} [{:+.3f}, {:+.3f}]".format(*ic_bootstrap(perdidas[n], ref, test["dia"]))
             for n in tabla.index
         ]
         with pd.option_context("display.width", 200, "display.max_columns", 20):

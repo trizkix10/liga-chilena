@@ -313,7 +313,7 @@ def evaluar() -> None:
             perdidas[nombre] = por_partido(p, y)
             m = metricas(p, y)
             print(f"  {nombre:<24}{m['log loss']:>9.3f}{m['Brier']:>8.3f}{m['RPS']:>8.3f}{m['acierto']:>9.1%}{m['ECE']:>7.3f}")
-        d, lo, hi = ic_bootstrap(perdidas["Dixon-Coles + ridge"], perdidas["Poisson anterior (GLM)"])
+        d, lo, hi = ic_bootstrap(perdidas["Dixon-Coles + ridge"], perdidas["Poisson anterior (GLM)"], test["dia"])
         print(f"  Diferencia de log loss contra el anterior: {d:+.3f} (IC 95%: {lo:+.3f} a {hi:+.3f})\n")
     print("Más bajo = mejor (salvo acierto). Si el modelo no le gana a la base, algo anda mal.")
 

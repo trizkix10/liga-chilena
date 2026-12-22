@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 
-from comparar import PRUEBA, VALIDACION, Elo, Frecuencias, Goles, estatica, metricas, movil, por_partido, resultado
+from comparar import PRUEBA, VALIDACION, Elo, Frecuencias, Goles, estatica, ic_bootstrap, metricas, movil, por_partido, resultado
 from modelo import (DEBILES_REF, ModeloDixonColes, ModeloGoles, ajustar_rho, cargar_partidos, es_ascendido,
                     pesos_temporales, temporadas_por_equipo)
 from modelos_nuevos import ModeloPi
@@ -188,14 +188,6 @@ def predecir(pool, tipo: str, configs: list[dict], temporadas: list[int], protoc
 
 
 # ---------------------------------------------------------------- medidas
-def ic_por_fecha(a: np.ndarray, b: np.ndarray, dias, n: int = 10_000, semilla: int = 0) -> tuple[float, float, float]:
-    """Diferencia media (a − b) con intervalo del 95 %, remuestreando fechas completas."""
-    g = pd.DataFrame({"d": a - b, "dia": list(dias)}).groupby("dia")["d"].agg(["sum", "size"]).to_numpy()
-    i = np.random.default_rng(semilla).integers(0, len(g), (n, len(g)))
-    medias = g[i, 0].sum(1) / g[i, 1].sum(1)
-    return float((a - b).mean()), float(np.percentile(medias, 2.5)), float(np.percentile(medias, 97.5))
-
-
 class Partidos:
     """Los partidos de unas temporadas, con lo necesario para medir."""
 
@@ -217,8 +209,8 @@ class Partidos:
             m = metricas(p[a], self.y[a])
             f |= {"asc LL": m["log loss"], "asc RPS": m["RPS"], "asc Brier": m["Brier"], "asc acierto": m["acierto"], "asc ECE": m["ECE"]}
             if nombre != ref:
-                f["Δ LL [IC 95%]"] = "{:+.4f} [{:+.4f}, {:+.4f}]".format(*ic_por_fecha(perdida, base, self.dias))
-                f["Δ LL asc [IC 95%]"] = "{:+.4f} [{:+.4f}, {:+.4f}]".format(*ic_por_fecha(perdida[a], base[a], self.dias[a]))
+                f["Δ LL [IC 95%]"] = "{:+.4f} [{:+.4f}, {:+.4f}]".format(*ic_bootstrap(perdida, base, self.dias))
+                f["Δ LL asc [IC 95%]"] = "{:+.4f} [{:+.4f}, {:+.4f}]".format(*ic_bootstrap(perdida[a], base[a], self.dias[a]))
             filas[nombre] = f
         return pd.DataFrame(filas).T.fillna("—")
 
