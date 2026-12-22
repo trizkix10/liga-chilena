@@ -31,6 +31,7 @@ MAX_GOLES = 10
 VIDA_MEDIA_DIAS = 365
 RIDGE = 3.0
 DEBILES_REF = 4  # un equipo sin historia recibe el promedio de los 4 más débiles
+EQUIPOS_MINIMO = 16   # ninguna temporada desde 2017 tuvo menos
 
 ESTADOS_JUGADOS = ("FT", "AET", "PEN")
 ESTADOS_SECRETARIA = ("AWD", "WO")      # resultado por secretaría: cuenta en la tabla, no en el modelo
@@ -64,7 +65,8 @@ def ultima_completa(por_temporada: dict[int, set[str]]) -> int:
     anterior: con la actual, "los más débiles" saldrían solo de los pocos equipos que ya debutaron."""
     ultima = max(por_temporada)
     previa = por_temporada.get(ultima - 1, set())
-    return ultima - 1 if len(por_temporada[ultima]) < len(previa) else ultima
+    # El tope evita tomar por incompleto un torneo que solo tiene menos equipos (17 en 2021, 16 en 2022).
+    return ultima - 1 if len(por_temporada[ultima]) < min(len(previa), EQUIPOS_MINIMO) else ultima
 
 
 def pesos_temporales(fechas: pd.Series, vida_media_dias: float | None) -> np.ndarray:

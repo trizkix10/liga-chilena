@@ -33,6 +33,9 @@ NOMBRES = {
     "cobreloa": "Cobreloa",
     "magallanes": "Magallanes",
     "san luis": "San Luis",
+    "santiago wanderers": "Santiago Wanderers",
+    "melipilla": "Deportes Melipilla",
+    "temuco": "Deportes Temuco",
 }
 
 ALIAS = {
@@ -47,6 +50,8 @@ ALIAS = {
     "everton cd": "everton",
     "san luis de quillota": "san luis",
     "san luis quillota": "san luis",
+    "coquimbo": "coquimbo unido",
+    "green cross t": "temuco",          # así llama a Deportes Temuco la fuente de src/historica.py
 }
 
 
