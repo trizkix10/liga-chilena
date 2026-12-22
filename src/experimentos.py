@@ -12,6 +12,8 @@ Los intervalos remuestrean fechas completas (todos los partidos de un día junto
 Uso:
     python src/experimentos.py validar
     python src/experimentos.py probar
+    python src/experimentos.py historia          # ¿sirve entrenar también con 2017–2021? (src/historica.py)
+    python src/experimentos.py historia-probar   # lo mismo en 2026, una sola vez
 """
 import os
 
@@ -121,6 +123,17 @@ class Variante(Goles):
         return self
 
 
+class Desde(Goles):
+    """El modelo del proyecto, entrenado solo con las temporadas desde `desde`."""
+
+    def __init__(self, desde: int):
+        super().__init__()
+        self.desde = desde
+
+    def entrenar(self, df, **_):
+        return super().entrenar(df[df["temporada"] >= self.desde])
+
+
 class Pi(Elo):
     def entrenar(self, df, temporada=None, equipos=None):
         self.m = ModeloPi(**self.cfg).entrenar(df, temporada, equipos)
@@ -162,7 +175,7 @@ class Heredado(Variante):
         return super().probabilidades(self.cupo[local], self.cupo[visita], temporada)
 
 
-TIPOS = {"goles": Variante, "elo": Elo, "pi": Pi, "heredado": Heredado, "frecuencias": lambda **_: Frecuencias()}
+TIPOS = {"desde": Desde, "goles": Variante, "elo": Elo, "pi": Pi, "heredado": Heredado, "frecuencias": lambda **_: Frecuencias()}
 
 
 # ---------------------------------------------------------------- cálculo en paralelo
@@ -320,12 +333,33 @@ def probar(df: pd.DataFrame) -> None:
             mostrar(v.tabla(probs, "línea base"))
 
 
+# ---------------------------------------------------------------- historia 2017–2021
+def historia(df: pd.DataFrame, temporadas: list[int]) -> None:
+    """El mismo modelo con y sin las temporadas 2017–2021. No hay nada que elegir: solo cambian los datos."""
+    df = df[df["temporada"] <= max(temporadas)].astype({"local": object, "visita": object})
+    desde = int(df["temporada"].min())
+    if desde >= 2022:
+        sys.exit("La base no tiene 2017–2021: python src/historica.py importar")
+    v = Partidos(df, temporadas)
+    print(f"{temporadas}: {len(v.y)} partidos, {v.asc.sum()} con ascendidos, {len(set(v.dias))} fechas")
+    with ProcessPoolExecutor(PROCESOS, initializer=_iniciar, initargs=(df,)) as pool:
+        for modo, protocolo in [("móvil", movil), ("estático", estatica)]:
+            ps = predecir(pool, "desde", [dict(desde=2022), dict(desde=desde)], temporadas, protocolo)
+            print(f"\nModo {modo}")
+            mostrar(v.tabla({"desde 2022": ps[0], f"desde {desde}": ps[1]}, "desde 2022"))
+
+
 if __name__ == "__main__":
     datos = cargar_partidos()
     datos["dia"] = datos["fecha"].dt.tz_convert("America/Santiago").dt.date
+    desde_2022 = datos[datos["temporada"] >= 2022]   # estos experimentos se midieron sin 2017–2021
     if sys.argv[1:] == ["validar"]:
-        validar(datos)
+        validar(desde_2022)
     elif sys.argv[1:] == ["probar"]:
-        probar(datos)
+        probar(desde_2022)
+    elif sys.argv[1:] == ["historia"]:
+        historia(datos, VALIDACION)
+    elif sys.argv[1:] == ["historia-probar"]:
+        historia(datos, [PRUEBA])
     else:
         print(__doc__)
