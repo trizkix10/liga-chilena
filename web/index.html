@@ -69,7 +69,7 @@
     -webkit-mask: radial-gradient(circle var(--d) at 0 50%, #0000 96%, #000) 0 50%/51% var(--p) repeat-y, radial-gradient(circle var(--d) at 100% 50%, #0000 96%, #000) 100% 50%/51% var(--p) repeat-y;
     mask: radial-gradient(circle var(--d) at 0 50%, #0000 96%, #000) 0 50%/51% var(--p) repeat-y, radial-gradient(circle var(--d) at 100% 50%, #0000 96%, #000) 100% 50%/51% var(--p) repeat-y; }
   .marca h1 span { display: inline-block; letter-spacing: .075em; margin-right: -.075em; }
-  /* Menú: queda fijo al bajar. En pantallas angostas va solo, sin la bajada, y muestra las ocho secciones a la vez. */
+  /* Menú: queda fijo al bajar. En pantallas angostas va solo, sin la bajada, y muestra todas las secciones a la vez. */
   .bajo-titulo { display: flex; justify-content: space-between; align-items: center; gap: var(--e24); margin-top: var(--e8); }
   .bajo-titulo, .bajo-titulo nav { background: var(--papel); }
   .fija { position: sticky; top: 0; z-index: 5; height: var(--barra); border-bottom: 2px solid; box-shadow: 0 0 0 100vmax var(--papel); clip-path: inset(0 -100vmax -2px); }
@@ -159,6 +159,16 @@
   .matriz td { background: rgb(140 15 12 / var(--k)); }
   .matriz td.fuerte { color: var(--claro); }
 
+  /* Historial entre los dos clubes */
+  .historial { margin-top: var(--e32); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e8) var(--e32); }
+  .historial h3 { grid-column: 1 / -1; font: 800 var(--t20)/1.3 var(--texto); border-bottom: 2px solid; padding-bottom: var(--e4); }
+  .balance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e8); margin-bottom: var(--e8); }
+  .balance li:nth-child(2) { text-align: center; } .balance li:last-child { text-align: right; }
+  .balance b { display: block; font: 400 var(--t60)/1.1 var(--afiche); } .balance span { display: block; font-weight: 600; line-height: 1.25; }
+  .ultimos li { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--e8); align-items: center; min-height: 40px; line-height: 1.25; }
+  .ultimos li + li { border-top: 1px solid var(--linea); }
+  .ultimos b { font: 400 var(--t24)/1 var(--afiche); } .ultimos span:nth-of-type(1) { text-align: right; } .ultimos .gana { font-weight: 800; } .historial .nota { grid-column: 1 / -1; }
+
   /* ---------- Títulos de sección ---------- */
   main > section { padding-top: var(--e80); scroll-margin-top: calc(var(--e16) - var(--e80)); }
   main > section:first-of-type { padding-top: 0; scroll-margin-top: calc(-1 * var(--e16)); }
@@ -228,6 +238,38 @@
   .cartel .quien > div::after { content: ""; flex: 1; min-width: 12px; border-bottom: 3px dotted var(--linea); }
   .cartel .primero b, .cartel .primero .titulo { color: var(--rojo); } .cartel .titulo { font-size: var(--t32); }
   .tabla tbody .ojo { height: auto; padding: 0 0 var(--e12); font: 500 var(--t14)/1.4 var(--texto); text-align: right; white-space: normal; }
+
+  /* ---------- Fichajes ---------- */
+  .pases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e16); }
+  .pases + .mas { margin-bottom: var(--e8); } .pases + .pases { margin-top: var(--e16); }
+  .pase { grid-template-columns: minmax(0, 1fr) 10.5rem; }
+  .pase h4 { font: 900 var(--t24)/1.2 var(--texto); }
+  .pase .cuerpo { display: flex; flex-direction: column; padding-right: var(--e24); } .pase .cuerpo > p { margin-bottom: var(--e8); }
+  .ruta { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); align-items: center; gap: var(--e8); margin-top: auto; }
+  .ruta > svg { width: 30px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; }
+  .ruta .eq { align-self: stretch; min-height: 64px; border: 2px solid var(--tinta); gap: var(--e8); } .ruta .eq .tela { width: 14px; } .ruta .eq .n { font-size: var(--t24); padding-right: var(--e4); }
+  .pase .talon { padding-inline: var(--e16) var(--e12); gap: var(--e4); }
+  .pase .talon > b { font: 400 var(--t32)/1 var(--afiche); text-transform: uppercase; }
+  .estado { display: inline-block; padding: 1px 6px; border: 2px solid; font: 700 var(--t14)/1.3 var(--maquina); white-space: nowrap; }
+  .estado.falta { border-style: dashed; }
+  .fuentes { font-size: var(--t14); line-height: 1.4; overflow-wrap: anywhere; }
+  .fuentes a { display: inline-block; padding-block: 3px; } .pase .fuentes { margin-top: auto; }
+  .mercado { border-top: 2px solid; }
+  .mercado > li { border-bottom: 2px solid; }
+  .mercado summary { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem 7.5rem 44px; align-items: stretch; min-height: 64px; cursor: pointer; list-style: none; background: var(--claro); }
+  .mercado summary::-webkit-details-marker { display: none; }
+  .mercado summary::after { content: ""; place-self: center; width: 12px; height: 12px; border: solid; border-width: 0 3px 3px 0; transform: translateY(-3px) rotate(45deg); }
+  .mercado [open] > summary::after { transform: translateY(3px) rotate(225deg); }
+  .mercado .eq { border-right: 2px solid var(--tinta); }
+  .mercado .eq .n { font-size: var(--t32); }
+  .cuenta { display: flex; align-items: baseline; justify-content: center; align-self: center; gap: 6px; font-size: var(--t14); font-weight: 600; } .cuenta b { min-width: 1em; font: 400 var(--t32)/1 var(--afiche); text-align: right; }
+  .detalle { padding: var(--e16) 0 var(--e24); } .detalle > .banca { margin-bottom: var(--e16); }
+  .lados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e32); }
+  .lados h4 { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e8); border-bottom: 2px solid; font: 800 var(--t20)/1.3 var(--texto); padding-bottom: var(--e4); }
+  .lados h4 span { font-size: var(--t14); font-weight: 600; text-align: right; } .lados h4 span b { font: 400 var(--t24)/1 var(--afiche); margin-left: 4px; }
+  .lados h5 { margin-top: var(--e16); font: 700 var(--t16)/1.4 var(--texto); }
+  .movs li { padding: var(--e8) 0; border-bottom: 1px solid var(--linea); line-height: 1.4; }
+  .movs .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e8); } .movs .cab b { font-weight: 800; } .movs p + p { font-size: var(--t14); }
 
   /* ---------- Copas ---------- */
   .timbre { align-self: center; justify-self: center; text-align: center; color: var(--rojo); border: 5px double; padding: var(--e8) var(--e16); font: 400 var(--t32)/1 var(--afiche); text-transform: uppercase; rotate: -5deg; }
@@ -314,6 +356,7 @@
     .franja { height: 156px; }
     .cartel { --max: 84px; }
     .casillas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .pases { grid-template-columns: minmax(0, 1fr); }
     .finales .boleto, .finales .boleto:first-child { grid-template-columns: minmax(0, 1fr) 220px; } .finales .boleto { grid-column: 1 / -1; }
     .cuadro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .partido { grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr); }
@@ -327,9 +370,9 @@
     :root { --lado: 12px; --t44: min(1.625rem, 7.3vw); --t60: 2.125rem; --t88: 3.25rem; --elegido: min(1.625rem, 7.3vw); --e80: 56px; --barra: 92px; }
     body { padding-top: max(var(--e8), env(safe-area-inset-top)); }
     .bajo-titulo p { text-align: center; font-size: clamp(.875rem, 3.75vw, 1rem); letter-spacing: -.012em; padding: var(--e4) 0; }
-    /* Ocho secciones en dos líneas de cuatro: todas a la vista, sin desplazar hacia el lado. */
-    .bajo-titulo nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .bajo-titulo nav a { min-height: 44px; padding: 0; font-size: min(var(--t20), 5.4vw); }
+    /* Dos líneas de cinco: caben hasta diez secciones, todas a la vista. Cada columna mide lo que su palabra más larga. */
+    .bajo-titulo nav { display: grid; grid-template-columns: repeat(5, auto); }
+    .bajo-titulo nav a { min-height: 44px; padding: 0 2px; font-size: calc(min(var(--t20), 5.1vw) * var(--achica, 1)); }
     .elige { grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); gap: var(--e8); padding: var(--e12) 0; }
     /* La flecha sube a la línea de "Local", para que el nombre use todo el ancho. */
     .campo { grid-template-columns: 12px minmax(0, 1fr) auto; align-content: space-between; gap: 2px var(--e8); min-height: 80px; padding: 6px var(--e8) 6px 0; }
@@ -379,6 +422,13 @@
     .quien > div { gap: var(--e8); } .quien .tela { width: 12px; height: 30px; }
     .quien b { font-size: min(1.375rem, 6.2vw); } .tabla tbody .fuerte { font-size: min(var(--t24), 6.8vw); }
     .cartel { --min: 22px; --max: 44px; } .cartel .quien > div::after { min-width: 0; } .cartel tbody :is(th, td) { height: auto; } .cartel .titulo { font-size: min(var(--t24), 6.8vw); }
+    .historial { grid-template-columns: minmax(0, 1fr); margin-top: var(--e24); } .balance b { font-size: var(--t44); }
+    .ultimos li { grid-template-columns: 5.8rem minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+    .pase { grid-template-columns: minmax(0, 1fr); } .pase .cuerpo { padding-right: var(--e12); }
+    .ruta { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 6px; } .ruta > svg { width: 20px; }
+    .pase .talon { display: grid; grid-template-columns: fit-content(48%) minmax(0, 1fr); align-items: center; padding: var(--e12); } .pase .talon > .visto { grid-area: 1 / 2; text-align: right; } .pase .talon > .dato { grid-area: 2 / 1; } .pase .talon > .fuentes { grid-area: 2 / 2; margin: 0; text-align: right; }
+    .mercado summary { grid-template-columns: minmax(0, 1fr) 3.4rem 3.4rem 30px; } .cuenta { flex-direction: column; align-items: center; gap: 0; } .cuenta b { text-align: center; } .mercado .eq .n { font-size: var(--t24); }
+    .lados { grid-template-columns: minmax(0, 1fr); gap: var(--e24); }
     .finales { gap: var(--e16); } .finales .boleto, .finales .boleto:first-child { grid-template-columns: minmax(0, 1fr); }
     .finales .boleto:first-child h3 { font-size: var(--t24); }
     .finales .talon { flex-direction: row; flex-wrap: wrap; justify-content: space-evenly; padding-block: var(--e16) var(--e16); min-height: 104px; }
@@ -393,6 +443,9 @@
     .tit.larga { white-space: normal; } .tit.larga::before, .tit.larga::after { flex: 0 0 20px; } .tit.larga span { flex: 1; font-size: 1.875rem; text-wrap: balance; }
     .informe { padding: var(--e16) var(--e12); } .informe dl { grid-template-columns: minmax(0, 1fr); gap: var(--e16); }
   }
+
+  /* Letra agrandada en celular: la fecha de cada partido del historial sube a su propia línea. */
+  @media (max-width: 20.5em) { .ultimos li { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: var(--e4) 0; } .ultimos time { grid-column: 1 / -1; } }
 
   @media (prefers-reduced-motion: reduce) {
     .cambia:active svg, .mas:active, button.partido:active { transform: none; }
@@ -456,6 +509,11 @@
     <div id="goleadores-cuerpo"></div>
   </section>
 
+  <section id="fichajes" data-nav="Fichajes">
+    <h2 class="tit"><span id="fichajes-titulo">Fichajes</span></h2>
+    <div id="fichajes-cuerpo"></div>
+  </section>
+
   <section id="copas" data-nav="Copas">
     <h2 class="tit"><span id="copas-titulo">Copas</span></h2>
     <div id="copas-cuerpo"></div>
@@ -476,6 +534,7 @@
 
 <script src="datos.js"></script>
 <script src="copas.js"></script>
+<script src="fichajes.js"></script>
 <script>
 (function () {
   "use strict";
@@ -491,7 +550,7 @@
     document.querySelectorAll(".elige, main > section:not(#cruce)").forEach((el) => (el.hidden = true));
     return;
   }
-  const D = DATOS, C = window.COPAS || null;
+  const D = DATOS, C = window.COPAS || null, F = window.FICHAJES || null;
   // Sin fixture del torneo, exportar.py manda la proyección, y la tabla, los resultados y los goleadores son los del
   // torneo anterior, ya terminado. Con fixture no hay proyección y todo es del torneo D.temporada.
   const P = D.proyeccion, final = !!P, anio = D.temporada_tabla;
@@ -590,6 +649,8 @@
     return new Date(a, m - 1, d);
   }
   const fmtDia = new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "long" });
+  const fmtCorto = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", year: "numeric" });
+  const diaMesAnio = (iso) => fmtCorto.format(fechaLocal(iso)).replace(/ de /g, " ").replace(/[.]/g, "").replace(/-/g, " ");
   const fmtLargo = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric" });
   function nombreDia(iso) {
     const t = fmtDia.format(fechaLocal(iso));
@@ -617,7 +678,13 @@
     h.style.fontSize = "";
     const libre = caja.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), real = h.getBoundingClientRect().width;
     if (real > libre + 1) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * libre / real).toFixed(1) + "px";
+    // Lo mismo con el menú en celular: sin su letra (por ejemplo, sin internet) las cinco columnas no caben.
+    const nav = $("nav"), ocupa = () => Math.max(...[...nav.children].map((x) => x.getBoundingClientRect().right)) - nav.getBoundingClientRect().left;
+    nav.style.removeProperty("--achica");
+    if (nav.children.length && ocupa() > nav.clientWidth + 1) nav.style.setProperty("--achica", (nav.clientWidth / ocupa() * 0.98).toFixed(3));
   }
+
+  const LICENCIA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>';
 
   /* ---------- Cruce ---------- */
   const selL = $("sel-local"), selV = $("sel-visita");
@@ -632,6 +699,24 @@
     return f && empezo ? " · " + f.pos + "° en " + anio : "";
   }
   const lado = (e, color) => '<div class="franja" style="' + color + '"><h2><span>' + esc(e) + "</span></h2></div>";
+  // Partidos de Primera entre los dos clubes, vistos desde el local de este cruce. En los datos, el par va en orden alfabético.
+  function historial(local, visita) {
+    const H = D.historial;
+    if (!H) return "";
+    const alDerecho = H.cruces[local + "|" + visita], c = alDerecho || H.cruces[visita + "|" + local];
+    const titulo = "<h3>Historial en Primera desde " + new Intl.DateTimeFormat("es-CL", { month: "long", year: "numeric" }).format(fechaLocal(H.desde)) + "</h3>";
+    if (!c) return '<div class="historial">' + titulo + "<p>No se han enfrentado en Primera en ese tiempo.</p></div>";
+    const [g, p] = alDerecho ? [c.g, c.p] : [c.p, c.g], n = g + c.e + p, [cl, cv] = colores(local, visita);
+    const junto = (e) => esc(corto(e)).replace(/^U[.] (de )?/, (x) => x.replace(/ /g, "\u00a0"));
+    const nombre = (e, gana) => "<span" + (gana ? ' class="gana"' : "") + ">" + esc(corto(e)) + "</span>";
+    return '<div class="historial">' + titulo +
+      '<div><ul class="balance"><li><b>' + g + "</b><span>" + (g === 1 ? "ganó " : "ganados por ") + junto(local) + "</span></li><li><b>" + c.e + "</b><span>" + (c.e === 1 ? "empate" : "empates") + "</span></li><li><b>" + p + "</b><span>" + (p === 1 ? "ganó " : "ganados por ") + junto(visita) + "</span></li></ul>" +
+        '<div class="reparto" aria-hidden="true"><i style="' + cl + ";width:" + g / n * 100 + '%"></i>' + (c.e ? '<i class="emp" style="width:' + c.e / n * 100 + '%"></i>' : "") + '<i style="' + cv + ';flex:1"></i></div></div>' +
+      '<ol class="ultimos">' + c.ultimos.map((u) => {
+        const otro = u.local === local ? visita : local;
+        return '<li><time class="dato" datetime="' + u.fecha + '">' + diaMesAnio(u.fecha) + "</time>" + nombre(u.local, u.gl > u.gv) + "<b>" + u.gl + "–" + u.gv + "</b>" + nombre(otro, u.gv > u.gl) + "</li>";
+      }).join("") + '</ol><p class="nota">Solo la fase regular del torneo. 2017 a 2021: <a href="https://github.com/miguelcarcamov/chile-primera-historica">chile-primera-historica</a>, con datos de Wikipedia (' + LICENCIA + "). Desde 2022: API-Football y ESPN.</p></div>";
+  }
   function dorso(local, visita, r) {
     let ambos = 0, tresOMas = 0;
     for (const m of r.marcadores) { if (m.i > 0 && m.j > 0) ambos += m.p; if (m.i + m.j >= 3) tresOMas += m.p; }
@@ -659,6 +744,7 @@
       '<div><h3>Otros marcadores</h3><ul class="puntos">' + r.marcadores.slice(1, 6).map((m) => linea("<strong>" + m.i + "–" + m.j + "</strong> " + (m.i === m.j ? "empate" : '<i class="gana-a">gana</i> ' + esc(corto(m.i > m.j ? local : visita))), pct(m.p, 1))).join("") + "</ul></div>" +
       (G ? '<div><h3>Quién marca</h3>' + marcan(local, r.lamL) + marcan(visita, r.lamV) + "</div>" : "") + "</div>" +
       (G ? '<p class="nota" style="margin-top:12px">Quién marca: probabilidad de hacer al menos un gol en este partido. ' + esc(G.nota) + "</p>" : "") +
+      historial(local, visita) +
       '<details class="todos"><summary>Ver la probabilidad de cada marcador</summary><table class="matriz"><caption class="oculto">Probabilidad de cada marcador, en porcentaje</caption><thead><tr><th><span class="oculto">Goles</span></th>' +
         [0, 1, 2, 3, 4, 5].map((j) => '<th scope="col">' + j + "</th>").join("") + "</tr></thead><tbody>" + filas + '</tbody></table><p class="nota">En porcentaje. Filas: goles de ' + esc(local) + ". Columnas: goles de " + esc(visita) + ".</p></details>";
   }
@@ -864,9 +950,67 @@
     });
   }
 
+  /* ---------- Fichajes: se anotan a mano en data/fichajes.csv y llegan en web/fichajes.js ---------- */
+  function pintarFichajes() {
+    const SIN = "sin dato", enPrimera = (e) => equipos.includes(e);
+    const estado = (m) => '<span class="estado' + (m.estado === "oficial" ? "" : " falta") + '">' + esc(m.estado) + "</span>";
+    const sitio = (u) => u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+    const links = (m) => '<p class="fuentes">' + (m.links.length > 1 ? "Fuentes: " : "Fuente: ") + m.links.map((u) => '<a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>").join(", ") + "</p>";
+    const fecha = (m) => (m.fecha ? '<time datetime="' + m.fecha + '">' + diaMesAnio(m.fecha) + "</time>" : "fecha " + SIN);
+    const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
+    // Partidos y goles en Primera el año anterior. Sin nada: no jugó en Primera ese año.
+    const numeros = (m) => (!m.g ? "" : m.g === "duda" ? "Partidos y goles en " + F.anio + ": " + SIN
+      : plural(m.g.pj, "partido", "partidos") + " y " + plural(m.g.goles, "gol", "goles") + " en Primera " + F.anio + (m.g.en.length > 1 ? ", con " + m.g.en.map((e) => esc(corto(e))).join(" y ") : ""));
+    const TIPO = { compra: "Compra", libre: "Libre", "préstamo": "Préstamo", retorno: "Vuelve de préstamo", retiro: "Se retira", "": "Tipo sin dato" };
+
+    // Traspasos entre dos equipos de Primera: un boleto con los colores de los dos clubes.
+    const internos = F.movimientos.filter((m) => enPrimera(m.de) && enPrimera(m.a));
+    const boleto = (m) => {
+      const [cd, ca] = colores(m.de, m.a), eq = (e, color, dice) => '<span class="eq" style="' + color + '"><i class="tela"></i><span class="n"><span class="oculto">' + dice + "</span>" + esc(corto(e)) + "</span></span>";
+      return '<li class="boleto pase"><div class="cuerpo"><h4>' + esc(m.j) + "</h4><p>" + esc(m.puesto || "Puesto " + SIN) + (m.g ? ". " + numeros(m) : "") + "</p>" + (m.nota ? '<p class="nota">' + esc(m.nota) + "</p>" : "") + '<div class="ruta">' + eq(m.de, cd, "Sale de ") +
+        '<svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1 10h26M19 2l8 8-8 8"/></svg>' + eq(m.a, ca, "Llega a ") + "</div></div>" +
+        '<div class="talon"><b>' + TIPO[m.tipo] + '</b><p class="dato">' + fecha(m) + "</p>" + '<p class="visto">' + estado(m) + "</p>" + links(m) + "</div></li>";
+    };
+    const nuevos = internos.filter((m) => m.tipo !== "retorno"), vuelven = internos.filter((m) => m.tipo === "retorno");
+    const textoVuelven = "Ver a los " + vuelven.length + " que vuelven de un préstamo en otro equipo de Primera";
+
+    function club16(e) {
+      const llegan = F.movimientos.filter((m) => m.a === e), salen = F.movimientos.filter((m) => m.de === e), banca = F.tecnicos.filter((t) => t.equipo === e), goles = F.goles[e] || {};
+      const fila = (m, entra) => {
+        const otro = entra ? m.de : m.a, via = m.tipo === "retorno" ? (entra ? "Vuelve de " : "Termina su préstamo y vuelve a ") + esc(otro || SIN)
+          : m.tipo === "retiro" ? "Se retira" : (entra ? "Desde " + esc(otro || SIN) : otro ? "A " + esc(otro) : "Nuevo club: " + SIN) + ", " + (m.tipo ? (m.tipo === "préstamo" ? "a préstamo" : m.tipo) : "tipo " + SIN);
+        return '<li><div class="cab"><p><b>' + esc(m.j) + "</b>, " + esc(m.puesto ? m.puesto.toLowerCase() : "puesto " + SIN) + "<br>" + via + "</p>" + estado(m) + "</div>" +
+          (m.g ? "<p>" + numeros(m) + "</p>" : "") + (m.nota ? '<p class="nota">' + esc(m.nota) + "</p>" : "") + '<div class="fuentes"><span class="dato">' + fecha(m) + "</span> " + links(m).replace(/^<p[^>]*>|<\/p>$/g, "") + "</div></li>";
+      };
+      const lista = (ms, entra) => '<ul class="movs">' + ms.map((m) => fila(m, entra)).join("") + "</ul>";
+      const suma = (t, n, ms) => (ms.length ? "<span>" + t + ' <b>' + (n == null ? SIN : n) + "</b></span>" : "");
+      const fichados = llegan.filter((m) => m.tipo !== "retorno"), vueltas = llegan.filter((m) => m.tipo === "retorno");
+      return '<li><details><summary><span class="eq" style="' + estilo(club(e)) + '"><i class="tela"></i><span class="n">' + esc(e) + '</span></span><span class="cuenta"><b>' + llegan.length + '</b> llegan</span><span class="cuenta"><b>' + salen.length + "</b> se van</span></summary>" +
+        '<div class="detalle">' + (banca.length ? '<ul class="movs banca">' + banca.map((t) => '<li><div class="cab"><p><b>' + esc(t.t) + "</b>, director técnico<br>" + (t.mov === "llega" ? "Llega" : "Se va") + "</p>" + estado(t) + "</div>" + (t.nota ? '<p class="nota">' + esc(t.nota) + "</p>" : "") + '<div class="fuentes"><span class="dato">' + fecha(t) + "</span> " + links(t).replace(/^<p[^>]*>|<\/p>$/g, "") + "</div></li>").join("") + "</ul>" : "") +
+        '<div class="lados"><div><h4>Llegan' + suma("Goles que llegan", goles.llegan, llegan) + "</h4>" + (fichados.length ? lista(fichados, true) : llegan.length ? "" : '<p style="padding-top:8px">Sin llegadas informadas.</p>') + (vueltas.length ? "<h5>Vuelven de préstamo</h5>" + lista(vueltas, true) : "") + "</div>" +
+        "<div><h4>Se van" + suma("Goles que se van", goles.salen, salen) + "</h4>" + (salen.length ? lista(salen, false) : '<p style="padding-top:8px">Sin salidas informadas.</p>') + "</div></div></div></details></li>";
+    }
+    const oficiales = F.movimientos.filter((m) => m.estado === "oficial").length;
+    $("fichajes-titulo").textContent = "Fichajes " + F.temporada;
+    $("fichajes-cuerpo").innerHTML = '<p class="bajada"><b>El modelo todavía no considera los fichajes.</b> Revisados el ' + fmtLargo.format(fechaLocal(F.revisado)) + ": " + oficiales + " oficiales y " + (F.movimientos.length - oficiales) + " por confirmar.</p>" +
+      (nuevos.length ? '<h3 class="sub">Entre equipos de Primera</h3><ul class="pases">' + nuevos.map(boleto).join("") + "</ul>" : "") +
+      (vuelven.length ? '<ul class="pases" id="vuelven" hidden>' + vuelven.map(boleto).join("") + '</ul><button type="button" class="mas" id="ver-vuelven" aria-expanded="false" aria-controls="vuelven">' + textoVuelven + "</button>" : "") +
+      '<h3 class="sub">Equipo por equipo</h3><ul class="mercado">' + equipos.map(club16).join("") + "</ul>" +
+      '<p class="nota" style="margin-top:16px">Oficial: lo anunció un club o lo confirman dos fuentes. Por confirmar: lo informa una sola fuente, o falta la firma, el anuncio o que otro club decida si lo compra. No se incluyen rumores.</p>' +
+      '<p class="nota">Goles en Primera ' + F.anio + ", también de los que están por confirmar. Los que llegan suman lo que hicieron en cualquier equipo de Primera; los que se van, lo que hicieron en ese equipo. Quien no jugó en Primera ese año no suma; si no jugó ninguno, dice sin dato.</p>" +
+      '<p class="nota">Fuentes: anuncios de los clubes y prensa, con el link en cada fichaje, y el <a href="https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_' + F.temporada + '">anexo de transferencias</a> de Wikipedia en español (' + LICENCIA + "). De la prensa se toman solo los hechos. Partidos y goles: ESPN.</p>";
+    const ver = $("ver-vuelven");
+    if (ver) ver.addEventListener("click", () => {
+      const abierto = ver.getAttribute("aria-expanded") === "true";
+      $("vuelven").hidden = abierto;
+      ver.setAttribute("aria-expanded", !abierto);
+      ver.textContent = abierto ? textoVuelven : "Ocultar a los que vuelven de préstamo";
+      if (abierto) $("fichajes").scrollIntoView();
+    });
+  }
+
   /* ---------- Copas y camino a Primera: solo informativo, desde web/copas.js ---------- */
   const SOLO_INFO = "Solo informativo: estos partidos no cuentan para la tabla, la simulación, los goleadores ni el modelo.";
-  const LICENCIA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>';
   const fuentes = (filtro) => "Fuente: Wikipedia en español, " + LICENCIA + ": " + C.fuentes.filter((f) => filtro.test(f.pagina)).map((f) => '<a href="' + esc(f.url) + '">' + esc(f.pagina.replace(/^Anexo:/, "")) + "</a>").join(", ") + ".";
   const diaMes = (iso, largo) => new Intl.DateTimeFormat("es-CL", largo ? { day: "numeric", month: "long", year: "numeric" } : { day: "numeric", month: "short" }).format(fechaLocal(iso)).replace(".", "");
 
@@ -981,8 +1125,10 @@
   pintarLista(D.pendientes.length ? "proximos" : "resultados");
   pintarCruce();
   pintarCartelera(); pintarTabla(); pintarGoleadores(); pintarModelo();
+  if (F) pintarFichajes(); else $("fichajes").hidden = true;
   if (C) { pintarCopas(); pintarCamino(); } else $("copas").hidden = $("camino").hidden = true;
   menu();
+  ajustar();
   let espera;
   addEventListener("resize", () => { cancelAnimationFrame(espera); espera = requestAnimationFrame(ajustar); });
   if (document.fonts) { document.fonts.ready.then(ajustar); if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ajustar); }

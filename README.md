@@ -210,8 +210,8 @@ Si la conexión falla, los scripts muestran un mensaje que explica qué revisar.
 ### Actualizar todo con un comando
 
 ```bash
-./actualizar.sh          # Docker + partidos y goles de ESPN del torneo en curso + predicciones + web/datos.js
-./actualizar.sh --push   # además, si web/datos.js o data/predicciones.csv cambiaron, commit de esos archivos y git push
+./actualizar.sh          # Docker + partidos y goles de ESPN del torneo en curso + predicciones + web/datos.js + web/fichajes.js
+./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones o fichajes), commit de esos archivos y git push
 ```
 
 Cada push a `main` que cambia `web/` publica esa carpeta, y nada más del repo, en https://trizkix10.github.io/liga-chilena/ (`.github/workflows/pagina.yml`). `./actualizar.sh --push` la actualiza así con los datos nuevos.
@@ -223,10 +223,27 @@ Se puede correr desde cualquier carpeta. El script:
 3. Corre `docker compose up -d` y espera a que `liga-db` esté *healthy*.
 4. Descarga los partidos y los goles del torneo en curso. Usa el año del torneo, no el de hoy: es el más antiguo con partidos por jugar y, si ya no le queda ninguno, pide también el siguiente. Los goles solo se piden para los partidos que todavía no están en la base.
 5. Guarda las predicciones nuevas y actualiza `data/predicciones.csv`.
-6. Corre `src/exportar.py`.
+6. Corre `src/exportar.py` y `src/fichajes.py exportar`. Si `data/fichajes.csv` tiene un error, lo muestra y sigue: la página conserva los fichajes anteriores.
 7. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
 
-Con `--push` solo se hace commit de `web/datos.js` y `data/predicciones.csv`, con el mensaje `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`, con el mensaje `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+
+### Agregar un fichaje a mano
+
+1. Agrega una línea al final de `data/fichajes.csv`, en este orden: `jugador,puesto,sale_de,llega_a,tipo,fecha,estado,anuncia,link,link_2,revisado,nota`. Lo que no sepas se deja vacío (sin dato). Por ejemplo:
+
+   ```
+   Juan Pérez,Delantero,Colo-Colo,Everton,libre,2027-01-05,oficial,club,https://sitio-del-club.cl/nota,,2027-01-05,
+   ```
+
+2. Corre `python src/fichajes.py validar`. Si hay un error, dice la línea y qué corregir.
+3. Corre `python src/fichajes.py exportar` y abre `web/index.html`.
+
+- `tipo`: compra, libre, préstamo, retorno (vuelve de un préstamo) o retiro (deja el fútbol).
+- `estado`: es `oficial` solo si lo anunció un club (`anuncia` = club) o si lo confirman dos sitios distintos (`link` y `link_2`). Si no, `por confirmar`. No van rumores.
+- Un traspaso entre dos equipos de Primera es una sola fila: la página lo muestra en los dos.
+- Si se confirma algo que ya estaba, edita su fila en vez de agregar otra. Los técnicos van en `data/tecnicos.csv`.
+- Los partidos y goles se unen solos, por nombre completo y club anterior. Si hay dudas no se unen y el comando lo avisa; los casos comprobados a mano van en `OTRO_NOMBRE` (`src/fichajes.py`).
 
 ### Paso a paso
 
@@ -235,6 +252,8 @@ Con `--push` solo se hace commit de `web/datos.js` y `data/predicciones.csv`, co
 python src/historica.py importar      # 2017–2021, una sola vez por base
 python src/primera_b.py importar      # opcional: Primera B y Copa Chile, solo para los experimentos
 python src/copas.py importar          # opcional: rehace web/copas.js (copas 2026 y camino a Primera)
+python src/fichajes.py validar        # revisa data/fichajes.csv y data/tecnicos.csv, y abre sus links
+python src/fichajes.py exportar       # genera web/fichajes.js
 python src/datos.py descargar 265 2022 2023 2024
 python src/espn.py descargar 2025 2026
 python src/espn.py goles 2025 2026
@@ -268,6 +287,7 @@ python tests/test_historica.py       # prueba del importador de 2017–2021, sin
 python tests/test_divisiones.py      # pruebas de Primera B y Copa Chile, en una base temporal
 python tests/test_torneo.py          # paso de un torneo a otro, en una base temporal
 python tests/test_copas.py           # copas 2026 y camino a Primera, sin red ni base
+python tests/test_fichajes.py        # fichajes e historial entre equipos, sin red ni base
 
 # Goleadores
 python src/goleadores.py tabla 2026
@@ -343,6 +363,8 @@ liga-chilena/
 ├── data/
 │   ├── liga.db               # base SQLite (no se sube a git)
 │   ├── partidos.csv          # datos de ejemplo (solo lo usa tabla.py)
+│   ├── fichajes.csv          # mercado de pases, se llena a mano
+│   ├── tecnicos.csv          # cambios de técnico, se llena a mano
 │   └── predicciones.csv      # registro de predicciones (lo crea actualizar.sh; no editar a mano)
 ├── src/
 │   ├── db.py                 # conexión a PostgreSQL o SQLite
@@ -351,6 +373,7 @@ liga-chilena/
 │   ├── historica.py          # importa Primera 2017–2021
 │   ├── primera_b.py          # importa Primera B y Copa Chile (tabla otros_partidos)
 │   ├── copas.py              # genera web/copas.js: copas 2026 y camino a Primera (solo informativo)
+│   ├── fichajes.py           # revisa los fichajes y genera web/fichajes.js
 │   ├── divisiones.py         # modelo con las dos divisiones juntas (no se usa en la página)
 │   ├── goleadores.py         # tabla de goleadores, rachas y probabilidad de marcar
 │   ├── migrar.py             # copia SQLite → PostgreSQL
@@ -370,6 +393,7 @@ liga-chilena/
 ├── tests/
 │   ├── base_temporal.py      # una base temporal nueva para cada clase de pruebas
 │   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
+│   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
 │   ├── test_historica.py     # prueba del importador de 2017–2021
 │   ├── test_nombres.py       # tildes corregidas en nombres de jugadores
 │   ├── test_predicciones.py  # pruebas del registro en una base temporal
@@ -378,6 +402,7 @@ liga-chilena/
 │   ├── index.html            # página sin servidor
 │   ├── icono.svg, icono.png  # ícono de la página y de Streamlit
 │   ├── compartir.png         # imagen que se ve al compartir el link
+│   ├── fichajes.js           # generado por src/fichajes.py (no editar a mano)
 │   └── datos.js              # generado por src/exportar.py (no editar a mano)
 ├── actualizar.sh             # actualiza base, datos de ESPN y web/datos.js
 ├── docker-compose.yml        # PostgreSQL en 127.0.0.1:5433
@@ -391,7 +416,7 @@ liga-chilena/
 
 Los partidos de 2017 a 2021 provienen de [chile-primera-historica](https://github.com/miguelcarcamov/chile-primera-historica), que los extrae de las páginas de temporada de la Primera División de Chile en Wikipedia en español y sus anexos (autoría: contribuyentes de Wikipedia). Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es).
 
-- Este repositorio no incluye esos partidos: `src/historica.py` los descarga de un commit fijo de la fuente. `web/datos.js` solo trae las fuerzas que calcula el modelo.
+- Este repositorio no incluye esos partidos: `src/historica.py` los descarga de un commit fijo de la fuente. `web/datos.js` trae las fuerzas que calcula el modelo y, para el historial entre los equipos del torneo, cuántos ganó, empató y perdió cada uno y los últimos 5 partidos de cada par: los de 2017 a 2021 mantienen esa licencia.
 - Cambios sobre los datos originales: solo la fase regular, nombres de equipos unificados y una fecha agregada desde ESPN (U. de Concepción 1-2 U. Católica, 14 de febrero de 2021).
 - Si redistribuyes esos partidos o una versión modificada, tienes que mantener la atribución y la misma licencia.
 
@@ -412,6 +437,10 @@ La Primera B sale de las páginas de cada temporada en Wikipedia en español (au
 - Ya terminaron, por eso `./actualizar.sh` no los descarga. Para regenerarlos: `python src/copas.py importar`.
 - Los marcadores se comprobaron el 22 de diciembre de 2026. Copa Chile y Supercopa (32 partidos): iguales en ESPN y en campeonatochileno.cl; el comando los vuelve a comparar con ESPN. Definición a Libertadores y Primera B (64 partidos, que ESPN no publica): iguales en campeonatochileno.cl y en Wikipedia en inglés.
 - Cambios sobre los originales: nombres de equipos unificados y dos fechas tomadas de campeonatochileno.cl (`FECHAS`): Everton 0-1 U. de Chile, sin fecha en la página porque se suspendió y se terminó tres días después, y Rangers 1-1 San Luis, que la página pone un día más tarde.
+
+### Fichajes
+
+`data/fichajes.csv` y `data/tecnicos.csv` se llenan a mano con anuncios de los clubes, notas de prensa y el [anexo de transferencias 2027](https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027) de Wikipedia en español (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)). Cada fila lleva el link de su fuente. De la prensa se toman solo los hechos: no se copian textos. Los partidos y goles de cada jugador son de ESPN.
 
 ## Limitaciones
 
