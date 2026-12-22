@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Actualiza los datos de la liga: levanta PostgreSQL (Docker), descarga de ESPN los partidos y los
-# goles de la temporada actual y regenera web/datos.js.
+# goles del torneo en curso, guarda las predicciones nuevas y regenera web/datos.js.
 #
 # Uso:
 #   ./actualizar.sh          # actualiza y muestra un resumen
-#   ./actualizar.sh --push   # además, si web/datos.js cambió, hace commit de ese archivo y git push
+#   ./actualizar.sh --push   # además, si web/datos.js o data/predicciones.csv cambiaron, commit de esos archivos y git push
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -23,7 +23,6 @@ fallar() { echo; echo "❌ $*" >&2; exit 1; }
 paso() { echo; echo "▶ $*"; }
 trap 'echo "❌ Falló inesperadamente en la línea $LINENO: $BASH_COMMAND" >&2' ERR
 
-ANIO="$(date +%Y)"   # temporada actual = año de hoy
 export PYTHONUNBUFFERED=1
 
 # ---------------------------------------------------------------- entorno virtual
@@ -65,16 +64,17 @@ echo "liga-db está healthy."
 
 # ---------------------------------------------------------------- consultas para el resumen
 consultar() {   # $1 = qué: "jugados" o "ultimo"
-  python - "$1" "$ANIO" <<'PY'
+  python - "$1" $TORNEOS <<'PY'
 import sys
 sys.path.insert(0, "src")
 import pandas as pd
 from db import leer
 from nombres import canonico
 
-que, anio = sys.argv[1], int(sys.argv[2])
+que, torneos = sys.argv[1], [int(t) for t in sys.argv[2:]]
 if que == "jugados":
-    print(leer("SELECT COUNT(*) AS n FROM partidos WHERE temporada = :t AND estado IN ('FT', 'AET', 'PEN', 'AWD', 'WO')", t=anio)["n"].iloc[0])
+    print(sum(leer("SELECT COUNT(*) AS n FROM partidos WHERE temporada = :t AND estado IN ('FT', 'AET', 'PEN', 'AWD', 'WO')", t=t)["n"].iloc[0]
+              for t in torneos))
 else:
     p = leer("SELECT fecha, local, visita, gl, gv FROM partidos WHERE estado IN ('FT', 'AET', 'PEN', 'AWD', 'WO') ORDER BY fecha DESC LIMIT 1")
     if p.empty:
@@ -89,15 +89,23 @@ huella() {   # contenido de web/datos.js sin la línea "generado" (la fecha camb
   if [[ -f web/datos.js ]]; then grep -v '"generado"' web/datos.js | shasum | cut -d' ' -f1; else echo "ninguno"; fi
 }
 
+# Año del torneo en curso (no el de hoy: un torneo puede terminar al año siguiente). Si ya no le quedan
+# partidos, incluye también el siguiente, por si ESPN ya lo publicó.
+TORNEOS="$(python src/espn.py torneos)" || fallar "No pude leer la base de datos (detalle arriba)."
+
 JUGADOS_ANTES="$(consultar jugados)" || fallar "No pude leer la base de datos (detalle arriba)."
 HUELLA_ANTES="$(huella)"
 
 # ---------------------------------------------------------------- descargas y exportación
-paso "Partidos $ANIO desde ESPN"
-python src/espn.py descargar "$ANIO" || fallar "Falló la descarga de partidos desde ESPN (detalle arriba)."
+# $TORNEOS va sin comillas a propósito: pueden ser dos años.
+paso "Partidos $TORNEOS desde ESPN"
+python src/espn.py descargar $TORNEOS || fallar "Falló la descarga de partidos desde ESPN (detalle arriba)."
 
-paso "Goles $ANIO desde ESPN (solo los partidos que faltan)"
-python src/espn.py goles "$ANIO" || fallar "Falló la descarga de goles desde ESPN (detalle arriba)."
+paso "Registro de predicciones (solo partidos que no han empezado)"
+python src/predicciones.py registrar || fallar "src/predicciones.py falló (detalle arriba)."
+
+paso "Goles $TORNEOS desde ESPN (solo los partidos que faltan)"
+python src/espn.py goles $TORNEOS || fallar "Falló la descarga de goles desde ESPN (detalle arriba)."
 
 paso "Generando web/datos.js"
 python src/exportar.py || fallar "src/exportar.py falló (detalle arriba)."
@@ -111,18 +119,21 @@ if [[ "$(huella)" != "$HUELLA_ANTES" ]]; then CAMBIO="sí"; else CAMBIO="no (sol
 echo
 echo "──────── Resumen ────────"
 echo "Último partido guardado:  $ULTIMO"
-echo "Partidos nuevos ($ANIO):   $NUEVOS (jugados en total: $JUGADOS_DESPUES)"
+echo "Partidos nuevos ($TORNEOS):   $NUEVOS (jugados en total: $JUGADOS_DESPUES)"
 echo "web/datos.js cambió:      $CAMBIO"
 
 # ---------------------------------------------------------------- git (opcional)
 if (( PUSH )); then
   paso "Git"
-  if git diff --quiet -I'"generado"' HEAD -- web/datos.js; then
-    echo "web/datos.js no tiene cambios respecto del último commit (aparte de la fecha). No hay nada que subir."
+  SUBIR=()
+  git diff --quiet -I'"generado"' HEAD -- web/datos.js || SUBIR+=(web/datos.js)
+  [[ -z "$(git status --porcelain -- data/predicciones.csv)" ]] || SUBIR+=(data/predicciones.csv)
+  if (( ${#SUBIR[@]} == 0 )); then
+    echo "Ni web/datos.js (aparte de la fecha) ni data/predicciones.csv cambiaron desde el último commit. No hay nada que subir."
   else
     FECHA="$(date +%Y-%m-%d)"
-    git add web/datos.js
-    git commit -m "Actualiza datos de la liga ($FECHA)" -- web/datos.js || fallar "git commit falló (detalle arriba)."
+    git add -- "${SUBIR[@]}"
+    git commit -m "Actualiza datos de la liga ($FECHA)" -- "${SUBIR[@]}" || fallar "git commit falló (detalle arriba)."
     git push || fallar "git push falló. El commit quedó hecho en local; revisa tu conexión o permisos y corre: git push"
     echo "Subido: Actualiza datos de la liga ($FECHA)"
   fi

@@ -5,6 +5,7 @@ Si no, se usa el archivo SQLite data/liga.db. El resto del código no cambia.
 """
 import os
 import sys
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -108,7 +109,44 @@ TABLAS = [
         cuadra      INTEGER               -- 1 = los goles suman el marcador del partido
     )
     """,
+    # Registro de predicciones: solo se agregan filas (ver SOLO_AGREGAR) y siempre antes de que empiece
+    # el partido. Las dos fechas van en UTC con el mismo formato, por eso se pueden comparar como texto.
+    """
+    CREATE TABLE IF NOT EXISTS predicciones (
+        partido_id      BIGINT NOT NULL,
+        hecha_en        TEXT NOT NULL,    -- fecha y hora en que se hizo (UTC)
+        temporada       INTEGER NOT NULL, -- año del torneo
+        fecha_partido   TEXT NOT NULL,    -- inicio del partido conocido al hacerla (UTC)
+        local           TEXT NOT NULL,
+        visita          TEXT NOT NULL,
+        p_local         DOUBLE PRECISION NOT NULL,
+        p_empate        DOUBLE PRECISION NOT NULL,
+        p_visita        DOUBLE PRECISION NOT NULL,
+        goles_local     DOUBLE PRECISION NOT NULL,   -- goles esperados
+        goles_visita    DOUBLE PRECISION NOT NULL,
+        version_modelo  TEXT NOT NULL,    -- hash del commit con que se calculó
+        PRIMARY KEY (partido_id, hecha_en),
+        CHECK (hecha_en < fecha_partido)
+    )
+    """,
 ]
+COLUMNAS_PREDICCION = ["partido_id", "hecha_en", "temporada", "fecha_partido", "local", "visita", "p_local", "p_empate",
+                       "p_visita", "goles_local", "goles_visita", "version_modelo"]
+
+# La propia base rechaza modificar o borrar una predicción guardada.
+SOLO_AGREGAR = {
+    "sqlite": [
+        f"""CREATE TRIGGER IF NOT EXISTS predicciones_sin_{accion.lower()} BEFORE {accion} ON predicciones
+        BEGIN SELECT RAISE(ABORT, 'las predicciones guardadas no se modifican ni se borran'); END"""
+        for accion in ("UPDATE", "DELETE")
+    ],
+    "postgresql": [
+        """CREATE OR REPLACE FUNCTION predicciones_solo_agregar() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN RAISE EXCEPTION 'las predicciones guardadas no se modifican ni se borran'; END $$""",
+        """CREATE TRIGGER predicciones_solo_agregar BEFORE UPDATE OR DELETE OR TRUNCATE ON predicciones
+        FOR EACH STATEMENT EXECUTE FUNCTION predicciones_solo_agregar()""",
+    ],
+}
 
 
 @lru_cache
@@ -117,6 +155,11 @@ def asegurar_tabla() -> None:
     try:
         with motor().begin() as con:
             for sql in TABLAS:
+                con.execute(text(sql))
+            motor_sql = con.dialect.name
+            falta = motor_sql == "sqlite" or not con.execute(
+                text("SELECT 1 FROM pg_trigger WHERE tgname = 'predicciones_solo_agregar'")).first()
+            for sql in SOLO_AGREGAR[motor_sql] if falta else []:
                 con.execute(text(sql))
     except OperationalError as e:
         sin_conexion(e)
@@ -167,6 +210,21 @@ def guardar_detalle(partido_id: int, goles: list[dict], apariciones: list[dict],
         sin_conexion(e)
 
 
+def guardar_predicciones(filas: list[dict]) -> int:
+    """Agrega predicciones. Nunca reemplaza: si la fila ya existe, la deja como está."""
+    if not filas:
+        return 0
+    asegurar_tabla()
+    sql = text(f"INSERT INTO predicciones ({', '.join(COLUMNAS_PREDICCION)}) "
+               f"VALUES ({', '.join(':' + c for c in COLUMNAS_PREDICCION)}) ON CONFLICT DO NOTHING")
+    try:
+        with motor().begin() as con:
+            con.execute(sql, filas)
+    except OperationalError as e:
+        sin_conexion(e)
+    return len(filas)
+
+
 def leer(sql: str, **params) -> pd.DataFrame:
     """Ejecuta un SELECT y devuelve un DataFrame. Parámetros con :nombre."""
     asegurar_tabla()
@@ -175,6 +233,23 @@ def leer(sql: str, **params) -> pd.DataFrame:
             return pd.read_sql(text(sql), con, params=params)
     except OperationalError as e:
         sin_conexion(e)
+
+
+def partidos_futuros() -> pd.DataFrame:
+    """temporada y fecha de los partidos por jugar que empiezan de ahora en adelante."""
+    p = leer("SELECT temporada, fecha FROM partidos WHERE estado IN ('NS', 'TBD', 'PST')")
+    return p[pd.to_datetime(p["fecha"], utc=True, format="mixed") > datetime.now(timezone.utc)]
+
+
+def torneo_en_curso() -> int:
+    """Año del torneo en curso, que puede no ser el año de hoy: el de 2020 terminó en febrero de 2021 y en enero
+    el siguiente puede no estar publicado. Es el más antiguo con partidos por jugar de hoy en adelante; si no
+    queda ninguno, el último que hay en la base."""
+    futuros = partidos_futuros()
+    if len(futuros):
+        return int(futuros["temporada"].min())
+    ultimo = leer("SELECT MAX(temporada) AS t FROM partidos")["t"].iloc[0]
+    return datetime.now().year if pd.isna(ultimo) else int(ultimo)
 
 
 def descripcion() -> str:

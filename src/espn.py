@@ -4,6 +4,9 @@ Uso:
     python src/espn.py descargar 2025 2026     # partidos y resultados
     python src/espn.py goles 2025 2026         # goles y jugadores de los partidos terminados
     python src/espn.py goles 2026 --reintentar # vuelve a pedir los partidos cuyos goles no cuadraban
+    python src/espn.py torneos                 # años que conviene descargar hoy (lo usa actualizar.sh)
+
+Los años son los del torneo según ESPN, no los de la fecha: el torneo 2020 terminó en febrero de 2021.
 
 `goles` pide el detalle (summary) solo de los partidos que todavía no tiene: los ya
 descargados quedan en la tabla detalle_partidos y no se vuelven a pedir.
@@ -16,7 +19,7 @@ from datetime import datetime, timezone
 
 import requests
 
-from db import guardar, guardar_detalle, leer
+from db import guardar, guardar_detalle, leer, partidos_futuros, torneo_en_curso
 
 URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/chi.1/scoreboard"
 URL_DETALLE = "https://site.api.espn.com/apis/site/v2/sports/soccer/chi.1/summary"
@@ -39,10 +42,10 @@ def pedir(fechas: str) -> list:
 
 
 def pedir_mes(año: int, mes: int) -> list:
-    """Intenta pedir el mes completo; si ESPN no acepta rangos, pide día por día."""
+    """Intenta pedir el mes completo; si ESPN no lo acepta, pide día por día."""
     ultimo = calendar.monthrange(año, mes)[1]
     try:
-        return pedir(f"{año}{mes:02d}01-{año}{mes:02d}{ultimo}")
+        return pedir(f"{año}{mes:02d}")
     except requests.HTTPError:
         eventos = []
         for dia in range(1, ultimo + 1):
@@ -76,16 +79,27 @@ def a_fila(evento: dict, temporada: int) -> tuple | None:
 
 
 def descargar(temporada: int) -> None:
+    """Partidos del torneo `temporada`. Si sigue después de diciembre, continúa en los meses del año siguiente."""
     filas = []
-    for mes in range(1, 13):
-        eventos = pedir_mes(temporada, mes)
+    año, mes = temporada, 1
+    while True:
+        eventos = [e for e in pedir_mes(año, mes) if e["season"]["year"] == temporada]
+        if año > temporada and not eventos:
+            break
         filas += [f for e in eventos if (f := a_fila(e, temporada))]
-        print(f"  {temporada}-{mes:02d}: {len(eventos)} partidos")
+        print(f"  {año}-{mes:02d}: {len(eventos)} partidos")
+        año, mes = (año, mes + 1) if mes < 12 else (año + 1, 1)
         time.sleep(0.5)
 
     guardar(filas)
     jugados = sum(1 for f in filas if f[5] != "NS")
     print(f"Temporada {temporada}: {len(filas)} partidos ({jugados} jugados)")
+
+
+def torneos_por_descargar() -> list[int]:
+    """El torneo en curso y, si ya no le quedan partidos, también el siguiente (puede no estar publicado)."""
+    t = torneo_en_curso()
+    return [t] if len(partidos_futuros()) else [t, t + 1]
 
 
 # ---------------------------------------------------------------- goles y jugadores
@@ -197,6 +211,8 @@ if __name__ == "__main__":
         elif len(args) >= 2 and args[0] == "goles":
             for t in args[1:]:
                 descargar_goles(int(t), reintentar)
+        elif args == ["torneos"]:
+            print(*torneos_por_descargar())
         else:
             print(__doc__)
     except requests.RequestException as e:
