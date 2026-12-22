@@ -1,5 +1,5 @@
 const DATOS = {
- "generado": "2026-12-08",
+ "generado": "2026-12-21",
  "temporada": 2026,
  "partidos_usados": 1198,
  "temporadas": [
@@ -138,6 +138,13 @@ const DATOS = {
   },
   {
    "fecha": "2026-11-29",
+   "local": "Audax Italiano",
+   "visita": "Palestino",
+   "gl": 2,
+   "gv": 1
+  },
+  {
+   "fecha": "2026-11-29",
    "local": "U. La Calera",
    "visita": "U. de Concepción",
    "gl": 2,
@@ -156,13 +163,6 @@ const DATOS = {
    "visita": "O'Higgins",
    "gl": 2,
    "gv": 2
-  },
-  {
-   "fecha": "2026-11-29",
-   "local": "Audax Italiano",
-   "visita": "Palestino",
-   "gl": 2,
-   "gv": 1
   },
   {
    "fecha": "2026-11-29",
@@ -514,7 +514,7 @@ const DATOS = {
   ],
   "suben": [
    "Cobreloa",
-   "Ascendido 2"
+   "San Luis"
   ],
   "tabla": [
    {
@@ -614,7 +614,7 @@ const DATOS = {
     "desciende": 0.1805
    },
    {
-    "equipo": "Ascendido 2",
+    "equipo": "San Luis",
     "pts_esperados": 38.4,
     "pos_media": 10.4,
     "campeon": 0.0114,
@@ -654,353 +654,353 @@ const DATOS = {
    "Audax Italiano": [
     {
      "j": "Franco Troyansky",
-     "t": 0.12461
+     "t": 0.12468
     },
     {
      "j": "Giovani Chiaverano",
-     "t": 0.12426
+     "t": 0.12411
     },
     {
      "j": "Michael Fuentes",
-     "t": 0.11882
+     "t": 0.11894
     },
     {
      "j": "Diego Coelho",
-     "t": 0.09872
+     "t": 0.09912
     },
     {
      "j": "Cesar Pinares",
-     "t": 0.07433
+     "t": 0.07378
     }
    ],
    "Cobresal": [
     {
      "j": "Stefan Pino",
-     "t": 0.15527
+     "t": 0.15501
     },
     {
      "j": "Julián Brea",
-     "t": 0.13168
+     "t": 0.13077
     },
     {
      "j": "Franco Farías",
-     "t": 0.08015
+     "t": 0.08025
     },
     {
      "j": "Martín Espinoza",
-     "t": 0.06269
+     "t": 0.06339
     },
     {
      "j": "Janpol Morales",
-     "t": 0.05895
+     "t": 0.05886
     }
    ],
    "Colo-Colo": [
     {
      "j": "Marcelo Correa",
-     "t": 0.15469
+     "t": 0.1542
     },
     {
      "j": "Maxi Romero",
-     "t": 0.13053
+     "t": 0.13037
     },
     {
      "j": "Marco Bolados",
-     "t": 0.10055
+     "t": 0.10093
     },
     {
      "j": "Lautaro Pastran",
-     "t": 0.08486
+     "t": 0.08528
     },
     {
      "j": "Leandro Hernández",
-     "t": 0.0704
+     "t": 0.07054
     }
    ],
    "Coquimbo Unido": [
     {
      "j": "Luis Riveros",
-     "t": 0.13442
+     "t": 0.13439
     },
     {
      "j": "Lucas Pratto",
-     "t": 0.11019
+     "t": 0.11042
     },
     {
      "j": "Guido Vadalá",
-     "t": 0.0948
+     "t": 0.09426
     },
     {
      "j": "Facundo Pons",
-     "t": 0.06222
+     "t": 0.06267
     },
     {
      "j": "Pablo Rodríguez",
-     "t": 0.05734
+     "t": 0.05711
     }
    ],
    "Deportes Concepción": [
     {
      "j": "Joaquin Larrivey",
-     "t": 0.19881
+     "t": 0.19819
     },
     {
      "j": "Jorge Henríquez",
-     "t": 0.10351
+     "t": 0.1029
     },
     {
      "j": "Aldrix Jara",
-     "t": 0.07594
+     "t": 0.07552
     },
     {
      "j": "Ethan Espinoza",
-     "t": 0.058
+     "t": 0.05793
     },
     {
      "j": "Carlos Escobar",
-     "t": 0.0558
+     "t": 0.05631
     }
    ],
    "Everton": [
     {
      "j": "Alan Medina",
-     "t": 0.13835
+     "t": 0.13762
     },
     {
      "j": "Nicolás Montiel",
-     "t": 0.11504
+     "t": 0.11474
     },
     {
      "j": "Cristian Palacios",
-     "t": 0.08761
+     "t": 0.08784
     },
     {
      "j": "Julián Alfaro",
-     "t": 0.07651
+     "t": 0.07624
     },
     {
      "j": "Josue Ovalle",
-     "t": 0.0732
+     "t": 0.07297
     }
    ],
    "Huachipato": [
     {
      "j": "Lionel Altamirano",
-     "t": 0.18202
+     "t": 0.1816
     },
     {
      "j": "Maximiliano Rodríguez",
-     "t": 0.16622
+     "t": 0.16603
     },
     {
      "j": "Sergio Ñúñez",
-     "t": 0.15825
+     "t": 0.15809
     },
     {
      "j": "Cris Martínez",
-     "t": 0.08869
+     "t": 0.08834
     },
     {
      "j": "Martín Torrejón",
-     "t": 0.06949
+     "t": 0.06984
     }
    ],
    "La Serena": [
     {
      "j": "Jeisson Vargas",
-     "t": 0.16252
+     "t": 0.16164
     },
     {
      "j": "Diego Rubio",
-     "t": 0.12568
+     "t": 0.12592
     },
     {
      "j": "Matías Marín",
-     "t": 0.11959
+     "t": 0.1189
     },
     {
      "j": "Gonzalo Figueroa",
-     "t": 0.11676
+     "t": 0.11669
     },
     {
      "j": "Ángelo Henríquez",
-     "t": 0.11503
+     "t": 0.11522
     }
    ],
    "Limache": [
     {
      "j": "Daniel Castro",
-     "t": 0.21376
+     "t": 0.2125
     },
     {
      "j": "Gonzalo Sosa",
-     "t": 0.15515
+     "t": 0.1551
     },
     {
      "j": "Jean Meneses",
-     "t": 0.07438
+     "t": 0.07418
     },
     {
      "j": "Vicente Álvarez",
-     "t": 0.0694
+     "t": 0.06961
     },
     {
      "j": "Carlos Morales",
-     "t": 0.06729
+     "t": 0.06812
     }
    ],
    "O'Higgins": [
     {
      "j": "Arnaldo Castillo",
-     "t": 0.19045
+     "t": 0.18992
     },
     {
      "j": "Esteban Moreira",
-     "t": 0.11273
+     "t": 0.11272
     },
     {
      "j": "Thiago Vecino",
-     "t": 0.08316
+     "t": 0.08322
     },
     {
      "j": "Tomás Avilés",
-     "t": 0.08193
+     "t": 0.08147
     },
     {
      "j": "Bryan Rabello",
-     "t": 0.05983
+     "t": 0.05962
     }
    ],
    "Palestino": [
     {
      "j": "Joe Abrigo",
-     "t": 0.10037
+     "t": 0.09987
     },
     {
      "j": "Gonzalo Tapia",
-     "t": 0.09033
+     "t": 0.08997
     },
     {
      "j": "Ronnie Fernández",
-     "t": 0.08871
+     "t": 0.08916
     },
     {
      "j": "Marcelo Eggel",
-     "t": 0.05782
+     "t": 0.05772
     },
     {
      "j": "Sebastian Gallegos",
-     "t": 0.0552
+     "t": 0.0551
     }
    ],
    "U. Católica": [
     {
      "j": "Fernando Zampedri",
-     "t": 0.31686
+     "t": 0.31559
     },
     {
      "j": "Clemente Montes",
-     "t": 0.0866
+     "t": 0.08635
     },
     {
      "j": "Justo Giani",
-     "t": 0.08494
+     "t": 0.08462
     },
     {
      "j": "Martín Gómez",
-     "t": 0.05049
+     "t": 0.05027
     },
     {
      "j": "Diego Valencia",
-     "t": 0.0486
+     "t": 0.04902
     }
    ],
    "U. La Calera": [
     {
      "j": "Sebastián Sáez",
-     "t": 0.22981
+     "t": 0.22899
     },
     {
      "j": "Brian Nicolas Ferreyra",
-     "t": 0.20204
+     "t": 0.20116
     },
     {
      "j": "Matías Campos López",
-     "t": 0.14026
+     "t": 0.14037
     },
     {
      "j": "Bayron Oyarzo",
-     "t": 0.07292
+     "t": 0.07257
     },
     {
      "j": "Kevin Méndez",
-     "t": 0.05529
+     "t": 0.05518
     }
    ],
    "U. de Chile": [
     {
      "j": "Eduardo Vargas",
-     "t": 0.16228
+     "t": 0.16184
     },
     {
      "j": "Octavio Rivero",
-     "t": 0.11768
+     "t": 0.11789
     },
     {
      "j": "Agustin Arce",
-     "t": 0.09656
+     "t": 0.09619
     },
     {
      "j": "Juan Martín Lucero",
-     "t": 0.08516
+     "t": 0.08562
     },
     {
      "j": "Maximiliano Guerrero",
-     "t": 0.06015
+     "t": 0.06001
     }
    ],
    "U. de Concepción": [
     {
      "j": "Cecilio Waterman",
-     "t": 0.16199
+     "t": 0.16182
     },
     {
      "j": "Daniel Barrea",
-     "t": 0.09437
+     "t": 0.0942
     },
     {
      "j": "Luis Rojas",
-     "t": 0.09422
+     "t": 0.09324
     },
     {
      "j": "Jeison Fuentealba",
-     "t": 0.09357
+     "t": 0.09303
     },
     {
      "j": "Cristopher Mesías",
-     "t": 0.08873
+     "t": 0.0882
     }
    ],
    "Ñublense": [
     {
      "j": "Franco Rami",
-     "t": 0.15714
+     "t": 0.15704
     },
     {
      "j": "Esteban Calderón",
-     "t": 0.11077
+     "t": 0.1108
     },
     {
      "j": "Lucas Molina",
-     "t": 0.10243
+     "t": 0.10277
     },
     {
      "j": "Gabriel Graciani",
-     "t": 0.08745
+     "t": 0.08714
     },
     {
      "j": "Matías Plaza",
-     "t": 0.08353
+     "t": 0.08326
     }
    ]
   },

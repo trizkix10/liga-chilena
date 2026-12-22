@@ -561,6 +561,7 @@
     "U. de Concepción": ["UDC", "#f2c200", "#16307a", 5362],
     "U. La Calera": ["ULC", "#b3121f", "#fff", 10144],
     "Cobreloa": ["CLO", "#f26a1b", "#fff"],   // sin id de ESPN: muestra las iniciales (y no "COB", que es Cobresal)
+    "San Luis": ["SL", "#f7d117", "#111"],   // sin id de ESPN: muestra las iniciales
   };
   function club(equipo) {
     return CLUBES[equipo] || [equipo.replace(/[^A-Za-zÑñ0-9]/g, "").slice(0, 3).toUpperCase(), "#3a4a45", "#fff"];

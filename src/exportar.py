@@ -22,9 +22,8 @@ from simulacion import estadisticas, simular
 
 TEMPORADA = 2026
 RESULTADOS_RECIENTES = 24
-# Ascendidos a Primera 2027 ya confirmados. Cobreloa: campeón de la Primera B 2026.
-# El segundo sale de la Liguilla de Ascenso: agrégalo aquí cuando se defina (mientras, "Ascendido 2").
-ASCENDIDOS_2027 = ["Cobreloa"]
+# Ascendidos a Primera 2027. Cobreloa: campeón de la Primera B 2026. San Luis: ganador de la Liguilla de Ascenso.
+ASCENDIDOS_2027 = ["Cobreloa", "San Luis"]
 RUTA_SALIDA = Path(__file__).resolve().parent.parent / "web" / "datos.js"
 
 

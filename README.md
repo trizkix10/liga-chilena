@@ -151,6 +151,27 @@ open web/index.html
 streamlit run src/app.py
 ```
 
+### API (FastAPI)
+
+```bash
+uvicorn api:app --reload --app-dir src
+open http://127.0.0.1:8000/docs
+```
+
+| Endpoint | Qué devuelve |
+|---|---|
+| `GET /equipos` | Equipos de la temporada |
+| `GET /predecir?local=coquimbo&visita=colo` | 1X2, goles esperados y los 5 marcadores más probables |
+| `GET /pendientes` | Partidos por jugar con su predicción |
+| `GET /resultados?equipo=coquimbo&limite=5` | Últimos resultados |
+| `GET /tabla` | Posiciones + probabilidad de campeón, top 3 y descenso |
+| `GET /proyeccion-2027` | Torneo 2027 simulado |
+| `GET /goleadores` | Tabla de goleadores |
+| `GET /goleadores/probables?local=coquimbo&visita=colo` | Jugadores con más probabilidad de marcar |
+| `POST /recargar` | Recalcula tras `./actualizar.sh` |
+
+Los equipos se pueden escribir en parte (`colo`, `coquimbo`). Un nombre que no existe responde 404; uno ambiguo, 400.
+
 ## Estructura
 
 ```
@@ -171,6 +192,7 @@ liga-chilena/
 │   ├── simulacion.py         # Monte Carlo del torneo en curso
 │   ├── prediccion_2027.py    # proyección del torneo siguiente
 │   ├── exportar.py           # genera web/datos.js
+│   ├── api.py                # API con FastAPI
 │   ├── app.py                # página con Streamlit
 │   └── tabla.py              # tabla de posiciones (ejercicio inicial)
 ├── web/
@@ -196,7 +218,7 @@ liga-chilena/
 
 ## Próximos pasos
 
-- [ ] API con FastAPI
+- [x] API con FastAPI (`src/api.py`)
 - [x] Página web (HTML en `web/` y Streamlit en `src/app.py`)
 - [ ] Datos de Primera B
 - [ ] Copa Chile y Copa de la Liga

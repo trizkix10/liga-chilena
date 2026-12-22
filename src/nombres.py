@@ -32,6 +32,7 @@ NOMBRES = {
     "antofagasta": "Antofagasta",
     "cobreloa": "Cobreloa",
     "magallanes": "Magallanes",
+    "san luis": "San Luis",
 }
 
 ALIAS = {
@@ -44,6 +45,8 @@ ALIAS = {
     "a italiano": "audax italiano",
     "d la serena": "la serena",
     "everton cd": "everton",
+    "san luis de quillota": "san luis",
+    "san luis quillota": "san luis",
 }
 
 
