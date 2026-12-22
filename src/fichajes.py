@@ -53,6 +53,8 @@ def leer_csv(ruta: Path) -> list[dict]:
     """Las filas del archivo, sin espacios sobrantes y con su número de línea."""
     with open(ruta, encoding="utf-8-sig", newline="") as f:
         lector = csv.DictReader(f)
+        if lector.fieldnames is None:   # sin nada, ni siquiera el encabezado
+            return []
         if lector.fieldnames != COLUMNAS[ruta.name]:
             raise ValueError(f"{ruta.name}: las columnas deben ser {', '.join(COLUMNAS[ruta.name])}.")
         filas = []
@@ -214,7 +216,7 @@ def armar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], tempor
                             "nota": f["nota"], "g": g})
     return {
         "temporada": TEMPORADA, "anio": ANTERIOR,
-        "revisado": max(f["revisado"] for f in fichajes + tecnicos),
+        "revisado": max((f["revisado"] for f in fichajes + tecnicos), default=None),   # None: no hay nada anotado
         "goles": goles,
         "movimientos": movimientos,
         "tecnicos": [{"t": t["tecnico"], "mov": t["movimiento"], "equipo": t["equipo"], "fecha": t["fecha"], "anuncia": t["anuncia"], "estado": t["estado"],
@@ -247,6 +249,9 @@ def exportar() -> None:
     datos = armar(fichajes, tecnicos, equipos, por_temporada(ANTERIOR))
     SALIDA.write_text("// Se genera con: python src/fichajes.py exportar. Los datos se editan en data/fichajes.csv y data/tecnicos.csv.\n"
                       f"window.FICHAJES = {json.dumps(datos, ensure_ascii=False, indent=1)};\n", encoding="utf-8")
+    if not fichajes and not tecnicos:
+        print(f"Listo: {SALIDA}. Todavía no hay fichajes anotados.")
+        return
     unidos = sum(isinstance(m["g"], dict) for m in datos["movimientos"])
     print(f"Listo: {SALIDA}. {unidos} jugadores con sus partidos y goles en Primera {ANTERIOR}.")
     if dudas := [f"{m['j']} ({m['de'] or 'sin dato'})" for m in datos["movimientos"] if m["g"] == "duda"]:

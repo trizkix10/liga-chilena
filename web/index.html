@@ -1088,14 +1088,18 @@
         cuenta(c.refuerzos, "refuerzo", "refuerzos") + cuenta(c.vuelven, "vuelve", "vuelven") + cuenta(c.salen, "se va", "se van") + "</summary>" + c.detalle + "</details></li>";
     }
     const oficiales = F.movimientos.filter((m) => m.estado === "oficial").length;
+    const fuentes = '<p class="nota">Fuentes: anuncios de los clubes y prensa, con el link en cada fichaje, y el <a href="https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_' + F.temporada + '">anexo de transferencias</a> de Wikipedia en español (' + LICENCIA + "). De la prensa se toman solo los hechos. Partidos y goles: ESPN.</p>";
     $("fichajes-titulo").textContent = "Fichajes " + F.temporada;
+    if (!F.movimientos.length && !F.tecnicos.length) {   // empieza el mercado: los archivos están vacíos
+      $("fichajes-cuerpo").innerHTML = '<p class="bajada"><b>Todavía no hay fichajes anotados.</b></p>' + fuentes;
+      return;
+    }
     $("fichajes-cuerpo").innerHTML = '<p class="bajada"><b>El modelo todavía no considera los fichajes.</b> Revisados el ' + fmtLargo.format(fechaLocal(F.revisado)) + ": " + oficiales + " oficiales y " + (F.movimientos.length - oficiales) + " por confirmar.</p>" +
       (nuevos.length ? '<h3 class="sub">Entre equipos de Primera</h3><ul class="pases">' + nuevos.map(boleto).join("") + "</ul>" : "") +
       (vuelven.length ? '<ul class="pases" id="vuelven" hidden>' + vuelven.map(boleto).join("") + '</ul><button type="button" class="mas" id="ver-vuelven" aria-expanded="false" aria-controls="vuelven">' + textoVuelven + "</button>" : "") +
       '<h3 class="sub">Equipo por equipo</h3><ul class="mercado">' + equipos.map(club16).join("") + "</ul>" +
       '<p class="nota" style="margin-top:16px">Oficial: lo anunció un club o lo confirman dos fuentes. Por confirmar: lo informa una sola fuente, o falta la firma, el anuncio o que otro club decida si lo compra. No se incluyen rumores.</p>' +
-      '<p class="nota">Goles en Primera ' + F.anio + ". Los refuerzos y los que vuelven suman lo que hicieron en cualquier equipo de Primera; los que se van, lo que hicieron en ese equipo. Quien no jugó en Primera ese año no suma; si no jugó ninguno, dice sin dato.</p>" +
-      '<p class="nota">Fuentes: anuncios de los clubes y prensa, con el link en cada fichaje, y el <a href="https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_' + F.temporada + '">anexo de transferencias</a> de Wikipedia en español (' + LICENCIA + "). De la prensa se toman solo los hechos. Partidos y goles: ESPN.</p>";
+      '<p class="nota">Goles en Primera ' + F.anio + ". Los refuerzos y los que vuelven suman lo que hicieron en cualquier equipo de Primera; los que se van, lo que hicieron en ese equipo. Quien no jugó en Primera ese año no suma; si no jugó ninguno, dice sin dato.</p>" + fuentes;
     const ver = $("ver-vuelven");
     if (ver) ver.addEventListener("click", () => {
       const abierto = ver.getAttribute("aria-expanded") === "true";

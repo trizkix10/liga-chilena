@@ -406,7 +406,7 @@ En orden, cuando ya se jugó todo el torneo anterior. El ejemplo pasa de 2027 a 
    python src/torneo.py
    ```
 
-5. **Empieza los fichajes de cero.** En `data/fichajes.csv` y `data/tecnicos.csv` deja solo la primera línea (los anteriores quedan en el historial de git) y anota los nuevos. Tiene que haber al menos uno entre los dos archivos: vacíos, no se puede generar la página de fichajes.
+5. **Empieza los fichajes de cero.** En `data/fichajes.csv` y `data/tecnicos.csv` deja solo la primera línea (los anteriores quedan en el historial de git) y anota los nuevos. Mientras estén vacíos, la página dice "Todavía no hay fichajes anotados".
 
    ```bash
    python src/fichajes.py validar

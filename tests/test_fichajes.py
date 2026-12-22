@@ -3,9 +3,14 @@
 Uso:
     python tests/test_fichajes.py
 """
+import contextlib
+import io
 import json
+import tempfile
 import unittest
 from datetime import date
+from pathlib import Path
+from unittest import mock
 
 import base_temporal   # noqa: F401  (primero: aparta la base de .env y agrega src/ a la ruta)
 
@@ -63,6 +68,33 @@ class Validar(unittest.TestCase):
         todo = f.leer_csv(f.FICHAJES), f.leer_csv(f.TECNICOS)
         self.assertEqual(f.revisar(*todo, list(pagina["goles"])), [])
         self.assertEqual([len(x) for x in todo], [len(pagina["movimientos"]), len(pagina["tecnicos"])])
+
+
+class SinFichajes(unittest.TestCase):
+    """Al empezar el mercado los dos archivos están vacíos: con el encabezado solo o sin nada."""
+    def exportar(self, fichajes: str, tecnicos: str) -> tuple[dict, str]:
+        with tempfile.TemporaryDirectory() as carpeta:
+            rutas = [Path(carpeta) / n for n in (f.FICHAJES.name, f.TECNICOS.name, "fichajes.js")]
+            for ruta, texto in zip(rutas, (fichajes, tecnicos)):
+                ruta.write_text(texto, encoding="utf-8")
+            with mock.patch.multiple(f, FICHAJES=rutas[0], TECNICOS=rutas[1], SALIDA=rutas[2], equipos_torneo=lambda: EQUIPOS,
+                                     por_temporada=lambda anio: Goles.TEMPORADA), contextlib.redirect_stdout(io.StringIO()) as dicho:
+                f.exportar()
+            return json.loads(rutas[2].read_text(encoding="utf-8").split("window.FICHAJES = ")[1].rstrip(";\n")), dicho.getvalue()
+
+    def test_archivos_vacios(self):
+        encabezados = [",".join(f.COLUMNAS[r.name]) + "\n" for r in (f.FICHAJES, f.TECNICOS)]
+        for caso in (encabezados, ["", ""]):
+            with self.subTest(caso=caso):
+                d, dicho = self.exportar(*caso)
+                self.assertEqual((d["movimientos"], d["tecnicos"], d["revisado"], set(d["goles"])), ([], [], None, set(EQUIPOS)))
+                self.assertIn("Todavía no hay fichajes anotados", dicho)
+
+    def test_solo_un_tecnico(self):
+        fila_ = "Ana Soto,llega,Colo-Colo,2026-12-10,oficial,club,https://club.cl/nota,,2026-12-20,\n"
+        d, dicho = self.exportar("", ",".join(f.COLUMNAS[f.TECNICOS.name]) + "\n" + fila_)
+        self.assertEqual((len(d["tecnicos"]), d["revisado"]), (1, "2026-12-20"))
+        self.assertNotIn("Todavía no hay", dicho)
 
 
 class Goles(unittest.TestCase):
