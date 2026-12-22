@@ -1,4 +1,4 @@
-"""API del Predictor Liga Chilena (FastAPI).
+"""API de LA CABAPIO (FastAPI).
 
 Uso (desde la raíz del proyecto, con el venv activado):
     uvicorn api:app --reload --app-dir src
@@ -25,8 +25,8 @@ from simulacion import equipos_de, tabla_torneo
 from torneo import NOTA_ASCENDIDOS, TEMPORADA, hay_fixture, vigente
 
 app = FastAPI(
-    title="Predictor Liga Chilena",
-    description="Predicciones de la Primera División de Chile con un modelo Dixon-Coles.",
+    title="LA CABAPIO",
+    description="El fútbol chileno, partido a partido y con datos. Predicciones de la Primera División de Chile con un modelo Dixon-Coles.",
     version="1.0.0",
 )
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"])
@@ -97,7 +97,7 @@ class Probable(BaseModel):
 # ---------------------------------------------------------------- endpoints
 @app.get("/", tags=["General"])
 def inicio():
-    return {"api": "Predictor Liga Chilena", "temporada": TEMPORADA, "en_curso": hay_fixture(), "docs": "/docs"}
+    return {"api": "LA CABAPIO", "temporada": TEMPORADA, "en_curso": hay_fixture(), "docs": "/docs"}
 
 
 @app.get("/equipos", tags=["General"])

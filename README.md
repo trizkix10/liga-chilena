@@ -1,10 +1,12 @@
-# ⚽ Predictor Liga Chilena
+# LA CABAPIO
+
+**El fútbol chileno, partido a partido y con datos**
 
 Predice partidos de la Primera División de Chile, simula el campeonato en curso y proyecta el torneo siguiente.
 
 - **Partidos:** probabilidad de victoria local / empate / visita, goles esperados y probabilidad de cada marcador.
 - **Campeonato:** probabilidad de salir campeón, terminar top 3 o descender (Monte Carlo, 10.000 simulaciones).
-- **Goleadores:** tabla de la temporada (goles, penales, partidos y rachas) y, en el Predictor, los 3 jugadores de cada equipo con más probabilidad de marcar.
+- **Goleadores:** tabla de la temporada (goles, penales, partidos y rachas) y, en el Cruce, los 3 jugadores de cada equipo con más probabilidad de marcar.
 - **Próximo torneo:** proyección completa del torneo 2027, hasta que se publique su fixture.
 - **Registro:** cada predicción se guarda antes del partido y la página muestra cómo le ha ido al modelo.
 
@@ -19,7 +21,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
    - **Corrección de Dixon-Coles:** `P(x, y) = τ(x, y) · Poisson(x; λ_local) · Poisson(y; λ_visita)`, con `τ(0,0) = 1 − λ_local·λ_visita·ρ`, `τ(0,1) = 1 + λ_local·ρ`, `τ(1,0) = 1 + λ_visita·ρ`, `τ(1,1) = 1 − ρ` y `τ = 1` en el resto. En la liga chilena ρ ≈ +0.16: hay menos 0-0 y 1-1, y más 1-0 y 0-1, de lo que da un Poisson simple.
    - **Ascendidos:** a los equipos que juegan el torneo actual y no jugaron el anterior, el ridge los acerca al promedio de los 4 más débiles del torneo anterior, y no a 0, hayan debutado o no. Uno sin partidos en la base parte justo ahí; uno con historia parte de ahí y se aleja según cuánto pesen sus partidos.
 4. **Simulación:** se sortea el marcador de cada partido pendiente desde la matriz de Dixon-Coles, miles de veces, y se cuentan las posiciones finales. Los partidos postergados (PST) o sin fecha (TBD) cuentan como pendientes; los ganados por secretaría (AWD, WO) cuentan en la tabla pero no entrenan el modelo.
-5. **Página sin servidor** (`web/index.html`): repite el cálculo del modelo en JavaScript para que el Predictor funcione con cualquier par de equipos. `src/exportar.py` guarda en `web/datos.js` las probabilidades que calcula Python para los partidos pendientes; al cargar, la página compara las suyas y avisa en la consola si no coinciden. La página también marca lo que ya está decidido por puntos (por ejemplo, un campeón matemático) y avisa si hay partidos con fecha pasada sin resultado.
+5. **Página sin servidor** (`web/index.html`): repite el cálculo del modelo en JavaScript para que el Cruce funcione con cualquier par de equipos. `src/exportar.py` guarda en `web/datos.js` las probabilidades que calcula Python para los partidos pendientes; al cargar, la página compara las suyas y avisa en la consola si no coinciden. La página también marca lo que ya está decidido por puntos (por ejemplo, un campeón matemático) y avisa si hay partidos con fecha pasada sin resultado.
 
 6. **Goleadores** (`src/goleadores.py`): ESPN entrega cada gol (jugador, equipo, minuto, penal, autogol) y la planilla de cada partido (titulares y cambios). Para cada jugador:
    - `goles esperados = λ del equipo (Dixon-Coles) × parte × p_juega` y `P(marcar) = 1 − exp(−goles esperados)`.
@@ -307,7 +309,7 @@ La página cambia sola según lo que haya en la base:
 |---|---|---|
 | Proyección del torneo | Sí | No (`GET /proyeccion-2027` responde 404) |
 | Tabla, resultados y goleadores | Los finales del torneo anterior | Los del torneo, con todos sus equipos aunque no hayan debutado |
-| Equipos del Predictor | Los del torneo anterior, menos `DESCIENDEN`, más `ASCIENDEN` | Los del fixture |
+| Equipos del Cruce | Los del torneo anterior, menos `DESCIENDEN`, más `ASCIENDEN` | Los del fixture |
 
 Si ESPN publica el fixture por partes, los partidos que faltan se simulan igual y `src/exportar.py` lo avisa. También avisa si el fixture trae un equipo que no corresponde a `src/torneo.py`.
 
@@ -326,7 +328,7 @@ Las probabilidades de campeón y descenso saltan el día que aparece el fixture,
 | Fuerzas de los equipos | Acercadas al promedio: por `REGRESION = 0.7` | Las del modelo, sin `REGRESION` |
 | Ascendidos | Todos la misma: el promedio de los 4 más débiles que siguen | Parten del promedio de los 4 más débiles del torneo anterior y se alejan según sus propios partidos en Primera |
 
-Las predicciones de partidos (página, Predictor, API y registro) nunca usan `REGRESION`, tampoco mientras se muestra la proyección.
+Las predicciones de partidos (página, API y registro) nunca usan `REGRESION`, tampoco mientras se muestra la proyección.
 
 Con los datos al 22 de diciembre de 2026 y ningún partido de 2027 jugado, U. de Chile pasa de 29,9 % a 39,2 % de ser campeón. La probabilidad de descender de Cobreloa sube de 19,7 % a 63,0 %, por su mala campaña de 2024, y la de San Luis, de 19,1 % a 32,0 %: sus últimos partidos en Primera son de 2018 y casi no pesan, así que parte como los 4 más débiles de 2026.
 
@@ -369,6 +371,7 @@ liga-chilena/
 │   └── test_torneo.py        # sin fixture, sin jugar, primera fecha a medias y en curso
 ├── web/
 │   ├── index.html            # página sin servidor
+│   ├── icono.svg, icono.png  # ícono de la página y de Streamlit
 │   └── datos.js              # generado por src/exportar.py (no editar a mano)
 ├── actualizar.sh             # actualiza base, datos de ESPN y web/datos.js
 ├── docker-compose.yml        # PostgreSQL en 127.0.0.1:5433

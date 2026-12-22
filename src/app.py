@@ -1,4 +1,4 @@
-"""Página del Predictor Liga Chilena.
+"""Página de LA CABAPIO en Streamlit.
 
 Uso:
     streamlit run src/app.py
@@ -7,14 +7,14 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from db import leer
+from db import RAIZ, leer
 from goleadores import NOTA, modelo_actual, tabla_goleadores
 from modelo import ModeloDixonColes, modelo_vigente
 from prediccion_2027 import proyectar_2027
 from simulacion import partidos_pendientes, simular, tabla_torneo
 from torneo import ANTERIOR, NOTA_ASCENDIDOS, TEMPORADA, equipos_torneo, hay_fixture, vigente
 
-st.set_page_config(page_title="Predictor Liga Chilena", page_icon="⚽", layout="centered")
+st.set_page_config(page_title="LA CABAPIO", page_icon=str(RAIZ / "web" / "icono.png"), layout="centered")
 
 
 @st.cache_resource
@@ -62,7 +62,8 @@ def tabla_probabilidades(df: pd.DataFrame, columnas: dict[str, str]) -> None:
     st.dataframe(vista, column_config=config, width="stretch", height=38 * (len(vista) + 1))
 
 
-st.title("⚽ Predictor Liga Chilena")
+st.title("LA CABAPIO")
+st.write("El fútbol chileno, partido a partido y con datos")
 st.caption("Modelo Dixon-Coles (Poisson con corrección de marcadores bajos) entrenado con los partidos de Primera División desde 2017.")
 
 modelo = obtener_modelo()
@@ -73,10 +74,10 @@ goleadores = obtener_goleadores()
 
 if en_curso:
     tab_partido, tab_fecha, tab_torneo, tab_goles = st.tabs(
-        ["Partido", "Partidos pendientes", f"Campeonato {TEMPORADA}", "Goleadores"])
+        ["Cruce", "Partidos pendientes", f"Campeonato {TEMPORADA}", "Goleadores"])
 else:
     tab_2027, tab_final, tab_partido, tab_goles = st.tabs(
-        [f"Torneo {TEMPORADA}", f"Tabla final {ANTERIOR}", "Partido", "Goleadores"])
+        [f"Torneo {TEMPORADA}", f"Tabla final {ANTERIOR}", "Cruce", "Goleadores"])
 
 with tab_partido:
     col_l, col_v = st.columns(2)
