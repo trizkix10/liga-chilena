@@ -69,13 +69,13 @@
     -webkit-mask: radial-gradient(circle var(--d) at 0 50%, #0000 96%, #000) 0 50%/51% var(--p) repeat-y, radial-gradient(circle var(--d) at 100% 50%, #0000 96%, #000) 100% 50%/51% var(--p) repeat-y;
     mask: radial-gradient(circle var(--d) at 0 50%, #0000 96%, #000) 0 50%/51% var(--p) repeat-y, radial-gradient(circle var(--d) at 100% 50%, #0000 96%, #000) 100% 50%/51% var(--p) repeat-y; }
   .marca h1 span { display: inline-block; letter-spacing: .075em; margin-right: -.075em; }
-  /* Menú: queda fijo al bajar. En pantallas angostas va solo, sin la bajada, y muestra todas las secciones a la vez. */
-  .bajo-titulo { display: flex; justify-content: space-between; align-items: center; gap: var(--e24); margin-top: var(--e8); }
-  .bajo-titulo, .bajo-titulo nav { background: var(--papel); }
+  /* Menú: en su propia línea, queda fijo al bajar y muestra todas las secciones a la vez. */
+  .bajo-titulo { display: contents; }
+  .bajo-titulo > * { width: 100%; max-width: 1240px; margin-inline: auto; background: var(--papel); }
   .fija { position: sticky; top: 0; z-index: 5; height: var(--barra); border-bottom: 2px solid; box-shadow: 0 0 0 100vmax var(--papel); clip-path: inset(0 -100vmax -2px); }
-  .bajo-titulo p { font-weight: 600; }
-  .bajo-titulo nav { display: flex; }
-  .bajo-titulo nav a { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 10px; font: 400 var(--t24)/1 var(--afiche); letter-spacing: .02em; text-transform: uppercase; text-decoration: none; }
+  .bajo-titulo p { font-weight: 600; padding: var(--e8) 0 var(--e4); }
+  .bajo-titulo nav { display: flex; justify-content: space-between; border-top: 2px solid; }
+  .bajo-titulo nav a { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 calc(10px * var(--achica, 1)); font: 400 calc(var(--t24) * var(--achica, 1))/1 var(--afiche); letter-spacing: .02em; text-transform: uppercase; text-decoration: none; }
   .bajo-titulo nav a:focus-visible { outline-offset: -4px; }
   .bajo-titulo nav a[aria-current] { background: var(--tinta); color: var(--papel); }
   .bajo-titulo nav a[aria-current]:focus-visible { outline-color: var(--papel); outline-offset: -7px; outline-width: 3px; }
@@ -85,7 +85,7 @@
   .tela { background: var(--tela); }
 
   /* ---------- Selectores ---------- */
-  .elige { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); gap: var(--e12); padding: var(--e24) 0; }
+  .elige { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); gap: var(--e12); padding: var(--e16) 0; }
   .campo { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: var(--e16); align-items: center; min-height: 88px; padding-right: var(--e16); border: 2px solid; background: var(--claro); cursor: pointer; }
   .campo .tela { align-self: stretch; border-right: 2px solid var(--tinta); }
   .campo .quien { display: block; padding: var(--e8) 0; min-width: 0; }
@@ -151,7 +151,7 @@
   .todos { margin-top: var(--e24); }
   :is(.todos, .grupo) > summary { cursor: pointer; font-weight: 700; min-height: 48px; display: inline-flex; align-items: center; gap: var(--e8); list-style: none; text-decoration: underline; text-underline-offset: 4px; }
   :is(.todos, .grupo) > summary::-webkit-details-marker { display: none; }
-  :is(.todos, .grupo) > summary::after { content: ""; width: 9px; height: 9px; border: solid; border-width: 0 3px 3px 0; transform: translateY(-3px) rotate(45deg); }
+  :is(.todos, .grupo) > summary::after { content: ""; width: 9px; height: 9px; border: solid; border-width: 0 3px 3px 0; flex: none; margin-right: 4px; transform: translateY(-3px) rotate(45deg); }
   :is(.todos, .grupo)[open] > summary::after { transform: translateY(2px) rotate(225deg); }
   .matriz { border-collapse: collapse; background: var(--claro); margin: var(--e8) 0; width: 100%; max-width: 620px; table-layout: fixed; }
   .matriz th, .matriz td { border: 1px solid var(--tinta); height: 44px; text-align: center; font: 400 var(--t20)/1 var(--afiche); }
@@ -173,6 +173,7 @@
   main > section { padding-top: var(--e80); scroll-margin-top: calc(var(--e16) - var(--e80)); }
   main > section:first-of-type { padding-top: 0; scroll-margin-top: calc(-1 * var(--e16)); }
   .tit { display: flex; align-items: center; gap: var(--e24); margin-bottom: var(--e24); font: 900 var(--t60)/1.05 var(--texto); text-align: center; }
+  .tit.larga span { text-wrap: balance; }
   .tit::before, .tit::after { content: ""; flex: 1; height: 9px; border-block: 2px solid; }
   .bajada { max-width: 68ch; margin: calc(-1 * var(--e8)) auto var(--e24); text-align: center; text-wrap: balance; }
   .elegir-lista { display: flex; justify-content: center; margin-bottom: var(--e24); }
@@ -271,6 +272,23 @@
   .movs li { padding: var(--e8) 0; border-bottom: 1px solid var(--linea); line-height: 1.4; }
   .movs .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e8); } .movs .cab b { font-weight: 800; } .movs p + p { font-size: var(--t14); }
 
+  /* ---------- Planteles ---------- */
+  /* El selector es la portada del club: su nombre sobre su color. */
+  .portada { background: var(--c1); color: var(--ct); grid-template-columns: 24px minmax(0, 1fr) auto auto; min-height: 112px; padding-right: var(--e24); border-color: var(--tinta); }
+  .portada .nombre { font-size: var(--t88); padding-top: .1em; } .portada .rol, .portada p { font-size: var(--t16); font-weight: 600; } .portada p { text-align: right; line-height: 1.4; }
+  .resumen { display: grid; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: var(--e16) var(--e24); margin: var(--e16) 0; }
+  .resumen > div { border-top: 2px solid; padding-top: var(--e4); }
+  .resumen dt { font-size: var(--t14); font-weight: 600; line-height: 1.3; } .resumen dd { font: 400 var(--t44)/1.15 var(--afiche); }
+  .resumen .forma { gap: 3px; vertical-align: .12em; } .resumen .forma i { width: 32px; height: 34px; font-size: var(--t24); }
+  .plantel tbody th[colspan] { height: auto; padding: var(--e16) 0 var(--e4); text-align: left; font: 400 var(--t24)/1.1 var(--afiche); text-transform: uppercase; border-bottom: 2px solid; }
+  .plantel td.pos { width: 52px; font-size: var(--t24); }
+  .plantel .quien { padding-block: 6px !important; } .plantel td { font-size: var(--t24); }
+  .plantel .leer, .sin { font: 500 var(--t16)/1.25 var(--texto) !important; } .plantel .sin, .numeros .sin { font-size: var(--t14) !important; white-space: normal !important; }
+  .plantel .quien .estado { margin: 2px 4px 2px 0; white-space: normal; } .estado.nuevo { background: var(--tinta); color: var(--papel); }
+  .angosto { display: none; }
+  .numeros thead th { white-space: normal; min-width: 104px; } .numeros thead th:not(.izq) { padding-left: var(--e24); }
+  .elegir-lista.medidas { flex-wrap: wrap; gap: var(--e8); } .elegir-lista.medidas button { padding: 0 var(--e16); border-left: 2px solid; }
+
   /* ---------- Copas ---------- */
   .timbre { align-self: center; justify-self: center; text-align: center; color: var(--rojo); border: 5px double; padding: var(--e8) var(--e16); font: 400 var(--t32)/1 var(--afiche); text-transform: uppercase; rotate: -5deg; }
   .timbre small { display: block; font: 700 var(--t14)/1.25 var(--texto); text-transform: none; margin-top: var(--e4); }
@@ -341,14 +359,6 @@
   }
 
   /* Los cortes van en em: si alguien agranda la letra del navegador, pasa antes al diseño angosto. */
-  /* La bajada queda bajo el título y el menú ocupa su propia línea. */
-  @media (max-width: 74.94em) {
-    .bajo-titulo { display: contents; }
-    .bajo-titulo > * { width: 100%; max-width: 1240px; margin-inline: auto; }
-    .bajo-titulo p { padding: var(--e12) 0 var(--e8); }
-    .bajo-titulo nav { border-top: 2px solid; justify-content: space-between; }
-    .bajo-titulo nav a { min-height: 50px; }
-  }
   @media (max-width: 68.69em) {
     :root { --lado: 24px; --t44: 2.25rem; --t60: 3rem; --t88: 4.75rem; --elegido: 2.25rem; }
     .boleto { grid-template-columns: minmax(0, 1fr) 18rem; }
@@ -370,8 +380,8 @@
     :root { --lado: 12px; --t44: min(1.625rem, 7.3vw); --t60: 2.125rem; --t88: 3.25rem; --elegido: min(1.625rem, 7.3vw); --e80: 56px; --barra: 92px; }
     body { padding-top: max(var(--e8), env(safe-area-inset-top)); }
     .bajo-titulo p { text-align: center; font-size: clamp(.875rem, 3.75vw, 1rem); letter-spacing: -.012em; padding: var(--e4) 0; }
-    /* Dos líneas de cinco: caben hasta diez secciones, todas a la vista. Cada columna mide lo que su palabra más larga. */
-    .bajo-titulo nav { display: grid; grid-template-columns: repeat(5, auto); }
+    /* Dos líneas, con todas las secciones a la vista. Si no caben, ajustar() achica la letra. */
+    .bajo-titulo nav { flex-wrap: wrap; }
     .bajo-titulo nav a { min-height: 44px; padding: 0 2px; font-size: calc(min(var(--t20), 5.1vw) * var(--achica, 1)); }
     .elige { grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); gap: var(--e8); padding: var(--e12) 0; }
     /* La flecha sube a la línea de "Local", para que el nombre use todo el ancho. */
@@ -429,6 +439,10 @@
     .pase .talon { display: grid; grid-template-columns: fit-content(48%) minmax(0, 1fr); align-items: center; padding: var(--e12); } .pase .talon > .visto { grid-area: 1 / 2; text-align: right; } .pase .talon > .dato { grid-area: 2 / 1; } .pase .talon > .fuentes { grid-area: 2 / 2; margin: 0; text-align: right; }
     .mercado > li > details > summary { grid-template-columns: minmax(0, 1fr) 4.8rem 3.9rem 3.4rem 24px; } .cuenta { flex-direction: column; align-items: center; gap: 0; } .cuenta b { text-align: center; } .mercado .eq .n { font-size: var(--t24); }
     .lados { grid-template-columns: minmax(0, 1fr); gap: var(--e24); }
+    .portada { grid-template-columns: 12px minmax(0, 1fr) auto; min-height: 96px; padding-block: var(--e8); } .portada .nombre { grid-area: 2 / 2; font-size: min(2.75rem, 11vw); } .portada svg { justify-self: end; } .portada p { grid-area: 2 / 3; align-self: end; font-size: var(--t14); line-height: 1.3; }
+    .angosto { display: block; } .resumen { grid-template-columns: repeat(4, auto); gap: var(--e12); } .resumen > div:first-child { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; } .resumen dd { font-size: min(var(--t24), 6.8vw); } .resumen .forma i { width: 30px; height: 30px; font-size: var(--t20); }
+    .plantel td { font-size: min(var(--t20), 5.7vw); } .plantel td.pos { width: 40px; font-size: min(var(--t20), 5.7vw); } .numeros thead th { min-width: 0; } .numeros thead th:not(.izq) { padding-left: var(--e8); } .numeros td { font-size: min(var(--t24), 6.2vw); } .numeros .jugador { font-size: min(var(--t16), 5vw); } .numeros th { font-size: min(var(--t14), 4.4vw); }
+    .elegir-lista.medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.6rem, 1fr)); } .elegir-lista button { padding: 0 var(--e8); font-size: min(var(--t16), 5.4vw); }
     .finales { gap: var(--e16); } .finales .boleto, .finales .boleto:first-child { grid-template-columns: minmax(0, 1fr); }
     .finales .boleto:first-child h3 { font-size: var(--t24); }
     .finales .talon { flex-direction: row; flex-wrap: wrap; justify-content: space-evenly; padding-block: var(--e16) var(--e16); min-height: 104px; }
@@ -457,9 +471,9 @@
 <body>
 
 <header class="marca"><h1><span id="titulo">LA CABAPIO</span></h1></header>
-<div class="bajo-titulo" id="bajo">
+<div class="bajo-titulo">
   <p>El fútbol chileno, partido a partido y con datos</p>
-  <nav aria-label="Secciones" id="nav"></nav>
+  <nav class="fija" aria-label="Secciones" id="nav"></nav>
 </div>
 
 <main>
@@ -506,6 +520,16 @@
     <div id="tabla-cuerpo"></div>
   </section>
 
+  <section id="estadisticas" data-nav="Estadísticas">
+    <h2 class="tit"><span id="estadisticas-titulo">Estadísticas</span></h2>
+    <div class="elegir-lista">
+      <button type="button" data-tabla="equipos" aria-pressed="true">Equipos</button>
+      <button type="button" data-tabla="arqueros" aria-pressed="false">Arqueros</button>
+      <button type="button" data-tabla="arbitros" aria-pressed="false">Árbitros</button>
+    </div>
+    <div id="estadisticas-cuerpo"></div>
+  </section>
+
   <section id="goleadores" data-nav="Goleadores">
     <h2 class="tit"><span>Goleadores</span></h2>
     <div id="goleadores-cuerpo"></div>
@@ -514,6 +538,19 @@
   <section id="fichajes" data-nav="Fichajes">
     <h2 class="tit"><span id="fichajes-titulo">Fichajes</span></h2>
     <div id="fichajes-cuerpo"></div>
+  </section>
+
+  <section id="planteles" data-nav="Planteles">
+    <h2 class="tit larga"><span id="planteles-titulo">Planteles</span></h2>
+    <p class="bajada" id="planteles-aviso"></p>
+    <div class="campo portada" id="campo-plantel">
+      <i class="tela"></i>
+      <label class="quien" for="sel-plantel"><span class="rol">Elige un equipo</span><span class="nombre" aria-hidden="true"></span></label>
+      <p id="plantel-dato"></p>
+      <svg viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2l9 9 9-9"/></svg>
+      <select id="sel-plantel"></select>
+    </div>
+    <div id="planteles-cuerpo"></div>
   </section>
 
   <section id="copas" data-nav="Copas">
@@ -537,6 +574,8 @@
 <script src="datos.js"></script>
 <script src="copas.js"></script>
 <script src="fichajes.js"></script>
+<script src="estadisticas.js"></script>
+<script src="planteles.js"></script>
 <script>
 (function () {
   "use strict";
@@ -552,7 +591,7 @@
     document.querySelectorAll(".elige, main > section:not(#cruce)").forEach((el) => (el.hidden = true));
     return;
   }
-  const D = DATOS, C = window.COPAS || null, F = window.FICHAJES || null;
+  const D = DATOS, C = window.COPAS || null, F = window.FICHAJES || null, E = window.ESTADISTICAS || null, PL = window.PLANTELES || null;
   // Sin fixture del torneo, exportar.py manda la proyección, y la tabla, los resultados y los goleadores son los del
   // torneo anterior, ya terminado. Con fixture no hay proyección y todo es del torneo D.temporada.
   const P = D.proyeccion, final = !!P, anio = D.temporada_tabla;
@@ -680,10 +719,11 @@
     h.style.fontSize = "";
     const libre = caja.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), real = h.getBoundingClientRect().width;
     if (real > libre + 1) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * libre / real).toFixed(1) + "px";
-    // Lo mismo con el menú en celular: sin su letra (por ejemplo, sin internet) las cinco columnas no caben.
-    const nav = $("nav"), ocupa = () => Math.max(...[...nav.children].map((x) => x.getBoundingClientRect().right)) - nav.getBoundingClientRect().left;
+    // El menú va en una línea, o en dos en celular: la letra se achica hasta que caben todas las secciones.
+    const nav = $("nav"), enlaces = [...nav.children], lineas = getComputedStyle(nav).flexWrap === "wrap" ? 2 : 1;
+    const cabe = () => new Set(enlaces.map((a) => a.offsetTop)).size <= lineas && enlaces[enlaces.length - 1].getBoundingClientRect().right <= nav.getBoundingClientRect().right + 1;
     nav.style.removeProperty("--achica");
-    if (nav.children.length && ocupa() > nav.clientWidth + 1) nav.style.setProperty("--achica", (nav.clientWidth / ocupa() * 0.98).toFixed(3));
+    for (let k = 0.98; enlaces.length && k > 0.5 && !cabe(); k -= 0.02) nav.style.setProperty("--achica", k.toFixed(2));
   }
 
   const LICENCIA = '<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>';
@@ -953,6 +993,7 @@
   }
 
   /* ---------- Fichajes: se anotan a mano en data/fichajes.csv y llegan en web/fichajes.js ---------- */
+  let fichajesDe = null;   // (equipo) => { refuerzos, vuelven, salen, detalle }: lo usa también Planteles
   function pintarFichajes() {
     const SIN = "sin dato", enPrimera = (e) => equipos.includes(e);
     const estado = (m) => '<span class="estado' + (m.estado === "oficial" ? "" : " falta") + '">' + esc(m.estado) + "</span>";
@@ -977,7 +1018,7 @@
     const nuevos = internos.filter((m) => m.tipo !== "retorno"), vuelven = internos.filter((m) => m.tipo === "retorno");
     const textoVuelven = "Ver a los " + vuelven.length + " que vuelven de un préstamo en otro equipo de Primera";
 
-    function club16(e) {
+    fichajesDe = (e) => {
       const llegan = F.movimientos.filter((m) => m.a === e), salen = F.movimientos.filter((m) => m.de === e), banca = F.tecnicos.filter((t) => t.equipo === e), goles = F.goles[e] || {};
       const fila = (m, entra) => {
         const otro = entra ? m.de : m.a, via = m.tipo === "retorno" ? (entra ? "Vuelve de " : "Vuelve a ") + esc(otro || SIN)
@@ -992,14 +1033,17 @@
       const grupo = (ms, entra) => (ms.length > PLEGAR ? '<details class="grupo"><summary>Ver a los ' + ms.length + "</summary>" + lista(ms, entra) + "</details>" : lista(ms, entra));
       const refuerzos = llegan.filter((m) => m.tipo !== "retorno"), vuelven = llegan.filter((m) => m.tipo === "retorno");
       const dejan = salen.filter((m) => m.tipo !== "retorno"), terminan = salen.filter((m) => m.tipo === "retorno");
-      const cuenta = (n, uno, varios) => '<span class="cuenta"><b>' + n + "</b> " + (n === 1 ? uno : varios) + "</span>", nada = (t) => '<p class="suma">' + t + "</p>";
-      return '<li><details><summary><span class="eq" style="' + estilo(club(e)) + '"><i class="tela"></i><span class="n">' + esc(e) + "</span></span>" +
-        cuenta(refuerzos.length, "refuerzo", "refuerzos") + cuenta(vuelven.length, "vuelve", "vuelven") + cuenta(salen.length, "se va", "se van") + "</summary>" +
-        '<div class="detalle">' + (banca.length ? '<ul class="movs banca">' + banca.map((t) => '<li><div class="cab"><p><b>' + esc(t.t) + "</b>, director técnico<br>" + (t.mov === "llega" ? "Llega" : "Se va") + "</p>" + estado(t) + "</div>" + (t.nota ? '<p class="nota">' + esc(t.nota) + "</p>" : "") + '<div class="fuentes"><span class="dato">' + fecha(t) + "</span> " + links(t).replace(/^<p[^>]*>|<\/p>$/g, "") + "</div></li>").join("") + "</ul>" : "") +
+      const nada = (t) => '<p class="suma">' + t + "</p>";
+      return { refuerzos: refuerzos.length, vuelven: vuelven.length, salen: salen.length, detalle: '<div class="detalle">' + (banca.length ? '<ul class="movs banca">' + banca.map((t) => '<li><div class="cab"><p><b>' + esc(t.t) + "</b>, director técnico<br>" + (t.mov === "llega" ? "Llega" : "Se va") + "</p>" + estado(t) + "</div>" + (t.nota ? '<p class="nota">' + esc(t.nota) + "</p>" : "") + '<div class="fuentes"><span class="dato">' + fecha(t) + "</span> " + links(t).replace(/^<p[^>]*>|<\/p>$/g, "") + "</div></li>").join("") + "</ul>" : "") +
         '<div class="lados"><div><h4>Refuerzos</h4>' + (refuerzos.length ? suma("Goles que llegan", goles.refuerzos, refuerzos) + lista(refuerzos, true) : nada("Sin refuerzos informados.")) +
           (vuelven.length ? "<h4>Vuelven de un préstamo</h4>" + suma("Goles de los que vuelven", goles.vuelven, vuelven) + grupo(vuelven, true) : "") + "</div>" +
         "<div><h4>Se van</h4>" + (salen.length ? suma("Goles que se van", goles.salen, salen) + (dejan.length ? lista(dejan, false) : "") +
-          (terminan.length ? "<h5>Terminan su préstamo y vuelven a su club</h5>" + grupo(terminan, false) : "") : nada("Sin salidas informadas.")) + "</div></div></div></details></li>";
+          (terminan.length ? "<h5>Terminan su préstamo y vuelven a su club</h5>" + grupo(terminan, false) : "") : nada("Sin salidas informadas.")) + "</div></div></div>" };
+    };
+    function club16(e) {
+      const c = fichajesDe(e), cuenta = (n, uno, varios) => '<span class="cuenta"><b>' + n + "</b> " + (n === 1 ? uno : varios) + "</span>";
+      return '<li><details><summary><span class="eq" style="' + estilo(club(e)) + '"><i class="tela"></i><span class="n">' + esc(e) + "</span></span>" +
+        cuenta(c.refuerzos, "refuerzo", "refuerzos") + cuenta(c.vuelven, "vuelve", "vuelven") + cuenta(c.salen, "se va", "se van") + "</summary>" + c.detalle + "</details></li>";
     }
     const oficiales = F.movimientos.filter((m) => m.estado === "oficial").length;
     $("fichajes-titulo").textContent = "Fichajes " + F.temporada;
@@ -1018,6 +1062,136 @@
       ver.textContent = abierto ? textoVuelven : "Ocultar a los que vuelven de préstamo";
       if (abierto) $("fichajes").scrollIntoView();
     });
+  }
+
+  /* ---------- Estadísticas por equipo, arqueros y árbitros: desde web/estadisticas.js ---------- */
+  const MEDIDAS = [["amarillas", "Amarillas"], ["rojas", "Rojas"], ["corners", "Córners"], ["tapadas", "Tapadas"], ["tiros", "Tiros"], ["tiros_arco", "Tiros al arco"]];
+  const SIN_DATO = '<td class="sin">sin dato</td>';
+  // Cada medida trae [partidos, a favor, en contra] de local y lo mismo de visita.
+  const cuatro = (m) => [m[1], m[2], m[4], m[5]].map((x) => (x == null ? SIN_DATO : "<td>" + num(x, 2) + "</td>")).join("");
+  const partidosDe = (m) => m[0] + " de local y " + m[3] + " de visita";
+  const partidosDos = (m) => '<small class="ancho">' + partidosDe(m) + '</small><small class="angosto">' + "PJ: " + m[0] + " y " + m[3] + "</small>";
+  const CUATRO = th("Local, a favor") + th("Local, en contra") + th("Visita, a favor") + th("Visita, en contra");
+  const A_FAVOR = "A favor es lo que hizo el equipo; en contra, lo que hizo su rival. ESPN cuenta a un expulsado solo como roja, sin la amarilla que ya tenía.";
+  const FUENTE_ESTADISTICAS = () => "Fuente: ESPN. Actualizado el " + fmtLargo.format(fechaLocal(E.actualizado)) + ".";
+  function pintarEstadisticas() {
+    let medida = "amarillas";
+    const cuerpo = $("estadisticas-cuerpo");
+    function deEquipos() {
+      if (!Object.keys(E.equipos).length) { cuerpo.innerHTML = '<p class="bajada">Todavía no hay partidos con estadísticas en ' + E.temporada + ".</p>"; return; }
+      const total = (m) => (m[1] * m[0] + m[4] * m[3]) / (m[0] + m[3] || 1), nombre = MEDIDAS.find((x) => x[0] === medida)[1];
+      const filas = Object.keys(E.equipos).map((e) => [e, E.equipos[e][medida]]).sort((a, b) => total(b[1]) - total(a[1]) || a[0].localeCompare(b[0], "es"));
+      cuerpo.innerHTML = '<div class="elegir-lista medidas">' + MEDIDAS.map(([k, t]) => '<button type="button" data-medida="' + k + '" aria-pressed="' + (k === medida) + '">' + t + "</button>").join("") + "</div>" +
+        '<table class="tabla numeros"><caption class="oculto">' + nombre + " por partido, " + E.temporada + "</caption><thead><tr>" + th(nombre + " por partido", "izq") + CUATRO + "</tr></thead><tbody>" +
+        filas.map(([e, m]) => '<tr><th scope="row" class="quien"><div>' + camiseta(e) + "<span><b>" + esc(e) + "</b> " + partidosDos(m) + "</span></div></th>" + cuatro(m) + "</tr>").join("") + "</tbody></table>" +
+        '<p class="nota" style="margin-top:16px">Junto a cada club, los partidos (PJ) que usa cada promedio: de local y de visita. Van del que más tiene a favor al que menos. ' + A_FAVOR + "</p>" +
+        '<p class="nota">No cuentan los partidos resueltos por secretaría ni los que ESPN dejó sin estadísticas. ' + FUENTE_ESTADISTICAS() + "</p>";
+      cuerpo.querySelectorAll("[data-medida]").forEach((b) => b.addEventListener("click", () => {
+        medida = b.dataset.medida;
+        deEquipos();
+        cuerpo.querySelector('[data-medida="' + medida + '"]').focus({ preventScroll: true });
+      }));
+    }
+    function deArqueros() {
+      const deducidas = E.arqueros.some((f) => f.deducidas);
+      cuerpo.innerHTML = !E.arqueros.length ? '<p class="bajada">Todavía ningún arquero llega a ' + E.min_arquero + " partidos en " + E.temporada + ".</p>"
+        : '<p class="bajada">Ordenados por la parte de los tiros al arco que atajaron: tener más tapadas puede ser solo haber recibido más tiros.</p>' +
+        '<table class="tabla goleo"><caption class="oculto">Arqueros, ' + E.temporada + "</caption><thead><tr>" + th('<span class="oculto">Lugar</span>', "pos") + th("Arquero", "izq") + th('<abbr title="Partidos jugados">PJ</abbr>') + th("Goles recibidos", "ancho") + th("Tapadas") + th("Atajado") + "</tr></thead><tbody>" +
+        E.arqueros.map((f, i) => '<tr><td class="pos">' + (i + 1) + '</td><th scope="row" class="quien"><div>' + camiseta(f.equipo) + '<span><span class="jugador">' + esc(f.jugador) + "</span><small>" + esc(f.equipo) + "</small></span></div></th><td>" + f.pj + '</td><td class="ancho">' + f.goles + "</td><td>" + f.tapadas + (f.deducidas ? "*" : "") + '</td><td class="fuerte">' + pct(f.atajado, 1) + "</td></tr>").join("") + "</tbody></table>" +
+        '<p class="nota" style="margin-top:16px">Arqueros con ' + E.min_arquero + " partidos o más en Primera " + E.temporada + ". Atajado: tapadas divididas por tapadas más goles recibidos, sin contar autogoles.</p>" +
+        (deducidas ? '<p class="nota">* Incluye tapadas deducidas (' + E.arqueros.filter((f) => f.deducidas).map((f) => esc(f.jugador) + ": " + f.deducidas).join(", ") + "): en esos partidos ESPN solo dio las del equipo, y él fue el único que atajó.</p>" : "") + '<p class="nota">' + FUENTE_ESTADISTICAS() + "</p>";
+    }
+    function deArbitros() {
+      const fila = (f) => '<tr><th scope="row" class="quien"><span class="jugador">' + esc(f.arbitro) + "</span>" + (f.ultimo < E.temporada ? '<small class="angosto">hasta ' + f.ultimo + "</small>" : "") + "</th><td>" + f.pj + '</td><td class="ancho">' + f.ultimo + '</td><td class="fuerte">' + num(f.amarillas, 2) + '</td><td class="fuerte">' + num(f.rojas, 2) + "</td></tr>";
+      const activos = E.arbitros.filter((f) => f.ultimo >= E.temporada), otros = E.arbitros.filter((f) => f.ultimo < E.temporada), texto = "Ver también a los " + otros.length + " que no dirigieron en " + E.temporada;
+      cuerpo.innerHTML = '<p class="bajada">Tarjetas por partido, entre los dos equipos, desde ' + E.desde + ". El promedio de la liga es " + num(E.liga.amarillas, 2) + " amarillas y " + num(E.liga.rojas, 2) + " rojas.</p>" +
+        '<table class="tabla goleo"><caption class="oculto">Árbitros, desde ' + E.desde + "</caption><thead><tr>" + th("Árbitro", "izq") + th('<abbr title="Partidos dirigidos">PJ</abbr>') + th("Último año", "ancho") + th("Amarillas") + th("Rojas") + "</tr></thead><tbody>" + activos.map(fila).join("") + "</tbody>" +
+        (otros.length ? '<tbody id="arbitros-resto" hidden>' + otros.map(fila).join("") + "</tbody>" : "") + "</table>" +
+        (otros.length ? '<button type="button" class="mas" id="ver-arbitros" aria-expanded="false" aria-controls="arbitros-resto">' + texto + "</button>" : "") +
+        '<p class="nota" style="margin-top:16px">Árbitros con ' + E.min_arbitro + " partidos o más en Primera desde " + E.desde + ", del que más amarillas muestra al que menos. ESPN cuenta a un expulsado solo como roja, sin la amarilla que ya tenía.</p>" +
+        '<p class="nota">Fuentes: tarjetas, ESPN; árbitro de cada partido, Wikipedia a través de <a href="https://github.com/miguelcarcamov/chile-primera-historica">chile-primera-historica</a> (' + LICENCIA + "). Actualizado el " + fmtLargo.format(fechaLocal(E.actualizado)) + ".</p>";
+      const ver = $("ver-arbitros");
+      if (ver) ver.addEventListener("click", () => {
+        const abierto = ver.getAttribute("aria-expanded") === "true";
+        $("arbitros-resto").hidden = abierto;
+        ver.setAttribute("aria-expanded", !abierto);
+        ver.textContent = abierto ? texto : "Mostrar solo a los que dirigieron en " + E.temporada;
+        if (abierto) $("estadisticas").scrollIntoView();
+      });
+    }
+    $("estadisticas-titulo").textContent = "Estadísticas " + E.temporada;
+    const tablas = { equipos: deEquipos, arqueros: deArqueros, arbitros: deArbitros }, botones = [...document.querySelectorAll("[data-tabla]")];
+    botones.forEach((b) => b.addEventListener("click", () => {
+      botones.forEach((x) => x.setAttribute("aria-pressed", x === b));
+      tablas[b.dataset.tabla]();
+    }));
+    deEquipos();
+  }
+
+  /* ---------- Planteles: desde web/planteles.js ---------- */
+  function pintarPlanteles() {
+    const sel = $("sel-plantel"), PUESTOS = [["Arquero", "Arqueros"], ["Defensa", "Defensas"], ["Medio", "Mediocampistas"], ["Delantero", "Delanteros"], [null, "Puesto sin dato"]];
+    const nombres = Object.keys(PL.equipos).sort((a, b) => a.localeCompare(b, "es")), SIN = "sin dato";
+    nombres.forEach((e) => sel.add(new Option(e, e)));
+    const edadDe = (iso) => { const n = fechaLocal(iso), h = new Date(); return h.getFullYear() - n.getFullYear() - (h.getMonth() < n.getMonth() || (h.getMonth() === n.getMonth() && h.getDate() < n.getDate()) ? 1 : 0); };
+    const celda = (x, clase = "") => (x == null ? '<td class="sin ' + clase + '">' + SIN + "</td>" : '<td class="' + clase + '">' + x + "</td>");
+
+    function fila(f, T) {
+      // `edad` es la fecha de nacimiento de un adulto, la edad de un menor o null. De los dos últimos no viene nada más.
+      const [nombre, , numero, nac, estatura, pais, pj, goles, marcas] = f, adulto = typeof nac === "string", es = (c) => marcas.includes(c);
+      const sello = (t, clase = "") => '<span class="estado ' + clase + '">' + t + "</span>";
+      const sellos = (es("n") ? sello("nuevo", "nuevo") : es("v") ? sello("vuelve de préstamo") : "") + (es("c") ? sello("por confirmar", "falta") : "") + (es("s") ? sello("salida por confirmar", "falta") : "");
+      const detalles = adulto ? [pais, diaMesAnio(nac), T.estatura && (estatura ? num(estatura, 2) + "\u00a0m" : "estatura " + SIN)].filter(Boolean).join(", ") : "";
+      const vacia = (clase) => '<td class="ancho ' + clase + '"></td>';
+      return "<tr>" + (numero == null ? '<td class="pos sin">' + SIN + "</td>" : '<td class="pos">' + numero + "</td>") +
+        '<th scope="row" class="quien"><span class="jugador">' + esc(nombre) + "</span>" + (detalles ? '<small class="angosto">' + esc(detalles) + "</small>" : "") + sellos + "</th>" +
+        celda(nac == null ? null : adulto ? edadDe(nac) : nac) +
+        (adulto ? '<td class="ancho leer">' + diaMesAnio(nac) + "</td>" + (T.estatura ? celda(estatura && num(estatura, 2) + " m", "ancho") : "") + (pais ? '<td class="ancho leer">' + esc(pais) + "</td>" : celda(null, "ancho")) : vacia("") + (T.estatura ? vacia("") : "") + vacia("")) +
+        (es("d") ? celda(null) + celda(null) : "<td>" + (pj == null ? "—" : pj) + "</td><td>" + (goles == null ? "—" : goles) + "</td>") + "</tr>";
+    }
+    function tabla(lista, T, titulo) {
+      const n = T.estatura ? 8 : 7, cab = [["N.º", "pos"], ["Jugador", "izq"], ["Edad"], ["Nacimiento", "ancho"], ...(T.estatura ? [["Estatura", "ancho"]] : []), ["Nacionalidad", "ancho"], ['<abbr title="Partidos jugados">PJ</abbr>'], ["Goles"]];
+      return '<table class="tabla plantel"><caption class="oculto">' + esc(titulo) + "</caption><thead><tr>" + cab.map(([t, c]) => th(t, c)).join("") + "</tr></thead>" +
+        PUESTOS.map(([p, varios]) => { const ellos = lista.filter((f) => f[1] === p); return ellos.length ? '<tbody><tr><th scope="rowgroup" colspan="' + n + '">' + varios + "</th></tr>" + ellos.map((f) => fila(f, T)).join("") + "</tbody>" : ""; }).join("") + "</table>";
+    }
+    function resumen(e, T) {
+      const f = (P || D).tabla.find((x) => x.equipo === e), camino = C && C.camino.find((c) => c.equipo === e), pos = posicion[e], d = !P && pos ? decidido(pos) : {};
+      const forma = pos && pos.forma ? [...pos.forma] : camino ? camino.partidos.slice(-5).map((p) => p.resultado) : [];
+      const dato = (t, v) => "<div><dt>" + t + "</dt><dd>" + v + "</dd></div>";
+      return '<dl class="resumen">' + dato("Últimos 5" + (pos && pos.forma ? ", " + anio : camino ? ", Primera B " + C.temporada : ""), forma.length ? '<span class="forma">' + forma.map((r) => '<i class="' + r + '">' + r + "</i>").join("") + "</span>" : '<span class="sin">' + SIN + "</span>") +
+        (f ? dato("Puntos " + D.temporada, num(f.pts_esperados, 1)) + dato("Campeón", textoProb(f.campeon, d.campeon)) + dato("Entre los 3", textoProb(f.top3, d.top3)) + dato("Baja", textoProb(f.desciende, d.desciende)) : "") + "</dl>";
+    }
+    function numeros(e) {
+      const m = E && E.equipos[e], pub = E && E.publico[e], sinHinchas = E && E.sin_hinchas[e];
+      if (!E) return "";
+      if (!m) return '<h3 class="sub">Sus números en ' + E.temporada + "</h3><p>" + (E.temporada === PL.anio && !PL.equipos[e].primera ? "Jugó en Primera B: de ese torneo no hay estadísticas." : "Todavía no hay partidos con estadísticas.") + "</p>";
+      const juntos = MEDIDAS.every(([k]) => m[k][0] === m.amarillas[0] && m[k][3] === m.amarillas[3]);
+      return '<h3 class="sub">Sus números en ' + E.temporada + '</h3><table class="tabla numeros"><caption class="oculto">Promedios por partido de ' + esc(e) + "</caption><thead><tr>" + th("Por partido", "izq") + CUATRO + "</tr></thead><tbody>" +
+        MEDIDAS.map(([k, t]) => '<tr><th scope="row" class="quien"><span class="jugador">' + t + "</span>" + (juntos ? "" : partidosDos(m[k])) + "</th>" + cuatro(m[k]) + "</tr>").join("") + "</tbody></table>" +
+        '<p class="nota" style="margin-top:16px">' + (juntos ? "Promedios de " + partidosDe(m.amarillas) + ". " : "") + A_FAVOR + "</p>" +
+        (pub ? '<p class="nota">Público de local: ' + num(pub[1]) + " personas en promedio, en " + pub[0] + " partidos." + (sinHinchas ? " No cuenta" + (sinHinchas === 1 ? " uno que se jugó" : "n " + sinHinchas + " que se jugaron") + " sin hinchas." : "") + "</p>" : "");
+    }
+    function pintar(e) {
+      const T = PL.equipos[e], cuantos = (n, uno, varios) => n + " " + (n === 1 ? uno : varios), pos = posicion[e];
+      const primero = T.jugadores.filter((f) => f[8].includes("p")), resto = T.jugadores.filter((f) => !f[8].includes("p")), x = fichajesDe && fichajesDe(e);
+      const campo = $("campo-plantel");
+      sel.value = e;
+      campo.style.cssText = estilo(club(e));
+      campo.querySelector(".nombre").textContent = e;
+      $("planteles-aviso").innerHTML = "<b>En el mercado de pases puede estar desactualizado.</b> Datos del " + fmtLargo.format(fechaLocal(T.actualizado)) + ".";
+      $("plantel-dato").innerHTML = (pos && empezo ? pos.pos + "° en " + anio : T.primera ? "" : "Sube de Primera B") + "<br>" + cuantos(T.jugadores.length, "jugador", "jugadores");
+      $("planteles-cuerpo").innerHTML = resumen(e, T) +
+        (x && x.refuerzos + x.vuelven + x.salen ? '<details class="grupo"><summary>Sus fichajes: ' + [x.refuerzos && cuantos(x.refuerzos, "refuerzo", "refuerzos"), x.vuelven && cuantos(x.vuelven, "vuelve", "vuelven"), x.salen && cuantos(x.salen, "se va", "se van")].filter(Boolean).join(", ") + "</summary>" + x.detalle + "</details>" : x ? '<p class="nota">Sin fichajes informados.</p>' : "") +
+        '<h3 class="sub">' + (T.primera ? "Jugaron en Primera en " + PL.anio + " o son refuerzos" : "Primer equipo y refuerzos") + "</h3>" + tabla(primero, T, "Plantel de " + e) +
+        (resto.length ? '<details class="todos"><summary>' + (resto.length === 1 ? "Ver al otro jugador del plantel" : "Ver a los otros " + resto.length + " del plantel") + "</summary>" + tabla(resto, T, "Resto del plantel de " + e) + "</details>" : "") +
+        '<div style="margin-top:16px">' + (T.estatura ? "" : '<p class="nota"><b>Estatura:</b> falta la de más de la mitad del plantel, así que no se muestra.</p>') +
+        '<p class="nota">PJ y goles son de Primera ' + PL.anio + ", en cualquier equipo; — significa que no jugó en Primera ese año. " + (T.primera ? "" : "De la Primera B no hay partidos por jugador: primero van los que están en su plantilla de Wikipedia. ") + "</p>" +
+        '<p class="nota">De los menores de 18 años y de quienes no se sabe la edad no se muestran nacimiento, estatura ni nacionalidad. Si dos jugadores figuran con el mismo número y no se pudo confirmar de quién es, los dos quedan sin dato.</p>' +
+        '<p class="nota">Fuentes: ESPN' + (T.wiki ? ', la <a href="' + esc(T.wiki) + '">plantilla de ' + esc(e) + "</a> en Wikipedia en español (" + LICENCIA + ")" : "") + " y los fichajes de esta página.</p></div>" + numeros(e);
+    }
+    $("planteles-titulo").textContent = "Plantel " + PL.anio + " con los fichajes de " + PL.temporada;
+    sel.addEventListener("change", () => pintar(sel.value));
+    pintar(PL.equipos[D.tabla[0].equipo] ? D.tabla[0].equipo : nombres[0]);
   }
 
   /* ---------- Copas y camino a Primera: solo informativo, desde web/copas.js ---------- */
@@ -1101,11 +1275,6 @@
     const secciones = [...document.querySelectorAll("main > section[data-nav]:not([hidden])")];
     $("nav").innerHTML = secciones.map((s) => '<a href="#' + s.id + '">' + s.dataset.nav + "</a>").join("");
     const enlaces = [...$("nav").children];
-    // La parte fija es toda la línea en pantallas anchas y solo el menú en las angostas.
-    const angosta = matchMedia("(max-width: 74.94em)");
-    const fijar = () => { $("bajo").classList.toggle("fija", !angosta.matches); $("nav").classList.toggle("fija", angosta.matches); };
-    fijar();
-    angosta.addEventListener ? angosta.addEventListener("change", fijar) : angosta.addListener(fijar);
     let actual = -1, pedido = 0;
     function marcar() {
       pedido = 0;
@@ -1136,7 +1305,9 @@
   pintarLista(D.pendientes.length ? "proximos" : "resultados");
   pintarCruce();
   pintarCartelera(); pintarTabla(); pintarGoleadores(); pintarModelo();
+  if (E) pintarEstadisticas(); else $("estadisticas").hidden = true;
   if (F) pintarFichajes(); else $("fichajes").hidden = true;
+  if (PL) pintarPlanteles(); else $("planteles").hidden = true;
   if (C) { pintarCopas(); pintarCamino(); } else $("copas").hidden = $("camino").hidden = true;
   menu();
   ajustar();

@@ -199,6 +199,20 @@ TABLAS = [
         PRIMARY KEY (equipo, jugador_id)
     )
     """,
+    # Plantilla que muestra Wikipedia de los equipos que suben: apoyo para lo que ESPN no trae. src/planteles.py
+    """
+    CREATE TABLE IF NOT EXISTS plantillas_wiki (
+        equipo        TEXT NOT NULL,
+        jugador       TEXT NOT NULL,
+        numero        INTEGER,
+        puesto        TEXT,
+        nacimiento    TEXT,               -- AAAA-MM-DD
+        nacionalidad  TEXT,
+        revision      BIGINT NOT NULL,    -- revisión de la página de donde sale
+        descargado    TEXT NOT NULL,
+        PRIMARY KEY (equipo, jugador)
+    )
+    """,
     # Registro de predicciones: solo se agregan filas (ver SOLO_AGREGAR) y siempre antes de que empiece
     # el partido. Las dos fechas van en UTC con el mismo formato, por eso se pueden comparar como texto.
     """

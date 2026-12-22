@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Actualiza los datos de la liga: levanta PostgreSQL (Docker), descarga de ESPN los partidos y los
 # goles del torneo en curso, guarda las predicciones nuevas y regenera web/datos.js y web/fichajes.js.
-# También trae las estadísticas de los partidos y los planteles; si eso falla, sigue con lo demás.
+# También trae las estadísticas y los planteles y regenera web/estadisticas.js y web/planteles.js; si eso falla, sigue.
 #
 # Uso:
 #   ./actualizar.sh          # actualiza y muestra un resumen
-#   ./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones o fichajes), commit de esos archivos y git push
+#   ./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones, fichajes o planteles), commit de esos archivos y git push
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -134,6 +134,22 @@ if ! python src/fichajes.py exportar; then
   echo "⚠️  Sigo con los fichajes que ya estaban en la página."
 fi
 
+# Si una de estas dos falla, la página conserva la versión anterior. Los planteles llevan los fichajes aplicados:
+# con un error en los fichajes tampoco se generan.
+paso "Generando web/estadisticas.js"
+PAGINA_ESTADISTICAS="al día"
+if ! python src/estadisticas.py exportar; then
+  PAGINA_ESTADISTICAS="NO se actualizó (detalle arriba)"
+  echo "⚠️  Sigo con las estadísticas que ya estaban en la página."
+fi
+
+paso "Generando web/planteles.js"
+PAGINA_PLANTELES="al día"
+if ! python src/planteles.py exportar; then
+  PAGINA_PLANTELES="NO se actualizó (detalle arriba)"
+  echo "⚠️  Sigo con los planteles que ya estaban en la página."
+fi
+
 # ---------------------------------------------------------------- resumen
 JUGADOS_DESPUES="$(consultar jugados)" || fallar "No pude leer la base de datos (detalle arriba)."
 ULTIMO="$(consultar ultimo)" || fallar "No pude leer la base de datos (detalle arriba)."
@@ -148,6 +164,8 @@ echo "web/datos.js cambió:      $CAMBIO"
 echo "Fichajes:                 $FICHAJES"
 echo "Estadísticas:             $ESTADISTICAS"
 echo "Planteles:                $PLANTELES"
+echo "web/estadisticas.js:      $PAGINA_ESTADISTICAS"
+echo "web/planteles.js:         $PAGINA_PLANTELES"
 
 # ---------------------------------------------------------------- git (opcional)
 if (( PUSH )); then
@@ -160,8 +178,16 @@ if (( PUSH )); then
       [[ -z "$(git status --porcelain -- "$archivo")" ]] || SUBIR+=("$archivo")
     done
   fi
+  # Igual que datos.js: si solo cambió la fecha, no hay nada nuevo que publicar.
+  if [[ "$PAGINA_ESTADISTICAS" == "al día" ]]; then
+    git diff --quiet -I'"actualizado"' HEAD -- web/estadisticas.js || SUBIR+=(web/estadisticas.js)
+  fi
+  if [[ "$PAGINA_PLANTELES" == "al día" ]]; then
+    git diff --quiet -I'"actualizado"' HEAD -- web/planteles.js || SUBIR+=(web/planteles.js)
+    [[ -z "$(git status --porcelain -- data/planteles.csv)" ]] || SUBIR+=(data/planteles.csv)
+  fi
   if (( ${#SUBIR[@]} == 0 )); then
-    echo "Ni la página (aparte de la fecha), ni las predicciones, ni los fichajes cambiaron desde el último commit. No hay nada que subir."
+    echo "Ni la página (aparte de la fecha), ni las predicciones, ni los fichajes, ni los planteles cambiaron desde el último commit. No hay nada que subir."
   else
     FECHA="$(date +%Y-%m-%d)"
     git add -- "${SUBIR[@]}"

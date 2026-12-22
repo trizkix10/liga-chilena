@@ -4,6 +4,7 @@ Uso:
     python tests/test_estadisticas.py
 """
 import unittest
+from datetime import datetime
 from unittest import mock
 
 import base_temporal   # primero: aparta la base de .env y agrega src/ a la ruta
@@ -183,6 +184,108 @@ class Planteles(base_temporal.BaseTemporal):
                 mock.patch.object(planteles.time, "sleep"):
             self.assertEqual(planteles.descargar(), 1)
         self.assertEqual(list(db.leer("SELECT jugador FROM planteles")["jugador"]), ["Juan Pérez"])
+
+
+HOY = datetime(2026, 12, 22)
+WIKI = """== Jugadores ==
+=== Plantilla 2025 ===
+{{Jugador de fútbol|no=9|nat=CHI|pos=DEL|name=Viejo Nombre}}
+{{Equipo de fútbol fin}}
+=== Plantilla 2026 ===
+{{Jugador de fútbol|no=1|nat=CHI|pos=POR|name=[[Ana Soto (futbolista)|Ana Soto]]|other={{edad|5|2|1999}}}}
+{{Jugador de fútbol|no=|nat=ZZZ|pos=XX|name=Luz Vera|other={{edad|33|3|2007}}}}
+{{Equipo de fútbol fin}}"""
+
+
+def de_espn(id, nombre, numero=None, nacimiento="2000-01-01", **otros):
+    return {"jugador": nombre, "jugador_id": str(id), "numero": numero, "puesto": "Medio", "nacimiento": nacimiento, "estatura": 1.8,
+            "nacionalidad": "Chile"} | otros
+
+
+def pase(jugador, sale, llega, estado="oficial", tipo="compra"):
+    return {"jugador": jugador, "puesto": "", "sale_de": sale, "llega_a": llega, "tipo": tipo, "estado": estado}
+
+
+class PlantelDeLaPagina(unittest.TestCase):
+    TEMPORADA = pd.DataFrame({"jugador_id": ["1"], "jugador": ["Uno Pérez"], "equipo": ["Everton"], "pj": [12], "goles": [3]})
+
+    def armar(self, espn_, wiki=(), movimientos=(), correcciones=None, en_primera=True):
+        with mock.patch.object(planteles.fichajes, "buscar_jugador", lambda m, t: (None, False)):
+            lista, avisos = planteles.armar_plantel("Everton", {"Everton": espn_}, list(wiki), list(movimientos), correcciones or {},
+                                                    self.TEMPORADA, en_primera)
+        return {j["jugador"]: j for j in lista}, avisos
+
+    def test_wikipedia(self):
+        ana, luz = planteles.leer_wiki(WIKI)   # solo la última plantilla
+        self.assertEqual((ana["jugador"], ana["numero"], ana["nacimiento"]), ("Ana Soto", 1, "1999-02-05"))
+        self.assertEqual([luz[c] for c in ("numero", "puesto", "nacimiento", "nacionalidad")], [None] * 4)   # 33 de marzo no existe
+        self.assertEqual(planteles.leer_wiki("sin plantilla"), [])
+
+    def test_fichajes_aplicados(self):
+        t, avisos = self.armar([de_espn(1, "Uno Pérez"), de_espn(2, "Dos Díaz"), de_espn(3, "Tres Lara")], movimientos=[
+            pase("Uno Pérez", "Everton", "Otro"), pase("Dos Díaz", "Everton", "Otro", "por confirmar"), pase("Nadie Conocido", "Everton", "Otro"),
+            pase("Cuatro Rey", "Otro", "Everton"), pase("Cinco Sol", "Otro", "Everton", "por confirmar", "retorno")])
+        self.assertEqual(set(t), {"Dos Díaz", "Tres Lara", "Cuatro Rey", "Cinco Sol"})   # el que se fue no aparece
+        marcas = {n: planteles.fila_publica(j, HOY)[-1] for n, j in t.items()}
+        self.assertEqual(marcas, {"Dos Díaz": "s", "Tres Lara": "", "Cuatro Rey": "np", "Cinco Sol": "vc"})
+        self.assertEqual(len(avisos), 1)
+
+    def test_primero_los_que_jugaron(self):
+        t, _ = self.armar([de_espn(1, "Uno Pérez"), de_espn(2, "Dos Díaz")])
+        self.assertEqual([(j["pj"], j["goles"], j["primero"]) for j in t.values()], [(12, 3, True), (None, None, False)])
+        t, _ = self.armar([de_espn(2, "Dos Díaz"), de_espn(3, "Tres Lara")], [planteles.leer_wiki(WIKI)[0] | {"jugador": "Dos Díaz"}], en_primera=False)
+        self.assertEqual([j["primero"] for j in t.values()], [True, False])   # el que sube: los de su plantilla de Wikipedia
+
+    def test_numeros_repetidos(self):
+        filas = [de_espn(1, "Uno Pérez", 7), de_espn(2, "Dos Díaz", 7), de_espn(3, "Tres Lara", 8)]
+        self.assertEqual([j["numero"] for j in self.armar(filas)[0].values()], [None, None, 8])
+        arreglo = {("Everton", "2"): {"campo": "numero", "valor": "7"}}
+        self.assertEqual([j["numero"] for j in self.armar(filas, correcciones=arreglo)[0].values()], [None, 7, 8])
+
+    def test_nacimientos_distintos_quedan_sin_dato(self):
+        w = {"jugador": "Uno Pérez", "numero": 5, "puesto": "Defensa", "nacimiento": "2007-03-03", "nacionalidad": "Chile"}
+        j = self.armar([de_espn(1, "Uno Pérez")], [w])[0]["Uno Pérez"]
+        self.assertEqual((j["nacimiento"], j["numero"], j["puesto"]), (None, 5, "Medio"))   # Wikipedia solo completa lo que falta
+        j = self.armar([de_espn(1, "Uno Pérez", nacimiento=None)], [w])[0]["Uno Pérez"]
+        self.assertEqual(j["nacimiento"], "2007-03-03")
+
+    def test_quitar_y_homonimo(self):
+        c = {("Everton", "2"): {"campo": "quitar", "valor": ""}, ("Everton", "3"): {"campo": "homonimo", "valor": "Defensa", "jugador": "Tres Lara"}}
+        t, _ = self.armar([de_espn(1, "Uno Pérez"), de_espn(2, "Dos Díaz"), de_espn(3, "Tres Lara")], correcciones=c)
+        self.assertEqual(set(t), {"Uno Pérez", "Tres Lara"})
+        self.assertEqual([t["Tres Lara"][x] for x in ("nacimiento", "estatura", "nacionalidad")], [None] * 3)
+
+    def test_menores_y_sin_edad_no_llevan_datos_personales(self):
+        publica = lambda nacimiento: planteles.fila_publica(self.armar([de_espn(1, "Uno Pérez", 7, nacimiento)])[0]["Uno Pérez"], HOY)[3:6]
+        self.assertEqual(publica("2008-12-22"), ["2008-12-22", 1.8, "Chile"])   # cumple 18 hoy
+        self.assertEqual(publica("2008-12-23"), [17, None, None])
+        self.assertEqual(publica(None), [None, None, None])
+
+
+class EstadisticasDeLaPagina(unittest.TestCase):
+    def test_por_equipo_cuenta_solo_partidos_con_los_dos_datos(self):
+        fila = lambda partido, equipo, lado, v: {"partido_id": partido, "equipo": equipo, "lado": lado, **dict.fromkeys(estadisticas.METRICAS, v)}
+        t = estadisticas.por_equipo(pd.DataFrame([fila(1, "A", "local", 4), fila(1, "B", "visita", 0), fila(2, "A", "local", 9), fila(2, "B", "visita", None),
+                                                  fila(3, "B", "local", 2), fila(3, "A", "visita", 1)]))
+        self.assertEqual(t["A"]["corners"], [1, 4.0, 0.0, 1, 1.0, 2.0])   # el 0 es un dato; el partido 2, sin dato del rival, no cuenta
+        self.assertEqual(t["B"]["corners"], [1, 2.0, 1.0, 1, 0.0, 4.0])
+
+    def test_arqueros(self):
+        def filas(id, n, tapadas, recibidos, deducida=0):
+            return [{"jugador_id": id, "jugador": id, "equipo": "A", "tapadas": tapadas, "recibidos": recibidos, "deducida": deducida}] * n
+        t = estadisticas.arqueros(pd.DataFrame(filas("muchas", 10, 6, 4) + filas("mejor", 9, 3, 1) + filas("mejor", 1, 3, 1, 1) + filas("pocos", 9, 5, 0)
+                                               + filas("pocos", 1, None, 0)))
+        self.assertEqual([(f["jugador"], f["pj"], f["tapadas"], f["atajado"], f["deducidas"]) for f in t],
+                         [("mejor", 10, 30, 0.75, 3), ("muchas", 10, 60, 0.6, 0)])   # 9 partidos con dato no alcanzan
+
+    def test_arbitros(self):
+        a = pd.DataFrame([{"temporada": 2025, "arbitro": "X", "amarillas": 4, "rojas": 0}] * 14 + [{"temporada": 2026, "arbitro": "X", "amarillas": 7, "rojas": 1.5}]
+                         + [{"temporada": 2026, "arbitro": "Y", "amarillas": 9, "rojas": 0}] * 14 + [{"temporada": 2026, "arbitro": "Y", "amarillas": None, "rojas": 0}])
+        self.assertEqual(estadisticas.arbitros(a), [{"arbitro": "X", "pj": 15, "amarillas": 4.2, "rojas": 0.1, "ultimo": 2026}])
+
+    def test_publico_cero_no_baja_el_promedio(self):
+        p = pd.DataFrame({"equipo": ["A", "A", "A", "A", "B"], "publico": [1000, 3000, 0, None, 0]})
+        self.assertEqual(estadisticas.publico_local(p), {"A": [2, 2000]})
 
 
 if __name__ == "__main__":

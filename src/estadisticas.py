@@ -7,6 +7,7 @@ Uso:
     python src/estadisticas.py actualizar 2027       # lo que falte de esos torneos (lo usa actualizar.sh)
     python src/estadisticas.py cobertura             # cuántos partidos tienen cada dato, por temporada
     python src/estadisticas.py raros                 # valores que conviene mirar
+    python src/estadisticas.py exportar              # genera web/estadisticas.js
     python src/estadisticas.py validar 30            # compara una muestra de 2022–2024 con API-Football
 
 No cambia la tabla `partidos`: el enlace con ESPN y los datos nuevos van en tablas aparte. Un dato que la fuente no trae
@@ -15,9 +16,11 @@ queda como NULL ("sin dato"), nunca como 0.
 Fuentes: ESPN (API pública no oficial) y https://github.com/miguelcarcamov/chile-primera-historica, derivada de
 Wikipedia ("Contribuyentes de Wikipedia"), licencia CC BY-SA 4.0.
 """
+import json
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -25,7 +28,9 @@ import requests
 import espn
 import historica
 from db import cargar_env, guardar_filas, leer, reemplazar
-from nombres import canonico, clave_jugador
+from modelo import ESTADOS_JUGADOS
+from nombres import canonico, clave_jugador, unificar_jugadores
+from torneo import vigente
 
 LADOS = {"home": "local", "away": "visita"}
 CAMPOS = {"yellowCards": "amarillas", "redCards": "rojas", "wonCorners": "corners", "saves": "tapadas",
@@ -35,6 +40,9 @@ JUGADOS = "('FT', 'AET', 'PEN', 'AWD', 'WO')"
 URL_EQUIPO = ("https://sports.core.api.espn.com/v2/sports/soccer/leagues/chi.1/events/{evento}/competitions/{evento}"
               "/competitors/{equipo}/statistics")
 PAUSA = 0.3
+SALIDA = Path(__file__).resolve().parent.parent / "web" / "estadisticas.js"
+MIN_ARQUERO, MIN_ARBITRO = 10, 15   # partidos con dato para aparecer en las tablas de la página
+METRICAS = ["amarillas", "rojas", "corners", "tapadas", "tiros", "tiros_arco"]   # las que muestra la página
 ESPERA = timedelta(days=14)   # hasta cuándo se vuelve a pedir un partido que ESPN muestra sin estadísticas
 # Partidos ganados en cancha y perdidos por secretaría: ESPN muestra el marcador del tribunal y `partidos`, el de la cancha.
 # Clave: id del evento en ESPN. Valor: marcador en cancha, según los goles que trae el mismo evento.
@@ -422,6 +430,96 @@ def actualizar(temporadas: list[int]) -> None:
         sys.exit(f"Quedaron {fallas} partidos sin estadísticas; se piden de nuevo la próxima vez.")
 
 
+# ---------------------------------------------------------------- página
+def por_equipo(e: pd.DataFrame) -> dict:
+    """{equipo: {métrica: [partidos, a favor, en contra] de local + [ídem] de visita}}. `e`: una fila por equipo y partido, con
+    partido_id, equipo, lado y METRICAS. Un partido cuenta solo si están los dos valores, el suyo y el del rival."""
+    rival = e[["partido_id", "lado", *METRICAS]].assign(lado=e["lado"].map({"local": "visita", "visita": "local"}))
+    x = e.merge(rival, on=["partido_id", "lado"], suffixes=("", "_rival"))
+    salida: dict[str, dict] = {}
+    for equipo, g in x.groupby("equipo"):
+        salida[equipo] = {}
+        for m in METRICAS:
+            salida[equipo][m] = fila = []
+            for lado in ("local", "visita"):
+                d = g.loc[g["lado"] == lado, [m, f"{m}_rival"]].dropna()
+                fila += [len(d), *(None if d.empty else round(float(v), 2) for v in (d[m].mean(), d[f"{m}_rival"].mean()))]
+    return salida
+
+
+def arqueros(j: pd.DataFrame, minimo: int = MIN_ARQUERO) -> list[dict]:
+    """Arqueros con `minimo` partidos con dato, del que ataja mayor parte de los tiros al arco al que menos. `j`: una fila por
+    arquero y partido, en orden de fecha: jugador_id, jugador, equipo, tapadas, recibidos (sin autogoles) y deducida."""
+    filas = []
+    for _, g in j.dropna(subset=["tapadas", "recibidos"]).groupby("jugador_id"):
+        tapadas, goles = int(g["tapadas"].sum()), int(g["recibidos"].sum())
+        if len(g) >= minimo and tapadas + goles:
+            filas.append({"jugador": g["jugador"].iloc[-1], "equipo": g["equipo"].iloc[-1], "pj": len(g), "tapadas": tapadas, "goles": goles,
+                          "atajado": round(tapadas / (tapadas + goles), 4), "deducidas": int(g.loc[g["deducida"] == 1, "tapadas"].sum())})
+    return sorted(filas, key=lambda f: (-f["atajado"], -f["tapadas"], f["jugador"]))
+
+
+def arbitros(a: pd.DataFrame, minimo: int = MIN_ARBITRO) -> list[dict]:
+    """Tarjetas por partido de cada árbitro con `minimo` partidos con dato, del que más amarillas saca al que menos.
+    `a`: una fila por partido, con temporada, arbitro, amarillas y rojas de los dos equipos juntos."""
+    filas = [{"arbitro": nombre, "pj": len(g), "amarillas": round(float(g["amarillas"].mean()), 2), "rojas": round(float(g["rojas"].mean()), 2),
+              "ultimo": int(g["temporada"].max())}
+             for nombre, g in a.dropna().groupby("arbitro") if len(g) >= minimo]
+    return sorted(filas, key=lambda f: (-f["amarillas"], f["arbitro"]))
+
+
+def publico_local(p: pd.DataFrame) -> dict:
+    """{equipo: [partidos, promedio]} de local. Los partidos sin hinchas (0) y los sin dato no entran."""
+    p = p[p["publico"] > 0]
+    return {e: [len(g), round(float(g["publico"].mean()))] for e, g in p.groupby("equipo")}
+
+
+def exportar() -> None:
+    """Equipos, arqueros y público del torneo que muestra la página; árbitros, desde 2017. Sin los partidos resueltos por
+    secretaría, igual que los goleadores."""
+    anio, jugados = vigente(), ", ".join(f"'{x}'" for x in ESTADOS_JUGADOS)
+    partidos = leer(f"SELECT id AS partido_id, temporada, fecha, local, visita FROM partidos WHERE estado IN ({jugados})")
+    for c in ("local", "visita"):
+        partidos[c] = partidos[c].map(canonico)
+    e = leer("SELECT * FROM estadisticas_equipo").merge(partidos, on="partido_id")
+    e["equipo"] = e["local"].where(e["lado"] == "local", e["visita"])
+    if e.empty:
+        sys.exit("La base no tiene estadísticas: mira python src/estadisticas.py")
+
+    j = leer("SELECT * FROM estadisticas_jugador WHERE arquero = 1").merge(partidos[partidos["temporada"] == anio], on="partido_id")
+    j["equipo"] = j["local"].where(j["lado"] == "local", j["visita"])
+    # Un autogol no es un tiro al arco que el arquero pudo atajar. En `goles`, el equipo de un autogol es el que lo recibe a favor.
+    propios = leer("SELECT partido_id, equipo AS favorecido FROM goles WHERE autogol = 1")
+    propios = propios.assign(favorecido=propios["favorecido"].map(canonico)).groupby(["partido_id", "favorecido"]).size().rename("propios")
+    j["favorecido"] = j["visita"].where(j["lado"] == "local", j["local"])
+    j = j.join(propios, on=["partido_id", "favorecido"])
+    solo = j.groupby(["partido_id", "lado"])["jugador_id"].transform("size") == 1   # si jugaron dos, no se sabe a quién se lo hicieron
+    j["recibidos"] = j["recibidos"] - j["propios"].where(solo, 0).fillna(0)
+    j = unificar_jugadores(j).assign(orden=pd.to_datetime(j["fecha"], utc=True, format="mixed")).sort_values("orden")
+
+    tarjetas = e.groupby("partido_id").agg(amarillas=("amarillas", lambda x: x.sum(min_count=2)), rojas=("rojas", lambda x: x.sum(min_count=2)))
+    a = leer("SELECT partido_id, arbitro, publico FROM arbitro_publico").merge(partidos, on="partido_id")
+    con_tarjetas = a.join(tarjetas, on="partido_id")[["temporada", "arbitro", "amarillas", "rojas"]]
+    completos = con_tarjetas.dropna()
+    p = a[a["temporada"] == anio]
+    sin_hinchas = p[p["publico"] == 0].groupby("local").size()
+
+    datos = {"temporada": anio, "actualizado": pd.Timestamp.now(tz="America/Santiago").strftime("%Y-%m-%d"),
+             "min_arquero": MIN_ARQUERO, "min_arbitro": MIN_ARBITRO, "desde": int(partidos["temporada"].min()),
+             "liga": {"pj": len(completos), "amarillas": round(float(completos["amarillas"].mean()), 2), "rojas": round(float(completos["rojas"].mean()), 2)},
+             "equipos": por_equipo(e[e["temporada"] == anio]), "publico": publico_local(p.rename(columns={"local": "equipo"})),
+             "sin_hinchas": {k: int(v) for k, v in sin_hinchas.items()}, "arqueros": arqueros(j), "arbitros": arbitros(con_tarjetas)}
+    # Una línea por equipo, arquero o árbitro: se lee en un diff y pesa poco.
+    compacto = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+    def bloque(v):
+        if isinstance(v, dict) and v and isinstance(next(iter(v.values())), dict):
+            return "{\n" + ",\n".join(f"  {compacto(k)}: {compacto(x)}" for k, x in v.items()) + "}"
+        return "[\n" + ",\n".join(f"  {compacto(x)}" for x in v) + "]" if isinstance(v, list) and v else compacto(v)
+    SALIDA.write_text("// Se genera con: python src/estadisticas.py exportar. Fuentes: ESPN y chile-primera-historica (CC BY-SA 4.0).\n"
+                      "window.ESTADISTICAS = {\n" + ",\n".join(f" \"{k}\": {bloque(v)}" for k, v in datos.items()) + "\n};\n", encoding="utf-8")
+    print(f"Listo: {SALIDA} (torneo {anio}, {len(datos['equipos'])} equipos, {len(datos['arqueros'])} arqueros, {len(datos['arbitros'])} árbitros)")
+
+
 if __name__ == "__main__":
     orden, resto = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     try:
@@ -434,6 +532,8 @@ if __name__ == "__main__":
             importar_arbitros()
         elif orden == "cobertura":
             print(tabla_cobertura().to_string())
+        elif orden == "exportar":
+            exportar()
         elif orden == "raros":
             print("\n".join(raros()))
         elif orden == "validar":

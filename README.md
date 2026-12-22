@@ -210,8 +210,8 @@ Si la conexión falla, los scripts muestran un mensaje que explica qué revisar.
 ### Actualizar todo con un comando
 
 ```bash
-./actualizar.sh          # Docker + partidos y goles de ESPN del torneo en curso + predicciones + web/datos.js + web/fichajes.js
-./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones o fichajes), commit de esos archivos y git push
+./actualizar.sh          # Docker + partidos y goles de ESPN del torneo en curso + predicciones + los datos de la página (web/)
+./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones, fichajes o planteles), commit de esos archivos y git push
 ```
 
 Cada push a `main` que cambia `web/` publica esa carpeta, y nada más del repo, en https://trizkix10.github.io/liga-chilena/ (`.github/workflows/pagina.yml`). `./actualizar.sh --push` la actualiza así con los datos nuevos.
@@ -225,9 +225,10 @@ Se puede correr desde cualquier carpeta. El script:
 5. Guarda las predicciones nuevas y actualiza `data/predicciones.csv`.
 6. Descarga de ESPN las estadísticas de los partidos que falten y, si tienen más de un día, los planteles. Si algo de esto falla, avisa y sigue: lo que falte se pide la próxima vez.
 7. Corre `src/exportar.py` y `src/fichajes.py exportar`. Si `data/fichajes.csv` tiene un error, lo muestra y sigue: la página conserva los fichajes anteriores.
-8. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
+8. Corre `src/estadisticas.py exportar` y `src/planteles.py exportar`. Si uno falla, avisa y sigue con lo que ya estaba en la página.
+9. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
 
-Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`, con el mensaje `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`; también de `web/estadisticas.js`, `web/planteles.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
 
 ### Agregar un fichaje a mano
 
@@ -267,8 +268,10 @@ python src/estadisticas.py arbitros   # árbitro y público
 python src/estadisticas.py cobertura  # cuántos partidos tienen cada dato
 python src/estadisticas.py raros      # valores que conviene mirar
 python src/estadisticas.py validar 30 # muestra de 2022–2024 contra API-Football (gasta 31 de las 100 peticiones del día)
+python src/estadisticas.py exportar   # genera web/estadisticas.js
 python src/planteles.py descargar     # planteles de los equipos del torneo que viene
 python src/planteles.py comparar      # diferencias con data/fichajes.csv
+python src/planteles.py exportar      # genera web/planteles.js, con los fichajes aplicados
 
 # Revisar nombres de equipos unificados
 python src/nombres.py
@@ -378,6 +381,7 @@ liga-chilena/
 │   ├── partidos.csv          # datos de ejemplo (solo lo usa tabla.py)
 │   ├── fichajes.csv          # mercado de pases, se llena a mano
 │   ├── tecnicos.csv          # cambios de técnico, se llena a mano
+│   ├── planteles.csv         # números confirmados y errores de ESPN en los planteles, a mano
 │   ├── correcciones.csv      # fechas de partidos corregidas, con sus fuentes
 │   └── predicciones.csv      # registro de predicciones (lo crea actualizar.sh; no editar a mano)
 ├── src/
@@ -389,8 +393,8 @@ liga-chilena/
 │   ├── primera_b.py          # importa Primera B y Copa Chile (tabla otros_partidos)
 │   ├── copas.py              # genera web/copas.js: copas 2026 y camino a Primera (solo informativo)
 │   ├── fichajes.py           # revisa los fichajes y genera web/fichajes.js
-│   ├── estadisticas.py       # tarjetas, córners, tapadas, tiros, árbitro y público de cada partido
-│   ├── planteles.py          # planteles de ESPN y comparación con los fichajes
+│   ├── estadisticas.py       # tarjetas, córners, tapadas, tiros, árbitro y público; genera web/estadisticas.js
+│   ├── planteles.py          # planteles con los fichajes aplicados; genera web/planteles.js
 │   ├── divisiones.py         # modelo con las dos divisiones juntas (no se usa en la página)
 │   ├── goleadores.py         # tabla de goleadores, rachas y probabilidad de marcar
 │   ├── migrar.py             # copia SQLite → PostgreSQL
@@ -422,8 +426,10 @@ liga-chilena/
 │   ├── icono.svg, icono.png  # ícono de la página y de Streamlit
 │   ├── compartir.png         # imagen que se ve al compartir el link
 │   ├── fichajes.js           # generado por src/fichajes.py (no editar a mano)
+│   ├── estadisticas.js       # generado por src/estadisticas.py (no editar a mano)
+│   ├── planteles.js          # generado por src/planteles.py (no editar a mano)
 │   └── datos.js              # generado por src/exportar.py (no editar a mano)
-├── actualizar.sh             # actualiza base, datos de ESPN y web/datos.js
+├── actualizar.sh             # actualiza base, datos de ESPN y los de la página
 ├── docker-compose.yml        # PostgreSQL en 127.0.0.1:5433
 ├── .env.example              # plantilla de .env (sin valores reales)
 └── requirements.txt
@@ -459,7 +465,7 @@ La Primera B sale de las páginas de cada temporada en Wikipedia en español (au
 
 ### Estadísticas por partido, árbitro y público
 
-Tarjetas, córners, tapadas, tiros, faltas y posesión salen de la API pública de ESPN. El árbitro y el público, de [chile-primera-historica](https://github.com/miguelcarcamov/chile-primera-historica) (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)), en el mismo commit fijo de arriba; si ahí faltan, de ESPN. Van en tablas aparte (`enlaces_espn`, `estadisticas_equipo`, `estadisticas_jugador` y `arbitro_publico`), no en este repositorio, y `partidos` no cambia.
+Tarjetas, córners, tapadas, tiros, faltas y posesión salen de la API pública de ESPN. El árbitro y el público, de [chile-primera-historica](https://github.com/miguelcarcamov/chile-primera-historica) (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)), en el mismo commit fijo de arriba; si ahí faltan, de ESPN. Van en tablas aparte (`enlaces_espn`, `estadisticas_equipo`, `estadisticas_jugador` y `arbitro_publico`), no en este repositorio, y `partidos` no cambia. `web/estadisticas.js` trae solo promedios y totales; los de árbitros y público mantienen la licencia CC BY-SA 4.0.
 
 - Los partidos de 2017–2024 se enlazan con ESPN por temporada, local y visita, y se comprueban la fecha y el marcador. Están los 2.332. En 2 la fecha difiere en un día (2017 y 2018): ahí la distinta es la de ESPN y no se usa. Coquimbo Unido 2-1 Cobresal (2023) aparece en ESPN con el 0-3 del tribunal (`EN_CANCHA` en `src/estadisticas.py`).
 - Un dato que falta queda vacío, nunca en 0. ESPN no siguió 6 partidos (los muestra en 0 o vacíos). De Santiago Wanderers faltan las estadísticas en 22 partidos de 2020. Las tapadas faltan en otros 16 partidos, casi todos de febrero de 2021.
@@ -467,11 +473,21 @@ Tarjetas, córners, tapadas, tiros, faltas y posesión salen de la API pública 
 - Comparación con API-Football en 30 partidos de 2022–2024 elegidos al azar (60 equipos): iguales las tapadas y los tiros al arco en 57, los córners en 56, las faltas en 54, las amarillas en 50 y los tiros en 48. Córners, tapadas y tiros al arco nunca difieren en más de 1. En las rojas, los 24 casos con dato coinciden. La posesión difiere en menos de 1 punto.
 - En parte de los partidos ESPN da las tapadas del equipo, pero no las del arquero. Si atajó uno solo, son suyas y quedan marcadas (`deducida = 1`).
 - En `publico`, un 0 significa que se jugó sin público, como lo indica la fuente. El 0 de ESPN no se usa, porque también lo pone cuando no sabe.
+- En la página: promedios por equipo del torneo, a favor y en contra, de local y de visita, solo con los partidos en que están el dato propio y el del rival. No cuentan los resueltos por secretaría. El público promedio deja fuera los partidos sin hinchas.
+- Arqueros: desde 10 partidos en el torneo, ordenados por la parte de los tiros al arco que atajaron: tapadas / (tapadas + goles recibidos sin autogoles). Las tapadas deducidas van marcadas.
+- Árbitros: desde 15 partidos dirigidos desde 2017.
 - Cambios sobre la fuente: nombres de árbitros unificados. Cristián Garay y Cristián Galaz, que ahí figuran como uno, son dos personas (`OTRO_ARBITRO`).
 
 ### Planteles
 
-Salen de ESPN (tabla `planteles`, tampoco incluida aquí) y son los de la temporada 2026: en el mercado de pases están desactualizados. ESPN no tiene a San Luis ni a Cobreloa en Primera 2026, así que los suyos vienen de la Copa Chile. La estatura llega en pulgadas enteras, por lo que en metros puede variar en 1 o 2 cm.
+`web/planteles.js` trae el plantel 2026 de cada equipo con los fichajes de 2027 aplicados. Sale de ESPN (tabla `planteles`, no incluida aquí) y de `data/fichajes.csv`. En el mercado de pases puede estar desactualizado: ESPN todavía muestra a algunos que se fueron durante 2026.
+
+- El que se fue, según un anuncio oficial, no aparece. Lo que falta confirmar lleva esa etiqueta. Primero van los que jugaron en Primera en 2026 y los refuerzos.
+- San Luis y Cobreloa no están en la Primera 2026 de ESPN: los suyos vienen de la Copa Chile y se completan con su plantilla en Wikipedia en español (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)). La página enlaza la revisión usada. Si las dos fuentes dan fechas de nacimiento distintas, queda sin dato.
+- De los menores de 18 años se publica solo la edad. De quien no se sabe la edad, tampoco nacimiento, estatura ni nacionalidad.
+- Si dos jugadores figuran con el mismo número, queda solo en el que confirma la planilla de su último partido (`data/planteles.csv`). Si no se pudo confirmar, en ninguno.
+- La estatura llega en pulgadas enteras, por lo que en metros puede variar en 1 o 2 cm. No se muestra en un equipo si le falta a más de la mitad.
+- ESPN junta en un solo registro a dos Mario Sandoval, el de Limache y Deportes Concepción y el de Audax Italiano. Aquí van separados (`DOS_PERSONAS` en `src/nombres.py`), también en los goleadores.
 
 ### Fichajes
 
