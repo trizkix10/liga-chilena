@@ -16,6 +16,8 @@ from sqlalchemy.exc import OperationalError
 
 RAIZ = Path(__file__).resolve().parent.parent
 RUTA_SQLITE = RAIZ / "data" / "liga.db"
+COLUMNAS_OTROS = ["id", "competencia", "temporada", "fecha", "ronda", "division_local", "division_visita", "neutral",
+                  "local", "visita", "gl", "gv"]
 COLUMNAS = ["id", "liga", "temporada", "fecha", "ronda", "estado", "local", "visita", "gl", "gv"]
 
 
@@ -71,6 +73,24 @@ TABLAS = [
         visita     TEXT,
         gl         INTEGER,
         gv         INTEGER
+    )
+    """,
+    # Primera B y Copa Chile (src/primera_b.py). Van aparte de `partidos` a propósito: la tabla de posiciones, la
+    # simulación, los goleadores, el registro y las frecuencias históricas leen `partidos`, que es solo Primera.
+    """
+    CREATE TABLE IF NOT EXISTS otros_partidos (
+        id               BIGINT PRIMARY KEY,
+        competencia      TEXT NOT NULL,      -- 'Primera B' o 'Copa Chile'
+        temporada        INTEGER NOT NULL,
+        fecha            TEXT NOT NULL,
+        ronda            TEXT,
+        division_local   INTEGER NOT NULL,   -- división del equipo esa temporada: 1 = Primera, 2 = Primera B
+        division_visita  INTEGER NOT NULL,
+        neutral          INTEGER NOT NULL,   -- 1 = cancha neutral
+        local            TEXT NOT NULL,
+        visita           TEXT NOT NULL,
+        gl               INTEGER NOT NULL,   -- a los 90 minutos y en cancha
+        gv               INTEGER NOT NULL
     )
     """,
     # Goles de cada partido (ESPN). equipo = equipo al que se le suma el gol:
@@ -179,6 +199,20 @@ def guardar(filas: list[tuple]) -> int:
     try:
         with motor().begin() as con:
             con.execute(sql, [dict(zip(COLUMNAS, f)) for f in filas])
+    except OperationalError as e:
+        sin_conexion(e)
+    return len(filas)
+
+
+def guardar_otros(filas: list[tuple]) -> int:
+    """Reemplaza todos los partidos de Primera B y Copa Chile (se importan completos cada vez)."""
+    asegurar_tabla()
+    try:
+        with motor().begin() as con:
+            con.execute(text("DELETE FROM otros_partidos"))
+            con.execute(text(f"INSERT INTO otros_partidos ({', '.join(COLUMNAS_OTROS)}) "
+                             f"VALUES ({', '.join(':' + c for c in COLUMNAS_OTROS)})"),
+                        [dict(zip(COLUMNAS_OTROS, f)) for f in filas])
     except OperationalError as e:
         sin_conexion(e)
     return len(filas)

@@ -36,6 +36,18 @@ NOMBRES = {
     "santiago wanderers": "Santiago Wanderers",
     "melipilla": "Deportes Melipilla",
     "temuco": "Deportes Temuco",
+    # Solo Primera B y Copa Chile (src/primera_b.py)
+    "barnechea": "Barnechea",
+    "fernandez vial": "Fernández Vial",
+    "iberia": "Iberia",
+    "puerto montt": "Deportes Puerto Montt",
+    "rangers": "Rangers",
+    "recoleta": "Deportes Recoleta",
+    "san marcos de arica": "San Marcos de Arica",
+    "santa cruz": "Deportes Santa Cruz",
+    "santiago morning": "Santiago Morning",
+    "union san felipe": "Unión San Felipe",
+    "valdivia": "Deportes Valdivia",
 }
 
 ALIAS = {
@@ -51,6 +63,14 @@ ALIAS = {
     "san luis de quillota": "san luis",
     "san luis quillota": "san luis",
     "coquimbo": "coquimbo unido",
+    "u concepcion": "universidad de concepcion",
+    "union wanderers": "santiago wanderers",
+    "athletic club barnechea": "barnechea",
+    "ac barnechea": "barnechea",
+    "a c barnechea": "barnechea",
+    "arturo fernandez vial": "fernandez vial",
+    "rangers de talca": "rangers",
+    "san marcos": "san marcos de arica",
     "green cross t": "temuco",          # así llama a Deportes Temuco la fuente de src/historica.py
 }
 
