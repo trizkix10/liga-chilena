@@ -228,6 +228,7 @@ Con `--push` solo se hace commit de `web/datos.js` y `data/predicciones.csv`, co
 # Descargar datos
 python src/historica.py importar      # 2017–2021, una sola vez por base
 python src/primera_b.py importar      # opcional: Primera B y Copa Chile, solo para los experimentos
+python src/copas.py importar          # opcional: rehace web/copas.js (copas 2026 y camino a Primera)
 python src/datos.py descargar 265 2022 2023 2024
 python src/espn.py descargar 2025 2026
 python src/espn.py goles 2025 2026
@@ -260,6 +261,7 @@ python tests/test_predicciones.py    # pruebas con partidos ficticios, en una ba
 python tests/test_historica.py       # prueba del importador de 2017–2021, sin red ni base
 python tests/test_divisiones.py      # pruebas de Primera B y Copa Chile, en una base temporal
 python tests/test_torneo.py          # paso de un torneo a otro, en una base temporal
+python tests/test_copas.py           # copas 2026 y camino a Primera, sin red ni base
 
 # Goleadores
 python src/goleadores.py tabla 2026
@@ -342,6 +344,7 @@ liga-chilena/
 │   ├── espn.py               # descarga desde ESPN (partidos, goles y planillas)
 │   ├── historica.py          # importa Primera 2017–2021
 │   ├── primera_b.py          # importa Primera B y Copa Chile (tabla otros_partidos)
+│   ├── copas.py              # genera web/copas.js: copas 2026 y camino a Primera (solo informativo)
 │   ├── divisiones.py         # modelo con las dos divisiones juntas (no se usa en la página)
 │   ├── goleadores.py         # tabla de goleadores, rachas y probabilidad de marcar
 │   ├── migrar.py             # copia SQLite → PostgreSQL
@@ -391,6 +394,15 @@ La Primera B sale de las páginas de cada temporada en Wikipedia en español (au
 - Van a la tabla `otros_partidos`, con la división de cada equipo. Nada de lo que muestra la página lee esa tabla.
 - Cambios sobre los originales: solo la fase regular; resultado de cancha en vez del administrativo (`MARCADORES` en `src/primera_b.py`, con el motivo de cada uno); sin 4 partidos de 2024 que no se jugaron; y 3 partidos de 2020 sin día llevan la fecha de su jornada.
 - De la Copa solo están los cruces entre Primera y Primera B, con el marcador de los 90 minutos. ESPN no dice si la cancha es neutral: hay 8 marcadas a mano (`NEUTRALES`) y 40 sin estadio que se tratan como local normal.
+
+### Copas 2026 y camino a Primera
+
+`web/copas.js` trae la Copa Chile 2026 desde octavos, la Supercopa, la definición a Copa Libertadores y los partidos de Cobreloa y San Luis en Primera B. Sale de Wikipedia en español (autoría: contribuyentes de Wikipedia), y ese archivo se distribuye con la misma licencia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). Las páginas y su revisión exacta están en `REVISIONES` (`src/copas.py`) y dentro del propio archivo.
+
+- Son solo informativos: no entran en la base de datos, así que no cuentan para la tabla, la simulación, los goleadores ni el modelo.
+- Ya terminaron, por eso `./actualizar.sh` no los descarga. Para regenerarlos: `python src/copas.py importar`.
+- Los marcadores se comprobaron el 22 de diciembre de 2026. Copa Chile y Supercopa (32 partidos): iguales en ESPN y en campeonatochileno.cl; el comando los vuelve a comparar con ESPN. Definición a Libertadores y Primera B (64 partidos, que ESPN no publica): iguales en campeonatochileno.cl y en Wikipedia en inglés.
+- Cambios sobre los originales: nombres de equipos unificados y dos fechas tomadas de campeonatochileno.cl (`FECHAS`): Everton 0-1 U. de Chile, sin fecha en la página porque se suspendió y se terminó tres días después, y Rangers 1-1 San Luis, que la página pone un día más tarde.
 
 ## Limitaciones
 
