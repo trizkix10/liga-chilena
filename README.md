@@ -367,6 +367,7 @@ liga-chilena/
 │   ├── base_temporal.py      # una base temporal nueva para cada clase de pruebas
 │   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
 │   ├── test_historica.py     # prueba del importador de 2017–2021
+│   ├── test_nombres.py       # tildes corregidas en nombres de jugadores
 │   ├── test_predicciones.py  # pruebas del registro en una base temporal
 │   └── test_torneo.py        # sin fixture, sin jugar, primera fecha a medias y en curso
 ├── web/

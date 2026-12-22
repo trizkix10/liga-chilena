@@ -820,10 +820,10 @@ const DATOS = {
     },
     {
      "j": "Diego Coelho",
-     "t": 0.09912
+     "t": 0.09913
     },
     {
-     "j": "Cesar Pinares",
+     "j": "César Pinares",
      "t": 0.07377
     }
    ],
@@ -835,7 +835,7 @@ const DATOS = {
     },
     {
      "j": "Julián Brea",
-     "t": 0.13076
+     "t": 0.13075
     },
     {
      "j": "Franco Farías",
@@ -843,7 +843,7 @@ const DATOS = {
     },
     {
      "j": "Martín Espinoza",
-     "t": 0.06339
+     "t": 0.0634
     },
     {
      "j": "Janpol Morales",
@@ -864,7 +864,7 @@ const DATOS = {
      "t": 0.10094
     },
     {
-     "j": "Lautaro Pastran",
+     "j": "Lautaro Pastrán",
      "t": 0.08528
     },
     {
@@ -896,7 +896,7 @@ const DATOS = {
    ],
    "Deportes Concepción": [
     {
-     "j": "Joaquin Larrivey",
+     "j": "Joaquín Larrivey",
      "t": 0.19818
     },
     {
@@ -923,7 +923,7 @@ const DATOS = {
     },
     {
      "j": "Nicolás Montiel",
-     "t": 0.11474
+     "t": 0.11473
     },
     {
      "j": "Cristian Palacios",
@@ -934,7 +934,7 @@ const DATOS = {
      "t": 0.07623
     },
     {
-     "j": "Josue Ovalle",
+     "j": "Josué Ovalle",
      "t": 0.07297
     }
    ],
@@ -971,7 +971,7 @@ const DATOS = {
     },
     {
      "j": "Matías Marín",
-     "t": 0.1189
+     "t": 0.11889
     },
     {
      "j": "Gonzalo Figueroa",
@@ -985,7 +985,7 @@ const DATOS = {
    "Limache": [
     {
      "j": "Daniel Castro",
-     "t": 0.21249
+     "t": 0.21248
     },
     {
      "j": "Gonzalo Sosa",
@@ -993,7 +993,7 @@ const DATOS = {
     },
     {
      "j": "Jean Meneses",
-     "t": 0.07418
+     "t": 0.07417
     },
     {
      "j": "Vicente Álvarez",
@@ -1001,13 +1001,13 @@ const DATOS = {
     },
     {
      "j": "Carlos Morales",
-     "t": 0.06813
+     "t": 0.06814
     }
    ],
    "O'Higgins": [
     {
      "j": "Arnaldo Castillo",
-     "t": 0.18992
+     "t": 0.18991
     },
     {
      "j": "Esteban Moreira",
@@ -1037,14 +1037,14 @@ const DATOS = {
     },
     {
      "j": "Ronnie Fernández",
-     "t": 0.08916
+     "t": 0.08917
     },
     {
      "j": "Marcelo Eggel",
      "t": 0.05772
     },
     {
-     "j": "Sebastian Gallegos",
+     "j": "Sebastián Gallegos",
      "t": 0.0551
     }
    ],
@@ -1068,7 +1068,7 @@ const DATOS = {
     },
     {
      "j": "Diego Valencia",
-     "t": 0.04902
+     "t": 0.04903
     }
    ],
    "U. de Chile": [
@@ -1081,7 +1081,7 @@ const DATOS = {
      "t": 0.11789
     },
     {
-     "j": "Agustin Arce",
+     "j": "Agustín Arce",
      "t": 0.09618
     },
     {
@@ -1217,7 +1217,7 @@ const DATOS = {
     "seguidos": 1
    },
    {
-    "jugador": "Nicolas Johansen",
+    "jugador": "Nicolás Johansen",
     "equipo": "Coquimbo Unido",
     "goles": 9,
     "penales": 1,
@@ -1271,7 +1271,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Joaquin Larrivey",
+    "jugador": "Joaquín Larrivey",
     "equipo": "Deportes Concepción",
     "goles": 8,
     "penales": 6,
@@ -1280,7 +1280,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Agustin Arce",
+    "jugador": "Agustín Arce",
     "equipo": "U. de Chile",
     "goles": 7,
     "penales": 0,
@@ -1532,7 +1532,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Lautaro Pastran",
+    "jugador": "Lautaro Pastrán",
     "equipo": "Colo-Colo",
     "goles": 4,
     "penales": 0,
@@ -1559,7 +1559,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Fabian Hormazabal",
+    "jugador": "Fabián Hormazábal",
     "equipo": "U. de Chile",
     "goles": 4,
     "penales": 0,
@@ -1613,7 +1613,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Cesar Pinares",
+    "jugador": "César Pinares",
     "equipo": "Audax Italiano",
     "goles": 4,
     "penales": 3,
@@ -1649,7 +1649,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Josue Ovalle",
+    "jugador": "Josué Ovalle",
     "equipo": "Everton",
     "goles": 3,
     "penales": 0,
@@ -1838,7 +1838,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Sebastian Gallegos",
+    "jugador": "Sebastián Gallegos",
     "equipo": "Palestino",
     "goles": 3,
     "penales": 0,
@@ -1937,7 +1937,7 @@ const DATOS = {
     "seguidos": 1
    },
    {
-    "jugador": "Yerko Gonzalez",
+    "jugador": "Yerko González",
     "equipo": "Limache",
     "goles": 2,
     "penales": 0,
@@ -1982,7 +1982,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Benjamin Valenzuela",
+    "jugador": "Benjamín Valenzuela",
     "equipo": "Cobresal",
     "goles": 2,
     "penales": 0,
@@ -2000,21 +2000,21 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Cesar Fuentes",
-    "equipo": "Limache",
-    "goles": 2,
-    "penales": 0,
-    "pj": 21,
-    "ult5": 1,
-    "seguidos": 0
-   },
-   {
-    "jugador": "Cristian Zavala",
+    "jugador": "Cristián Zavala",
     "equipo": "Coquimbo Unido",
     "goles": 2,
     "penales": 0,
     "pj": 21,
     "ult5": 0,
+    "seguidos": 0
+   },
+   {
+    "jugador": "César Fuentes",
+    "equipo": "Limache",
+    "goles": 2,
+    "penales": 0,
+    "pj": 21,
+    "ult5": 1,
     "seguidos": 0
    },
    {
@@ -2117,7 +2117,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Matias Palavecino",
+    "jugador": "Matías Palavecino",
     "equipo": "U. Católica",
     "goles": 2,
     "penales": 0,
@@ -2126,7 +2126,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Bastián Yañez",
+    "jugador": "Bastián Yáñez",
     "equipo": "O'Higgins",
     "goles": 2,
     "penales": 0,
@@ -2378,7 +2378,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Tomas Astaburuaga",
+    "jugador": "Tomás Astaburuaga",
     "equipo": "U. Católica",
     "goles": 1,
     "penales": 0,
@@ -2459,7 +2459,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Ian Alegria",
+    "jugador": "Ian Alegría",
     "equipo": "Palestino",
     "goles": 1,
     "penales": 0,
@@ -2639,7 +2639,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Moises Torres",
+    "jugador": "Moisés Torres",
     "equipo": "U. de Concepción",
     "goles": 1,
     "penales": 0,
@@ -2855,7 +2855,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Cristian Cuevas",
+    "jugador": "Cristián Cuevas",
     "equipo": "U. Católica",
     "goles": 1,
     "penales": 0,
@@ -2909,7 +2909,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Nicolas Vargas",
+    "jugador": "Nicolás Vargas",
     "equipo": "Huachipato",
     "goles": 1,
     "penales": 0,

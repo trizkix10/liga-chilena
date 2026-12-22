@@ -126,9 +126,34 @@ def mejor_nombre(variantes: list[str]) -> str:
     return max(conteo, key=puntaje)
 
 
+# Nombres que ESPN escribe sin tilde, por su identificador. Solo están los confirmados en Wikipedia en español
+# (plantel del club o artículo del jugador, 22 de diciembre de 2026). Cambia lo que se muestra, no la base ni los goles.
+CON_TILDE = {
+    "136984": "César Pinares",           # Audax Italiano
+    "394551": "Benjamín Valenzuela",     # Cobresal
+    "338866": "Lautaro Pastrán",         # Colo-Colo
+    "379438": "Nicolás Johansen",        # Coquimbo Unido
+    "274529": "Cristián Zavala",         # Coquimbo Unido
+    "104321": "Joaquín Larrivey",        # Deportes Concepción
+    "320589": "Josué Ovalle",            # Everton
+    "168482": "Nicolás Vargas",          # Huachipato
+    "287342": "Yerko González",          # Limache
+    "153905": "César Fuentes",           # Limache
+    "276389": "Bastián Yáñez",           # O'Higgins
+    "147228": "Sebastián Gallegos",      # Palestino
+    "401113": "Ian Alegría",             # Palestino
+    "284213": "Matías Palavecino",       # U. Católica
+    "199153": "Tomás Astaburuaga",       # U. Católica
+    "101277": "Cristián Cuevas",         # U. Católica
+    "345276": "Agustín Arce",            # U. de Chile
+    "205198": "Fabián Hormazábal",       # U. de Chile
+    "256113": "Moisés Torres",           # U. de Concepción
+}
+
+
 def unificar_jugadores(df):
     """Recibe un DataFrame con jugador_id, jugador y equipo (ya unificado) y devuelve una copia donde:
-      - cada jugador_id tiene un solo nombre (mejor_nombre de sus variantes);
+      - cada jugador_id tiene un solo nombre (mejor_nombre de sus variantes, o el de CON_TILDE);
       - dos ids con el mismo nombre (sin tildes ni mayúsculas) en el mismo equipo pasan a ser uno;
       - una fila sin id o con nombre abreviado ('J. Giani') toma el id del jugador del mismo equipo
         cuyo nombre coincide ('Justo Giani'), si hay uno solo. Si no, queda con id 'nombre:<clave>'.
@@ -169,6 +194,7 @@ def unificar_jugadores(df):
 
     # 3) Un nombre por id.
     nombres = df.groupby("jugador_id")["jugador"].agg(lambda x: mejor_nombre(list(x)))
+    nombres.update(pd.Series({i: n for i, n in CON_TILDE.items() if i in nombres.index}, dtype="object"))
     df["jugador"] = df["jugador_id"].map(nombres)
     return df.drop(columns="clave_j")
 
