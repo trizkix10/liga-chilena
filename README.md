@@ -16,7 +16,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
    - Los partidos recientes pesan más: peso `0.5^(días / 365)` (vida media de 1 año).
    - **Ridge:** se resta `3 · Σ(ataque² + defensa²)` a la verosimilitud. Así un equipo con pocos partidos no queda con una fuerza infinita (el modelo anterior llegó a dar 0 % de probabilidad a un resultado que ocurrió).
    - **Corrección de Dixon-Coles:** `P(x, y) = τ(x, y) · Poisson(x; λ_local) · Poisson(y; λ_visita)`, con `τ(0,0) = 1 − λ_local·λ_visita·ρ`, `τ(0,1) = 1 + λ_local·ρ`, `τ(1,0) = 1 + λ_visita·ρ`, `τ(1,1) = 1 − ρ` y `τ = 1` en el resto. En la liga chilena ρ ≈ +0.16: hay menos 0-0 y 1-1, y más 1-0 y 0-1, de lo que da un Poisson simple.
-   - Un equipo sin historia (recién ascendido) recibe la fuerza promedio de los 4 equipos más débiles.
+   - Un equipo sin historia (recién ascendido) recibe la fuerza promedio de los 4 equipos más débiles de la última temporada en la que ya jugaron todos.
 4. **Simulación:** se sortea el marcador de cada partido pendiente desde la matriz de Dixon-Coles, miles de veces, y se cuentan las posiciones finales. Los partidos postergados (PST) o sin fecha (TBD) cuentan como pendientes; los ganados por secretaría (AWD, WO) cuentan en la tabla pero no entrenan el modelo.
 5. **Página sin servidor** (`web/index.html`): repite el cálculo del modelo en JavaScript para que el Predictor funcione con cualquier par de equipos. `src/exportar.py` guarda en `web/datos.js` las probabilidades que calcula Python para los partidos pendientes; al cargar, la página compara las suyas y avisa en la consola si no coinciden. La página también marca lo que ya está decidido por puntos (por ejemplo, un campeón matemático) y avisa si hay partidos con fecha pasada sin resultado.
 
@@ -40,7 +40,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
 
 | Modelo | Log loss | Brier | RPS | Acierto | ECE |
 |---|---|---|---|---|---|
-| **Dixon-Coles + ridge** | **1.026** | **0.616** | **0.222** | 47.5% | 0.030 |
+| **Dixon-Coles + ridge** | **1.028** | **0.617** | **0.222** | 47.1% | 0.031 |
 | Poisson anterior (GLM) | 1.121 | 0.625 | 0.226 | 49.2% | 0.052 |
 | Base (frecuencias históricas) | 1.049 | 0.633 | 0.231 | 47.9% | 0.012 |
 
@@ -81,7 +81,7 @@ Se probaron alternativas eligiendo todo con 2023–2025 en modo móvil (720 part
 | Móvil | 1.0262 | 1.0355 | +0.0093 [−0.0034, +0.0217] |
 | Estática | 1.0305 | 1.0443 | +0.0138 [+0.0018, +0.0257] |
 
-El candidato ganó en la validación, pero en 2026 no lo confirmó y en modo estático (el que se parece a proyectar un torneo completo) empeoró con claridad, así que el modelo sigue igual. Combinar el candidato con Elo (60/40) bajó la validación a 1.0301, pero no da marcadores, que la simulación y los goleadores necesitan. Limitación: 2026 ya se había mirado al mantener la vida media de 365 días, lo que favorece al modelo actual en esa prueba. Reproduce con `python src/experimentos.py validar` y `python src/experimentos.py probar`.
+El candidato ganó en la validación, pero en 2026 no lo confirmó y en modo estático (el que se parece a proyectar un torneo completo) empeoró con claridad, así que el modelo sigue igual. Combinar el candidato con Elo (60/40) bajó la validación a 1.0301, pero no da marcadores, que la simulación y los goleadores necesitan. Limitación: 2026 ya se había mirado al mantener la vida media de 365 días, lo que favorece al modelo actual en esa prueba. "Modelo actual" es el de antes de corregir la referencia de los 4 más débiles al inicio del torneo: con la corrección la validación queda igual (1.0430) y 2026 móvil pasa de 1.026 a 1.028. Reproduce con `python src/experimentos.py validar` y `python src/experimentos.py probar`.
 
 ## Instalación
 

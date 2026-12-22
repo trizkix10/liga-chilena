@@ -42,10 +42,10 @@ PROCESOS = max(1, min(8, (os.cpu_count() or 2) - 2))
 
 # ---------------------------------------------------------------- modelos
 class ModeloVariante(ModeloGoles):
-    """ModeloGoles con otras formas de tratar a los ascendidos (sin opciones da lo mismo que ModeloGoles).
+    """ModeloGoles con otras formas de tratar a los ascendidos (sin opciones, el modelo de antes de los experimentos).
 
-    ref_completa: busca los 4 más débiles en la última temporada con todos sus equipos. En las primeras fechas
-        de un torneo ModeloGoles los busca solo entre los pocos equipos que ya debutaron.
+    ref_completa: busca los 4 más débiles en la última temporada con todos sus equipos, como hace hoy
+        ModeloGoles. Sin esto, en las primeras fechas de un torneo salen solo de los equipos que ya debutaron.
     centro_ascendido: hacia dónde acerca el ridge a los ascendidos (los demás, hacia 0).
         None = hacia 0; un número δ = hacia ataque −δ y defensa +δ; "debiles" = hacia los 4 más débiles.
     """

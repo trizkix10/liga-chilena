@@ -59,6 +59,14 @@ def es_ascendido(equipo: str, temporada: int, por_temporada: dict[int, set[str]]
     return previa is not None and equipo not in previa
 
 
+def ultima_completa(por_temporada: dict[int, set[str]]) -> int:
+    """Última temporada en la que ya jugaron todos los equipos. En las primeras fechas de un torneo es la
+    anterior: con la actual, "los más débiles" saldrían solo de los pocos equipos que ya debutaron."""
+    ultima = max(por_temporada)
+    previa = por_temporada.get(ultima - 1, set())
+    return ultima - 1 if len(por_temporada[ultima]) < len(previa) else ultima
+
+
 def pesos_temporales(fechas: pd.Series, vida_media_dias: float | None) -> np.ndarray:
     """1 para el partido más reciente; 0.5 para uno jugado `vida_media_dias` antes, y así."""
     if not vida_media_dias:
@@ -169,8 +177,8 @@ class ModeloGoles:
         self.att = dict(zip(self.equipos, res.x[4:4 + n].astype(float)))
         self.dfn = dict(zip(self.equipos, res.x[4 + n:].astype(float)))
 
-        # Equipo sin historia: promedio de los DEBILES_REF más débiles de la última temporada.
-        ultima = self.por_temporada[max(self.por_temporada)]
+        # Equipo sin historia: promedio de los DEBILES_REF más débiles de la última temporada completa.
+        ultima = self.por_temporada[ultima_completa(self.por_temporada)]
         fuerza = pd.Series({e: self.att[e] - self.dfn[e] for e in ultima})
         debiles = fuerza.nsmallest(DEBILES_REF).index
         self.att_nuevo = float(np.mean([self.att[e] for e in debiles]))
