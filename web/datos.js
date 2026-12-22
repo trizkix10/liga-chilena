@@ -647,7 +647,152 @@ const DATOS = {
    }
   ]
  },
- "control": [],
+ "control": [
+  {
+   "local": "Audax Italiano",
+   "visita": "Cobresal",
+   "p": [
+    0.5119,
+    0.2025,
+    0.2856
+   ]
+  },
+  {
+   "local": "Cobresal",
+   "visita": "Colo-Colo",
+   "p": [
+    0.2928,
+    0.194,
+    0.5132
+   ]
+  },
+  {
+   "local": "Colo-Colo",
+   "visita": "Coquimbo Unido",
+   "p": [
+    0.5635,
+    0.1963,
+    0.2402
+   ]
+  },
+  {
+   "local": "Coquimbo Unido",
+   "visita": "Deportes Concepción",
+   "p": [
+    0.5554,
+    0.2226,
+    0.222
+   ]
+  },
+  {
+   "local": "Deportes Concepción",
+   "visita": "Everton",
+   "p": [
+    0.43,
+    0.2367,
+    0.3333
+   ]
+  },
+  {
+   "local": "Everton",
+   "visita": "Huachipato",
+   "p": [
+    0.5267,
+    0.2067,
+    0.2666
+   ]
+  },
+  {
+   "local": "Huachipato",
+   "visita": "La Serena",
+   "p": [
+    0.4947,
+    0.2083,
+    0.297
+   ]
+  },
+  {
+   "local": "La Serena",
+   "visita": "Limache",
+   "p": [
+    0.4457,
+    0.2018,
+    0.3525
+   ]
+  },
+  {
+   "local": "Limache",
+   "visita": "O'Higgins",
+   "p": [
+    0.5319,
+    0.1975,
+    0.2706
+   ]
+  },
+  {
+   "local": "O'Higgins",
+   "visita": "Palestino",
+   "p": [
+    0.4279,
+    0.2207,
+    0.3514
+   ]
+  },
+  {
+   "local": "Palestino",
+   "visita": "U. Católica",
+   "p": [
+    0.3978,
+    0.2132,
+    0.389
+   ]
+  },
+  {
+   "local": "U. Católica",
+   "visita": "U. La Calera",
+   "p": [
+    0.6352,
+    0.1872,
+    0.1777
+   ]
+  },
+  {
+   "local": "U. La Calera",
+   "visita": "U. de Chile",
+   "p": [
+    0.2575,
+    0.2279,
+    0.5146
+   ]
+  },
+  {
+   "local": "U. de Chile",
+   "visita": "U. de Concepción",
+   "p": [
+    0.8272,
+    0.1041,
+    0.0687
+   ]
+  },
+  {
+   "local": "U. de Concepción",
+   "visita": "Ñublense",
+   "p": [
+    0.3134,
+    0.2223,
+    0.4643
+   ]
+  },
+  {
+   "local": "Ñublense",
+   "visita": "Audax Italiano",
+   "p": [
+    0.4567,
+    0.2261,
+    0.3173
+   ]
+  }
+ ],
  "goleadores": {
   "nota": "No considera alineaciones, lesiones ni suspensiones.",
   "probables": {
@@ -746,7 +891,7 @@ const DATOS = {
     },
     {
      "j": "Jorge Henríquez",
-     "t": 0.1029
+     "t": 0.10289
     },
     {
      "j": "Aldrix Jara",
@@ -776,7 +921,7 @@ const DATOS = {
     },
     {
      "j": "Julián Alfaro",
-     "t": 0.07624
+     "t": 0.07623
     },
     {
      "j": "Josue Ovalle",
@@ -808,7 +953,7 @@ const DATOS = {
    "La Serena": [
     {
      "j": "Jeisson Vargas",
-     "t": 0.16164
+     "t": 0.16163
     },
     {
      "j": "Diego Rubio",
@@ -846,7 +991,7 @@ const DATOS = {
     },
     {
      "j": "Carlos Morales",
-     "t": 0.06812
+     "t": 0.06813
     }
    ],
    "O'Higgins": [
@@ -874,7 +1019,7 @@ const DATOS = {
    "Palestino": [
     {
      "j": "Joe Abrigo",
-     "t": 0.09987
+     "t": 0.09986
     },
     {
      "j": "Gonzalo Tapia",
@@ -940,7 +1085,7 @@ const DATOS = {
    "U. de Chile": [
     {
      "j": "Eduardo Vargas",
-     "t": 0.16184
+     "t": 0.16183
     },
     {
      "j": "Octavio Rivero",

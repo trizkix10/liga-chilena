@@ -944,6 +944,7 @@
 
   // Control: el modelo está escrito dos veces (Python en src/modelo.py y JavaScript aquí arriba).
   // exportar.py guarda lo que calcula Python; si el cálculo de la página se aparta, se avisa en la consola.
+  if (!(D.control || []).length) console.warn("Sin datos de control: no se comprobó que la página coincida con Python.");
   (D.control || []).forEach((c) => {
     if (!D.fuerzas[c.local] || !D.fuerzas[c.visita]) return;
     const r = predecir(c.local, c.visita), js = [r.pL, r.pE, r.pV];

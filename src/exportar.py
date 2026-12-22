@@ -92,11 +92,14 @@ if __name__ == "__main__":
 
     # Control: la página repite el modelo en JavaScript (funciona sin servidor). Estas probabilidades,
     # calculadas aquí en Python, le permiten comprobar al cargar que su cálculo sigue dando lo mismo.
+    # Además de los pendientes, cada equipo juega una vez de local y una de visita: así el control nunca
+    # queda vacío (al terminar el torneo no hay pendientes) y cubre las fuerzas de todos los equipos.
+    cruces = list(zip(pendientes["local"], pendientes["visita"])) + list(zip(equipos, equipos[1:] + equipos[:1]))
     control = []
-    for p in pendientes.itertuples():
-        if p.local in f.index and p.visita in f.index:
-            r = modelo.predecir(p.local, p.visita)
-            control.append({"local": p.local, "visita": p.visita,
+    for l, v in dict.fromkeys(cruces):
+        if l in f.index and v in f.index:
+            r = modelo.predecir(l, v)
+            control.append({"local": l, "visita": v,
                             "p": [round(r["p_local"], 4), round(r["p_empate"], 4), round(r["p_visita"], 4)]})
 
     datos = {
