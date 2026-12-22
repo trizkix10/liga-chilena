@@ -985,7 +985,7 @@ const DATOS = {
    "Limache": [
     {
      "j": "Daniel Castro",
-     "t": 0.21245
+     "t": 0.21244
     },
     {
      "j": "Gonzalo Sosa",
@@ -997,7 +997,7 @@ const DATOS = {
     },
     {
      "j": "Vicente Álvarez",
-     "t": 0.06961
+     "t": 0.06962
     },
     {
      "j": "Carlos Morales",

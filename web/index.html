@@ -275,18 +275,21 @@
   /* ---------- Planteles ---------- */
   /* El selector es la portada del club: su nombre sobre su color. */
   .portada { background: var(--c1); color: var(--ct); grid-template-columns: 24px minmax(0, 1fr) auto auto; min-height: 112px; padding-right: var(--e24); border-color: var(--tinta); }
+  .portada p span { display: block; } .portada .coma { display: none; font-style: normal; }
   .portada .nombre { font-size: var(--t88); padding-top: .1em; } .portada .rol, .portada p { font-size: var(--t16); font-weight: 600; } .portada p { text-align: right; line-height: 1.4; }
   .resumen { display: grid; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: var(--e16) var(--e24); margin: var(--e16) 0; }
   .resumen > div { border-top: 2px solid; padding-top: var(--e4); }
   .resumen dt { font-size: var(--t14); font-weight: 600; line-height: 1.3; } .resumen dd { font: 400 var(--t44)/1.15 var(--afiche); }
   .resumen .forma { gap: 3px; vertical-align: .12em; } .resumen .forma i { width: 32px; height: 34px; font-size: var(--t24); }
   .plantel tbody th[colspan] { height: auto; padding: var(--e16) 0 var(--e4); text-align: left; font: 400 var(--t24)/1.1 var(--afiche); text-transform: uppercase; border-bottom: 2px solid; }
+  .plantel tbody:first-of-type th[colspan] { padding-top: var(--e8); } .sub:has(+ .plantel) { margin-bottom: 0; }
   .plantel td.pos { width: 52px; font-size: var(--t24); }
   .plantel .quien { padding-block: 6px !important; } .plantel td { font-size: var(--t24); }
   .plantel .leer, .sin { font: 500 var(--t16)/1.25 var(--texto) !important; } .plantel .sin, .numeros .sin { font-size: var(--t14) !important; white-space: normal !important; }
   .plantel .quien .estado { margin: 2px 4px 2px 0; white-space: normal; } .estado.nuevo { background: var(--tinta); color: var(--papel); }
   .angosto { display: none; }
   .numeros thead th { white-space: normal; min-width: 104px; } .numeros thead th:not(.izq) { padding-left: var(--e24); }
+  .numeros.fija-ancho { table-layout: fixed; } .fija-ancho .izq { width: 40%; } .fija-ancho + .fija-ancho { margin-top: var(--e24); }
   .elegir-lista.medidas { flex-wrap: wrap; gap: var(--e8); } .elegir-lista.medidas button { padding: 0 var(--e16); border-left: 2px solid; }
 
   /* ---------- Copas ---------- */
@@ -439,9 +442,9 @@
     .pase .talon { display: grid; grid-template-columns: fit-content(48%) minmax(0, 1fr); align-items: center; padding: var(--e12); } .pase .talon > .visto { grid-area: 1 / 2; text-align: right; } .pase .talon > .dato { grid-area: 2 / 1; } .pase .talon > .fuentes { grid-area: 2 / 2; margin: 0; text-align: right; }
     .mercado > li > details > summary { grid-template-columns: minmax(0, 1fr) 4.8rem 3.9rem 3.4rem 24px; } .cuenta { flex-direction: column; align-items: center; gap: 0; } .cuenta b { text-align: center; } .mercado .eq .n { font-size: var(--t24); }
     .lados { grid-template-columns: minmax(0, 1fr); gap: var(--e24); }
-    .portada { grid-template-columns: 12px minmax(0, 1fr) auto; min-height: 96px; padding-block: var(--e8); } .portada .nombre { grid-area: 2 / 2; font-size: min(2.75rem, 11vw); } .portada svg { justify-self: end; } .portada p { grid-area: 2 / 3; align-self: end; font-size: var(--t14); line-height: 1.3; }
+    .portada { grid-template-columns: 12px minmax(0, 1fr) auto; min-height: 96px; padding-block: var(--e8); } .portada .nombre { grid-area: 2 / 2; font-size: min(2.75rem, 11vw); } .portada svg { justify-self: end; } .portada p { grid-area: 3 / 2 / 4 / -1; padding: var(--e4) var(--e8) 0 0; text-align: left; font-size: var(--t14); line-height: 1.3; } .portada p span, .portada .coma { display: inline; }
     .angosto { display: block; } .resumen { grid-template-columns: repeat(4, auto); gap: var(--e12); } .resumen > div:first-child { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; } .resumen dd { font-size: min(var(--t24), 6.8vw); } .resumen .forma i { width: 30px; height: 30px; font-size: var(--t20); }
-    .plantel td { font-size: min(var(--t20), 5.7vw); } .plantel td.pos { width: 40px; font-size: min(var(--t20), 5.7vw); } .numeros thead th { min-width: 0; } .numeros thead th:not(.izq) { padding-left: var(--e8); } .numeros td { font-size: min(var(--t24), 6.2vw); } .numeros .jugador { font-size: min(var(--t16), 5vw); } .numeros th { font-size: min(var(--t14), 4.4vw); }
+    .plantel td { font-size: min(var(--t20), 5.7vw); } .plantel td.pos { width: 40px; font-size: min(var(--t20), 5.7vw); } .numeros thead th { min-width: 0; } .fija-ancho .izq { width: 27%; } .numeros thead th:not(.izq) { padding-left: 4px; font: 400 min(var(--t20), 4.3vw)/1.1 var(--afiche); } .numeros :is(th, td) { padding-right: 4px; } .numeros .quien b { font-size: min(var(--t24), 5.4vw); } .numeros td { font-size: min(var(--t24), 6.2vw); } .numeros .jugador { font-size: min(var(--t16), 5vw); } .numeros th { font-size: min(var(--t14), 4.4vw); }
     .elegir-lista.medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.6rem, 1fr)); } .elegir-lista button { padding: 0 var(--e8); font-size: min(var(--t16), 5.4vw); }
     .finales { gap: var(--e16); } .finales .boleto, .finales .boleto:first-child { grid-template-columns: minmax(0, 1fr); }
     .finales .boleto:first-child h3 { font-size: var(--t24); }
@@ -1071,20 +1074,25 @@
   const cuatro = (m) => [m[1], m[2], m[4], m[5]].map((x) => (x == null ? SIN_DATO : "<td>" + num(x, 2) + "</td>")).join("");
   const partidosDe = (m) => m[0] + " de local y " + m[3] + " de visita";
   const partidosDos = (m) => '<small class="ancho">' + partidosDe(m) + '</small><small class="angosto">' + "PJ: " + m[0] + " y " + m[3] + "</small>";
-  const CUATRO = th("Local, a favor") + th("Local, en contra") + th("Visita, a favor") + th("Visita, en contra");
-  const A_FAVOR = "A favor es lo que hizo el equipo; en contra, lo que hizo su rival. ESPN cuenta a un expulsado solo como roja, sin la amarilla que ya tenía.";
+  // Qué es cada par de columnas: [medidas, la suya, la otra, explicación, orden de la tabla]
+  const PARES = [
+    [["amarillas", "rojas"], "recibidas", "del rival", "Recibidas son las que le mostraron al equipo; del rival, las que le mostraron al otro. ESPN cuenta a un expulsado solo como roja, sin la amarilla que ya tenía.", "Van del que más recibe al que menos."],
+    [["tapadas"], "propias", "del rival", "Propias son las de su arquero; del rival, las del otro arquero.", "Van del que más tiene al que menos."],
+    [["corners", "tiros", "tiros_arco"], "a favor", "en contra", "A favor es lo que hizo el equipo; en contra, lo que hizo su rival.", "Van del que más tiene a favor al que menos."],
+  ];
+  const cuatroTitulos = ([, suya, otra]) => ["Local, ", "Visita, "].map((l) => th(l + suya) + th(l + otra)).join("");
   const FUENTE_ESTADISTICAS = () => "Fuente: ESPN. Actualizado el " + fmtLargo.format(fechaLocal(E.actualizado)) + ".";
   function pintarEstadisticas() {
     let medida = "amarillas";
     const cuerpo = $("estadisticas-cuerpo");
     function deEquipos() {
       if (!Object.keys(E.equipos).length) { cuerpo.innerHTML = '<p class="bajada">Todavía no hay partidos con estadísticas en ' + E.temporada + ".</p>"; return; }
-      const total = (m) => (m[1] * m[0] + m[4] * m[3]) / (m[0] + m[3] || 1), nombre = MEDIDAS.find((x) => x[0] === medida)[1];
+      const total = (m) => (m[1] * m[0] + m[4] * m[3]) / (m[0] + m[3] || 1), nombre = MEDIDAS.find((x) => x[0] === medida)[1], par = PARES.find((x) => x[0].includes(medida));
       const filas = Object.keys(E.equipos).map((e) => [e, E.equipos[e][medida]]).sort((a, b) => total(b[1]) - total(a[1]) || a[0].localeCompare(b[0], "es"));
       cuerpo.innerHTML = '<div class="elegir-lista medidas">' + MEDIDAS.map(([k, t]) => '<button type="button" data-medida="' + k + '" aria-pressed="' + (k === medida) + '">' + t + "</button>").join("") + "</div>" +
-        '<table class="tabla numeros"><caption class="oculto">' + nombre + " por partido, " + E.temporada + "</caption><thead><tr>" + th(nombre + " por partido", "izq") + CUATRO + "</tr></thead><tbody>" +
+        '<table class="tabla numeros"><caption class="oculto">' + nombre + " por partido, " + E.temporada + "</caption><thead><tr>" + th(nombre + " por partido", "izq") + cuatroTitulos(par) + "</tr></thead><tbody>" +
         filas.map(([e, m]) => '<tr><th scope="row" class="quien"><div>' + camiseta(e) + "<span><b>" + esc(e) + "</b> " + partidosDos(m) + "</span></div></th>" + cuatro(m) + "</tr>").join("") + "</tbody></table>" +
-        '<p class="nota" style="margin-top:16px">Junto a cada club, los partidos (PJ) que usa cada promedio: de local y de visita. Van del que más tiene a favor al que menos. ' + A_FAVOR + "</p>" +
+        '<p class="nota" style="margin-top:16px">Junto a cada club, los partidos (PJ) que usa cada promedio: de local y de visita. ' + par[4] + " " + par[3] + "</p>" +
         '<p class="nota">No cuentan los partidos resueltos por secretaría ni los que ESPN dejó sin estadísticas. ' + FUENTE_ESTADISTICAS() + "</p>";
       cuerpo.querySelectorAll("[data-medida]").forEach((b) => b.addEventListener("click", () => {
         medida = b.dataset.medida;
@@ -1140,10 +1148,10 @@
       // `edad` es la fecha de nacimiento de un adulto, la edad de un menor o null. De los dos últimos no viene nada más.
       const [nombre, , numero, nac, estatura, pais, pj, goles, marcas] = f, adulto = typeof nac === "string", es = (c) => marcas.includes(c);
       const sello = (t, clase = "") => '<span class="estado ' + clase + '">' + t + "</span>";
-      const sellos = (es("n") ? sello("nuevo", "nuevo") : es("v") ? sello("vuelve de préstamo") : "") + (es("c") ? sello("por confirmar", "falta") : "") + (es("s") ? sello("salida por confirmar", "falta") : "");
+      const sellos = (es("n") ? sello("nuevo", "nuevo") : "") + (es("c") ? sello("por confirmar", "falta") : "") + (es("s") ? sello("salida por confirmar", "falta") : "");
       const detalles = adulto ? [pais, diaMesAnio(nac), T.estatura && (estatura ? num(estatura, 2) + "\u00a0m" : "estatura " + SIN)].filter(Boolean).join(", ") : "";
       const vacia = (clase) => '<td class="ancho ' + clase + '"></td>';
-      return "<tr>" + (numero == null ? '<td class="pos sin">' + SIN + "</td>" : '<td class="pos">' + numero + "</td>") +
+      return "<tr>" + (numero == null ? (es("n") || es("v") ? '<td class="pos"></td>' : '<td class="pos sin">' + SIN + "</td>") : '<td class="pos">' + numero + "</td>") +
         '<th scope="row" class="quien"><span class="jugador">' + esc(nombre) + "</span>" + (detalles ? '<small class="angosto">' + esc(detalles) + "</small>" : "") + sellos + "</th>" +
         celda(nac == null ? null : adulto ? edadDe(nac) : nac) +
         (adulto ? '<td class="ancho leer">' + diaMesAnio(nac) + "</td>" + (T.estatura ? celda(estatura && num(estatura, 2) + " m", "ancho") : "") + (pais ? '<td class="ancho leer">' + esc(pais) + "</td>" : celda(null, "ancho")) : vacia("") + (T.estatura ? vacia("") : "") + vacia("")) +
@@ -1166,26 +1174,30 @@
       if (!E) return "";
       if (!m) return '<h3 class="sub">Sus números en ' + E.temporada + "</h3><p>" + (E.temporada === PL.anio && !PL.equipos[e].primera ? "Jugó en Primera B: de ese torneo no hay estadísticas." : "Todavía no hay partidos con estadísticas.") + "</p>";
       const juntos = MEDIDAS.every(([k]) => m[k][0] === m.amarillas[0] && m[k][3] === m.amarillas[3]);
-      return '<h3 class="sub">Sus números en ' + E.temporada + '</h3><table class="tabla numeros"><caption class="oculto">Promedios por partido de ' + esc(e) + "</caption><thead><tr>" + th("Por partido", "izq") + CUATRO + "</tr></thead><tbody>" +
-        MEDIDAS.map(([k, t]) => '<tr><th scope="row" class="quien"><span class="jugador">' + t + "</span>" + (juntos ? "" : partidosDos(m[k])) + "</th>" + cuatro(m[k]) + "</tr>").join("") + "</tbody></table>" +
-        '<p class="nota" style="margin-top:16px">' + (juntos ? "Promedios de " + partidosDe(m.amarillas) + ". " : "") + A_FAVOR + "</p>" +
+      return '<h3 class="sub">Sus números en ' + E.temporada + '</h3>' + PARES.map((par) => '<table class="tabla numeros fija-ancho"><caption class="oculto">Promedios por partido de ' + esc(e) + "</caption><thead><tr>" + th("Por partido", "izq") + cuatroTitulos(par) + "</tr></thead><tbody>" +
+        MEDIDAS.filter(([k]) => par[0].includes(k)).map(([k, t]) => '<tr><th scope="row" class="quien"><span class="jugador">' + t + "</span>" + (juntos ? "" : partidosDos(m[k])) + "</th>" + cuatro(m[k]) + "</tr>").join("") + "</tbody></table>").join("") +
+        '<p class="nota" style="margin-top:16px">' + (juntos ? "Promedios de " + partidosDe(m.amarillas) + ". " : "") + PARES.map((par) => par[3]).join(" ") + "</p>" +
         (pub ? '<p class="nota">Público de local: ' + num(pub[1]) + " personas en promedio, en " + pub[0] + " partidos." + (sinHinchas ? " No cuenta" + (sinHinchas === 1 ? " uno que se jugó" : "n " + sinHinchas + " que se jugaron") + " sin hinchas." : "") + "</p>" : "");
     }
     function pintar(e) {
       const T = PL.equipos[e], cuantos = (n, uno, varios) => n + " " + (n === 1 ? uno : varios), pos = posicion[e];
-      const primero = T.jugadores.filter((f) => f[8].includes("p")), resto = T.jugadores.filter((f) => !f[8].includes("p")), x = fichajesDe && fichajesDe(e);
+      const vuelven = T.jugadores.filter((f) => f[8].includes("v")), estan = T.jugadores.filter((f) => !f[8].includes("v"));
+      const primero = estan.filter((f) => f[8].includes("p")), resto = estan.filter((f) => !f[8].includes("p")), x = fichajesDe && fichajesDe(e);
       const campo = $("campo-plantel");
       sel.value = e;
       campo.style.cssText = estilo(club(e));
       campo.querySelector(".nombre").textContent = e;
       $("planteles-aviso").innerHTML = "<b>En el mercado de pases puede estar desactualizado.</b> Datos del " + fmtLargo.format(fechaLocal(T.actualizado)) + ".";
-      $("plantel-dato").innerHTML = (pos && empezo ? pos.pos + "° en " + anio : T.primera ? "" : "Sube de Primera B") + "<br>" + cuantos(T.jugadores.length, "jugador", "jugadores");
+      const lugar = pos && empezo ? pos.pos + "° en " + anio : T.primera ? "" : "Sube de Primera B";
+      $("plantel-dato").innerHTML = (lugar && "<span>" + lugar + '<i class="coma">, </i></span>') + cuantos(estan.length, "jugador", "jugadores") + (vuelven.length ? " y " + vuelven.length + " que " + (vuelven.length === 1 ? "vuelve" : "vuelven") : "");
       $("planteles-cuerpo").innerHTML = resumen(e, T) +
         (x && x.refuerzos + x.vuelven + x.salen ? '<details class="grupo"><summary>Sus fichajes: ' + [x.refuerzos && cuantos(x.refuerzos, "refuerzo", "refuerzos"), x.vuelven && cuantos(x.vuelven, "vuelve", "vuelven"), x.salen && cuantos(x.salen, "se va", "se van")].filter(Boolean).join(", ") + "</summary>" + x.detalle + "</details>" : x ? '<p class="nota">Sin fichajes informados.</p>' : "") +
         '<h3 class="sub">' + (T.primera ? "Jugaron en Primera en " + PL.anio + " o son refuerzos" : "Primer equipo y refuerzos") + "</h3>" + tabla(primero, T, "Plantel de " + e) +
         (resto.length ? '<details class="todos"><summary>' + (resto.length === 1 ? "Ver al otro jugador del plantel" : "Ver a los otros " + resto.length + " del plantel") + "</summary>" + tabla(resto, T, "Resto del plantel de " + e) + "</details>" : "") +
+        (vuelven.length ? '<details class="todos"><summary>Vuelven de préstamo: ' + vuelven.length + "</summary>" + tabla(vuelven, T, "Vuelven de préstamo a " + e) + "</details>" : "") +
         '<div style="margin-top:16px">' + (T.estatura ? "" : '<p class="nota"><b>Estatura:</b> falta la de más de la mitad del plantel, así que no se muestra.</p>') +
         '<p class="nota">PJ y goles son de Primera ' + PL.anio + ", en cualquier equipo; — significa que no jugó en Primera ese año. " + (T.primera ? "" : "De la Primera B no hay partidos por jugador: primero van los que están en su plantilla de Wikipedia. ") + "</p>" +
+        (T.jugadores.some((f) => f[2] == null && /[nv]/.test(f[8])) ? '<p class="nota">Los números de ' + PL.temporada + " aún no se conocen.</p>" : "") +
         '<p class="nota">De los menores de 18 años y de quienes no se sabe la edad no se muestran nacimiento, estatura ni nacionalidad. Si dos jugadores figuran con el mismo número y no se pudo confirmar de quién es, los dos quedan sin dato.</p>' +
         '<p class="nota">Fuentes: ESPN' + (T.wiki ? ', la <a href="' + esc(T.wiki) + '">plantilla de ' + esc(e) + "</a> en Wikipedia en español (" + LICENCIA + ")" : "") + " y los fichajes de esta página.</p></div>" + numeros(e);
     }

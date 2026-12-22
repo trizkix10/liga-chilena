@@ -153,6 +153,15 @@ CON_TILDE = {
     "286861": "José Sanhueza",           # U. de Concepción
 }
 
+# Nombres que ESPN trae a medias, por su identificador. Confirmados el 22 de diciembre de 2026 en las fuentes de cada línea.
+COMPLETOS = {
+    "199042": "César Dutra",             # Limache. Ficha de campeonatochileno.cl (ANFP) y Emol, 9 de septiembre de 2026
+    "3142611": "Gedeón Díaz",            # Colo-Colo. N.º 54 en canchallena.lanacion.com.ar y africatopsports.com, igual que en ESPN
+    "422218": "Franco Garrido",          # Colo-Colo. Emol, 15 de mayo de 2026, y Al Aire Libre
+    "399490": "Cristóbal Zambrano",      # D. Concepción. Ficha de campeonatochileno.cl (ANFP) y Soccerway
+}
+NOMBRES_JUGADORES = CON_TILDE | COMPLETOS
+
 
 # ESPN junta en un id a dos personas. (id, equipo del que no es dueño del id): id propio.
 DOS_PERSONAS = {
@@ -163,7 +172,7 @@ DOS_PERSONAS = {
 def unificar_jugadores(df):
     """Recibe un DataFrame con jugador_id, jugador y equipo (ya unificado) y devuelve una copia donde:
       - las dos personas que ESPN junta en un id quedan con ids distintos (DOS_PERSONAS);
-      - cada jugador_id tiene un solo nombre (mejor_nombre de sus variantes, o el de CON_TILDE);
+      - cada jugador_id tiene un solo nombre (mejor_nombre de sus variantes, o el de NOMBRES_JUGADORES);
       - dos ids con el mismo nombre (sin tildes ni mayúsculas) en el mismo equipo pasan a ser uno;
       - una fila sin id o con nombre abreviado ('J. Giani') toma el id del jugador del mismo equipo
         cuyo nombre coincide ('Justo Giani'), si hay uno solo. Si no, queda con id 'nombre:<clave>'.
@@ -206,7 +215,7 @@ def unificar_jugadores(df):
 
     # 3) Un nombre por id.
     nombres = df.groupby("jugador_id")["jugador"].agg(lambda x: mejor_nombre(list(x)))
-    nombres.update(pd.Series({i: n for i, n in CON_TILDE.items() if i in nombres.index}, dtype="object"))
+    nombres.update(pd.Series({i: n for i, n in NOMBRES_JUGADORES.items() if i in nombres.index}, dtype="object"))
     df["jugador"] = df["jugador_id"].map(nombres)
     return df.drop(columns="clave_j")
 

@@ -2503,7 +2503,13 @@ window.FICHAJES = {
     "https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027"
    ],
    "nota": "",
-   "g": "duda"
+   "g": {
+    "pj": 4,
+    "goles": 0,
+    "en": [
+     "U. de Concepción"
+    ]
+   }
   },
   {
    "j": "Bryan Vejar",

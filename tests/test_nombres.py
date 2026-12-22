@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from nombres import CON_TILDE, clave_jugador, unificar_jugadores  # noqa: E402
+from nombres import COMPLETOS, CON_TILDE, clave_jugador, unificar_jugadores  # noqa: E402
 
 
 class ConTilde(unittest.TestCase):
@@ -23,6 +23,11 @@ class ConTilde(unittest.TestCase):
         for ident, nombre in CON_TILDE.items():
             self.assertTrue(ident.isdigit())
             self.assertNotEqual(nombre.lower(), clave_jugador(nombre))
+
+    def test_completa_los_nombres_a_medias(self):
+        antes = pd.DataFrame({"jugador_id": ["199042", "7"], "jugador": ["César", "César"], "equipo": ["Limache", "Everton"]})
+        self.assertEqual(list(unificar_jugadores(antes)["jugador"]), ["César Dutra", "César"])
+        self.assertFalse(set(COMPLETOS) & set(CON_TILDE))
 
     def test_dos_personas_con_el_mismo_id(self):
         antes = pd.DataFrame({"jugador_id": ["222007"] * 3, "jugador": ["Mario Sandoval"] * 3,

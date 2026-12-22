@@ -30,7 +30,7 @@ window.ESTADISTICAS = {
   {"jugador":"Matías Olguín","equipo":"Cobresal","pj":10,"tapadas":42,"goles":12,"atajado":0.7778,"deducidas":0},
   {"jugador":"Nicolás Araya","equipo":"Deportes Concepción","pj":23,"tapadas":74,"goles":23,"atajado":0.7629,"deducidas":0},
   {"jugador":"Fernando de Paul","equipo":"Colo-Colo","pj":11,"tapadas":23,"goles":8,"atajado":0.7419,"deducidas":0},
-  {"jugador":"César","equipo":"Limache","pj":13,"tapadas":57,"goles":20,"atajado":0.7403,"deducidas":0},
+  {"jugador":"César Dutra","equipo":"Limache","pj":13,"tapadas":57,"goles":20,"atajado":0.7403,"deducidas":0},
   {"jugador":"Claudio González","equipo":"Limache","pj":14,"tapadas":47,"goles":18,"atajado":0.7231,"deducidas":0},
   {"jugador":"Nicolás Avellaneda","equipo":"U. La Calera","pj":27,"tapadas":87,"goles":36,"atajado":0.7073,"deducidas":0},
   {"jugador":"Alejandro Santander","equipo":"Cobresal","pj":14,"tapadas":48,"goles":20,"atajado":0.7059,"deducidas":0},

@@ -418,7 +418,7 @@ liga-chilena/
 │   ├── test_estadisticas.py  # enlace con ESPN, datos que faltan, descarga y planteles
 │   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
 │   ├── test_historica.py     # prueba del importador de 2017–2021
-│   ├── test_nombres.py       # tildes corregidas en nombres de jugadores
+│   ├── test_nombres.py       # nombres de jugadores corregidos o completados
 │   ├── test_predicciones.py  # pruebas del registro en una base temporal
 │   └── test_torneo.py        # sin fixture, sin jugar, primera fecha a medias y en curso
 ├── web/
@@ -482,12 +482,13 @@ Tarjetas, córners, tapadas, tiros, faltas y posesión salen de la API pública 
 
 `web/planteles.js` trae el plantel 2026 de cada equipo con los fichajes de 2027 aplicados. Sale de ESPN (tabla `planteles`, no incluida aquí) y de `data/fichajes.csv`. En el mercado de pases puede estar desactualizado: ESPN todavía muestra a algunos que se fueron durante 2026.
 
-- El que se fue, según un anuncio oficial, no aparece. Lo que falta confirmar lleva esa etiqueta. Primero van los que jugaron en Primera en 2026 y los refuerzos.
+- El que se fue, según un anuncio oficial, no aparece. Lo que falta confirmar lleva esa etiqueta. Primero van los que jugaron en Primera en 2026 y los refuerzos; los que vuelven de un préstamo van aparte y se cuentan aparte. De ninguno de los que llegan se muestra número: los de 2027 aún no se conocen.
 - San Luis y Cobreloa no están en la Primera 2026 de ESPN: los suyos vienen de la Copa Chile y se completan con su plantilla en Wikipedia en español (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)). La página enlaza la revisión usada. Si las dos fuentes dan fechas de nacimiento distintas, queda sin dato.
 - De los menores de 18 años se publica solo la edad. De quien no se sabe la edad, tampoco nacimiento, estatura ni nacionalidad.
 - Si dos jugadores figuran con el mismo número, queda solo en el que confirma la planilla de su último partido (`data/planteles.csv`). Si no se pudo confirmar, en ninguno.
 - La estatura llega en pulgadas enteras, por lo que en metros puede variar en 1 o 2 cm. No se muestra en un equipo si le falta a más de la mitad.
 - ESPN junta en un solo registro a dos Mario Sandoval, el de Limache y Deportes Concepción y el de Audax Italiano. Aquí van separados (`DOS_PERSONAS` en `src/nombres.py`), también en los goleadores.
+- Cuatro jugadores que ESPN trae con el nombre a medias se completaron con otras fuentes (`COMPLETOS` en `src/nombres.py`).
 
 ### Fichajes
 

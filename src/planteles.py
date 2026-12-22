@@ -28,7 +28,7 @@ import requests
 import espn
 import fichajes
 from db import leer, reemplazar
-from nombres import CON_TILDE, DOS_PERSONAS, canonico, clave_jugador
+from nombres import DOS_PERSONAS, NOMBRES_JUGADORES, canonico, clave_jugador
 from primera_b import URL_WIKI, limpiar
 from torneo import ANTERIOR, TEMPORADA, equipos_torneo
 
@@ -257,7 +257,7 @@ def armar_plantel(equipo: str, espn_: dict[str, list[dict]], wiki: list[dict], m
         arreglo = correcciones.get((equipo, f["jugador_id"]))
         if arreglo and arreglo["campo"] == "quitar":
             continue
-        jugadores.append(f | {"jugador": CON_TILDE.get(f["jugador_id"], f["jugador"])} | NUEVA_FILA)
+        jugadores.append(f | {"jugador": NOMBRES_JUGADORES.get(f["jugador_id"], f["jugador"])} | NUEVA_FILA)
     for (e, id), arreglo in correcciones.items():
         if e == equipo and arreglo["campo"] == "homonimo":
             j = next((j for j in jugadores if j["jugador_id"] == id), None)
