@@ -107,6 +107,13 @@ class Medir(unittest.TestCase):
         self.assertEqual(len(conteos.filas_de(d, "tapadas", {})[0]), 1)
         self.assertEqual(len(conteos.filas_de(d, "tapadas", {"raros": True})[0]), 2)
 
+    def test_contra_la_principal(self):
+        r = pd.DataFrame({"partido_id": range(6), "lado": "local", "dia": range(6), "y": 3.0, "mu": 3.0, "alfa": 0.0})
+        r.attrs["perdidas"] = np.zeros((6, 2))
+        peor = r.assign(mu=5.0)
+        self.assertGreater(conteos.contra_principal(peor, r.iloc[:4])["d_ll_principal_lo"], 0)   # solo filas en común
+        self.assertEqual(conteos.contra_principal(r.assign(y=2.0), r), {})   # predicen otra cuenta: no se comparan
+
     def test_criterio(self):
         f = {"d_ll_liga_hi_aj": -0.001, "d_ll_equipo_hi_aj": 0.001}
         self.assertFalse(conteos.supera_validacion(f))

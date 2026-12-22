@@ -48,6 +48,9 @@ INICIAL = (365, 100)               # para el primer año, cuando todavía no hay
 TIROS_LIGA = 100
 VIDA_BASE, MINIMO_BASE = 365, 5    # con menos partidos, la base del equipo usa la de la liga
 NIVEL = 100 - 5 / 3                # Bonferroni: tres estadísticas
+# Fútbol a puertas cerradas por la pandemia: del regreso del torneo al último día sin ningún partido con público. En ese
+# período la fuente trae 0 al principio y después nada; "sin dato" ahí se toma como sin público (es una deducción).
+CERRADO = (pd.Timestamp("2020-08-29"), pd.Timestamp("2021-08-12"))
 RAIZ = Path(__file__).resolve().parent.parent
 VALIDACION_CSV, PRUEBA_CSV = RAIZ / "data" / "conteos_validacion.csv", RAIZ / "data" / "conteos_2026.csv"
 
@@ -85,7 +88,7 @@ def cargar(hasta: int) -> pd.DataFrame:
     d["equipo"] = d["local"].where(es_local, d["visita"]).map(canonico)
     d["rival"] = d["visita"].where(es_local, d["local"]).map(canonico)
     d["loc"] = np.where(es_local, 0.5, -0.5)
-    d["sin_publico"] = (d["publico"] == 0).astype(float)
+    d["sin_publico"] = ((d["publico"] == 0) | (d["publico"].isna() & d["dia"].between(*CERRADO))).astype(float)
     return d.sort_values(["dia", "partido_id", "lado"]).reset_index(drop=True)
 
 
@@ -253,6 +256,17 @@ def bootstrap(dif: np.ndarray, dias, nivel: float = 95, n: int = 10_000, semilla
     return float(dif.mean()), *(float(np.percentile(m, q)) for q in ((100 - nivel) / 2, (100 + nivel) / 2))
 
 
+def contra_principal(r: pd.DataFrame, principal: pd.DataFrame) -> dict:
+    """Log loss de la variante menos el de la principal, en las filas que comparten y si predicen lo mismo."""
+    r, principal = r.copy(), principal.copy()
+    r.attrs, principal.attrs = {}, {}   # pandas no sabe unir tablas con arreglos en attrs
+    m = r.merge(principal, on=["partido_id", "lado"], suffixes=("", "_p"))
+    if not len(m) or (m["y"] != m["y_p"]).any():
+        return {}
+    d, lo, hi = bootstrap((log_loss(m["y"], m["mu"], m["alfa"]) - log_loss(m["y"], m["mu_p"], m["alfa_p"])), m["dia"])
+    return {"d_ll_principal": d, "d_ll_principal_lo": lo, "d_ll_principal_hi": hi}
+
+
 def resumir(estadistica: str, variante: str, r: pd.DataFrame, periodo: str) -> dict:
     ll = lambda c="": log_loss(r["y"], r[f"{c}mu"], r[f"{c}alfa"])
     ea = lambda c="": (r["y"] - r[f"{c}mu"]).abs().to_numpy()
@@ -283,6 +297,7 @@ def mostrar(t: pd.DataFrame) -> None:
         print(f"\n{e} · {periodo}")
         print(pd.DataFrame([{"variante": f["variante"], "n": f["n"], "LL": round(f["log_loss"], 4), "LL liga": round(f["log_loss_liga"], 4),
                              "LL equipo": round(f["log_loss_equipo"], 4), "Δ liga [95 %]": ic(f, "d_ll_liga"), "Δ equipo [95 %]": ic(f, "d_ll_equipo"),
+                             "Δ principal [95 %]": "otra cuenta" if pd.isna(f["d_ll_principal"]) else ic(f, "d_ll_principal"),
                              "EAM": round(f["eam"], 3), "liga": round(f["eam_liga"], 3), "equipo": round(f["eam_equipo"], 3),
                              "cubre 80 %": round(f["cubre_80"], 3)} for f in g.to_dict("records")]).to_string(index=False))
 
@@ -291,7 +306,9 @@ def correr(hasta: int, periodos: dict[str, list[int]]) -> tuple[pd.DataFrame, di
     d = cargar(hasta)
     with ProcessPoolExecutor(max(1, min(8, (os.cpu_count() or 2) - 2))) as pool:
         res = evaluar(d, pool)
-    t = pd.DataFrame([resumir(e, v, r[r["temporada"].isin(a)].reset_index(drop=True), p) for (e, v), r in res.items() for p, a in periodos.items()])
+    del_periodo = lambda r, a: r[r["temporada"].isin(a)].reset_index(drop=True)
+    t = pd.DataFrame([resumir(e, v, del_periodo(r, a), p) | contra_principal(del_periodo(r, a), del_periodo(res[e, "principal"], a))
+                      for (e, v), r in res.items() for p, a in periodos.items()])
     return t, res
 
 
@@ -328,9 +345,8 @@ def probar() -> None:
 
 
 def localia() -> None:
-    """Razón local/visita con y sin público, hasta 2025. Los partidos de 2020 y 2021 sin dato de público no entran."""
+    """Razón local/visita con y sin público, hasta 2025."""
     d = cargar(PRUEBA - 1)
-    d = d[~(d["temporada"].isin([2020, 2021]) & d["publico"].isna())]
     for e in VARIANTES:
         filas, objetivo, _ = filas_de(d, e, {})
         g = filas.pivot(index=["partido_id", "dia", "sin_publico"], columns="lado", values=objetivo).dropna().reset_index()
