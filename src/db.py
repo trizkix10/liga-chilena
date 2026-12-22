@@ -222,7 +222,7 @@ TABLAS = [
         PRIMARY KEY (equipo, jugador)
     )
     """,
-    # Registro de predicciones: solo se agregan filas (ver SOLO_AGREGAR) y siempre antes de que empiece
+    # Registro de predicciones: solo se agregan filas (ver solo_agregar) y siempre antes de que empiece
     # el partido. Las dos fechas van en UTC con el mismo formato, por eso se pueden comparar como texto.
     """
     CREATE TABLE IF NOT EXISTS predicciones (
@@ -242,24 +242,54 @@ TABLAS = [
         CHECK (hecha_en < fecha_partido)
     )
     """,
+    # Lo mismo para córners y amarillas (src/registro_conteos.py). Las dos bases quedan escritas junto con el modelo: la
+    # comparación también se fija antes del partido.
+    """
+    CREATE TABLE IF NOT EXISTS predicciones_conteos (
+        partido_id         BIGINT NOT NULL,
+        estadistica        TEXT NOT NULL,    -- 'corners' o 'amarillas'
+        hecha_en           TEXT NOT NULL,
+        temporada          INTEGER NOT NULL,
+        fecha_partido      TEXT NOT NULL,
+        local              TEXT NOT NULL,
+        visita             TEXT NOT NULL,
+        esperado_local     DOUBLE PRECISION NOT NULL,
+        esperado_visita    DOUBLE PRECISION NOT NULL,
+        dispersion         DOUBLE PRECISION NOT NULL,   -- varianza = media + dispersion * media^2
+        minimo_local       INTEGER NOT NULL,            -- rango probable
+        maximo_local       INTEGER NOT NULL,
+        minimo_visita      INTEGER NOT NULL,
+        maximo_visita      INTEGER NOT NULL,
+        liga_local         DOUBLE PRECISION NOT NULL,   -- base: promedio de la liga
+        liga_visita        DOUBLE PRECISION NOT NULL,
+        liga_dispersion    DOUBLE PRECISION NOT NULL,
+        equipo_local       DOUBLE PRECISION NOT NULL,   -- base: promedio del equipo
+        equipo_visita      DOUBLE PRECISION NOT NULL,
+        equipo_dispersion  DOUBLE PRECISION NOT NULL,
+        version_modelo     TEXT NOT NULL,
+        PRIMARY KEY (partido_id, estadistica, hecha_en),
+        CHECK (hecha_en < fecha_partido)
+    )
+    """,
 ]
 COLUMNAS_PREDICCION = ["partido_id", "hecha_en", "temporada", "fecha_partido", "local", "visita", "p_local", "p_empate",
                        "p_visita", "goles_local", "goles_visita", "version_modelo"]
 
-# La propia base rechaza modificar o borrar una predicción guardada.
-SOLO_AGREGAR = {
-    "sqlite": [
-        f"""CREATE TRIGGER IF NOT EXISTS predicciones_sin_{accion.lower()} BEFORE {accion} ON predicciones
-        BEGIN SELECT RAISE(ABORT, 'las predicciones guardadas no se modifican ni se borran'); END"""
-        for accion in ("UPDATE", "DELETE")
-    ],
-    "postgresql": [
-        """CREATE OR REPLACE FUNCTION predicciones_solo_agregar() RETURNS trigger LANGUAGE plpgsql AS $$
-        BEGIN RAISE EXCEPTION 'las predicciones guardadas no se modifican ni se borran'; END $$""",
-        """CREATE TRIGGER predicciones_solo_agregar BEFORE UPDATE OR DELETE OR TRUNCATE ON predicciones
-        FOR EACH STATEMENT EXECUTE FUNCTION predicciones_solo_agregar()""",
-    ],
-}
+COLUMNAS_CONTEO = ["partido_id", "estadistica", "hecha_en", "temporada", "fecha_partido", "local", "visita", "esperado_local",
+                   "esperado_visita", "dispersion", "minimo_local", "maximo_local", "minimo_visita", "maximo_visita", "liga_local",
+                   "liga_visita", "liga_dispersion", "equipo_local", "equipo_visita", "equipo_dispersion", "version_modelo"]
+
+
+def solo_agregar(tabla: str, motor_sql: str) -> list[str]:
+    """Lo que hace que la propia base rechace modificar o borrar una predicción guardada en `tabla`."""
+    if motor_sql == "sqlite":
+        return [f"""CREATE TRIGGER IF NOT EXISTS {tabla}_sin_{accion.lower()} BEFORE {accion} ON {tabla}
+                BEGIN SELECT RAISE(ABORT, 'las predicciones guardadas no se modifican ni se borran'); END"""
+                for accion in ("UPDATE", "DELETE")]
+    return ["""CREATE OR REPLACE FUNCTION predicciones_solo_agregar() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RAISE EXCEPTION 'las predicciones guardadas no se modifican ni se borran'; END $$""",
+            f"""CREATE TRIGGER {tabla}_solo_agregar BEFORE UPDATE OR DELETE OR TRUNCATE ON {tabla}
+            FOR EACH STATEMENT EXECUTE FUNCTION predicciones_solo_agregar()"""]
 
 
 @lru_cache
@@ -270,10 +300,11 @@ def asegurar_tabla() -> None:
             for sql in TABLAS:
                 con.execute(text(sql))
             motor_sql = con.dialect.name
-            falta = motor_sql == "sqlite" or not con.execute(
-                text("SELECT 1 FROM pg_trigger WHERE tgname = 'predicciones_solo_agregar'")).first()
-            for sql in SOLO_AGREGAR[motor_sql] if falta else []:
-                con.execute(text(sql))
+            for tabla in ("predicciones", "predicciones_conteos"):
+                falta = motor_sql == "sqlite" or not con.execute(
+                    text("SELECT 1 FROM pg_trigger WHERE tgname = :n"), {"n": f"{tabla}_solo_agregar"}).first()
+                for sql in solo_agregar(tabla, motor_sql) if falta else []:
+                    con.execute(text(sql))
     except OperationalError as e:
         sin_conexion(e)
 
@@ -369,13 +400,13 @@ def reemplazar(tabla: str, filas: list[dict], **donde) -> int:
     return len(filas)
 
 
-def guardar_predicciones(filas: list[dict]) -> int:
+def guardar_predicciones(filas: list[dict], tabla: str = "predicciones", columnas: list[str] = COLUMNAS_PREDICCION) -> int:
     """Agrega predicciones. Nunca reemplaza: si la fila ya existe, la deja como está."""
     if not filas:
         return 0
     asegurar_tabla()
-    sql = text(f"INSERT INTO predicciones ({', '.join(COLUMNAS_PREDICCION)}) "
-               f"VALUES ({', '.join(':' + c for c in COLUMNAS_PREDICCION)}) ON CONFLICT DO NOTHING")
+    sql = text(f"INSERT INTO {tabla} ({', '.join(columnas)}) "
+               f"VALUES ({', '.join(':' + c for c in columnas)}) ON CONFLICT DO NOTHING")
     try:
         with motor().begin() as con:
             con.execute(sql, filas)

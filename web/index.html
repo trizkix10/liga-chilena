@@ -159,6 +159,18 @@
   .matriz td { background: rgb(140 15 12 / var(--k)); }
   .matriz td.fuerte { color: var(--claro); }
 
+  /* Córners: el rango manda; el número esperado va en letra de lectura. */
+  .corners { margin-top: var(--e32); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e16) var(--e32); }
+  .corners h3 { grid-column: 1 / -1; font: 800 var(--t20)/1.3 var(--texto); border-bottom: 2px solid; padding-bottom: var(--e4); }
+  .corners h4 { font: 400 var(--t24)/1.1 var(--afiche); text-transform: uppercase; margin-bottom: var(--e4); }
+  .corners .rango { font: 400 var(--t60)/1.1 var(--afiche); letter-spacing: .01em; }
+  .cuenta-corners { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: var(--e8) 0; border: 2px solid; }
+  .cuenta-corners li { display: grid; place-items: center; min-height: 32px; font: 400 var(--t20)/1 var(--afiche); }
+  .cuenta-corners .si { background: var(--c1); color: var(--ct); }
+  .cuenta-corners .borde { border-left: 2px solid var(--tinta); }
+  .corners .pocos { font-weight: 700; }
+  .corners .nota { grid-column: 1 / -1; }
+
   /* Historial entre los dos clubes */
   .historial { margin-top: var(--e32); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e8) var(--e32); }
   .historial h3 { grid-column: 1 / -1; font: 800 var(--t20)/1.3 var(--texto); border-bottom: 2px solid; padding-bottom: var(--e4); }
@@ -348,6 +360,7 @@
   .informe dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e24); margin: var(--e24) 0; }
   .informe dl > div { border-top: 2px solid; padding-top: var(--e8); }
   .informe dt { font-weight: 800; font-size: var(--t20); line-height: 1.3; margin-bottom: var(--e4); }
+  .informe .otro { font: 800 var(--t24)/1.3 var(--texto); border-top: 2px solid; padding-top: var(--e16); margin-top: var(--e32); }
   .informe dd b { display: block; font: 400 var(--t60)/1.1 var(--afiche); }
 
   footer { margin-top: var(--e80); padding-top: var(--e16); border-top: 2px solid; font-size: var(--t14); }
@@ -435,6 +448,7 @@
     .quien > div { gap: var(--e8); } .quien .tela { width: 12px; height: 30px; }
     .quien b { font-size: min(1.375rem, 6.2vw); } .tabla tbody .fuerte { font-size: min(var(--t24), 6.8vw); }
     .cartel { --min: 22px; --max: 44px; } .cartel .quien > div::after { min-width: 0; } .cartel tbody :is(th, td) { height: auto; } .cartel .titulo { font-size: min(var(--t24), 6.8vw); }
+    .corners { grid-template-columns: minmax(0, 1fr); margin-top: var(--e24); } .corners .rango { font-size: 2.5rem; } .cuenta-corners li { font-size: min(var(--t20), 5vw); }
     .historial { grid-template-columns: minmax(0, 1fr); margin-top: var(--e24); } .balance b { font-size: var(--t44); }
     .ultimos li { grid-template-columns: 5.8rem minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
     .pase { grid-template-columns: minmax(0, 1fr); } .pase .cuerpo { padding-right: var(--e12); }
@@ -687,6 +701,19 @@
     return { lamL, lamV, pL: pL / total, pE: pE / total, pV: pV / total, marcadores };
   }
 
+  // Córners de un equipo: cuántos se esperan y el rango del 80 % de una binomial negativa, igual que src/conteos.py. El
+  // rango va del primer número que acumula 10 % de probabilidad al primero que acumula 90 %.
+  function cornersDe(equipo, rival, loc) {
+    const K = D.corners, mu = Math.exp(K.base + K.local * loc + K.equipos[equipo][0] + K.equipos[rival][1]);
+    const r = 1 / Math.max(K.dispersion, 1e-6), corte = (q) => {
+      let p = Math.exp(-r * Math.log1p(mu / r)), suma = p, k = 0;
+      while (suma < q && k < 60) { p *= (k + r) / (k + 1) * mu / (r + mu); suma += p; k++; }
+      return k;
+    };
+    return { mu, min: corte(0.1), max: corte(0.9) };
+  }
+  const corners = (local, visita) => [cornersDe(local, visita, 0.5), cornersDe(visita, local, -0.5)];
+
   /* ---------- Fechas ---------- */
   function fechaLocal(iso) {
     const [a, m, d] = iso.split("-").map(Number);
@@ -762,6 +789,18 @@
         return '<li><time class="dato" datetime="' + u.fecha + '">' + diaMesAnio(u.fecha) + "</time>" + nombre(u.local, u.gl > u.gv) + "<b>" + u.gl + "–" + u.gv + "</b>" + nombre(otro, u.gv > u.gl) + "</li>";
       }).join("") + '</ol><p class="nota">Solo la fase regular del torneo. 2017 a 2021: <a href="https://github.com/miguelcarcamov/chile-primera-historica">chile-primera-historica</a>, con datos de Wikipedia (' + LICENCIA + "). Desde 2022: API-Football y ESPN.</p></div>";
   }
+  function bloqueCorners(local, visita) {
+    const K = D.corners;
+    if (!K) return "";
+    const M = K.medido, dos = corners(local, visita), tope = Math.max(12, dos[0].max + 1, dos[1].max + 1);
+    const de = (e, c, color) => '<div style="' + color + '"><h4>' + esc(e) + "</h4><p>En unos " + Math.round(M.dentro * 10) + ' de cada 10 partidos,</p><p class="rango">entre ' + c.min + " y " + c.max + "</p>" +
+      '<ol class="cuenta-corners" aria-hidden="true">' + Array.from({ length: tope + 1 }, (_, k) => '<li class="' + (k >= c.min && k <= c.max ? "si" : "") + (k && (k === c.min || k === c.max + 1) ? " borde" : "") + '">' + k + "</li>").join("") + "</ol>" +
+      "<p>Número esperado: " + num(c.mu, 1) + "</p>" + (K.pocos.includes(e) ? '<p class="pocos">Con pocos datos recientes: se usa casi el promedio de la liga.</p>' : "") + "</div>";
+    const [cl, cv] = colores(local, visita);
+    return '<div class="corners"><h3>Córners</h3>' + de(local, dos[0], cl) + de(visita, dos[1], cv) +
+      '<p class="nota">La ventaja sobre usar un promedio es chica: en ' + M.anio + " el error fue de " + num(M.modelo, 2) + " córners por equipo, contra " + num(M.liga, 2) + " con el promedio de la liga y " + num(M.equipo, 2) + " con el del equipo. " +
+      "El rango acertó en el " + pct(M.dentro) + " de los casos. Datos: ESPN, hasta el " + fmtLargo.format(fechaLocal(K.hasta)) + ".</p></div>";
+  }
   function dorso(local, visita, r) {
     let ambos = 0, tresOMas = 0;
     for (const m of r.marcadores) { if (m.i > 0 && m.j > 0) ambos += m.p; if (m.i + m.j >= 3) tresOMas += m.p; }
@@ -789,7 +828,7 @@
       '<div><h3>Otros marcadores</h3><ul class="puntos">' + r.marcadores.slice(1, 6).map((m) => linea("<strong>" + m.i + "–" + m.j + "</strong> " + (m.i === m.j ? "empate" : '<i class="gana-a">gana</i> ' + esc(corto(m.i > m.j ? local : visita))), pct(m.p, 1))).join("") + "</ul></div>" +
       (G ? '<div><h3>Quién marca</h3>' + marcan(local, r.lamL) + marcan(visita, r.lamV) + "</div>" : "") + "</div>" +
       (G ? '<p class="nota" style="margin-top:12px">Quién marca: probabilidad de hacer al menos un gol en este partido. ' + esc(G.nota) + "</p>" : "") +
-      historial(local, visita) +
+      bloqueCorners(local, visita) + historial(local, visita) +
       '<details class="todos"><summary>Ver la probabilidad de cada marcador</summary><table class="matriz"><caption class="oculto">Probabilidad de cada marcador, en porcentaje</caption><thead><tr><th><span class="oculto">Goles</span></th>' +
         [0, 1, 2, 3, 4, 5].map((j) => '<th scope="col">' + j + "</th>").join("") + "</tr></thead><tbody>" + filas + '</tbody></table><p class="nota">En porcentaje. Filas: goles de ' + esc(local) + ". Columnas: goles de " + esc(visita) + ".</p></details>";
   }
@@ -1258,6 +1297,19 @@
   }
 
   /* ---------- Cómo le ha ido al modelo: predicciones guardadas antes de cada partido ---------- */
+  function modeloCorners() {
+    const R = D.corners && D.corners.registro;
+    if (!R || !R.evaluados) return "";
+    const dif = (b) => { const x = R.dif[b], i = R.ic && R.ic[b], s = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + num(Math.abs(v), 3); return s(x) + (i ? " (intervalo del 95 %: " + s(i[0]) + " a " + s(i[1]) + ")" : ""); };
+    const ics = R.ic ? [R.ic.liga, R.ic.equipo] : [];
+    const conclusion = !R.ic ? "Con tan pocos partidos todavía no se puede concluir nada." : ics.every((i) => i[1] < 0) ? "El modelo les gana con claridad a los dos promedios."
+      : ics.some((i) => i[0] > 0) ? "Un promedio simple le gana con claridad al modelo." : "La diferencia con los promedios todavía puede ser azar.";
+    const dato = (t, cifra, texto) => "<div><dt>" + t + "</dt><dd>" + (cifra ? "<b>" + cifra + "</b>" : "") + texto + "</dd></div>";
+    return '<h3 class="otro">Córners</h3><p>' + conclusion + " " + num(R.evaluados) + (R.evaluados === 1 ? " partido evaluado" : " partidos evaluados") + ", con predicciones guardadas desde el " + fmtLargo.format(fechaLocal(R.desde)) + ".</p><dl>" +
+      dato("Dentro del rango", pct(R.dentro / R.casos), num(R.dentro) + " de " + num(R.casos) + " veces, contando a cada equipo por separado. Lo esperado: unas 8 de cada 10.") +
+      dato("Error", num(R.error.modelo, 2), "Córners por equipo. Promedio de la liga: " + num(R.error.liga, 2) + ". Promedio del equipo: " + num(R.error.equipo, 2) + ".") +
+      dato("Contra los promedios", "", "Diferencia de log loss; bajo cero va mejor el modelo.<br>Liga: " + dif("liga") + ".<br>Equipo: " + dif("equipo") + ".") + "</dl>";
+  }
   function pintarModelo() {
     const R = D.registro || { predicciones: 0, evaluados: 0 };
     const dato = (t, cifra, texto) => "<div><dt>" + t + "</dt><dd>" + (cifra ? "<b>" + cifra + "</b>" : "") + texto + "</dd></div>";
@@ -1269,7 +1321,7 @@
         "<dl>" + dato("Aciertos", "", "En cuántos partidos se dio el resultado que el modelo veía más probable: local, empate o visita.") +
         dato("Error", "", "Sube cuando el modelo daba por poco probable lo que terminó pasando. Mientras más bajo, mejor.") +
         dato("Contra lo básico", "", "Si el modelo le gana a un pronóstico que usa siempre los mismos porcentajes.") + "</dl>" +
-        '<p class="nota">Con pocos partidos no se podrá concluir nada, y la página lo dirá.</p>';
+        '<p class="nota">Con pocos partidos no se podrá concluir nada, y la página lo dirá.</p>' + modeloCorners();
       return;
     }
     const m = R.modelo, b = R.base, signo = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), 3);
@@ -1279,7 +1331,7 @@
       dato("Aciertos", pct(m.acierto, 1), "Pronóstico básico: " + pct(b.acierto, 1) + ".") +
       dato("Error", num(m.log_loss, 3), "Pronóstico básico: " + num(b.log_loss, 3) + ". Mientras más bajo, mejor (log loss).") +
       dato("Contra lo básico", signo(R.dif), (R.dif === 0 ? "Van iguales." : R.dif < 0 ? "Va mejor el modelo." : "Va mejor el pronóstico básico.") + (R.ic ? " Intervalo del 95 %: " + signo(R.ic[0]) + " a " + signo(R.ic[1]) + "." : "")) + "</dl>" +
-      '<p class="nota">Se usa la última predicción guardada antes del inicio de cada partido. ' + BASE + "</p>";
+      '<p class="nota">Se usa la última predicción guardada antes del inicio de cada partido. ' + BASE + "</p>" + modeloCorners();
   }
 
   /* ---------- Menú: marca la sección que se está leyendo ---------- */
@@ -1335,6 +1387,12 @@
     const r = predecir(c.local, c.visita), js = [r.pL, r.pE, r.pV];
     if (js.some((p, k) => Math.abs(p - c.p[k]) > 0.002)) {
       console.warn("El modelo de la página no coincide con el de Python en " + c.local + " vs " + c.visita + ": " + js.map((p) => p.toFixed(4)) + " vs " + c.p);
+    }
+  });
+  (D.corners ? D.corners.control : []).forEach((c) => {
+    const js = corners(c.local, c.visita);
+    if (js.some((x, k) => Math.abs(x.mu - c.esperados[k]) > 0.001 || x.min !== c.rangos[k][0] || x.max !== c.rangos[k][1])) {
+      console.warn("Los córners de la página no coinciden con los de Python en " + c.local + " vs " + c.visita + ": " + JSON.stringify(js) + " vs " + JSON.stringify([c.esperados, c.rangos]));
     }
   });
 })();

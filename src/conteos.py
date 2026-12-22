@@ -4,6 +4,9 @@ Uso:
     python src/conteos.py validar    # 2019–2025, todas las variantes. No lee 2026. Escribe data/conteos_validacion.csv
     python src/conteos.py probar     # 2026, una sola vez. Escribe data/conteos_2026.csv y no se repite si ya existe
     python src/conteos.py localia    # ¿cambia la localía sin público? Hasta 2025
+    python src/conteos.py elegir 2027   # vida media y ridge para ese torneo: van en ELEGIDO
+
+En la página van solo los córners. Las predicciones de córners y amarillas se registran con src/registro_conteos.py.
 
 ESPECIFICACIÓN PRINCIPAL, fijada antes de ver resultados (una por estadística)
   - Córners a favor y amarillas recibidas: log(media) = liga + localía + equipo + rival. Equipo y rival se acercan al
@@ -46,6 +49,8 @@ RIDGES = [10, 30, 100, 300]
 REJILLA = [(v, r) for v in VIDAS for r in RIDGES]
 INICIAL = (365, 100)               # para el primer año, cuando todavía no hay con qué elegir
 TIROS_LIGA = 100
+# (vida media, ridge) con que se predice cada torneo: la salida de `elegir`, con todo lo jugado hasta el año anterior.
+ELEGIDO = {"corners": {2027: (365, 100)}, "amarillas": {2027: (180, 100)}}
 VIDA_BASE, MINIMO_BASE = 365, 5    # con menos partidos, la base del equipo usa la de la liga
 NIVEL = 100 - 5 / 3                # Bonferroni: tres estadísticas
 # Fútbol a puertas cerradas por la pandemia: del regreso del torneo al último día sin ningún partido con público. En ese
@@ -176,6 +181,15 @@ def predecir(d: pd.DataFrame, objetivo: str, vida, ridge, desde: int, poisson=Fa
     return pd.DataFrame({"mu": mu, "alfa": alfa})
 
 
+def promedios(y: np.ndarray, w: np.ndarray, loc: np.ndarray, equipo: np.ndarray, n: int, simple: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    """Las dos bases como tablas [equipo, 0 = visita o 1 = local]: el promedio de la liga y el de cada equipo."""
+    general = np.average(y, weights=w)
+    lado = np.array([general] * 2) if simple else np.array([np.average(y[loc == v], weights=w[loc == v]) for v in (0, 1)])
+    suma, peso, partidos = (np.bincount(equipo, v, minlength=n) for v in (w * y, w, np.ones(len(y))))
+    propio = np.where(partidos >= MINIMO_BASE, suma / np.maximum(peso, 1e-12), general)
+    return np.tile(lado, (n, 1)), np.maximum(propio[:, None] * lado / general, 0.05)
+
+
 def bases(d: pd.DataFrame, objetivo: str, desde: int, simple: bool = False) -> dict[str, pd.DataFrame]:
     """Promedio de la liga y del equipo con los días anteriores. `simple`: sin separar local y visita ni pesar por fecha."""
     y, dias, loc = d[objetivo].to_numpy(float), d["dia"].to_numpy(), (d["loc"] > 0).to_numpy().astype(int)
@@ -185,14 +199,55 @@ def bases(d: pd.DataFrame, objetivo: str, desde: int, simple: bool = False) -> d
         n = np.searchsorted(dias, hoy)
         hoy_ = slice(n, np.searchsorted(dias, hoy, side="right"))
         w = pesos(dias[:n], hoy, None if simple else VIDA_BASE)
-        general = np.average(y[:n], weights=w)
-        lado = np.array([general] * 2) if simple else np.array([np.average(y[:n][loc[:n] == v], weights=w[loc[:n] == v]) for v in (0, 1)])
-        suma, peso, partidos = (np.bincount(equipo[:n], v, minlength=equipo.max() + 1) for v in (w * y[:n], w, np.ones(n)))
-        propio = np.where(partidos >= MINIMO_BASE, suma / np.maximum(peso, 1e-12), general)
-        for b, f in (("liga", lambda i, v: lado[v]), ("equipo", lambda i, v: np.maximum(propio[i] * lado[v] / general, 0.05))):
-            r[b][hoy_, 0] = f(equipo[hoy_], loc[hoy_])
-            r[b][hoy_, 1] = dispersion(y[:n], f(equipo[:n], loc[:n]), w)
+        for b, tabla in zip(r, promedios(y[:n], w, loc[:n], equipo[:n], equipo.max() + 1, simple)):
+            r[b][hoy_, 0] = tabla[equipo[hoy_], loc[hoy_]]
+            r[b][hoy_, 1] = dispersion(y[:n], tabla[equipo[:n], loc[:n]], w)
     return {b: pd.DataFrame(v, columns=["mu", "alfa"]) for b, v in r.items()}
+
+
+class Vigente:
+    """La especificación principal de una estadística entrenada con todos los días de `d`, para partidos que no se han jugado.
+    Es el mismo cálculo de `predecir` y `bases`, con el peso contado desde el último día con partidos: así una predicción
+    cambia solo si hay datos nuevos. Un equipo sin datos queda en el promedio de la liga, ajustado por localía y rival."""
+
+    def __init__(self, d: pd.DataFrame, estadistica: str, temporada: int, hoy=None):
+        f, objetivo, _ = filas_de(d, estadistica, {})
+        torneos = [t for t in ELEGIDO[estadistica] if t <= temporada]
+        self.vida, self.ridge = ELEGIDO[estadistica][max(torneos)] if torneos else INICIAL
+        dias, y, loc = f["dia"].to_numpy(), f[objetivo].to_numpy(float), (f["loc"] > 0).to_numpy().astype(int)
+        self.hasta = f["dia"].max()
+        hoy = np.datetime64(self.hasta if hoy is None else hoy)
+        x, con_ridge = matriz(f)
+        w = pesos(dias, hoy, self.vida)
+        k = w > 0.005
+        b = ajustar(x[k], y[k], w[k], np.where(con_ridge, float(self.ridge), 1e-6))
+        self.alfa = round(dispersion(y[k], np.exp(x[k] @ b), w[k]), 6)
+        b = b.round(6)   # la página recibe estos mismos números
+        equipos = sorted(set(f["equipo"]) | set(f["rival"]))
+        self.base, self.local = float(b[0]), float(b[1])
+        self.equipo = dict(zip(equipos, b[2:2 + len(equipos)].tolist()))
+        self.rival = dict(zip(equipos, b[2 + len(equipos):].tolist()))
+        # Partidos con dato en los dos años anteriores al último día: dice si el equipo tiene pocos datos recientes.
+        self.recientes = f[f["dia"] > self.hasta - pd.Timedelta(days=730)]["equipo"].value_counts().to_dict()
+
+        codigo, w = f["equipo"].map({e: i for i, e in enumerate(equipos)}).to_numpy(), pesos(dias, hoy, VIDA_BASE)
+        self._bases = {}
+        for nombre, tabla in zip(("liga", "equipo"), promedios(y, w, loc, codigo, len(equipos))):
+            self._bases[nombre] = (dict(zip(equipos, tabla)), dispersion(y, tabla[codigo, loc], w))
+        self._sin_datos = self._bases["liga"][0][equipos[0]]   # para un equipo nuevo, las dos bases son la de la liga
+
+    def esperados(self, local: str, visita: str) -> tuple[float, float]:
+        una = lambda e, r, loc: float(np.exp(self.base + self.local * loc + self.equipo.get(e, 0) + self.rival.get(r, 0)))
+        return una(local, visita, 0.5), una(visita, local, -0.5)
+
+    def rangos(self, local: str, visita: str) -> list[tuple[int, int]]:
+        """[(mínimo, máximo) del local, ídem de la visita]."""
+        return [tuple(int(v) for v in rango(mu, self.alfa)) for mu in self.esperados(local, visita)]
+
+    def de_base(self, nombre: str, local: str, visita: str) -> tuple[float, float, float]:
+        """(local, visita, dispersión) según el promedio de la "liga" o del "equipo"."""
+        tabla, alfa = self._bases[nombre]
+        return float(tabla.get(local, self._sin_datos)[1]), float(tabla.get(visita, self._sin_datos)[0]), alfa
 
 
 # ---------------------------------------------------------------- elegir y medir
@@ -361,9 +416,27 @@ def localia() -> None:
               f"({int((g['sin_publico'] == 1).sum())}); razón entre ambas {sin / con:.3f} [{np.exp(lo):.3f}, {np.exp(hi):.3f}]")
 
 
+def _perdida(args) -> float:
+    d, objetivo, vida, ridge = args
+    p, dentro = predecir(d, objetivo, vida, ridge, DESDE), (d["temporada"] >= DESDE).to_numpy()
+    return float(log_loss(d[objetivo], p["mu"], p["alfa"])[dentro].sum())
+
+
+def elegir(anio: int) -> None:
+    """La opción de REJILLA con menor log loss desde 2019 hasta el año anterior a `anio`: la misma regla de la validación."""
+    d = cargar(anio - 1)
+    with ProcessPoolExecutor(max(1, min(8, (os.cpu_count() or 2) - 2))) as pool:
+        for e in ELEGIDO:
+            f, objetivo, _ = filas_de(d, e, {})
+            perdidas = list(pool.map(_perdida, [(f, objetivo, *g) for g in REJILLA]))
+            print(f'"{e}": {{{anio}: {REJILLA[int(np.argmin(perdidas))]}}}')
+
+
 if __name__ == "__main__":
     ordenes = {"validar": validar, "probar": probar, "localia": localia}
     if len(sys.argv) == 2 and sys.argv[1] in ordenes:
         ordenes[sys.argv[1]]()
+    elif len(sys.argv) == 3 and sys.argv[1] == "elegir":
+        elegir(int(sys.argv[2]))
     else:
         print(__doc__)

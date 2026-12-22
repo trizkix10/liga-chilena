@@ -4,6 +4,7 @@ Uso:
     python tests/test_conteos.py
 """
 import unittest
+from unittest import mock
 
 import base_temporal   # noqa: F401  aparta la base de .env y agrega src/ a la ruta
 
@@ -75,6 +76,38 @@ class Modelo(unittest.TestCase):
         d = liga()
         r = d.join(conteos.predecir(d, "tapadas", None, 1, 2020)).dropna(subset=["mu"])
         self.assertAlmostEqual(r["mu"].mean() / r["tiros_rival"].mean(), 0.7, delta=0.05)
+
+
+class Vigente(unittest.TestCase):
+    """Lo que se registra y se muestra tiene que ser el mismo cálculo que se validó."""
+    def setUp(self):
+        d = liga()
+        self.dia = d[d["temporada"] == 2020]["dia"].iloc[60]
+        self.antes, self.hoy = d[d["dia"] < self.dia], d["dia"] == self.dia
+        self.d = d
+        with mock.patch.dict(conteos.ELEGIDO, {"corners": {2020: (365, 30)}}):
+            self.m = conteos.Vigente(self.antes, "corners", 2020, hoy=self.dia)
+
+    def test_igual_que_la_validacion(self):
+        p, b = conteos.predecir(self.d, "corners", 365, 30, 2020)[self.hoy], conteos.bases(self.d, "corners", 2020)
+        f = self.d[self.hoy].reset_index(drop=True)
+        l, v = f[f["lado"] == "local"].iloc[0], f[f["lado"] == "visita"].iloc[0]
+        np.testing.assert_allclose(self.m.esperados(l["equipo"], v["equipo"]), p["mu"], rtol=1e-4)
+        np.testing.assert_allclose(self.m.alfa, p["alfa"], atol=1e-4)
+        for nombre in ("liga", "equipo"):
+            x = b[nombre][self.hoy]
+            np.testing.assert_allclose(self.m.de_base(nombre, l["equipo"], v["equipo"]), [*x["mu"], x["alfa"].iloc[0]], rtol=1e-6)
+
+    def test_equipo_sin_datos(self):
+        a, b = self.m.esperados("Nuevo", "Otro"), self.m.de_base("liga", "Nuevo", "Otro")
+        self.assertEqual(self.m.de_base("equipo", "Nuevo", "Otro")[:2], b[:2])
+        self.assertTrue(a[0] > a[1] and abs(a[0] / b[0] - 1) < 0.25)
+        self.assertNotIn("Nuevo", self.m.recientes)
+
+    def test_rango(self):
+        for mu, (lo, hi) in zip(self.m.esperados("E0", "E1"), self.m.rangos("E0", "E1")):
+            d = conteos.distribucion(mu, self.m.alfa)
+            self.assertTrue(d.cdf(lo) >= 0.1 > d.cdf(lo - 1) and d.cdf(hi) >= 0.9 > d.cdf(hi - 1))
 
 
 class Distribucion(unittest.TestCase):

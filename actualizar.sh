@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Actualiza los datos de la liga: levanta PostgreSQL (Docker), descarga de ESPN los partidos y los
-# goles del torneo en curso, guarda las predicciones nuevas y regenera web/datos.js y web/fichajes.js.
+# goles del torneo en curso, guarda las predicciones nuevas (partidos, córners y amarillas) y regenera web/datos.js y web/fichajes.js.
 # También trae las estadísticas y los planteles y regenera web/estadisticas.js y web/planteles.js; si eso falla, sigue.
 #
 # Uso:
@@ -116,6 +116,14 @@ if ! python src/estadisticas.py actualizar $TORNEOS; then
   echo "⚠️  Sigo sin las estadísticas que faltan."
 fi
 
+# Va después de las estadísticas, para usar lo último, y con las mismas reglas: solo partidos que no han empezado.
+paso "Registro de córners y amarillas (solo partidos que no han empezado)"
+CONTEOS="al día"
+if ! python src/registro_conteos.py registrar; then
+  CONTEOS="NO se registraron (detalle arriba)"
+  echo "⚠️  Sigo sin registrar córners ni amarillas."
+fi
+
 paso "Planteles desde ESPN (si tienen más de un día)"
 PLANTELES="al día"
 if ! python src/planteles.py descargar; then
@@ -163,6 +171,7 @@ echo "Partidos nuevos ($TORNEOS):   $NUEVOS (jugados en total: $JUGADOS_DESPUES)
 echo "web/datos.js cambió:      $CAMBIO"
 echo "Fichajes:                 $FICHAJES"
 echo "Estadísticas:             $ESTADISTICAS"
+echo "Registro de córners:      $CONTEOS"
 echo "Planteles:                $PLANTELES"
 echo "web/estadisticas.js:      $PAGINA_ESTADISTICAS"
 echo "web/planteles.js:         $PAGINA_PLANTELES"
@@ -173,6 +182,7 @@ if (( PUSH )); then
   SUBIR=()
   git diff --quiet -I'"generado"' HEAD -- web/datos.js || SUBIR+=(web/datos.js)
   [[ -z "$(git status --porcelain -- data/predicciones.csv)" ]] || SUBIR+=(data/predicciones.csv)
+  [[ "$CONTEOS" != "al día" || -z "$(git status --porcelain -- data/predicciones_conteos.csv)" ]] || SUBIR+=(data/predicciones_conteos.csv)
   if [[ "$FICHAJES" == "al día" ]]; then
     for archivo in data/fichajes.csv data/tecnicos.csv web/fichajes.js; do
       [[ -z "$(git status --porcelain -- "$archivo")" ]] || SUBIR+=("$archivo")

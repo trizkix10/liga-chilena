@@ -162,7 +162,7 @@ El candidato ganó en la validación, pero en 2026 no lo confirmó y en modo est
 
 ### Córners, amarillas y tapadas: ¿se pueden predecir?
 
-`src/conteos.py` estima cuántos córners, amarillas y tapadas tendrá cada equipo, con equipo, rival y localía, acercado al promedio de la liga y con más peso a lo reciente. Las tapadas salen de los tiros al arco del rival. La especificación principal y la regla para publicar quedaron escritas en ese archivo antes de medir: hay que ganarles en log loss al promedio de la liga y al del equipo en 2021–2025, con el intervalo ajustado por mirar tres estadísticas (98,33 %), y repetirlo en 2026, que se midió una sola vez. **Por ahora no hay nada de esto en la página.**
+`src/conteos.py` estima cuántos córners, amarillas y tapadas tendrá cada equipo, con equipo, rival y localía, acercado al promedio de la liga y con más peso a lo reciente. Las tapadas salen de los tiros al arco del rival. La especificación principal y la regla para publicar quedaron escritas en ese archivo antes de medir: hay que ganarles en log loss al promedio de la liga y al del equipo en 2021–2025, con el intervalo ajustado por mirar tres estadísticas (98,33 %), y repetirlo en 2026, que se midió una sola vez. **En la página van solo los córners**, en Cruce; amarillas y tapadas quedan como estadística.
 
 Diferencia de log loss contra cada base (negativo = mejor el modelo), con intervalo del 95 % por fechas completas:
 
@@ -178,6 +178,9 @@ Error absoluto medio en 2026 (modelo / liga / equipo): córners 2,153 / 2,231 / 
 - **Tapadas**: quedan fuera 23 registros con más tapadas que tiros al arco del rival. Incluirlos no cambia el resultado.
 - **Sin público (2020–2021)**: la ventaja del local en córners baja de 1,23 a 1,16, pero la diferencia no es clara, y darle a esos partidos una localía propia no mejora ninguna de las tres.
 
+- **Rango probable de los córners**: va del 10 % al 90 % de la distribución. Como los córners son números enteros, cubre algo más de 8 de cada 10 casos: 86,9 % en 2021–2025 y 83,9 % en 2026.
+- **Vida media y ridge de cada torneo**: la opción con menor log loss desde 2019 hasta el año anterior (`python src/conteos.py elegir 2027`), escrita en `ELEGIDO` de `src/conteos.py`. Para 2027: córners, 365 días y 100; amarillas, 180 días y 100. El peso se cuenta desde el último día con partidos y no desde el día del partido, para que una predicción cambie solo si hay datos nuevos; en 2021–2025 el log loss es el mismo hasta el cuarto decimal.
+
 Todas las variantes están en `data/conteos_validacion.csv` y `data/conteos_2026.csv`.
 
 ### Registro de predicciones
@@ -188,6 +191,14 @@ Todas las variantes están en `data/conteos_validacion.csv` y `data/conteos_2026
 - Una predicción guardada no se modifica ni se borra: la base lo rechaza. Si cambia la predicción o la fecha del partido, se agrega otra fila. Que cambie solo la versión no agrega filas.
 - Se evalúa la última predicción anterior al inicio de cada partido, contra las frecuencias históricas de local, empate y visita que se conocían en ese momento. Los partidos por secretaría no cuentan. El intervalo se muestra desde 30 partidos.
 - `data/predicciones.csv` es la copia que va en git. Sirve como prueba de la fecha solo si se sube antes del partido (`./actualizar.sh --push`). Con una base nueva, las predicciones se recuperan desde ese archivo.
+
+### Registro de córners y amarillas
+
+`src/registro_conteos.py` hace lo mismo con los córners y las amarillas (especificación principal, sin árbitro), en la tabla `predicciones_conteos` y en `data/predicciones_conteos.csv`: solo partidos que no han empezado, filas que la base no deja modificar ni borrar, y evaluación con la última anterior al inicio. Cada fila guarda el número esperado, la dispersión, el rango probable y lo que decían las dos bases en ese momento. `./actualizar.sh` lo corre después de bajar las estadísticas.
+
+La página muestra solo los córners, también en «Cómo le ha ido al modelo» cuando haya partidos evaluados. Las amarillas se registran sin mostrarlas.
+
+**Regla para las amarillas, escrita en diciembre de 2026, antes de que empiece el torneo 2027.** Al terminar 2027 se publican solo si, en los partidos registrados de ese torneo, su log loss le gana al promedio de la liga **y** al promedio del equipo, con el intervalo del 95 % (bootstrap por fechas completas) bajo cero contra cada una. Si falla contra una de las dos, siguen solo como estadística. No se cambia la especificación ni se mira otra variante para decidir. `python src/registro_conteos.py evaluar` aplica la regla, y no decide mientras queden partidos por jugar.
 
 ## Instalación
 
@@ -243,12 +254,12 @@ Se puede correr desde cualquier carpeta. El script:
 3. Corre `docker compose up -d` y espera a que `liga-db` esté *healthy*.
 4. Descarga los partidos y los goles del torneo en curso. Usa el año del torneo, no el de hoy: es el más antiguo con partidos por jugar y, si ya no le queda ninguno, pide también el siguiente. Los goles solo se piden para los partidos que todavía no están en la base.
 5. Guarda las predicciones nuevas y actualiza `data/predicciones.csv`.
-6. Descarga de ESPN las estadísticas de los partidos que falten y, si tienen más de un día, los planteles. Si algo de esto falla, avisa y sigue: lo que falte se pide la próxima vez.
+6. Descarga de ESPN las estadísticas de los partidos que falten y, si tienen más de un día, los planteles. Si algo de esto falla, avisa y sigue: lo que falte se pide la próxima vez. Entre medio guarda las predicciones de córners y amarillas en `data/predicciones_conteos.csv`; si falla, también avisa y sigue.
 7. Corre `src/exportar.py` y `src/fichajes.py exportar`. Si `data/fichajes.csv` tiene un error, lo muestra y sigue: la página conserva los fichajes anteriores.
 8. Corre `src/estadisticas.py exportar` y `src/planteles.py exportar`. Si uno falla, avisa y sigue con lo que ya estaba en la página.
 9. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
 
-Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`; también de `web/estadisticas.js`, `web/planteles.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`; también de `web/estadisticas.js`, `web/planteles.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
 
 ### Agregar un fichaje a mano
 
@@ -309,6 +320,10 @@ python src/experimentos.py divisiones  # con y sin Primera B y Copa Chile, solo 
 # Córners, amarillas y tapadas
 python src/conteos.py validar   # 2021–2025, todas las variantes
 python src/conteos.py localia   # localía con y sin público
+python src/conteos.py elegir 2027   # vida media y ridge de ese torneo, para ELEGIDO
+python src/registro_conteos.py registrar   # guarda córners y amarillas de los partidos que no han empezado
+python src/registro_conteos.py evaluar     # cómo van contra las dos bases
+python tests/test_registro_conteos.py
 python src/conteos.py probar    # 2026: se mide una sola vez y no se repite
 python tests/test_conteos.py
 
@@ -382,7 +397,7 @@ Si ESPN publica el fixture por partes, los partidos que faltan se simulan igual 
 
 **Si un fallo cambia quién bajó en 2026,** edita solo `DESCIENDEN` en `src/torneo.py` y corre `./actualizar.sh`. Cambian la proyección, los equipos, la tabla final (marca a los que dice ese archivo, aunque no sean los dos últimos) y la API. Los puntos de la tabla no cambian: si el fallo también modifica un resultado, agrégalo en `SECRETARIA` de `src/espn.py`.
 
-**Para pasar a 2028,** cuando termine 2027: `TEMPORADA`, `DESCIENDEN`, `ASCIENDEN` y, si cambia, `DESCENSOS`. Si falta definir un ascendido, déjalo fuera de la lista y queda como "Ascendido 2".
+**Para pasar a 2028,** cuando termine 2027: `TEMPORADA`, `DESCIENDEN`, `ASCIENDEN` y, si cambia, `DESCENSOS`. Si falta definir un ascendido, déjalo fuera de la lista y queda como "Ascendido 2". Además corre `python src/conteos.py elegir 2028` y agrega lo que muestra a `ELEGIDO` en `src/conteos.py`: son la vida media y el ridge de córners y amarillas. Si no lo haces, se usan los de 2027 y el script lo avisa.
 
 `VALIDACION` y `PRUEBA` en `src/comparar.py` son de los experimentos y no se tocan.
 
@@ -410,6 +425,7 @@ liga-chilena/
 │   ├── tecnicos.csv          # cambios de técnico, se llena a mano
 │   ├── planteles.csv         # números confirmados y errores de ESPN en los planteles, a mano
 │   ├── correcciones.csv      # fechas de partidos corregidas, con sus fuentes
+│   ├── predicciones_conteos.csv # registro de córners y amarillas (ídem)
 │   └── predicciones.csv      # registro de predicciones (lo crea actualizar.sh; no editar a mano)
 ├── src/
 │   ├── db.py                 # conexión a PostgreSQL o SQLite
@@ -420,7 +436,8 @@ liga-chilena/
 │   ├── primera_b.py          # importa Primera B y Copa Chile (tabla otros_partidos)
 │   ├── copas.py              # genera web/copas.js: copas 2026 y camino a Primera (solo informativo)
 │   ├── fichajes.py           # revisa los fichajes y genera web/fichajes.js
-│   ├── conteos.py            # modelo de córners, amarillas y tapadas, con su validación (no está en la página)
+│   ├── conteos.py            # modelo de córners, amarillas y tapadas, con su validación
+│   ├── registro_conteos.py   # córners y amarillas predichos antes de cada partido, y su evaluación
 │   ├── estadisticas.py       # tarjetas, córners, tapadas, tiros, árbitro y público; genera web/estadisticas.js
 │   ├── planteles.py          # planteles con los fichajes aplicados; genera web/planteles.js
 │   ├── divisiones.py         # modelo con las dos divisiones juntas (no se usa en la página)
@@ -444,6 +461,7 @@ liga-chilena/
 │   ├── test_correcciones.py  # fechas corregidas: volver a descargar no devuelve la mala
 │   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
 │   ├── test_conteos.py       # modelo de córners, amarillas y tapadas, con datos inventados
+│   ├── test_registro_conteos.py # registro de córners y amarillas, en una base temporal
 │   ├── test_estadisticas.py  # enlace con ESPN, datos que faltan, descarga y planteles
 │   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
 │   ├── test_historica.py     # prueba del importador de 2017–2021

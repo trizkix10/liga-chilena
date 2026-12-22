@@ -97,17 +97,17 @@ const DATOS = {
   },
   {
    "fecha": "2026-12-06",
-   "local": "O'Higgins",
-   "visita": "Coquimbo Unido",
-   "gl": 2,
-   "gv": 1
-  },
-  {
-   "fecha": "2026-12-06",
    "local": "Cobresal",
    "visita": "Colo-Colo",
    "gl": 1,
    "gv": 0
+  },
+  {
+   "fecha": "2026-12-06",
+   "local": "O'Higgins",
+   "visita": "Coquimbo Unido",
+   "gl": 2,
+   "gv": 1
   },
   {
    "fecha": "2026-12-06",
@@ -174,17 +174,17 @@ const DATOS = {
   },
   {
    "fecha": "2026-11-29",
-   "local": "U. Católica",
-   "visita": "Huachipato",
-   "gl": 2,
-   "gv": 1
-  },
-  {
-   "fecha": "2026-11-29",
    "local": "Deportes Concepción",
    "visita": "U. de Chile",
    "gl": 1,
    "gv": 5
+  },
+  {
+   "fecha": "2026-11-29",
+   "local": "U. Católica",
+   "visita": "Huachipato",
+   "gl": 2,
+   "gv": 1
   },
   {
    "fecha": "2026-11-28",
@@ -824,7 +824,7 @@ const DATOS = {
     },
     {
      "j": "César Pinares",
-     "t": 0.07376
+     "t": 0.07375
     }
    ],
    "Cobreloa": [],
@@ -835,7 +835,7 @@ const DATOS = {
     },
     {
      "j": "Julián Brea",
-     "t": 0.13073
+     "t": 0.13072
     },
     {
      "j": "Franco Farías",
@@ -853,7 +853,7 @@ const DATOS = {
    "Colo-Colo": [
     {
      "j": "Marcelo Correa",
-     "t": 0.15418
+     "t": 0.15417
     },
     {
      "j": "Maxi Romero",
@@ -879,29 +879,29 @@ const DATOS = {
     },
     {
      "j": "Lucas Pratto",
-     "t": 0.11043
+     "t": 0.11044
     },
     {
      "j": "Guido Vadalá",
-     "t": 0.09424
+     "t": 0.09423
     },
     {
      "j": "Facundo Pons",
-     "t": 0.06269
+     "t": 0.0627
     },
     {
      "j": "Pablo Rodríguez",
-     "t": 0.0571
+     "t": 0.05709
     }
    ],
    "Deportes Concepción": [
     {
      "j": "Joaquín Larrivey",
-     "t": 0.19816
+     "t": 0.19815
     },
     {
      "j": "Jorge Henríquez",
-     "t": 0.10287
+     "t": 0.10286
     },
     {
      "j": "Aldrix Jara",
@@ -913,7 +913,7 @@ const DATOS = {
     },
     {
      "j": "Carlos Escobar",
-     "t": 0.05633
+     "t": 0.05634
     }
    ],
    "Everton": [
@@ -923,7 +923,7 @@ const DATOS = {
     },
     {
      "j": "Nicolás Montiel",
-     "t": 0.11473
+     "t": 0.11472
     },
     {
      "j": "Cristian Palacios",
@@ -963,7 +963,7 @@ const DATOS = {
    "La Serena": [
     {
      "j": "Jeisson Vargas",
-     "t": 0.1616
+     "t": 0.16159
     },
     {
      "j": "Diego Rubio",
@@ -985,7 +985,7 @@ const DATOS = {
    "Limache": [
     {
      "j": "Daniel Castro",
-     "t": 0.21244
+     "t": 0.21243
     },
     {
      "j": "Gonzalo Sosa",
@@ -1001,13 +1001,13 @@ const DATOS = {
     },
     {
      "j": "Carlos Morales",
-     "t": 0.06816
+     "t": 0.06817
     }
    ],
    "O'Higgins": [
     {
      "j": "Arnaldo Castillo",
-     "t": 0.1899
+     "t": 0.18989
     },
     {
      "j": "Esteban Moreira",
@@ -1052,7 +1052,7 @@ const DATOS = {
    "U. Católica": [
     {
      "j": "Fernando Zampedri",
-     "t": 0.31554
+     "t": 0.31552
     },
     {
      "j": "Clemente Montes",
@@ -1074,7 +1074,7 @@ const DATOS = {
    "U. de Chile": [
     {
      "j": "Eduardo Vargas",
-     "t": 0.16182
+     "t": 0.16181
     },
     {
      "j": "Octavio Rivero",
@@ -1086,7 +1086,7 @@ const DATOS = {
     },
     {
      "j": "Juan Martín Lucero",
-     "t": 0.08564
+     "t": 0.08565
     },
     {
      "j": "Maximiliano Guerrero",
@@ -1104,11 +1104,11 @@ const DATOS = {
     },
     {
      "j": "Lucas Molina",
-     "t": 0.10278
+     "t": 0.10279
     },
     {
      "j": "Gabriel Graciani",
-     "t": 0.08713
+     "t": 0.08712
     },
     {
      "j": "Matías Plaza",
@@ -6462,5 +6462,381 @@ const DATOS = {
   "partidos": 0,
   "evaluados": 0,
   "desde": null
+ },
+ "corners": {
+  "hasta": "2026-12-06",
+  "base": 1.582855,
+  "local": 0.212598,
+  "dispersion": 0.083291,
+  "equipos": {
+   "Audax Italiano": [
+    -0.061965,
+    0.027426
+   ],
+   "Cobreloa": [
+    -0.021857,
+    -0.023011
+   ],
+   "Cobresal": [
+    -0.002006,
+    0.121473
+   ],
+   "Colo-Colo": [
+    0.151991,
+    -0.142479
+   ],
+   "Coquimbo Unido": [
+    0.099125,
+    -0.073943
+   ],
+   "Deportes Concepción": [
+    -0.032229,
+    -0.035946
+   ],
+   "Everton": [
+    0.041192,
+    0.00769
+   ],
+   "Huachipato": [
+    -0.076491,
+    0.094716
+   ],
+   "La Serena": [
+    -0.092071,
+    0.138043
+   ],
+   "Limache": [
+    -0.039194,
+    0.021392
+   ],
+   "O'Higgins": [
+    0.028824,
+    0.006878
+   ],
+   "Palestino": [
+    0.029521,
+    -0.051223
+   ],
+   "San Luis": [
+    0.0,
+    0.0
+   ],
+   "U. Católica": [
+    -0.019661,
+    -0.017222
+   ],
+   "U. de Chile": [
+    0.14321,
+    -0.148591
+   ],
+   "Ñublense": [
+    -0.109644,
+    -0.082854
+   ]
+  },
+  "pocos": [
+   "Cobreloa",
+   "San Luis"
+  ],
+  "medido": {
+   "anio": 2026,
+   "dentro": 0.839,
+   "modelo": 2.1535,
+   "liga": 2.2308,
+   "equipo": 2.2092
+  },
+  "registro": {
+   "evaluados": 0
+  },
+  "control": [
+   {
+    "local": "Audax Italiano",
+    "visita": "Cobreloa",
+    "esperados": [
+     4.9738,
+     4.4023
+    ],
+    "rangos": [
+     [
+      2,
+      9
+     ],
+     [
+      2,
+      8
+     ]
+    ]
+   },
+   {
+    "local": "Cobreloa",
+    "visita": "Cobresal",
+    "esperados": [
+     5.9821,
+     4.2697
+    ],
+    "rangos": [
+     [
+      2,
+      10
+     ],
+     [
+      1,
+      7
+     ]
+    ]
+   },
+   {
+    "local": "Cobresal",
+    "visita": "Colo-Colo",
+    "esperados": [
+     4.6864,
+     5.7547
+    ],
+    "rangos": [
+     [
+      2,
+      8
+     ],
+     [
+      2,
+      10
+     ]
+    ]
+   },
+   {
+    "local": "Colo-Colo",
+    "visita": "Coquimbo Unido",
+    "esperados": [
+     5.8544,
+     4.1921
+    ],
+    "rangos": [
+     [
+      2,
+      10
+     ],
+     [
+      1,
+      7
+     ]
+    ]
+   },
+   {
+    "local": "Coquimbo Unido",
+    "visita": "Deportes Concepción",
+    "esperados": [
+     5.768,
+     3.9369
+    ],
+    "rangos": [
+     [
+      2,
+      10
+     ],
+     [
+      1,
+      7
+     ]
+    ]
+   },
+   {
+    "local": "Deportes Concepción",
+    "visita": "Everton",
+    "esperados": [
+     5.2836,
+     4.4009
+    ],
+    "rangos": [
+     [
+      2,
+      9
+     ],
+     [
+      2,
+      8
+     ]
+    ]
+   },
+   {
+    "local": "Everton",
+    "visita": "Huachipato",
+    "esperados": [
+     6.2032,
+     4.0868
+    ],
+    "rangos": [
+     [
+      3,
+      10
+     ],
+     [
+      1,
+      7
+     ]
+    ]
+   },
+   {
+    "local": "Huachipato",
+    "visita": "La Serena",
+    "esperados": [
+     5.7587,
+     4.3894
+    ],
+    "rangos": [
+     [
+      2,
+      10
+     ],
+     [
+      1,
+      8
+     ]
+    ]
+   },
+   {
+    "local": "La Serena",
+    "visita": "Limache",
+    "esperados": [
+     5.0454,
+     4.8327
+    ],
+    "rangos": [
+     [
+      2,
+      9
+     ],
+     [
+      2,
+      8
+     ]
+    ]
+   },
+   {
+    "local": "Limache",
+    "visita": "O'Higgins",
+    "esperados": [
+     5.2427,
+     4.6033
+    ],
+    "rangos": [
+     [
+      2,
+      9
+     ],
+     [
+      2,
+      8
+     ]
+    ]
+   },
+   {
+    "local": "O'Higgins",
+    "visita": "Palestino",
+    "esperados": [
+     5.295,
+     4.5401
+    ],
+    "rangos": [
+     [
+      2,
+      9
+     ],
+     [
+      2,
+      8
+     ]
+    ]
+   },
+   {
+    "local": "Palestino",
+    "visita": "San Luis",
+    "esperados": [
+     5.5771,
+     4.1592
+    ],
+    "rangos": [
+     [
+      2,
+      9
+     ],
+     [
+      1,
+      7
+     ]
+    ]
+   },
+   {
+    "local": "San Luis",
+    "visita": "U. Católica",
+    "esperados": [
+     5.3224,
+     4.2926
+    ],
+    "rangos": [
+     [
+      2,
+      9
+     ],
+     [
+      1,
+      8
+     ]
+    ]
+   },
+   {
+    "local": "U. Católica",
+    "visita": "U. de Chile",
+    "esperados": [
+     4.5764,
+     4.9656
+    ],
+    "rangos": [
+     [
+      2,
+      8
+     ],
+     [
+      2,
+      8
+     ]
+    ]
+   },
+   {
+    "local": "U. de Chile",
+    "visita": "Ñublense",
+    "esperados": [
+     5.7518,
+     3.3815
+    ],
+    "rangos": [
+     [
+      2,
+      10
+     ],
+     [
+      1,
+      6
+     ]
+    ]
+   },
+   {
+    "local": "Ñublense",
+    "visita": "Audax Italiano",
+    "esperados": [
+     4.9875,
+     3.7876
+    ],
+    "rangos": [
+     [
+      2,
+      9
+     ],
+     [
+      1,
+      7
+     ]
+    ]
+   }
+  ]
  }
 };

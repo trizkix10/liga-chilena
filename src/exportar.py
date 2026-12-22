@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pandas as pd
 
+import registro_conteos
+from conteos import PRUEBA, PRUEBA_CSV, Vigente, cargar
 from db import leer, partidos_futuros, torneo_en_curso
 from goleadores import MOSTRAR, NOTA, modelo_actual, tabla_goleadores
 from modelo import ESTADOS_PENDIENTES, cargar_partidos, modelo_vigente
@@ -25,6 +27,7 @@ from torneo import ANTERIOR, DESCENSOS, NOTA_ASCENDIDOS, TEMPORADA, avisos, equi
 
 RESULTADOS_RECIENTES = 24
 ULTIMOS_CRUCES = 5
+POCOS_DATOS = 10   # con menos partidos con estadísticas en dos años, la página avisa que el equipo casi no aporta lo suyo
 RUTA_SALIDA = Path(__file__).resolve().parent.parent / "web" / "datos.js"
 
 
@@ -81,6 +84,25 @@ def historial(partidos: pd.DataFrame, equipos: list[str]) -> dict:
     return {"desde": min(dia_chile(partidos["fecha"])), "cruces": dict(sorted(cruces.items()))}
 
 
+def corners(equipos: list[str], cruces: list[tuple[str, str]]) -> dict | None:
+    """Los números del modelo de córners: la página calcula con ellos los esperados y el rango probable de cualquier cruce.
+    `medido` es lo que dio la prueba de 2026 y `control`, lo que calcula Python, igual que con los goles."""
+    d = cargar(TEMPORADA)
+    if d.empty:
+        print("⚠️  Sin estadísticas por partido: la página no mostrará córners (python src/estadisticas.py).")
+        return None
+    m = Vigente(d, "corners", TEMPORADA)
+    p = pd.read_csv(PRUEBA_CSV)
+    p = p[(p["estadistica"] == "corners") & (p["variante"] == "principal")].iloc[0]
+    control = [{"local": l, "visita": v, "esperados": [round(x, 4) for x in m.esperados(l, v)], "rangos": m.rangos(l, v)} for l, v in cruces]
+    return {"hasta": f"{m.hasta:%Y-%m-%d}", "base": m.base, "local": m.local, "dispersion": m.alfa,
+            "equipos": {e: [m.equipo.get(e, 0), m.rival.get(e, 0)] for e in equipos},
+            "pocos": [e for e in equipos if m.recientes.get(e, 0) < POCOS_DATOS],
+            "medido": {"anio": PRUEBA, "dentro": round(float(p["cubre_80"]), 4), "modelo": round(float(p["eam"]), 4),
+                       "liga": round(float(p["eam_liga"]), 4), "equipo": round(float(p["eam_equipo"]), 4)},
+            "registro": registro_conteos.resumen("corners"), "control": control}
+
+
 def construir() -> dict:
     """Todo lo que muestra la página. Sin fixture de TEMPORADA: la proyección y la tabla final del torneo anterior.
     Con fixture, aunque no se haya jugado nada: el torneo, sin la proyección."""
@@ -111,6 +133,14 @@ def construir() -> dict:
         res, bajan, suben = proyectar_2027()
         proyeccion = {"bajan": bajan, "suben": suben, "nota": NOTA_ASCENDIDOS, "tabla": a_registros(res)}
     pendientes = pendientes_con_fecha(TEMPORADA)
+
+    # Los córners son un extra: si fallan, la página sale sin ese bloque y con todo lo demás.
+    def corners_o_nada(cruces):
+        try:
+            return corners(equipos, cruces)
+        except Exception as e:
+            print(f"⚠️  Córners: {type(e).__name__}: {e}. La página sale sin ese bloque.")
+            return None
 
     # Control: la página repite el modelo en JavaScript (funciona sin servidor). Estas probabilidades,
     # calculadas aquí en Python, le permiten comprobar al cargar que su cálculo sigue dando lo mismo.
@@ -144,6 +174,7 @@ def construir() -> dict:
         "goleadores": goleadores(equipos, muestra),
         "historial": historial(con_secretaria, equipos),
         "registro": resumen(),
+        "corners": corners_o_nada(list(dict.fromkeys(cruces))),
     }
 
 
