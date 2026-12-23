@@ -41,6 +41,18 @@ acierta exactamente 80 %: se informa también cuánto espera acertar el propio m
     92 %, porque con pocos goles los bordes se llevan mucho. Ahora es el tramo más corto que junta 80 %. Además se mide el
     acierto repartiendo los bordes, que sí debe dar cerca de 80 %.
 
+Rango de los goles por 90, segunda versión. Regla escrita antes de medirla (22 de diciembre de 2026). El actual usa la misma
+dispersión para todos: su ancho relativo no depende de cuánto ha jugado cada uno. El nuevo la calcula por jugador:
+    dispersión = h + v + h·v,   con h = 1 / (goles previos + κ · promedio del puesto)
+h es lo que falta saber por su historial: la varianza relativa de una Gamma con esos goles más los que aporta el puesto. v es la
+variación de un año a otro, igual para todos; se elige para cada T con las temporadas de 2018 a T−1, sobre los mismos casos y con
+la misma medida (log loss de binomial negativa) con que se elige la dispersión actual. La tasa central no cambia.
+Se adopta solo si en 2020–2025, en jugadores de campo con 900 minutos previos o más (a los demás no se les muestra rango):
+    (1) baja el log loss de binomial negativa, con el intervalo completo bajo 0 y mejora en 4 de las 6 temporadas, y
+    (2) la distancia media entre el acierto (repartiendo los bordes) y 80 %, en los seis grupos, no es mayor que la del actual.
+Los grupos: 900–2.000, 2.000–5.000 y más de 5.000 minutos previos; defensas, medios y delanteros. Si no, queda el actual.
+2026 solo se informa, como prueba ya mirada.
+
 Quiénes. Tasa: los que juegan en T y tenían minutos antes en Primera; de los nuevos no hay historial y no se comparan. Totales:
 todos los que jugaron en T−1, también los que dejaron la liga, que cuentan con 0 minutos y 0 goles; sin arqueros. Quien pasó a
 un equipo sin alineaciones (Santiago Wanderers 2020) es "sin dato", no alguien que se fue.
@@ -50,6 +62,7 @@ El puesto de quien nunca fue titular sale de su ficha de hoy.
 Uso:
     python src/proyeccion.py validar            # 2020–2025: bases, variables, tiros al arco sin 2021–2024 y minutos
     python src/proyeccion.py final              # 2026, una vez, con lo que quedó
+    python src/proyeccion.py rango              # el rango de los goles por 90: igual para todos o según el historial
     python src/proyeccion.py proyectar [N]      # temporada siguiente
 """
 import sys
@@ -76,6 +89,7 @@ MEZCLAS = [0.0, 0.25, 0.5, 0.75, 1.0]
 FUERZAS = [0.0, 0.25, 0.5, 0.75, 1.0]
 PISOS = [0.005, 0.01, 0.02, 0.03, 0.05, 0.08]
 DISPERSIONES = [0.0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5]
+VARIACIONES = [0.0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5]    # de un año a otro, para el rango según el historial
 PRIOR_EPOCA = 100          # goles con que el factor de cada trimestre se acerca a 1
 FRENO_JUGADOR = [5, 10, 20, 50, 100]      # ídem por jugador, en goles esperados; sin factor también es una opción
 PRIOR_EQUIPO = 10          # partidos con que la fuerza de un equipo se acerca al promedio
@@ -328,10 +342,10 @@ def ll_poisson(y: np.ndarray, mu: np.ndarray) -> np.ndarray:
     return -poisson.logpmf(y, np.maximum(mu, 1e-9))
 
 
-def ll_nb(y: np.ndarray, mu: np.ndarray, alfa: float) -> np.ndarray:
-    """Varianza = media + alfa · media²."""
+def ll_nb(y: np.ndarray, mu: np.ndarray, alfa: float | np.ndarray) -> np.ndarray:
+    """Varianza = media + alfa · media². `alfa`: una para todos o una por caso."""
     mu = np.maximum(mu, 1e-9)
-    return ll_poisson(y, mu) if alfa == 0 else -nbinom.logpmf(y, 1 / alfa, 1 / (1 + alfa * mu))
+    return ll_poisson(y, mu) if np.ndim(alfa) == 0 and alfa == 0 else -nbinom.logpmf(y, 1 / alfa, 1 / (1 + alfa * mu))
 
 
 def intervalo(dif: np.ndarray, quien: np.ndarray, semilla: int = 2027) -> tuple[float, float]:
@@ -562,6 +576,76 @@ def dispersion(ev: Evaluacion, t: int, f, x) -> float:
     return min(DISPERSIONES, key=lambda a: sum(ll_nb(ev.casos(s)["y"].to_numpy(), ev.mu(s, f, x), a).sum() for s in antes)) if antes else 0.0
 
 
+def falta_saber(D: Datos, t: int, p: Receta) -> np.ndarray:
+    """Varianza relativa de la tasa de cada jugador por su historial antes de `t`: la de una Gamma con sus goles más los del puesto."""
+    G, _, mu, _ = _acumulado(D, t, p.vida, p.mezcla, p.fuerza, p.club, p.epoca)
+    return 1 / np.maximum(G + p.kappa * mu, 1e-3)
+
+
+def juntar(historial: np.ndarray, variacion: float) -> np.ndarray:
+    """Varianza relativa del producto de dos factores independientes de media 1."""
+    return historial + variacion + historial * variacion
+
+
+def variacion_anual(ev: Evaluacion, t: int, x: Receta) -> float:
+    """La variación de un año a otro que mejor explica las temporadas de 2018 a `t` − 1."""
+    antes = [s for s in ev.D.temporadas if PRIMERA <= s < t]
+    def perdida(v):
+        return sum(ll_nb(ev.casos(s)["y"].to_numpy(), ev.mu(s, None, x), juntar(falta_saber(ev.D, s, x)[ev.casos(s)["k"]], v)).sum() for s in antes)
+    return min(VARIACIONES, key=perdida)
+
+
+def rangos_tasa(ev: Evaluacion, temporadas) -> pd.DataFrame:
+    """Los casos de cada temporada con el rango actual (igual para todos) y el nuevo (según el historial)."""
+    partes, y_max = [], np.arange(81)
+    for t in temporadas:
+        x = ev.elegir(t, None, QUEDARON)
+        c = ev.casos(t).assign(mu=ev.mu(t, None, x))
+        v = variacion_anual(ev, t, x)
+        c = c.assign(variacion=v, alfa_actual=dispersion(ev, t, None, x), alfa_nuevo=juntar(falta_saber(ev.D, t, x)[c["k"]], v))
+        y, mu = c["y"].to_numpy(int), np.maximum(c["mu"].to_numpy(), 1e-9)
+        for n in ("actual", "nuevo"):
+            a = np.maximum(c[f"alfa_{n}"].to_numpy(), 1e-6)
+            pmf = nbinom.pmf(y_max, 1 / a[:, None], 1 / (1 + (a * mu)[:, None]))
+            c = c.assign(**{f"ll_{n}": ll_nb(y, mu, a), f"acierto_{n}": acierto_continuo(pmf, y),
+                            f"ancho_{n}": gamma.ppf(0.9, 1 / a, scale=a) - gamma.ppf(0.1, 1 / a, scale=a)})
+        partes.append(c)
+    return pd.concat(partes, ignore_index=True)
+
+
+def grupos_rango(c: pd.DataFrame) -> dict[str, pd.Series]:
+    return {"900–2.000 min previos": c["previos"] < 2000, "2.000–5.000 min previos": c["previos"].between(2000, 5000), "más de 5.000 min previos": c["previos"] > 5000,
+            **{p: c["puesto"] == p for p in CAMPO}}
+
+
+def comparar_rangos(c: pd.DataFrame) -> dict:
+    """Aplica la regla a los casos que se muestran: jugadores de campo con MINIMO minutos previos o más."""
+    c = c[(c["puesto"] != "Arquero") & (c["previos"] >= MINIMO)]
+    r = comparar(c.assign(nb=c["ll_nuevo"]), c.assign(nb=c["ll_actual"]), "nb")
+    for n in ("actual", "nuevo"):
+        r[f"desvio_{n}"] = float(np.mean([abs(c.loc[m, f"acierto_{n}"].mean() - 0.8) for m in grupos_rango(c).values()]))
+    return r | {"adopta": pasa(r) and r["desvio_nuevo"] <= r["desvio_actual"]}
+
+
+def informe_rangos() -> None:
+    ev = Evaluacion(cargar_datos())
+    for titulo, temporadas in (("2020–2025", VALIDAR), (f"{FINAL}, prueba ya mirada", [FINAL])):
+        c = rangos_tasa(ev, temporadas)
+        print(f"\n{titulo}. Variación de un año a otro: {c.groupby('t')['variacion'].first().to_dict()}; dispersión actual: {c.groupby('t')['alfa_actual'].first().to_dict()}")
+        r = comparar_rangos(c)
+        print(linea("Rango nuevo − actual, log loss", r), {k: v for k, v in r["por_anio"].items()})
+        print(f"Distancia media a 80 % en los seis grupos: actual {r['desvio_actual']:.2%}, nuevo {r['desvio_nuevo']:.2%}")
+        c = c[c["puesto"] != "Arquero"]
+        con = c[c["previos"] >= MINIMO]
+        print(f"{'':28}{'casos':>6}{'log loss actual':>17}{'nuevo':>9}   {'nuevo − actual (IC 95 %)':32}{'acierto actual':>15}{'nuevo':>8}{'ancho actual':>14}{'nuevo':>7}")
+        for n, x in {"900 min previos o más": con, **{n: con[m] for n, m in grupos_rango(con).items()}, "menos de 900 (sin rango)": c[c["previos"] < MINIMO]}.items():
+            dif = (x["ll_nuevo"] - x["ll_actual"]).to_numpy()
+            print(f"{n:28}{len(x):6}{x['ll_actual'].mean():17.4f}{x['ll_nuevo'].mean():9.4f}   " + "{:+.4f} [{:+.4f}, {:+.4f}]".format(dif.mean(), *intervalo(dif, x["k"].to_numpy())).ljust(32)
+                  + f"{x['acierto_actual'].mean():15.1%}{x['acierto_nuevo'].mean():8.1%}{x['ancho_actual'].mean():14.2f}{x['ancho_nuevo'].mean():7.2f}")
+        if temporadas is VALIDAR:
+            print("SE ADOPTA el nuevo" if r["adopta"] else "NO se adopta: queda el actual")
+
+
 def factor_epoca(D: Datos, t: int, p: Receta) -> float:
     """El factor de época de una temporada entera, con los minutos repartidos como en las anteriores."""
     m = D.t < t
@@ -780,6 +864,8 @@ if __name__ == "__main__":
         validar()
     elif orden == "final":
         final()
+    elif orden == "rango":
+        informe_rangos()
     elif orden == "proyectar":
         imprimir_proyeccion(int(resto[0]) if resto else 30)
     else:

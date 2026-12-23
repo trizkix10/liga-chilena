@@ -94,6 +94,11 @@ class SinDatosFuturos(unittest.TestCase):
                     self.assertEqual(b.elegir(self.T, f, lista), x)
                     self.assertEqual(py.dispersion(b, self.T, f, x), py.dispersion(a, self.T, f, x))
 
+    def test_rango_segun_historial(self):
+        self.iguales(lambda D: py.falta_saber(D, self.T, Receta()))
+        for D in self.otros.values():
+            self.assertEqual(py.variacion_anual(Evaluacion(D), self.T, Receta()), py.variacion_anual(Evaluacion(self.original), self.T, Receta()))
+
     def test_minutos(self):
         def f(D):
             q, X = py.rasgos_minutos(D, self.T)
@@ -124,6 +129,15 @@ class Piezas(unittest.TestCase):
         pmf = np.array([[0.05, 0.10, 0.60, 0.20, 0.05], [0.95, 0.05, 0, 0, 0], [0.45, 0.40, 0.10, 0.05, 0], [0.2, 0.2, 0.2, 0.2, 0.2]])
         bajo, alto = py.rango(pmf)
         self.assertEqual((bajo.tolist(), alto.tolist()), ([2, 0, 0, 0], [3, 0, 1, 3]))
+
+    def test_con_mas_goles_en_su_historial_el_rango_se_angosta(self):
+        h, G = py.falta_saber(self.D, 2021, Receta()), self.D.suma(self.D.g, self.D.t < 2021)
+        f = (self.D.puestos(2021) == "Delantero")
+        orden = np.argsort(G[f])
+        self.assertTrue((np.diff(h[f][orden]) <= 1e-12).all())
+        a = 1 / np.array([4.0, 30.0])
+        np.testing.assert_allclose(py.juntar(a, 0.0), a)
+        self.assertGreater(py.juntar(a, 0.1).min(), a.min() + 0.1 - 1e-12)
 
     def test_acierto_continuo_da_el_nivel_si_las_probabilidades_son_ciertas(self):
         for p in ([0.7, 0.2, 0.1], [0.3, 0.3, 0.2, 0.2]):
