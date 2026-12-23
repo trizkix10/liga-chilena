@@ -10,6 +10,7 @@ import streamlit as st
 from db import RAIZ, leer
 from goleadores import NOTA, modelo_actual, tabla_goleadores
 from modelo import ModeloDixonColes, modelo_vigente
+from porcentajes import repartir
 from prediccion_2027 import proyectar_2027
 from simulacion import partidos_pendientes, simular, tabla_torneo
 from torneo import ANTERIOR, NOTA_ASCENDIDOS, TEMPORADA, equipos_torneo, hay_fixture, vigente
@@ -91,9 +92,10 @@ with tab_partido:
         gl, gv = r["goles_esperados"]
 
         c1, c2, c3 = st.columns(3)
-        c1.metric(f"Gana {local}", f"{r['p_local']:.0%}")
-        c2.metric("Empate", f"{r['p_empate']:.0%}")
-        c3.metric(f"Gana {visita}", f"{r['p_visita']:.0%}")
+        pl, pe, pv = repartir([r["p_local"], r["p_empate"], r["p_visita"]])
+        c1.metric(f"Gana {local}", f"{pl}%")
+        c2.metric("Empate", f"{pe}%")
+        c3.metric(f"Gana {visita}", f"{pv}%")
 
         c1, c2, c3 = st.columns(3)
         c1.metric(f"Goles esperados {local}", f"{gl:.2f}")
@@ -149,13 +151,14 @@ if en_curso:
             filas = []
             for p in pendientes.itertuples():
                 r = modelo.predecir(p.local, p.visita)
+                pl, pe, pv = repartir([r["p_local"], r["p_empate"], r["p_visita"]], 1)   # la tabla muestra un decimal
                 filas.append({
                     "Local": p.local,
                     "Visita": p.visita,
                     "Marcador": r["marcador_probable"],
-                    "p_local": r["p_local"],
-                    "p_empate": r["p_empate"],
-                    "p_visita": r["p_visita"],
+                    "p_local": pl / 100,
+                    "p_empate": pe / 100,
+                    "p_visita": pv / 100,
                 })
             st.write(f"Quedan **{len(filas)} partidos** por jugar. Predicción de cada uno:")
             tabla_probabilidades(

@@ -357,7 +357,9 @@ if __name__ == "__main__":
             r = modelo.predecir(local, visita)
             print(f"{r['local']} vs {r['visita']}")
             print(f"  Goles esperados: {r['goles_esperados'][0]} - {r['goles_esperados'][1]}")
-            print(f"  Local {r['p_local']:.1%} | Empate {r['p_empate']:.1%} | Visita {r['p_visita']:.1%}")
+            from porcentajes import repartir
+            pl, pe, pv = repartir([r["p_local"], r["p_empate"], r["p_visita"]], 1)
+            print(f"  Local {pl:.1f}% | Empate {pe:.1f}% | Visita {pv:.1f}%")
             print(f"  Marcador más probable: {r['marcador_probable']}")
         else:
             print(__doc__)

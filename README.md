@@ -24,6 +24,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
    - **Ascendidos:** a los equipos que juegan el torneo actual y no jugaron el anterior, el ridge los acerca al promedio de los 4 más débiles del torneo anterior, y no a 0, hayan debutado o no. Uno sin partidos en la base parte justo ahí; uno con historia parte de ahí y se aleja según cuánto pesen sus partidos.
 4. **Simulación:** se sortea el marcador de cada partido pendiente desde la matriz de Dixon-Coles, miles de veces, y se cuentan las posiciones finales. Los partidos postergados (PST) o sin fecha (TBD) cuentan como pendientes; los ganados por secretaría (AWD, WO) cuentan en la tabla pero no entrenan el modelo.
 5. **Página sin servidor** (`web/index.html`): repite el cálculo del modelo en JavaScript para que el Cruce funcione con cualquier par de equipos. `src/exportar.py` guarda en `web/datos.js` las probabilidades que calcula Python para los partidos pendientes; al cargar, la página compara las suyas y avisa en la consola si no coinciden. La página también marca lo que ya está decidido por puntos (por ejemplo, un campeón matemático) y avisa si hay partidos con fecha pasada sin resultado.
+   - **Porcentajes:** local, empate y visita se muestran en enteros que siempre suman 100: se redondea hacia abajo y los puntos que faltan van a los que tienen el decimal más alto. Es solo lo que se lee: el modelo, la API, el registro y la comparación con Python usan los valores exactos.
    - **Compartir:** el botón del Cruce dibuja en el navegador una imagen del pronóstico que se ve, vertical (1080 x 1920) o cuadrada (1080 x 1080), con los mismos números de la página. En el celular abre el menú de compartir; si el navegador no lo permite, la descarga. "Copiar link" copia una dirección que abre ese cruce, por ejemplo `?local=colo-colo&visita=u-de-chile`; si un equipo no existe o no está en el torneo, se abre el cruce de siempre.
 
 6. **Goleadores** (`src/goleadores.py`): ESPN entrega cada gol (jugador, equipo, minuto, penal, autogol) y la planilla de cada partido (titulares y cambios). Para cada jugador:
@@ -344,6 +345,7 @@ python tests/test_historica.py       # prueba del importador de 2017–2021, sin
 python tests/test_divisiones.py      # pruebas de Primera B y Copa Chile, en una base temporal
 python tests/test_torneo.py          # paso de un torneo a otro, en una base temporal
 python tests/test_correcciones.py    # fechas corregidas, en una base temporal
+python tests/test_porcentajes.py     # los tres porcentajes de cada cruce suman 100, sin red ni base
 python tests/test_copas.py           # copas 2026 y camino a Primera, sin red ni base
 python tests/test_fichajes.py        # fichajes e historial entre equipos, sin red ni base
 python tests/test_estadisticas.py    # estadísticas por partido y planteles, sin red y en una base temporal
@@ -508,6 +510,7 @@ liga-chilena/
 │   ├── simulacion.py         # Monte Carlo del torneo en curso
 │   ├── prediccion_2027.py    # proyección del torneo siguiente
 │   ├── exportar.py           # genera web/datos.js
+│   ├── porcentajes.py        # local, empate y visita en enteros que suman 100 (solo para mostrarlos)
 │   ├── api.py                # API con FastAPI
 │   ├── app.py                # página con Streamlit
 │   └── tabla.py              # tabla de posiciones (ejercicio inicial)
@@ -521,6 +524,7 @@ liga-chilena/
 │   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
 │   ├── test_historica.py     # prueba del importador de 2017–2021
 │   ├── test_nombres.py       # nombres de jugadores corregidos o completados
+│   ├── test_porcentajes.py   # los tres porcentajes de los 240 cruces suman 100
 │   ├── test_predicciones.py  # pruebas del registro en una base temporal
 │   └── test_torneo.py        # sin fixture, sin jugar, primera fecha a medias y en curso
 ├── web/

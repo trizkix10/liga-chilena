@@ -647,7 +647,14 @@
   // Formato chileno: coma decimal ("2,46") y punto de miles ("1.176"), igual en toda la página.
   const num = (x, dec = 0) => x.toLocaleString("es-CL", { minimumFractionDigits: dec, maximumFractionDigits: dec });
   const pct = (p, dec = 0) => num(p * 100, dec) + "\u00a0%";
-  const pctGrande = (p) => num(p * 100) + "<small>%</small>";
+  const grande = (n) => num(n) + "<small>%</small>";
+  // Local, empate y visita, para mostrarlos juntos: siempre suman 100. Se redondea hacia abajo y los puntos que faltan van a
+  // los que tienen el decimal más alto. Solo cambia lo que se lee; src/porcentajes.py hace la misma cuenta.
+  function enteros(p) {
+    const partes = p.map((x) => Math.floor(x * 100)), falta = 100 - partes.reduce((a, b) => a + b, 0);
+    p.map((x, k) => k).sort((a, b) => (p[b] * 100 - partes[b]) - (p[a] * 100 - partes[a]) || a - b).slice(0, falta).forEach((k) => partes[k]++);
+    return partes;
+  }
 
   if (typeof DATOS === "undefined") {
     $("aviso").innerHTML = '<div class="aviso"><b>Faltan los datos.</b> Genera el archivo con <code>python src/exportar.py</code> y recarga la página.</div>';
@@ -891,13 +898,13 @@
   }
   // Lo que se lee del pronóstico: lo usan la entrada y la imagen para compartir, así nunca dicen números distintos.
   function pronostico(L, V) {
-    const r = predecir(L, V), partido = D.pendientes.find((p) => p.local === L && p.visita === V);
-    return { r, m: r.marcadores[0], mayor: Math.max(r.pL, r.pE, r.pV),
+    const r = predecir(L, V), cien = enteros([r.pL, r.pE, r.pV]), partido = D.pendientes.find((p) => p.local === L && p.visita === V);
+    return { r, cien, m: r.marcadores[0], mayor: Math.max(r.pL, r.pE, r.pV),
       cuando: partido ? nombreDia(partido.fecha) : "Torneo " + D.temporada + (final ? ", sin fecha" : ""),
-      dicho: "Gana " + L + ", " + pct(r.pL) + ". Empate, " + pct(r.pE) + ". Gana " + V + ", " + pct(r.pV) + "." };
+      dicho: "Gana " + L + ", " + cien[0] + "\u00a0%. Empate, " + cien[1] + "\u00a0%. Gana " + V + ", " + cien[2] + "\u00a0%." };
   }
   function pintarCruce() {
-    const { L, V } = cruce, { r, m, mayor, cuando, dicho } = pronostico(L, V), [cl, cv] = colores(L, V);
+    const { L, V } = cruce, { r, cien, m, mayor, cuando, dicho } = pronostico(L, V), [cl, cv] = colores(L, V);
     for (const [id, sel, e] of [["campo-local", selL, L], ["campo-visita", selV, V]]) {
       sel.value = e;
       $(id).querySelector(".nombre").textContent = e;
@@ -906,13 +913,13 @@
     // "Gana" y el club; los nombres de una palabra ("Colo-Colo") no se parten en el guion.
     const gana = (e) => "<i>Gana</i> " + '<i' + (/ /.test(e) ? "" : ' class="junto"') + ">" + esc(corto(e)).replace("U. ", "U.\u00a0") + "</i>";
     const abierto = !!document.querySelector(".todos[open]");
-    const prob = (texto, p) => "<li" + (p === mayor ? ' class="mayor"' : "") + "><span>" + texto + "</span><b>" + pctGrande(p) + "</b></li>";
+    const prob = (texto, p, n) => "<li" + (p === mayor ? ' class="mayor"' : "") + "><span>" + texto + "</span><b>" + grande(n) + "</b></li>";
     $("resultado").innerHTML =
       '<div class="boleto"><div class="cuerpo">' +
         '<p class="cab-boleto"><span>Local' + situacion(L) + '</span><span class="dato">' + esc(cuando) + "</span></p>" +
         lado(L, cl) + '<p class="entre"><span>Visita' + situacion(V) + '</span><span class="contra">contra</span></p>' + lado(V, cv) + "</div>" +
       '<div class="talon"><h3>Pronóstico</h3><ul class="probs">' +
-        prob(gana(L), r.pL) + prob("Empate", r.pE) + prob(gana(V), r.pV) + "</ul>" +
+        prob(gana(L), r.pL, cien[0]) + prob("Empate", r.pE, cien[1]) + prob(gana(V), r.pV, cien[2]) + "</ul>" +
         '<div class="reparto" aria-hidden="true"><i style="' + cl + ";width:" + r.pL * 100 + '%"></i><i class="emp" style="width:' + r.pE * 100 + '%"></i><i style="' + cv + ';flex:1"></i></div>' +
         '<p class="probable">Marcador más probable <span><b>' + m.i + "–" + m.j + "</b>" + pct(m.p, 1) + "</span></p>" +
         '<button type="button" class="boton" id="compartir" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V2M5.5 6L10 1.8 14.5 6M3 10v8h14v-8"/></svg><span>Compartir<span class="oculto"> el pronóstico de ' + esc(L) + " contra " + esc(V) + "</span></span></button></div></div>" + dorso(L, V, r);
@@ -971,7 +978,7 @@
     const M = FORMATOS[formato], ANCHO = 1080, X = 54, A = ANCHO - 2 * X, hoja = document.createElement("canvas");
     hoja.width = ANCHO; hoja.height = M.alto;
     const g = hoja.getContext("2d"), papel = css("--papel"), claro = css("--claro"), tinta = css("--tinta"), rojo = css("--rojo");
-    const afiche = css("--afiche"), leer = css("--texto"), { r, m, mayor, cuando } = pronostico(L, V), ropa = camisetas(L, V);
+    const afiche = css("--afiche"), leer = css("--texto"), { r, cien, m, mayor, cuando } = pronostico(L, V), ropa = camisetas(L, V);
     const caja = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
     const marco = (x, y, w, h) => { g.strokeStyle = tinta; g.lineWidth = 4; g.strokeRect(x + 2, y + 2, w - 4, h - 4); };
     const hoyo = (x, y, radio) => { g.fillStyle = papel; g.beginPath(); g.arc(x, y, radio, 0, 2 * Math.PI); g.fill(); };
@@ -1029,12 +1036,12 @@
     g.beginPath(); g.moveTo(X + 34, corte); g.lineTo(X + A - 34, corte); g.stroke(); g.setLineDash([]);
     hoyo(X, corte, 22); hoyo(X + A, corte, 22);
 
-    // Las tres probabilidades, con el mismo redondeo de la página.
+    // Las tres probabilidades, con los mismos enteros de la página.
     const col = (x1 - x0) / 3, yb = fin - M.probable;
     [["Gana", corto(L), r.pL], ["", "Empate", r.pE], ["Gana", corto(V), r.pV]].forEach(([arriba, abajo, p], i) => {
       const cx = x0 + col * (i + 0.5), color = p === mayor ? rojo : tinta, de = "400 # " + afiche;
       if (i) caja(x0 + col * i - 1, corte + 26, 2, yb - corte - 48, "rgb(23 17 14 / .4)");
-      const cifra = num(p * 100);
+      const cifra = num(cien[i]);
       g.font = de.replace("#", M.cifra + "px"); const wc = g.measureText(cifra).width, sube = g.measureText("0").actualBoundingBoxAscent;
       g.font = de.replace("#", M.cifra / 2 + "px"); const wp = g.measureText("%").width, xi = cx - (wc + 8 + wp) / 2;
       texto(cifra, xi, corte + 26 + sube, de, M.cifra, { color }); texto("%", xi + wc + 8, corte + 26 + sube, de, M.cifra / 2, { color });
@@ -1144,14 +1151,14 @@
         html += (dia ? "</div>" : "") + '<h3 class="dia">' + esc(nombreDia(p.fecha)) + (proximos && p.fecha < D.generado ? ", sin resultado aún" : "") + '</h3><div class="partidos">';
         dia = p.fecha;
       }
-      const [cl, cv] = colores(p.local, p.visita), r = proximos ? predecir(p.local, p.visita) : null;
-      const eq = (e, color, lado, prob) => '<span class="eq' + lado + '" style="' + color + '"><i class="tela"></i><span class="n">' + esc(e) + "</span>" + (r ? '<span class="p">' + pctGrande(prob) + "</span>" : "") + "</span>";
+      const [cl, cv] = colores(p.local, p.visita), r = proximos ? pronostico(p.local, p.visita).cien : null;
+      const eq = (e, color, lado, prob) => '<span class="eq' + lado + '" style="' + color + '"><i class="tela"></i><span class="n">' + esc(e) + "</span>" + (r ? '<span class="p">' + grande(prob) + "</span>" : "") + "</span>";
       // Próximos: botón que lleva el partido al Cruce. Resultados: fila de solo lectura (ya se jugaron).
       html += (r ? '<button type="button" class="partido" data-local="' + esc(p.local) + '" data-visita="' + esc(p.visita) + '">' : '<div class="partido">') +
-        eq(p.local, cl, "", r && r.pL) +
-        (r ? '<span class="previa"><b>' + pctGrande(r.pE) + "</b><span>empate</span></span>"
+        eq(p.local, cl, "", r && r[0]) +
+        (r ? '<span class="previa"><b>' + grande(r[1]) + "</b><span>empate</span></span>"
           : '<span class="res"><b' + (p.gl > p.gv ? ' class="gana"' : "") + ">" + p.gl + "</b><b" + (p.gv > p.gl ? ' class="gana"' : "") + ">" + p.gv + "</b></span>") +
-        eq(p.visita, cv, " v", r && r.pV) + (r ? "</button>" : "</div>");
+        eq(p.visita, cv, " v", r && r[2]) + (r ? "</button>" : "</div>");
     }
     return html + (dia ? "</div>" : "");
   }
