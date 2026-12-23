@@ -222,6 +222,32 @@ TABLAS = [
         PRIMARY KEY (equipo, jugador)
     )
     """,
+    # Lo que hizo cada jugador en cada partido, desde 2017 (ESPN). src/jugadores.py. NULL = sin dato: por ejemplo, de Santiago
+    # Wanderers 2020 se sabe quiénes marcaron o recibieron tarjetas, pero no cuánto jugaron.
+    """
+    CREATE TABLE IF NOT EXISTS jugadores_partido (
+        partido_id   BIGINT NOT NULL,
+        jugador_id   TEXT NOT NULL,       -- número de ESPN, como viene (ver nombres.persona)
+        lado         TEXT NOT NULL,       -- 'local' o 'visita'
+        jugador      TEXT NOT NULL,
+        titular      INTEGER,
+        posicion     TEXT,                -- abreviatura de ESPN; 'SUB' si entró desde la banca
+        minutos      INTEGER,             -- de 0 a 90, sin los descuentos
+        goles        INTEGER NOT NULL,    -- sin autogoles; los de penal sí cuentan
+        penales      INTEGER NOT NULL,
+        asistencias  INTEGER,
+        tiros        INTEGER,
+        tiros_arco   INTEGER,
+        PRIMARY KEY (partido_id, jugador_id, lado)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS fichas_jugador (
+        jugador_id  TEXT PRIMARY KEY,     -- número de ESPN
+        nacimiento  TEXT,                 -- AAAA-MM-DD, como lo trae ESPN: puede estar malo (ver jugadores.cargar)
+        puesto      TEXT                  -- G, D, M o F
+    )
+    """,
     # Registro de predicciones: solo se agregan filas (ver solo_agregar) y siempre antes de que empiece
     # el partido. Las dos fechas van en UTC con el mismo formato, por eso se pueden comparar como texto.
     """
