@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 import arranque as a
-from prediccion_2027 import REGRESION
+from modelo import REGRESION
 
 SIGUEN, SUBEN = [f"E{i}" for i in range(8)], ["Nuevo", "Otro"]
 F = pd.DataFrame(np.random.default_rng(1).normal(0, 0.3, (10, 2)), index=SIGUEN + SUBEN, columns=["ataque", "defensa"])

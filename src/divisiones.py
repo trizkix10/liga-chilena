@@ -168,7 +168,8 @@ def informe_ascendidos(df: pd.DataFrame, otros: pd.DataFrame) -> pd.DataFrame:
 def informe_2027(df: pd.DataFrame, otros: pd.DataFrame, suben: list[str]) -> None:
     """Proyección 2027 con el modelo actual y con este. Las fuerzas se acercan un 30 % (REGRESION) al centro: el de
     Primera para los que siguen y el de su división para los que suben."""
-    from prediccion_2027 import REGRESION, proyectar_2027, simular_2027
+    from modelo import REGRESION
+    from prediccion_2027 import proyectar_2027, simular_2027
     antes, bajan, _ = proyectar_2027(suben)
     siguen = [e for e in antes.index if e not in suben]
     actual, m = ModeloDixonColes().entrenar(df), ModeloDivisiones().entrenar(df, otros)

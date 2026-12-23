@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 
 from db import leer
-from modelo import ESTADOS_JUGADOS, VIDA_MEDIA_DIAS, ModeloDixonColes, buscar_equipo, cargar_partidos, modelo_vigente
+from modelo import ESTADOS_JUGADOS, VIDA_MEDIA_DIAS, buscar_equipo, cargar_partidos, modelo_torneo, modelo_vigente
 from nombres import canonico, unificar_jugadores
 
 ALFA = 20.0                 # medido con `evaluar` (log loss mínimo en la segunda mitad de 2025)
@@ -206,13 +206,13 @@ def registros(apar, eqp, partidos, temporada: int, desde: str | None = None) -> 
     if desde:
         objetivo = objetivo[objetivo["fecha"] >= pd.Timestamp(desde, tz="UTC")]
     g = Goleadores(apar, eqp)
-    torneo = partidos[partidos["temporada"] == temporada]
+    torneo, oficiales = partidos[partidos["temporada"] == temporada], cargar_partidos(con_secretaria=True)
     equipos = {*torneo["local"], *torneo["visita"]}
     jugaron = apar.set_index(["partido_id", "jugador_id", "equipo"])["goles"]
     filas = []
     for hasta, grupo in objetivo.groupby("fecha"):
         g.ajustar(hasta)
-        dc = ModeloDixonColes().entrenar(partidos[partidos["fecha"] < hasta - DURACION], temporada, equipos)
+        dc = modelo_torneo(partidos[partidos["fecha"] < hasta - DURACION], oficiales[oficiales["fecha"] < hasta - DURACION], temporada, equipos)
         for p in grupo.itertuples():
             if p.es_local:
                 lam = dc.goles_esperados(p.equipo, p.rival)[0]

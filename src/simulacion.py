@@ -103,6 +103,8 @@ def resumir(pts: np.ndarray, dif: np.ndarray, gf: np.ndarray, equipos: list[str]
 
 
 def simular(temporada: int, n: int = 10_000, semilla: int = 0) -> pd.DataFrame:
+    """Juega n veces lo que falta. Usa las fuerzas del día para todos los partidos: dentro de una simulación no suben con
+    los partidos sorteados ni cambian con sus resultados."""
     modelo = modelo_vigente()
     # La tabla incluye los partidos ganados por secretaría (AWD, WO); el modelo no.
     con_secretaria = cargar_partidos(con_secretaria=True)

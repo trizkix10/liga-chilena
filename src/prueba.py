@@ -10,7 +10,7 @@ Uso:
 import json
 from pathlib import Path
 
-from comparar import Frecuencias, Goles, ic_bootstrap, metricas, movil, por_partido, resultado
+from comparar import Frecuencias, Vigente, ic_bootstrap, metricas, movil, por_partido, resultado
 from modelo import cargar_partidos
 from torneo import ANTERIOR
 
@@ -19,9 +19,9 @@ SALIDA, GRAFICO = RAIZ / "data" / "prueba.json", RAIZ / "docs" / "resultado.svg"
 DESDE = 2023
 
 
-def medir(df, temporada: int) -> dict:
+def medir(df, oficiales, temporada: int) -> dict:
     t = df[df["temporada"] == temporada]
-    y, p, b = resultado(t["gl"], t["gv"]), movil(df, Goles, temporada), movil(df, Frecuencias, temporada)
+    y, p, b = resultado(t["gl"], t["gv"]), movil(df, Vigente, temporada, oficiales), movil(df, Frecuencias, temporada)
     r = {"anio": temporada, "partidos": len(t)}
     for nombre, x in (("modelo", p), ("base", b)):
         m = metricas(x, y)
@@ -69,9 +69,10 @@ def dibujar(filas: list[dict]) -> str:
 
 
 def main() -> None:
-    df = cargar_partidos()
-    df["dia"] = df["fecha"].dt.tz_convert("America/Santiago").dt.date
-    filas = [medir(df, t) for t in range(DESDE, ANTERIOR + 1)]
+    df, oficiales = cargar_partidos(), cargar_partidos(con_secretaria=True)
+    for d in (df, oficiales):
+        d["dia"] = d["fecha"].dt.tz_convert("America/Santiago").dt.date
+    filas = [medir(df, oficiales, t) for t in range(DESDE, ANTERIOR + 1)]
     SALIDA.write_text(json.dumps(filas, indent=1) + "\n", encoding="utf-8")
     GRAFICO.parent.mkdir(exist_ok=True)
     GRAFICO.write_text(dibujar(filas), encoding="utf-8")

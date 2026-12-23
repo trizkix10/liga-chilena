@@ -3,68 +3,68 @@
   "anio": 2023,
   "partidos": 240,
   "modelo": {
-   "log_loss": 1.0867,
-   "acierto": 0.4125
+   "log_loss": 1.0847,
+   "acierto": 0.4167
   },
   "base": {
    "log_loss": 1.0883,
    "acierto": 0.4083
   },
-  "dif": -0.0017,
+  "dif": -0.0036,
   "ic": [
-   -0.0349,
-   0.0324
+   -0.0314,
+   0.0251
   ]
  },
  {
   "anio": 2024,
   "partidos": 240,
   "modelo": {
-   "log_loss": 1.0326,
+   "log_loss": 1.0285,
    "acierto": 0.475
   },
   "base": {
    "log_loss": 1.0637,
    "acierto": 0.4583
   },
-  "dif": -0.0311,
+  "dif": -0.0352,
   "ic": [
-   -0.0659,
-   0.0039
+   -0.0669,
+   -0.0031
   ]
  },
  {
   "anio": 2025,
   "partidos": 240,
   "modelo": {
-   "log_loss": 0.9985,
-   "acierto": 0.5125
+   "log_loss": 0.9989,
+   "acierto": 0.5208
   },
   "base": {
    "log_loss": 1.0402,
    "acierto": 0.5083
   },
-  "dif": -0.0417,
+  "dif": -0.0413,
   "ic": [
-   -0.0779,
-   -0.0056
+   -0.0744,
+   -0.0086
   ]
  },
  {
   "anio": 2026,
   "partidos": 238,
   "modelo": {
-   "log_loss": 1.0256,
-   "acierto": 0.4832
+   "log_loss": 1.0233,
+   "acierto": 0.4664
   },
   "base": {
    "log_loss": 1.0518,
    "acierto": 0.479
   },
-  "dif": -0.0262,
+  "dif": -0.0285,
   "ic": [
-   -0.0613,
-   0.0102
+   -0.0611,
+   0.005
   ]
  }
 ]

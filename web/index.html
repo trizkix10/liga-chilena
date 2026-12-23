@@ -961,8 +961,7 @@
       }
       filas += "</tr>";
     }
-    // Sin fixture, la Cartelera acerca las fuerzas al promedio y el Cruce no. Con fixture usan las mismas y no hay nada que explicar.
-    return (P ? '<p class="nota" style="margin-top:16px">Usa las fuerzas de hoy. La Cartelera las acerca al promedio, porque de un torneo a otro cambian los planteles: por eso no dicen lo mismo.</p>' : "") + '<div class="dorso">' +
+    return '<div class="dorso">' +
       '<div><h3>Goles esperados</h3><ul class="puntos">' + linea(esc(local), num(r.lamL, 2)) + linea(esc(visita), num(r.lamV, 2)) +
         linea("Los dos hacen gol", pct(ambos)) + linea("3 goles o más", pct(tresOMas)) + "</ul></div>" +
       '<div><h3>Otros marcadores</h3><ul class="puntos">' + r.marcadores.slice(1, 6).map((m) => linea("<strong>" + m.i + "–" + m.j + "</strong> " + (m.i === m.j ? "empate" : '<i class="gana-a">gana</i> ' + esc(corto(m.i > m.j ? local : visita))), pct(m.p, 1))).join("") + "</ul></div>" +
@@ -1315,7 +1314,7 @@
       (P ? "Son 10.000 torneos simulados, sin fichajes ni cambios de DT: tómalo como una referencia." : "Son 10.000 simulaciones de lo que falta del torneo.") + "</p>" +
       '<table class="tabla cartel"><caption class="oculto">Opciones de cada club en el torneo ' + D.temporada + "</caption><thead><tr>" +
       th('<span class="oculto">Lugar</span>', "pos") + th("Club", "izq") + th("Puntos", "ancho") + th("Campeón") + th("Entre los 3", "ancho") + th("Baja") + "</tr></thead><tbody>" + cuerpo + "</tbody></table>" +
-      (P ? '<p class="nota" style="margin-top:16px">Aquí las fuerzas se acercan al promedio, porque de un torneo a otro cambian los planteles. El Cruce usa las de hoy: por eso ahí las diferencias entre equipos son más marcadas.</p><p class="nota" style="margin-top:8px">' + esc(P.nota) + "</p>" : /—/.test(cuerpo) ? '<p class="nota" style="margin-top:16px">— significa que por puntos ya no es posible.</p>' : "");
+      (P ? '<p class="nota" style="margin-top:16px">' + esc(P.nota) + "</p>" : /—/.test(cuerpo) ? '<p class="nota" style="margin-top:16px">— significa que por puntos ya no es posible.</p>' : "");
   }
 
   /* ---------- Tabla de posiciones ---------- */
@@ -1851,7 +1850,7 @@
       dato("Aciertos", pct(T.modelo.acierto, 1), "Pronóstico básico: " + pct(T.base.acierto, 1) + ".") +
       dato("Error", num(T.modelo.log_loss, 3), "Pronóstico básico: " + num(T.base.log_loss, 3) + ". Mientras más bajo, mejor (log loss).") +
       dato("Contra lo básico", signo(T.dif), "Diferencia de error; bajo cero va mejor el modelo. Intervalo del 95 %: " + signo(T.ic[0]) + " a " + signo(T.ic[1]) + ".") + "</dl>" +
-      '<p class="nota">' + BASE + (T.anio === 2026 ? " Un parámetro del modelo se mantuvo después de mirar 2026: el resultado puede ser algo optimista." : "") + "</p>";
+      '<p class="nota">' + BASE + (T.anio === 2026 ? " 2026 es una prueba ya mirada: un parámetro del modelo y la forma de empezar cada torneo se decidieron después de ver sus resultados, así que puede ser algo optimista." : "") + "</p>";
   }
   function pintarModelo() {
     const R = D.registro || { predicciones: 0, evaluados: 0 };

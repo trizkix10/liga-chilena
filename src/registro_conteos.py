@@ -24,7 +24,7 @@ from conteos import ELEGIDO, Vigente, bootstrap, cargar, filas_de, log_loss
 from db import COLUMNAS_CONTEO, RAIZ, guardar_predicciones, leer
 from modelo import ESTADOS_PENDIENTES
 from nombres import canonico
-from predicciones import MINIMO_IC, iso, version_modelo
+from predicciones import MINIMO_IC, iso, version_codigo
 from torneo import TEMPORADA
 
 RUTA_CSV = RAIZ / "data" / "predicciones_conteos.csv"
@@ -49,7 +49,7 @@ def registrar() -> int:
     if d.empty:
         raise ValueError("La base no tiene estadísticas por partido: mira python src/estadisticas.py")
     modelos = {(e, int(t)): Vigente(d, e, int(t)) for e in ELEGIDO for t in p["temporada"].unique()}
-    version = version_modelo()
+    version = version_codigo()
     ultimas = leer_registro().groupby(["partido_id", "estadistica"]).tail(1).set_index(["partido_id", "estadistica"])
 
     ahora = pd.Timestamp(datetime.now(timezone.utc))   # después de entrenar: es la hora en que se guarda

@@ -263,7 +263,7 @@ TABLAS = [
         p_visita        DOUBLE PRECISION NOT NULL,
         goles_local     DOUBLE PRECISION NOT NULL,   -- goles esperados
         goles_visita    DOUBLE PRECISION NOT NULL,
-        version_modelo  TEXT NOT NULL,    -- hash del commit con que se calculó
+        version_modelo  TEXT NOT NULL,    -- versión del modelo y hash del commit
         PRIMARY KEY (partido_id, hecha_en),
         CHECK (hecha_en < fecha_partido)
     )

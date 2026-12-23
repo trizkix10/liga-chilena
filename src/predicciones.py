@@ -19,7 +19,7 @@ import pandas as pd
 
 from comparar import ic_bootstrap, metricas, por_partido, resultado
 from db import COLUMNAS_PREDICCION, RAIZ, guardar_predicciones, leer
-from modelo import ESTADOS_JUGADOS, ESTADOS_PENDIENTES, modelo_vigente
+from modelo import ESTADOS_JUGADOS, ESTADOS_PENDIENTES, VERSION, modelo_vigente
 from nombres import canonico
 
 RUTA_CSV = RAIZ / "data" / "predicciones.csv"
@@ -34,7 +34,7 @@ def iso(fecha) -> str:
     return pd.Timestamp(fecha).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%S+00:00")
 
 
-def version_modelo() -> str:
+def version_codigo() -> str:
     """Hash del commit actual, con "+cambios" si src/ tiene cambios sin commit."""
     def git(*args: str) -> str:
         return subprocess.run(["git", "-C", str(RAIZ), *args], capture_output=True, text=True, check=True).stdout.strip()
@@ -42,6 +42,11 @@ def version_modelo() -> str:
         return git("rev-parse", "--short=12", "HEAD") + ("+cambios" if git("status", "--porcelain", "--", "src") else "")
     except (OSError, subprocess.CalledProcessError):
         return "desconocida"
+
+
+def version_modelo() -> str:
+    """Versión del modelo de partidos (VERSION, en src/modelo.py) y commit con que se calculó: "v2 1a2b3c4d5e6f"."""
+    return f"v{VERSION} {version_codigo()}"
 
 
 def leer_registro() -> pd.DataFrame:

@@ -6,6 +6,8 @@ Supuestos:
     jugado en Primera antes (su historia no se usa para darle fuerza).
   - Las fuerzas se acercan al promedio (REGRESION): entre temporadas hay fichajes,
     cambios de DT, etc., así que el pasado predice peor el año siguiente.
+  - Son las mismas fuerzas del Cruce y del registro (`fuerzas_torneo`, en src/modelo.py): al aparecer el fixture
+    no cambian.
 
 Uso:
     python src/prediccion_2027.py
@@ -17,24 +19,9 @@ import itertools
 import numpy as np
 import pandas as pd
 
-from modelo import DEBILES_REF, ModeloDixonColes, modelo_vigente, sortear_marcadores
+from modelo import modelo_vigente, sortear_marcadores
 from simulacion import jugar, resumir, simular
 from torneo import ANTERIOR, NOTA_ASCENDIDOS, TEMPORADA, ascendidos, descendidos
-
-REGRESION = 0.7
-
-
-def fuerzas_torneo(modelo: ModeloDixonColes, siguen: list[str], suben: list[str],
-                   regresion: float = REGRESION) -> tuple[float, float, pd.DataFrame]:
-    """(base, localía, fuerzas) para proyectar un torneo completo: las de los que siguen, acercadas al promedio
-    (`regresion`; 1.0 las deja como están), y para cada ascendido el promedio de los más débiles de los que siguen."""
-    base, local, f = modelo.fuerzas()
-    f = f * regresion
-    fuerza = f.loc[siguen, "ataque"] - f.loc[siguen, "defensa"]
-    ref = f.loc[fuerza.nsmallest(DEBILES_REF).index].mean()
-    for e in suben:
-        f.loc[e] = ref
-    return base, local, f
 
 
 def simular_2027(equipos: list[str], f: pd.DataFrame, base: float, local: float, rho: float,
@@ -63,7 +50,7 @@ def proyectar_2027(ascienden: list[str] | None = None, n: int = 10_000):
     # En el orden de la última tabla simulada: el sorteo depende del orden de los equipos.
     siguen = [e for e in simular(ANTERIOR).index if e not in bajan]
     modelo = modelo_vigente(siguen + suben)
-    base, local, f = fuerzas_torneo(modelo, siguen, suben)
+    base, local, f = modelo.fuerzas()
     res = simular_2027(siguen + suben, f, base, local, modelo.rho, n)
     return res, bajan, suben
 

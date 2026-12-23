@@ -34,11 +34,12 @@ import pandas as pd
 from scipy.optimize import minimize
 
 from comparar import PRUEBA, VALIDACION, Elo, Frecuencias, Goles, estatica, ic_bootstrap, metricas, movil, por_partido, resultado
-from modelo import (DEBILES_REF, ModeloDixonColes, ModeloGoles, ajustar_rho, cargar_partidos, es_ascendido,
+from modelo import (DEBILES_REF, ModeloDixonColes, ModeloGoles, ajustar_rho, cargar_partidos, es_ascendido, fuerzas_torneo,
                     matriz_marcadores, pesos_temporales, resultado_1x2, temporadas_por_equipo)
 from divisiones import ModeloDivisiones, cargar_otros
 from modelos_nuevos import ModeloPi
-from prediccion_2027 import fuerzas_torneo, simular_2027
+from arranque import fuerzas_de
+from prediccion_2027 import simular_2027
 from simulacion import DESCENSOS, estadisticas
 
 BASE = dict(vida_media_dias=365, ridge=3.0)   # el modelo antes de estos experimentos
@@ -431,7 +432,8 @@ def regresion(df: pd.DataFrame, temporadas: list[int]) -> None:
             modelo = ModeloDixonColes().entrenar(df[df["temporada"] < t], t, pt[t])
             suben = sorted(pt[t] - pt[t - 1])
             siguen = sorted(pt[t] & pt[t - 1])
-            base, local, f = fuerzas_torneo(modelo, siguen, suben, r)
+            base, local, f = fuerzas_de(modelo, pt[t])
+            f = fuerzas_torneo(f, siguen, suben, regresion=r)
             att, dfn = f["ataque"], f["defensa"]
             torneo = df[df["temporada"] == t]
             p = np.array([resultado_1x2(matriz_marcadores(np.exp(base + local + att[l] + dfn[v]), np.exp(base + att[v] + dfn[l]), modelo.rho))

@@ -221,8 +221,8 @@ class AscendidoConHistoriaAntigua(ConHistoria):
 
     def test_1_parten_casi_iguales(self):
         m, sin_corregir = modelo_vigente(), ModeloDixonColes().entrenar(cargar_partidos())
-        self.assertIn("San Luis", m.att)
-        self.assertNotIn("Cobreloa", m.att)
+        self.assertIn("San Luis", sin_corregir.att)
+        self.assertNotIn("Cobreloa", sin_corregir.att)
         np.testing.assert_allclose(self.fuerza(m, "San Luis"), self.fuerza(m, "Cobreloa"), atol=0.02)
         a, b = (m.probabilidades(e, "Colo-Colo") for e in SUBEN)
         np.testing.assert_allclose(a, b, atol=0.005)

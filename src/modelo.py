@@ -14,6 +14,9 @@ Uso:
     python src/modelo.py equipos
     python src/modelo.py predecir "Colo Colo" "Coquimbo"
     python src/modelo.py evaluar     # entrena con las temporadas anteriores a la última y prueba en la última
+
+Al empezar un torneo las fuerzas parten acercadas al promedio y se sueltan con los partidos de cada equipo: mira
+`fuerzas_torneo`, la única función que lo hace.
 """
 import sys
 
@@ -33,6 +36,9 @@ VIDA_MEDIA_DIAS = 365
 RIDGE = 3.0
 DEBILES_REF = 4  # el ridge acerca a los ascendidos al promedio de los 4 más débiles del torneo anterior
 EQUIPOS_MINIMO = 16   # ninguna temporada desde 2017 tuvo menos
+REGRESION = 0.7       # al empezar un torneo cada fuerza vale esto de la suya: entre temporadas cambian los planteles
+RUEDA = 15            # partidos en el torneo con que un equipo llega a su fuerza completa: ya jugó contra todos
+VERSION = "2"         # queda en el registro. 1: las fuerzas tal cual en los partidos; 2: con `fuerzas_torneo`
 
 ESTADOS_JUGADOS = ("FT", "AET", "PEN")
 ESTADOS_SECRETARIA = ("AWD", "WO")      # resultado por secretaría: cuenta en la tabla, no en el modelo
@@ -107,6 +113,24 @@ def ajustar_rho(yl, yv, lam_l, lam_v, w) -> float:
         tau = np.where((yl == 1) & (yv == 1), 1 - rho, tau)
         return -np.sum(w * np.log(np.clip(tau, 1e-9, None)))
     return float(minimize_scalar(menos_logvero, bounds=(-0.25, 0.25), method="bounded").x)
+
+
+def fuerzas_torneo(f: pd.DataFrame, siguen: list[str], suben: list[str], jugados: dict[str, int] | None = None,
+                   regresion: float = REGRESION) -> pd.DataFrame:
+    """Las fuerzas con que se predice un torneo, según los partidos que cada equipo ya jugó en él (`jugados`). Es la única
+    cuenta: la usan los partidos, la proyección, la simulación, los goleadores y el registro.
+
+    `f`: ataque y defensa centrados en 0 (`ModeloGoles.fuerzas`), con una fila para cada uno de `siguen` y `suben`.
+    Con s = min(jugados / RUEDA, 1), que sube de 0 a 1 en 15 partidos:
+        los que siguen   (regresion + (1 − regresion) · s) · la suya
+        los que suben    (1 − s) · promedio de los DEBILES_REF más débiles que siguen + s · lo anterior"""
+    s = pd.Series({e: min((jugados or {}).get(e, 0) / RUEDA, 1.0) for e in f.index})
+    g = f.mul(regresion + (1 - regresion) * s, axis=0)
+    fuerza = g.loc[siguen, "ataque"] - g.loc[siguen, "defensa"]
+    ref = g.loc[fuerza.nsmallest(DEBILES_REF).index].mean()
+    for e in suben:
+        g.loc[e] = (1 - s[e]) * ref + s[e] * g.loc[e]
+    return g
 
 
 def sortear_marcadores(lams: np.ndarray, rho: float, n: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
@@ -258,11 +282,33 @@ class ModeloDixonColes(ModeloGoles):
     def __init__(self):
         super().__init__(vida_media_dias=VIDA_MEDIA_DIAS, ridge=RIDGE, ascenso=False, dixon_coles=True)
 
+    def al_torneo(self, temporada: int, equipos, jugados: dict[str, int]) -> "ModeloDixonColes":
+        """Cambia las fuerzas por las de `fuerzas_torneo`. Base, localía y ρ son los mismos. Se llama una vez, ya entrenado."""
+        previa = self.por_temporada.get(temporada - 1) or set(equipos)
+        nuevo = self.att_nuevo - np.mean(list(self.att.values())), self.dfn_nuevo - np.mean(list(self.dfn.values()))
+        self.base, self.local, f = self.fuerzas()
+        for e in equipos:
+            if e not in f.index:   # sin partidos en la base
+                f.loc[e] = nuevo
+        g = fuerzas_torneo(f, [e for e in equipos if e in previa], [e for e in equipos if e not in previa], jugados)
+        self.equipos, self.att, self.dfn = sorted(g.index), g["ataque"].to_dict(), g["defensa"].to_dict()
+        self.att_nuevo, self.dfn_nuevo = (REGRESION * float(x) for x in nuevo)
+        return self
+
+
+def modelo_torneo(df: pd.DataFrame, oficiales: pd.DataFrame, temporada: int, equipos) -> ModeloDixonColes:
+    """Entrena con `df` y deja las fuerzas listas para predecir `temporada`. Los partidos de cada equipo en el torneo se
+    cuentan en `oficiales`, que incluye los ganados por secretaría."""
+    t = oficiales[oficiales["temporada"] == temporada]
+    jugados = pd.concat([t["local"], t["visita"]]).value_counts().to_dict()
+    return ModeloDixonColes().entrenar(df, temporada, equipos).al_torneo(temporada, sorted(equipos), jugados)
+
 
 def modelo_vigente(equipos: list[str] | None = None) -> ModeloDixonColes:
-    """El modelo que usan la página, la API, Streamlit, la simulación, el registro y los goleadores: entrenado con todo
-    lo jugado y con los participantes de TEMPORADA (los de src/torneo.py, u otros en `equipos`)."""
-    return ModeloDixonColes().entrenar(cargar_partidos(), TEMPORADA, equipos_torneo() if equipos is None else equipos)
+    """El modelo que usan la página, la API, Streamlit, la consola, la proyección, la simulación, el registro y los
+    goleadores: entrenado con todo lo jugado, con los participantes de TEMPORADA (los de src/torneo.py, u otros en
+    `equipos`) y con sus fuerzas de hoy."""
+    return modelo_torneo(cargar_partidos(), cargar_partidos(con_secretaria=True), TEMPORADA, equipos_torneo() if equipos is None else equipos)
 
 
 # ---------------------------------------------------------------- modelo anterior (solo para comparar)
@@ -309,18 +355,20 @@ def resultado_real(gl: int, gv: int) -> int:
 
 def evaluar() -> None:
     """Prueba en la última temporada completa (todos los partidos, también los de los ascendidos)."""
-    from comparar import Actual, Frecuencias, Goles, estatica, ic_bootstrap, metricas, movil, por_partido, resultado
+    from comparar import Actual, Frecuencias, Goles, Vigente, estatica, ic_bootstrap, metricas, movil, por_partido, resultado
 
-    df = cargar_partidos()
-    df["dia"] = df["fecha"].dt.tz_convert("America/Santiago").dt.date
+    df, oficiales = cargar_partidos(), cargar_partidos(con_secretaria=True)
+    for d in (df, oficiales):
+        d["dia"] = d["fecha"].dt.tz_convert("America/Santiago").dt.date
     ultima = int(df["temporada"].max())
     test = df[df["temporada"] == ultima]
     y = resultado(test["gl"], test["gv"])
     print(f"Entrena con {sorted(int(t) for t in df['temporada'].unique() if t < ultima)}, prueba en {ultima} ({len(test)} partidos)")
-    print("Un equipo sin historia recibe la fuerza promedio de los 4 más débiles.\n")
+    print("Es una prueba hacia atrás en un torneo ya mirado al elegir el modelo.\n")
 
     modelos = {
-        "Dixon-Coles + ridge": lambda: Goles(),
+        "Dixon-Coles + ridge": lambda: Vigente(),
+        "— con fuerzas tal cual": lambda: Goles(),
         "Poisson anterior (GLM)": lambda: Actual(),
         "Base (frecuencias)": lambda: Frecuencias(),
     }
@@ -332,12 +380,14 @@ def evaluar() -> None:
         print(f"  {'':<24}{'log loss':>9}{'Brier':>8}{'RPS':>8}{'acierto':>9}{'ECE':>7}")
         perdidas = {}
         for nombre, fab in modelos.items():
-            p = protocolo(df, fab, ultima)
+            p = protocolo(df, fab, ultima, oficiales if nombre == "Dixon-Coles + ridge" else None)
             perdidas[nombre] = por_partido(p, y)
             m = metricas(p, y)
             print(f"  {nombre:<24}{m['log loss']:>9.3f}{m['Brier']:>8.3f}{m['RPS']:>8.3f}{m['acierto']:>9.1%}{m['ECE']:>7.3f}")
-        d, lo, hi = ic_bootstrap(perdidas["Dixon-Coles + ridge"], perdidas["Poisson anterior (GLM)"], test["dia"])
-        print(f"  Diferencia de log loss contra el anterior: {d:+.3f} (IC 95%: {lo:+.3f} a {hi:+.3f})\n")
+        for otro in list(modelos)[1:]:
+            d, lo, hi = ic_bootstrap(perdidas["Dixon-Coles + ridge"], perdidas[otro], test["dia"])
+            print(f"  Diferencia de log loss contra «{otro.removeprefix('— ')}»: {d:+.4f} (IC 95%: {lo:+.4f} a {hi:+.4f})")
+        print()
     print("Más bajo = mejor (salvo acierto). Si el modelo no le gana a la base, algo anda mal.")
 
 

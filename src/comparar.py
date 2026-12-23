@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from modelo import (DEBILES_REF, ModeloGoles, ModeloPoissonGLM, cargar_partidos, matriz_marcadores,
-                    resultado_1x2, temporadas_por_equipo)
+                    modelo_torneo, resultado_1x2, temporadas_por_equipo)
 from modelos_nuevos import ModeloElo
 
 VALIDACION, PRUEBA = [2023, 2024, 2025], 2026
@@ -115,6 +115,18 @@ class Goles:
 
     def probabilidades(self, local, visita, temporada=None):
         return self.m.probabilidades(local, visita, temporada)
+
+
+class Vigente:
+    """El que usa la página: `Goles` con las fuerzas de `fuerzas_torneo`. `otros`: los partidos oficiales jugados hasta
+    ese día, para contar cuántos lleva cada equipo en el torneo; sin ellos se cuentan los de `df`."""
+
+    def entrenar(self, df, temporada, equipos, otros=None):
+        self.m = modelo_torneo(df, df if otros is None else otros, temporada, equipos)
+        return self
+
+    def probabilidades(self, local, visita, temporada=None):
+        return self.m.probabilidades(local, visita)
 
 
 class Elo:

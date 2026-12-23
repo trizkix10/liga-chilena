@@ -134,11 +134,6 @@ def construir() -> dict:
     modelo = modelo_vigente()
     base, local, f = modelo.fuerzas()
     equipos, muestra = equipos_torneo(), vigente()
-    # Un equipo sin partidos en la base recibe la misma fuerza que le da el modelo, en la escala centrada de f.
-    medias = pd.Series(modelo.att).mean(), pd.Series(modelo.dfn).mean()
-    for e in equipos:
-        if e not in f.index:
-            f.loc[e] = modelo.att_nuevo - medias[0], modelo.dfn_nuevo - medias[1]
 
     # La tabla incluye los partidos ganados por secretaría (AWD, WO); el modelo no.
     con_secretaria = cargar_partidos(con_secretaria=True)

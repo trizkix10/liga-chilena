@@ -16,73 +16,73 @@ const DATOS = {
   2025,
   2026
  ],
- "base": 0.1515,
+ "base": 0.1506,
  "local": 0.2862,
  "rho": 0.1608,
  "fuerzas": {
   "Audax Italiano": {
-   "a": -0.0338,
-   "d": -0.0507
+   "a": -0.0296,
+   "d": -0.0287
   },
   "Cobreloa": {
-   "a": -0.1304,
-   "d": 0.2486
+   "a": -0.0111,
+   "d": 0.0326
   },
   "Cobresal": {
-   "a": 0.0586,
-   "d": 0.1116
+   "a": 0.0351,
+   "d": 0.0849
   },
   "Colo-Colo": {
-   "a": 0.3231,
-   "d": -0.2374
+   "a": 0.2202,
+   "d": -0.1594
   },
   "Coquimbo Unido": {
-   "a": 0.1205,
-   "d": -0.1984
+   "a": 0.0784,
+   "d": -0.1321
   },
   "Deportes Concepción": {
-   "a": -0.1731,
-   "d": -0.1661
+   "a": -0.1271,
+   "d": -0.1095
   },
   "Everton": {
-   "a": 0.0629,
-   "d": -0.0434
+   "a": 0.0381,
+   "d": -0.0236
   },
   "Huachipato": {
-   "a": -0.0505,
-   "d": -0.0222
+   "a": -0.0413,
+   "d": -0.0087
   },
   "La Serena": {
-   "a": 0.0156,
-   "d": 0.074
+   "a": 0.005,
+   "d": 0.0586
   },
   "Limache": {
-   "a": 0.1259,
-   "d": 0.0348
+   "a": 0.0822,
+   "d": 0.0312
   },
   "O'Higgins": {
-   "a": -0.0359,
-   "d": -0.0016
+   "a": -0.031,
+   "d": 0.0057
   },
   "Palestino": {
-   "a": 0.0492,
-   "d": -0.0799
+   "a": 0.0286,
+   "d": -0.0491
   },
   "San Luis": {
-   "a": -0.1128,
-   "d": 0.0873
+   "a": -0.0111,
+   "d": 0.0326
   },
   "U. Católica": {
-   "a": 0.2627,
-   "d": -0.1513
+   "a": 0.178,
+   "d": -0.0991
   },
   "U. de Chile": {
-   "a": 0.2828,
-   "d": -0.3324
+   "a": 0.192,
+   "d": -0.2259
   },
   "Ñublense": {
-   "a": -0.0677,
-   "d": -0.0364
+   "a": -0.0533,
+   "d": -0.0187
   }
  },
  "pendientes": [],
@@ -524,7 +524,7 @@ const DATOS = {
    "Cobreloa",
    "San Luis"
   ],
-  "nota": "Los ascendidos parten iguales porque la proyección les da a todos la misma fuerza: el promedio de los 4 más débiles que siguen en Primera. En 2023–2026 bajaron más de lo esperado: 3 de 8, contra 1,8 esperados.",
+  "nota": "Los ascendidos parten todos con la misma fuerza: el promedio de los 4 más débiles que siguen en Primera. En 2023–2026 bajaron más de lo esperado: 3 de 8, contra 1,8 esperados.",
   "tabla": [
    {
     "equipo": "U. de Chile",
@@ -661,144 +661,144 @@ const DATOS = {
    "local": "Audax Italiano",
    "visita": "Cobreloa",
    "p": [
-    0.6122,
-    0.1852,
-    0.2026
+    0.4929,
+    0.2141,
+    0.293
    ]
   },
   {
    "local": "Cobreloa",
    "visita": "Cobresal",
    "p": [
-    0.3849,
-    0.2035,
-    0.4116
+    0.491,
+    0.2049,
+    0.3041
    ]
   },
   {
    "local": "Cobresal",
    "visita": "Colo-Colo",
    "p": [
-    0.2937,
-    0.197,
-    0.5093
+    0.3496,
+    0.2076,
+    0.4428
    ]
   },
   {
    "local": "Colo-Colo",
    "visita": "Coquimbo Unido",
    "p": [
-    0.5604,
-    0.1993,
-    0.2403
+    0.5367,
+    0.2043,
+    0.259
    ]
   },
   {
    "local": "Coquimbo Unido",
    "visita": "Deportes Concepción",
    "p": [
-    0.5517,
-    0.2253,
-    0.223
+    0.5331,
+    0.2219,
+    0.245
    ]
   },
   {
    "local": "Deportes Concepción",
    "visita": "Everton",
    "p": [
-    0.429,
-    0.2398,
-    0.3313
+    0.4442,
+    0.2316,
+    0.3242
    ]
   },
   {
    "local": "Everton",
    "visita": "Huachipato",
    "p": [
-    0.5215,
-    0.2102,
-    0.2682
+    0.5096,
+    0.2114,
+    0.279
    ]
   },
   {
    "local": "Huachipato",
    "visita": "La Serena",
    "p": [
-    0.4921,
-    0.2111,
-    0.2968
+    0.4888,
+    0.2119,
+    0.2993
    ]
   },
   {
    "local": "La Serena",
    "visita": "Limache",
    "p": [
-    0.4434,
-    0.2041,
-    0.3526
+    0.4555,
+    0.2069,
+    0.3376
    ]
   },
   {
    "local": "Limache",
    "visita": "O'Higgins",
    "p": [
-    0.5301,
-    0.1997,
-    0.2702
+    0.5152,
+    0.204,
+    0.2807
    ]
   },
   {
    "local": "O'Higgins",
    "visita": "Palestino",
    "p": [
-    0.426,
-    0.2227,
-    0.3514
+    0.4423,
+    0.2203,
+    0.3374
    ]
   },
   {
    "local": "Palestino",
    "visita": "San Luis",
    "p": [
-    0.5835,
-    0.1969,
-    0.2196
+    0.5207,
+    0.2076,
+    0.2717
    ]
   },
   {
    "local": "San Luis",
    "visita": "U. Católica",
    "p": [
-    0.2937,
-    0.2064,
-    0.4999
+    0.3822,
+    0.2135,
+    0.4043
    ]
   },
   {
    "local": "U. Católica",
    "visita": "U. de Chile",
    "p": [
-    0.4192,
-    0.2152,
-    0.3656
+    0.4379,
+    0.2153,
+    0.3468
    ]
   },
   {
    "local": "U. de Chile",
    "visita": "Ñublense",
    "p": [
-    0.6714,
-    0.1743,
-    0.1543
+    0.6176,
+    0.1899,
+    0.1925
    ]
   },
   {
    "local": "Ñublense",
    "visita": "Audax Italiano",
    "p": [
-    0.4556,
-    0.228,
-    0.3163
+    0.4633,
+    0.2235,
+    0.3132
    ]
   }
  ],
@@ -6473,17 +6473,17 @@ const DATOS = {
   "anio": 2026,
   "partidos": 238,
   "modelo": {
-   "log_loss": 1.0256,
-   "acierto": 0.4832
+   "log_loss": 1.0233,
+   "acierto": 0.4664
   },
   "base": {
    "log_loss": 1.0518,
    "acierto": 0.479
   },
-  "dif": -0.0262,
+  "dif": -0.0285,
   "ic": [
-   -0.0613,
-   0.0102
+   -0.0611,
+   0.005
   ]
  },
  "corners": {

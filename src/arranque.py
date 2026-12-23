@@ -1,6 +1,10 @@
 """¿Conviene acercar las fuerzas al promedio al empezar un torneo e ir soltándolas con las fechas, igual en Cruce, Cartelera y
-registro? Hoy la proyección (Cartelera sin fixture) usa las fuerzas × 0.7 y las predicciones de partidos, las del modelo tal cual.
-Es un experimento: nada de esto lo usa la página.
+registro? Al escribirlo, la proyección (Cartelera sin fixture) usaba las fuerzas × 0.7 y las predicciones de partidos, las del modelo tal cual.
+Es un experimento: la página no usa este archivo.
+
+RESULTADO: ninguna alternativa cumplió la regla. DECISIÓN POSTERIOR, tomada después de ver los resultados y por coherencia, no por
+precisión: se adoptó "sube" con los ascendidos como en la proyección (`fuerzas_torneo`, en src/modelo.py). Mira docs/modelo.md. En lo que
+sigue, "actual" y "hoy" son lo que había antes de esa decisión.
 
 REGLA, ESCRITA ANTES DE MEDIR (diciembre de 2026)
 
@@ -50,8 +54,9 @@ import numpy as np
 import pandas as pd
 
 from comparar import PRUEBA, VALIDACION, Goles, movil, resultado
-from modelo import DEBILES_REF, ModeloDixonColes, cargar_partidos, matriz_marcadores, modelo_vigente, resultado_1x2, temporadas_por_equipo
-from prediccion_2027 import REGRESION, proyectar_2027, simular_2027
+from modelo import DEBILES_REF, REGRESION, ModeloDixonColes, cargar_partidos, matriz_marcadores, resultado_1x2, temporadas_por_equipo
+from prediccion_2027 import proyectar_2027, simular_2027
+from torneo import TEMPORADA
 
 RUEDA = 15
 OTRAS = (5, 10, 30)                       # solo para ver cuánto depende de RUEDA
@@ -213,7 +218,7 @@ def salto(n: int = 50_000) -> None:
     """Campeón y descenso de 2027 sin partidos jugados: la proyección de hoy contra lo que diría cada variante con el fixture recién publicado."""
     hoy, _, suben = proyectar_2027(n=n)
     siguen = [e for e in hoy.index if e not in suben]
-    modelo = modelo_vigente(siguen + suben)
+    modelo = ModeloDixonColes().entrenar(cargar_partidos(), TEMPORADA, siguen + suben)
     base, local, f = fuerzas_de(modelo, siguen + suben)
     tablas = {"proyección de hoy": hoy}
     for nombre, trato in (("actual", "hoy"), ("sube", "hoy"), ("sube", "igual"), ("sube", "proyección")):
