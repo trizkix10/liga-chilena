@@ -165,6 +165,7 @@
   .puntos li > span { display: flex; align-items: baseline; }
   .puntos li::before { content: ""; order: 1; flex: 1; min-width: 12px; border-bottom: 3px dotted var(--linea); }
   .puntos i { font-style: normal; } .puntos .gana-a { margin-right: .3em; }
+  .puntos small { display: block; font-size: var(--t14); line-height: 1.3; }
   .puntos strong { flex: none; width: 2em; font: 400 var(--t24)/1 var(--afiche); }
   .puntos b { order: 2; font: 400 var(--t24)/1 var(--afiche); font-variant-numeric: tabular-nums; }
   .nota { font-size: var(--t14); line-height: 1.5; max-width: 76ch; }
@@ -425,6 +426,7 @@
   .informe dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e24); margin: var(--e24) 0; }
   .informe dl > div { border-top: 2px solid; padding-top: var(--e8); }
   .informe dt { font-weight: 800; font-size: var(--t20); line-height: 1.3; margin-bottom: var(--e4); }
+  .informe .otro ~ p { max-width: 72ch; } .informe .otro ~ p + p { margin-top: var(--e8); }
   .informe .otro { font: 800 var(--t24)/1.3 var(--texto); border-top: 2px solid; padding-top: var(--e16); margin-top: var(--e32); }
   .informe dd b { display: block; font: 400 var(--t60)/1.1 var(--afiche); }
 
@@ -945,7 +947,7 @@
     const G = D.goleadores;
     // Los 3 jugadores de cada equipo con más probabilidad de marcar: p = 1 − exp(−λ · t), con t de exportar.py.
     const marcan = (e, lam) => "<h4>" + esc(e) + "</h4>" + ((G.probables[e] || []).length
-      ? '<ul class="puntos">' + G.probables[e].slice(0, 3).map((f) => linea(esc(f.j), pct(1 - Math.exp(-lam * f.t)))).join("") + "</ul>"
+      ? '<ul class="puntos">' + G.probables[e].slice(0, 3).map((f) => linea(f.s ? "<i>" + esc(f.j) + "<small>salida por confirmar</small></i>" : esc(f.j), pct(1 - Math.exp(-lam * f.t)))).join("") + "</ul>"
       : '<p class="nota">Sin datos de goles de este equipo.</p>');
     const maxP = r.marcadores[0].p;
     let filas = "";
@@ -959,7 +961,8 @@
       }
       filas += "</tr>";
     }
-    return '<div class="dorso">' +
+    // Sin fixture, la Cartelera acerca las fuerzas al promedio y el Cruce no. Con fixture usan las mismas y no hay nada que explicar.
+    return (P ? '<p class="nota" style="margin-top:16px">Usa las fuerzas de hoy. La Cartelera las acerca al promedio, porque de un torneo a otro cambian los planteles: por eso no dicen lo mismo.</p>' : "") + '<div class="dorso">' +
       '<div><h3>Goles esperados</h3><ul class="puntos">' + linea(esc(local), num(r.lamL, 2)) + linea(esc(visita), num(r.lamV, 2)) +
         linea("Los dos hacen gol", pct(ambos)) + linea("3 goles o más", pct(tresOMas)) + "</ul></div>" +
       '<div><h3>Otros marcadores</h3><ul class="puntos">' + r.marcadores.slice(1, 6).map((m) => linea("<strong>" + m.i + "–" + m.j + "</strong> " + (m.i === m.j ? "empate" : '<i class="gana-a">gana</i> ' + esc(corto(m.i > m.j ? local : visita))), pct(m.p, 1))).join("") + "</ul></div>" +
@@ -1312,7 +1315,7 @@
       (P ? "Son 10.000 torneos simulados, sin fichajes ni cambios de DT: tómalo como una referencia." : "Son 10.000 simulaciones de lo que falta del torneo.") + "</p>" +
       '<table class="tabla cartel"><caption class="oculto">Opciones de cada club en el torneo ' + D.temporada + "</caption><thead><tr>" +
       th('<span class="oculto">Lugar</span>', "pos") + th("Club", "izq") + th("Puntos", "ancho") + th("Campeón") + th("Entre los 3", "ancho") + th("Baja") + "</tr></thead><tbody>" + cuerpo + "</tbody></table>" +
-      (P ? '<p class="nota" style="margin-top:16px">' + esc(P.nota) + "</p>" : /—/.test(cuerpo) ? '<p class="nota" style="margin-top:16px">— significa que por puntos ya no es posible.</p>' : "");
+      (P ? '<p class="nota" style="margin-top:16px">Aquí las fuerzas se acercan al promedio, porque de un torneo a otro cambian los planteles. El Cruce usa las de hoy: por eso ahí las diferencias entre equipos son más marcadas.</p><p class="nota" style="margin-top:8px">' + esc(P.nota) + "</p>" : /—/.test(cuerpo) ? '<p class="nota" style="margin-top:16px">— significa que por puntos ya no es posible.</p>' : "");
   }
 
   /* ---------- Tabla de posiciones ---------- */
@@ -1433,21 +1436,25 @@
     const juega = (j) => esc(j.equipo) + ", " + ({ Medio: "mediocampista" }[j.puesto] || j.puesto.toLowerCase());
     function pintar() {
       nombrar();
+      const abierto = !!cuerpo.querySelector("details[open]");
       const [A, B] = par, col = A.equipo === B.equipo ? camisetas(A.equipo, B.equipo).map((c) => estilo(c.club, c.fondo, c.texto)) : colores(A.equipo, B.equipo);
       const con = par.filter((j) => j.tasa !== null), dos = (x) => num(x, 2);
       // Una sola escala para los dos: el primer paso redondo con el que caben en cinco tramos.
       const maximo = Math.max(0, ...con.map((j) => j.alto)), paso = [0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1].find((p) => p * 5 >= maximo) || 1, tope = paso * Math.max(2, Math.ceil(maximo / paso - 1e-9)), en = (x) => (x / tope * 100).toFixed(2) + "%";
       const porque = (j) => (j.minutos === null ? "No jugó en Primera en " + J.anio + "." : "Jugó menos de " + num(J.minimo) + " minutos en Primera en las últimas " + J.recientes + " temporadas.");
+      // Goles raros para sus minutos: lo decide Python (goles_raros, en src/proyeccion.py).
+      const raro = (j) => { const n = j.tasa * j.minutos / 90, r = Math.round(n);
+        return "En " + J.anio + " " + (j.goles ? "hizo " + num(j.goles) + (j.goles === 1 ? " gol" : " goles") : "no hizo goles") + "; por su historial se " + (r > 1 ? "esperaban cerca de " + num(r) : r ? "esperaba cerca de 1" : "esperaba menos de 1") + " en esos minutos."; };
       const ficha = (j, k) => '<div class="jug" style="' + col[k] + '"><div class="banda"><i class="tela"></i><p><b>' + esc(j.jugador) + "</b>" + juega(j) + "</p></div>" +
         (j.tasa === null ? '<div class="medir solo"><p><strong>Pocos datos.</strong> ' + porque(j) + " No hay proyección.</p></div>"
-          : '<div class="medir"><b>' + dos(j.tasa) + '</b><div class="regla" aria-hidden="true" style="--paso:' + en(paso) + '"><i style="left:' + en(j.bajo) + ";width:" + en(j.alto - j.bajo) + '"></i><b style="left:' + en(j.tasa) + '"></b></div><p class="rango80">entre ' + dos(j.bajo) + " y " + dos(j.alto) + "</p>" + (j.fuera ? '<p class="fuera">En ' + J.anio + " hizo " + dos(j.goles / j.minutos * 90) + ". El modelo espera " + (j.fuera > 0 ? "menos" : "más") + " porque mira toda su carrera desde " + J.desde + " y el promedio de su puesto.</p>" : "") + "</div>") + "</div>";
+          : '<div class="medir"><b>' + dos(j.tasa) + '</b><div class="regla" aria-hidden="true" style="--paso:' + en(paso) + '"><i style="left:' + en(j.bajo) + ";width:" + en(j.alto - j.bajo) + '"></i><b style="left:' + en(j.tasa) + '"></b></div><p class="rango80">entre ' + dos(j.bajo) + " y " + dos(j.alto) + "</p>" + (j.raro ? '<p class="fuera">' + raro(j) + "</p>" : "") + "</div>") + "</div>";
       const eje = con.length ? '<div class="medir eje" aria-hidden="true"><ol>' + Array.from({ length: Math.round(tope / paso) + 1 }, (_, i) => '<li style="left:' + en(i * paso) + '">' + (i ? num(i * paso, Number.isInteger(Math.round(paso * 100) / 10) ? 1 : 2) : "0") + "</li>").join("") + "</ol></div>" : "";
 
       let mejor, dicho;
       if (con.length === 2) {
         const p = probMejor(A, B), cien = enteros([p, 1 - p]), parejos = cien[0] >= 40 && cien[0] <= 60;
         // Casi seguro según el modelo, pero alguno viene de un año muy distinto a su historial: se dice.
-        const ojo = Math.max(p, 1 - p) > 0.95 && (A.fuera || B.fuera) ? "Según su historial, no según su último año." : "";
+        const ojo = Math.max(p, 1 - p) > 0.95 && (A.raro || B.raro) ? "Según su historial, no según su último año." : "";
         const cifra = (n) => (n === 100 ? "&gt;99" : n === 0 ? "&lt;1" : n) + "<small>%</small>", leer = (n) => (n === 100 ? "más de 99" : n === 0 ? "menos de 1" : n) + "\u00a0%";
         const fila = (j, k) => "<li" + (!parejos && cien[k] > 50 ? ' class="mayor"' : "") + "><span>" + esc(j.jugador) + "</span><b>" + cifra(cien[k]) + "</b></li>";
         mejor = "<h3>¿Quién tendría la mejor tasa?</h3>" + '<div class="mejor">' + (parejos ? '<p class="parejos">Muy parejos</p>' : "") + "<ul>" + fila(A, 0) + fila(B, 1) + '</ul><div class="reparto" aria-hidden="true"><i style="' + col[0] + ";width:" + p * 100 + '%;border-right:2px solid var(--tinta)"></i><i style="' + col[1] + ';flex:1"></i></div>' + (ojo ? '<p class="segun">' + ojo + "</p>" : "") + "</div>";
@@ -1466,8 +1473,10 @@
         '<h3 class="sub">Lo que hicieron en Primera ' + J.anio + '</h3><table class="tabla fija-ancho hechos"><caption class="oculto">Goles, minutos y goles por 90 en Primera ' + J.anio + '</caption><thead><tr><td class="izq"></td>' +
           par.map((j) => th(esc(j.jugador) + (j.antes ? "<small>con " + esc(j.antes) + "</small>" : ""))).join("") + "</tr></thead><tbody>" +
           hechos.map(([t, f]) => '<tr><th scope="row" class="quien"><span class="jugador">' + t + "</span></th>" + par.map((j) => celda(f(j))).join("") + "</tr>").join("") + "</tbody></table>" +
-        (con.length ? '<p class="nota">La barra es el rango donde debería quedar su tasa 8 de cada 10 veces, y la línea, lo más esperable. Se angosta con más goles en su historial. Al probarlo en 2020–2025, acertó el ' + pct(J.acierto) + ".</p>" : "") +
-        '<p class="nota">La tasa junta lo que hizo en Primera desde ' + J.desde + " con el promedio de su puesto, que pesa más si ha jugado poco. No toma en cuenta la edad ni la forma reciente: al probarlas, no mejoraron la proyección. Incluye penales, no autogoles. Datos: ESPN, hasta el " + fmtLargo.format(fechaLocal(J.hasta)) + ". Equipos: planteles y fichajes al " + fmtLargo.format(fechaLocal(J.actualizado)) + ".</p>";
+        (con.length ? '<p class="nota">La barra es el rango del 80 % de su nivel, no de los goles exactos de un año, que varían más.</p>' : "") +
+        '<details class="grupo"' + (abierto ? " open" : "") + '><summary>¿Cómo se calcula?</summary>' +
+        (con.length ? '<p class="nota">El nivel es la tasa que tendría si jugara muchísimos partidos. La línea es la estimación y la barra, dónde está 8 de cada 10 veces; se angosta con más goles en su historial.</p><p class="nota">El nivel no se puede ver, así que la barra no se puede comprobar directamente. Lo que se midió son los goles de un año: en 2020–2025, sabiendo los minutos, el ' + pct(J.acierto) + " cayó dentro de un rango del 80 % que suma a este nivel la suerte de ese año.</p>" : "") +
+        '<p class="nota">La tasa junta lo que hizo en Primera desde ' + J.desde + " con el promedio de su puesto, que pesa más si ha jugado poco. No toma en cuenta la edad ni la forma reciente: al probarlas, no mejoraron la proyección. Incluye penales, no autogoles. Datos: ESPN, hasta el " + fmtLargo.format(fechaLocal(J.hasta)) + ". Equipos: planteles y fichajes al " + fmtLargo.format(fechaLocal(J.actualizado)) + ".</p></details>";
       $("copiar-jugs").addEventListener("click", copiar);
       return dicho;
     }
@@ -1834,18 +1843,28 @@
       dato("Error", num(R.error.modelo, 2), "Córners por equipo. Promedio de la liga: " + num(R.error.liga, 2) + ". Promedio del equipo: " + num(R.error.equipo, 2) + ".") +
       dato("Contra los promedios", "", "Diferencia de log loss; bajo cero va mejor el modelo.<br>Liga: " + dif("liga") + ".<br>Equipo: " + dif("equipo") + ".") + "</dl>";
   }
+  // Lo que habría dicho en el torneo anterior (src/prueba.py). Se muestra solo mientras no haya predicciones evaluadas.
+  function pruebaAtras(T, dato, BASE) {
+    const signo = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), 3);
+    return '<h3 class="otro">Prueba hacia atrás: ' + T.anio + "</h3><p>No son predicciones publicadas antes de los partidos: se calcularon después. Antes de cada día, el modelo se entrenó solo con lo jugado hasta ese momento, en " + num(T.partidos) + " partidos.</p><p><strong>" +
+      (T.ic[1] < 0 ? "En " + T.anio + " el modelo le ganó al pronóstico básico." : T.ic[0] > 0 ? "En " + T.anio + " el pronóstico básico le ganó al modelo." : "En " + T.anio + " la ventaja no es concluyente: el intervalo incluye el cero, así que puede ser azar.") + "</strong></p><dl>" +
+      dato("Aciertos", pct(T.modelo.acierto, 1), "Pronóstico básico: " + pct(T.base.acierto, 1) + ".") +
+      dato("Error", num(T.modelo.log_loss, 3), "Pronóstico básico: " + num(T.base.log_loss, 3) + ". Mientras más bajo, mejor (log loss).") +
+      dato("Contra lo básico", signo(T.dif), "Diferencia de error; bajo cero va mejor el modelo. Intervalo del 95 %: " + signo(T.ic[0]) + " a " + signo(T.ic[1]) + ".") + "</dl>" +
+      '<p class="nota">' + BASE + (T.anio === 2026 ? " Un parámetro del modelo se mantuvo después de mirar 2026: el resultado puede ser algo optimista." : "") + "</p>";
+  }
   function pintarModelo() {
     const R = D.registro || { predicciones: 0, evaluados: 0 };
     const dato = (t, cifra, texto) => "<div><dt>" + t + "</dt><dd>" + (cifra ? "<b>" + cifra + "</b>" : "") + texto + "</dd></div>";
     const BASE = "El pronóstico básico usa siempre los mismos porcentajes: cuántas veces ganó el local, empataron o ganó la visita en torneos anteriores.";
     if (!R.evaluados) {
-      $("modelo-cuerpo").innerHTML = '<p class="grande">Todavía no hay partidos para evaluar.</p><p>' + (R.predicciones
+      $("modelo-cuerpo").innerHTML = '<p class="grande">Todavía no hay partidos de ' + D.temporada + ' para evaluar.</p><p>' + (R.predicciones
         ? "Ya hay " + num(R.partidos) + (R.partidos === 1 ? " partido con su predicción guardada" : " partidos con su predicción guardada") + ", desde el " + fmtLargo.format(fechaLocal(R.desde)) + ". Los resultados aparecerán aquí a medida que se jueguen."
         : "Empieza con la primera fecha del torneo " + D.temporada + ". Cuando se publique el fixture, cada predicción se guardará antes de su partido y después se comparará con el resultado.") + "</p>" +
-        "<dl>" + dato("Aciertos", "", "En cuántos partidos se dio el resultado que el modelo veía más probable: local, empate o visita.") +
+        (D.prueba ? pruebaAtras(D.prueba, dato, BASE) : "<dl>" + dato("Aciertos", "", "En cuántos partidos se dio el resultado que el modelo veía más probable: local, empate o visita.") +
         dato("Error", "", "Sube cuando el modelo daba por poco probable lo que terminó pasando. Mientras más bajo, mejor.") +
         dato("Contra lo básico", "", "Si el modelo le gana a un pronóstico que usa siempre los mismos porcentajes.") + "</dl>" +
-        '<p class="nota">Con pocos partidos no se podrá concluir nada, y la página lo dirá.</p>' + modeloCorners();
+        '<p class="nota">Con pocos partidos no se podrá concluir nada, y la página lo dirá.</p>') + modeloCorners();
       return;
     }
     const m = R.modelo, b = R.base, signo = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), 3);

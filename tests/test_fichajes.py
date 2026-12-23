@@ -125,6 +125,39 @@ class Goles(unittest.TestCase):
         self.assertIsNone(self.armar(fila(jugador="Diego Muñoz"))["movimientos"][0]["g"])
 
 
+class QuienMarca(unittest.TestCase):
+    """Quién marca: fuera los que tienen salida oficial, sin tocar a los homónimos ni agregar refuerzos."""
+    TEMPORADA = pd.DataFrame([("1", "Juan Pérez", "Huachipato", 20, 5), ("9", "Juan Pérez", "Colo-Colo", 18, 4),
+                              ("3", "Pedro Soto", "Ñublense", 9, 2), ("4", "Pedro Soto", "Ñublense", 8, 1)],
+                             columns=["jugador_id", "jugador", "equipo", "pj", "goles"])
+    LISTA = pd.DataFrame([("1", "Juan Pérez", "Huachipato", .3), ("9", "Juan Pérez", "Colo-Colo", .2), ("3", "Pedro Soto", "Ñublense", .2),
+                          ("4", "Pedro Soto", "Ñublense", .1), *((f"h{i}", f"Otro {i}", "Huachipato", .1 - i / 100) for i in range(7))],
+                         columns=["jugador_id", "jugador", "equipo", "tasa"])
+
+    def lista(self, *filas):
+        salen, self.dudas = f.salidas(list(filas), self.TEMPORADA)
+        return exportar.probables(self.LISTA, EQUIPOS, salen)
+
+    def test_salida_oficial_deja_su_lugar_al_siguiente(self):
+        antes, d = self.lista(), self.lista(fila())
+        self.assertEqual([x["j"] for x in antes["Huachipato"]], ["Juan Pérez", "Otro 0", "Otro 1", "Otro 2", "Otro 3"])
+        self.assertEqual([x["j"] for x in d["Huachipato"]], ["Otro 0", "Otro 1", "Otro 2", "Otro 3", "Otro 4"])
+        self.assertEqual(d["Colo-Colo"], [{"j": "Juan Pérez", "t": 0.2}])            # el homónimo de otro equipo sigue
+        self.assertEqual(d["Ñublense"], antes["Ñublense"])                           # el refuerzo no se agrega
+        self.assertEqual(d["San Luis"], [])
+
+    def test_por_confirmar_se_marca_y_lo_oficial_manda(self):
+        duda = fila(estado="por confirmar")
+        self.assertEqual(self.lista(duda)["Huachipato"][0], {"j": "Juan Pérez", "t": 0.3, "s": 1})
+        for filas in ((duda, fila()), (fila(), duda)):
+            self.assertNotIn("Juan Pérez", [x["j"] for x in self.lista(*filas)["Huachipato"]])
+
+    def test_dos_del_mismo_nombre_en_el_mismo_equipo(self):
+        d = self.lista(fila(jugador="Pedro Soto", sale_de="Ñublense", llega_a="Colo-Colo"))
+        self.assertEqual([x["j"] for x in d["Ñublense"]], ["Pedro Soto", "Pedro Soto"])
+        self.assertEqual(self.dudas, ["Pedro Soto (Ñublense)"])
+
+
 class Historial(unittest.TestCase):
     def test_cuenta_desde_el_primero_en_orden_alfabetico(self):
         juegos = [("Ñublense", "Colo-Colo", 2, 0), ("Colo-Colo", "Ñublense", 1, 1), ("Colo-Colo", "Ñublense", 3, 0),

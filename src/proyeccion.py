@@ -106,7 +106,10 @@ MINIMO = 900               # con menos minutos en las últimas RECIENTES tempora
 RECIENTES = 3
 REMUESTRAS = 4000
 SALIDA = RAIZ / "web" / "jugadores.js"
-ACIERTO_RANGO = 0.794      # del rango de los goles por 90 en 2020–2025, repartiendo los bordes: `python src/proyeccion.py rango`
+RAREZA = 0.10              # los goles del último año llaman la atención si tantos, o tan pocos, eran menos probables que esto
+# Los goles de un año, dados los minutos, que cayeron en su rango del 80 % en 2020–2025, repartiendo los bordes (`python src/proyeccion.py
+# rango`). Ese rango suma el azar de un año al del nivel, que es el que dibuja la página: el nivel no se observa.
+ACIERTO_RANGO = 0.794
 
 
 @dataclass(frozen=True)
@@ -873,13 +876,14 @@ def prob_mejor(tasa_a, forma_a, tasa_b, forma_b):
     return betainc(forma_b, forma_a, a / (a + b))
 
 
-def fuera_de_rango(goles: float, minutos: float, bajo: float, alto: float) -> int:
-    """1 si los goles por 90 de la última temporada quedan sobre el rango, −1 si quedan bajo él, 0 si caen dentro o no jugó. Con
-    los valores sin redondear."""
+def goles_raros(goles: float, minutos: float, tasa: float, forma: float) -> int:
+    """1 si los goles de la última temporada fueron muchos para sus minutos, −1 si fueron pocos, 0 si no llaman la atención o no
+    jugó. Con su nivel (Gamma de media `tasa` y esa `forma`) y el azar de un año, los goles son binomial negativa de media
+    tasa × minutos / 90: son raros si la probabilidad de esos goles o más, o de esos o menos, es menor que RAREZA."""
     if not minutos:
         return 0
-    hizo = goles / minutos * 90
-    return int(hizo > alto) - int(hizo < bajo)
+    p = forma / (forma + tasa * minutos / 90)
+    return int(nbinom.sf(goles - 1, forma, p) < RAREZA) - int(nbinom.cdf(goles, forma, p) < RAREZA)
 
 
 def exportar() -> None:
@@ -899,13 +903,13 @@ def exportar() -> None:
         modelo = [None] * 4 if j.pocos_datos else [round(j.tasa, 4), round(j.tasa_baja, 3), round(j.tasa_alta, 3), round(j.forma, 3)]
         filas.append([j.jugador_id, j.jugador, j.equipo, j.puesto, *modelo, int(j.goles_antes) if jugo else None, round(j.min_antes) if jugo else None,
                       j.equipo_antes if jugo and j.equipo_antes != j.equipo else None,
-                      0 if j.pocos_datos or not jugo else fuera_de_rango(j.goles_antes, j.min_antes, j.tasa_baja, j.tasa_alta)])
+                      0 if j.pocos_datos or not jugo else goles_raros(j.goles_antes, j.min_antes, j.tasa, j.forma)])
     filas.sort(key=lambda x: (-(x[4] or 0), x[1], x[0]))
     con = [x for x in filas if x[4] is not None]
     # Pares de control: la página avisa en la consola si su cuenta se aparta de esta.
     pares = [(con[i], con[k]) for i, k in ((0, 1), (0, len(con) - 1), (len(con) // 2, 5), (3, 4), (len(con) - 2, len(con) // 3))] if len(con) > 10 else []
     control = [[a[0], b[0], round(float(prob_mejor(a[4], a[7], b[4], b[7])), 5)] for a, b in pares]
-    columnas = ["id", "jugador", "equipo", "puesto", "tasa", "bajo", "alto", "forma", "goles", "minutos", "antes", "fuera"]
+    columnas = ["id", "jugador", "equipo", "puesto", "tasa", "bajo", "alto", "forma", "goles", "minutos", "antes", "raro"]
     compacto = dict(ensure_ascii=False, separators=(",", ":"))
     SALIDA.write_text("// Se genera con: python src/proyeccion.py exportar. Datos de ESPN y data/fichajes.csv.\n"
                       f'window.JUGADORES = {{"temporada": {TEMPORADA}, "anio": {TEMPORADA - 1}, "desde": {D.temporadas[0]}, "hasta": "{hasta}",\n'
@@ -913,7 +917,7 @@ def exportar() -> None:
                       f' "minimo": {MINIMO}, "recientes": {RECIENTES}, "acierto": {ACIERTO_RANGO},\n "control": {json.dumps(control, **compacto)},\n'
                       f' "columnas": {json.dumps(columnas)},\n "jugadores": [\n' + ",\n".join(json.dumps(x, **compacto) for x in filas) + "]};\n", encoding="utf-8")
     print(f"Listo: {SALIDA}. {len(filas)} jugadores, {len(filas) - len(con)} con pocos datos, "
-          f"{sum(x[11] > 0 for x in con)} sobre su rango y {sum(x[11] < 0 for x in con)} bajo él en {TEMPORADA - 1}, {SALIDA.stat().st_size / 1024:.0f} KB.")
+          f"{sum(x[11] > 0 for x in con)} con más goles de lo normal y {sum(x[11] < 0 for x in con)} con menos en {TEMPORADA - 1}, {SALIDA.stat().st_size / 1024:.0f} KB.")
 
 
 def imprimir_proyeccion(n: int) -> None:

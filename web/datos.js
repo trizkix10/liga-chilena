@@ -524,7 +524,7 @@ const DATOS = {
    "Cobreloa",
    "San Luis"
   ],
-  "nota": "Los ascendidos parten con la misma fuerza estimada, porque el modelo no distingue entre ellos. En 2023–2026 bajaron más de lo esperado: 3 de 8, contra 1,8 esperados.",
+  "nota": "Los ascendidos parten iguales porque la proyección les da a todos la misma fuerza: el promedio de los 4 más débiles que siguen en Primera. En 2023–2026 bajaron más de lo esperado: 3 de 8, contra 1,8 esperados.",
   "tabla": [
    {
     "equipo": "U. de Chile",
@@ -803,7 +803,7 @@ const DATOS = {
   }
  ],
  "goleadores": {
-  "nota": "No considera alineaciones, lesiones ni suspensiones.",
+  "nota": "No considera alineaciones, lesiones ni suspensiones. Tampoco incluye refuerzos; quienes tienen su salida oficial ya no están.",
   "probables": {
    "Audax Italiano": [
     {
@@ -842,12 +842,12 @@ const DATOS = {
      "t": 0.08014
     },
     {
-     "j": "Martín Espinoza",
-     "t": 0.06259
-    },
-    {
      "j": "Janpol Morales",
      "t": 0.05896
+    },
+    {
+     "j": "Guillermo Pacheco",
+     "t": 0.0541
     }
    ],
    "Colo-Colo": [
@@ -865,7 +865,8 @@ const DATOS = {
     },
     {
      "j": "Lautaro Pastrán",
-     "t": 0.0848
+     "t": 0.0848,
+     "s": 1
     },
     {
      "j": "Leandro Hernández",
@@ -878,10 +879,6 @@ const DATOS = {
      "t": 0.13442
     },
     {
-     "j": "Lucas Pratto",
-     "t": 0.11016
-    },
-    {
      "j": "Guido Vadalá",
      "t": 0.09487
     },
@@ -892,13 +889,13 @@ const DATOS = {
     {
      "j": "Pablo Rodríguez",
      "t": 0.05738
+    },
+    {
+     "j": "Benjamín Chandía",
+     "t": 0.05082
     }
    ],
    "Deportes Concepción": [
-    {
-     "j": "Joaquín Larrivey",
-     "t": 0.1989
-    },
     {
      "j": "Jorge Henríquez",
      "t": 0.10359
@@ -908,12 +905,16 @@ const DATOS = {
      "t": 0.076
     },
     {
-     "j": "Ethan Espinoza",
-     "t": 0.05801
-    },
-    {
      "j": "Carlos Escobar",
      "t": 0.05573
+    },
+    {
+     "j": "Mario Sandoval",
+     "t": 0.05251
+    },
+    {
+     "j": "Joaquín Montecinos",
+     "t": 0.04474
     }
    ],
    "Everton": [
@@ -927,21 +928,23 @@ const DATOS = {
     },
     {
      "j": "Cristian Palacios",
-     "t": 0.08757
-    },
-    {
-     "j": "Julián Alfaro",
-     "t": 0.07655
+     "t": 0.08757,
+     "s": 1
     },
     {
      "j": "Josué Ovalle",
      "t": 0.07324
+    },
+    {
+     "j": "Emiliano Ramos",
+     "t": 0.04865
     }
    ],
    "Huachipato": [
     {
      "j": "Lionel Altamirano",
-     "t": 0.18208
+     "t": 0.18208,
+     "s": 1
     },
     {
      "j": "Maximiliano Rodríguez",
@@ -952,12 +955,12 @@ const DATOS = {
      "t": 0.15827
     },
     {
-     "j": "Cris Martínez",
-     "t": 0.08874
-    },
-    {
      "j": "Martín Torrejón",
      "t": 0.06944
+    },
+    {
+     "j": "Mario Briceño",
+     "t": 0.06432
     }
    ],
    "La Serena": [
@@ -970,16 +973,16 @@ const DATOS = {
      "t": 0.12564
     },
     {
-     "j": "Matías Marín",
-     "t": 0.11968
-    },
-    {
      "j": "Gonzalo Figueroa",
      "t": 0.11677
     },
     {
      "j": "Ángelo Henríquez",
      "t": 0.115
+    },
+    {
+     "j": "Felipe Chamorro",
+     "t": 0.10118
     }
    ],
    "Limache": [
@@ -1000,30 +1003,33 @@ const DATOS = {
      "t": 0.06937
     },
     {
-     "j": "Carlos Morales",
-     "t": 0.06718
+     "j": "Marcos Arturia",
+     "t": 0.06094
     }
    ],
    "O'Higgins": [
     {
      "j": "Arnaldo Castillo",
-     "t": 0.19052
+     "t": 0.19052,
+     "s": 1
     },
     {
      "j": "Esteban Moreira",
      "t": 0.11273
     },
     {
-     "j": "Thiago Vecino",
-     "t": 0.08315
-    },
-    {
      "j": "Tomás Avilés",
-     "t": 0.082
+     "t": 0.082,
+     "s": 1
     },
     {
-     "j": "Bryan Rabello",
-     "t": 0.05985
+     "j": "Bastián Yáñez",
+     "t": 0.05307
+    },
+    {
+     "j": "Luis Pavez",
+     "t": 0.04483,
+     "s": 1
     }
    ],
    "Palestino": [
@@ -1036,16 +1042,16 @@ const DATOS = {
      "t": 0.09038
     },
     {
-     "j": "Ronnie Fernández",
-     "t": 0.08865
-    },
-    {
      "j": "Marcelo Eggel",
      "t": 0.05783
     },
     {
-     "j": "Sebastián Gallegos",
-     "t": 0.05521
+     "j": "César Munder",
+     "t": 0.05313
+    },
+    {
+     "j": "Francisco Montes",
+     "t": 0.04941
     }
    ],
    "San Luis": [],
@@ -1063,12 +1069,12 @@ const DATOS = {
      "t": 0.08498
     },
     {
-     "j": "Martín Gómez",
-     "t": 0.05052
+     "j": "Juan Rossel",
+     "t": 0.03571
     },
     {
-     "j": "Diego Valencia",
-     "t": 0.04855
+     "j": "Diego Corral",
+     "t": 0.0333
     }
    ],
    "U. de Chile": [
@@ -1095,10 +1101,6 @@ const DATOS = {
    ],
    "Ñublense": [
     {
-     "j": "Franco Rami",
-     "t": 0.15715
-    },
-    {
      "j": "Esteban Calderón",
      "t": 0.11077
     },
@@ -1113,6 +1115,10 @@ const DATOS = {
     {
      "j": "Matías Plaza",
      "t": 0.08357
+    },
+    {
+     "j": "Ignacio Jeraldino",
+     "t": 0.07906
     }
    ]
   },
@@ -6462,6 +6468,23 @@ const DATOS = {
   "partidos": 0,
   "evaluados": 0,
   "desde": null
+ },
+ "prueba": {
+  "anio": 2026,
+  "partidos": 238,
+  "modelo": {
+   "log_loss": 1.0256,
+   "acierto": 0.4832
+  },
+  "base": {
+   "log_loss": 1.0518,
+   "acierto": 0.479
+  },
+  "dif": -0.0262,
+  "ic": [
+   -0.0613,
+   0.0102
+  ]
  },
  "corners": {
   "hasta": "2026-12-06",

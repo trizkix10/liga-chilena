@@ -181,6 +181,19 @@ def buscar_jugador(f: dict, temporada: pd.DataFrame) -> tuple[str | None, bool]:
     return None, duda
 
 
+def salidas(fichajes: list[dict], temporada: pd.DataFrame) -> tuple[dict[tuple[str, str], str], list[str]]:
+    """({(id de ESPN, equipo del que sale): estado}, dudas). La clave lleva el equipo: un homónimo que juega en otro no se toca. Si
+    el nombre no se puede unir con un solo jugador, no se marca a nadie y va en `dudas`."""
+    salen, dudas = {}, []
+    for f in fichajes:
+        quien, duda = buscar_jugador(f, temporada)
+        if quien is None:
+            dudas += [f"{f['jugador']} ({f['sale_de']})"] if duda else []
+        elif salen.get((quien, f["sale_de"])) != "oficial":
+            salen[(quien, f["sale_de"])] = f["estado"]
+    return salen, dudas
+
+
 def por_temporada(anio: int) -> pd.DataFrame:
     """Partidos y goles de cada jugador en cada equipo de Primera durante `anio`."""
     from goleadores import cargar_detalle

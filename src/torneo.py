@@ -17,7 +17,7 @@ DESCIENDEN = ["U. La Calera", "U. de Concepción"]
 ASCIENDEN = ["Cobreloa", "San Luis"]   # campeón de la Primera B y ganador de la Liguilla de Ascenso
 
 # Va junto a la proyección. Las cifras salen de `experimentos.py regresion` (2023–2025) y `regresion-probar` (2026).
-NOTA_ASCENDIDOS = ("Los ascendidos parten con la misma fuerza estimada, porque el modelo no distingue entre ellos. "
+NOTA_ASCENDIDOS = ("Los ascendidos parten iguales porque la proyección les da a todos la misma fuerza: el promedio de los 4 más débiles que siguen en Primera. "
                    "En 2023–2026 bajaron más de lo esperado: 3 de 8, contra 1,8 esperados.")
 
 # ---------------------------------------------------------------- lo que se deduce

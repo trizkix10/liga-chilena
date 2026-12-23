@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pandas as pd
 
+import fichajes
+import prueba
 import registro_conteos
 from conteos import PRUEBA, PRUEBA_CSV, Vigente, cargar
 from db import leer, partidos_futuros, torneo_en_curso
@@ -52,6 +54,31 @@ def a_registros(df: pd.DataFrame) -> list[dict]:
     return json.loads(df.reset_index(names="equipo").to_json(orient="records"))
 
 
+def salidas(apar: pd.DataFrame) -> dict[tuple[str, str], str]:
+    """{(jugador, equipo): estado} de quienes se van según data/fichajes.csv. Quien ya jugó por ese equipo en TEMPORADA sigue ahí.
+    Un error en el archivo no detiene la página: se avisa, y src/fichajes.py dice cuál es."""
+    try:
+        salen, dudas = fichajes.salidas(fichajes.leer_csv(fichajes.FICHAJES), fichajes.por_temporada(ANTERIOR))
+    except (ValueError, OSError) as e:
+        print(f"⚠️  {e} Quién marca sale sin descontar a los que se van.")
+        return {}
+    if dudas:
+        print(f"⚠️  Quién marca: no descuento a {', '.join(dudas)}, por dudas con el nombre.")
+    actual = apar[apar["temporada"] == TEMPORADA]
+    siguen = set(zip(actual["jugador_id"], actual["equipo"]))
+    return {k: estado for k, estado in salen.items() if k not in siguen}
+
+
+def probables(j: pd.DataFrame, equipos: list[str], salen: dict[tuple[str, str], str]) -> dict[str, list[dict]]:
+    """Los MOSTRAR jugadores de cada equipo con más probabilidad de marcar, sin los que tienen su salida oficial: entran los que
+    siguen en la lista. `s`: salida por confirmar. No agrega refuerzos."""
+    estado = pd.Series([salen.get(k) for k in zip(j["jugador_id"], j["equipo"])], index=j.index, dtype=object)
+    j = j.assign(estado=estado)[estado != "oficial"]
+    return {e: [{"j": f.jugador, "t": round(float(f.tasa), 5)} | ({"s": 1} if isinstance(f.estado, str) else {})
+                for f in j[j["equipo"] == e].nlargest(MOSTRAR, "tasa").itertuples()]
+            for e in equipos}
+
+
 def goleadores(equipos: list[str], temporada: int) -> dict | None:
     """Tabla de goleadores de `temporada` y, por equipo, los jugadores con más probabilidad de marcar.
     La página calcula la probabilidad con el λ del partido: p = 1 − exp(−λ · t)."""
@@ -61,11 +88,8 @@ def goleadores(equipos: list[str], temporada: int) -> dict | None:
     modelo_gol, apar, eqp = modelo_actual()
     j = modelo_gol.jugadores.assign(tasa=modelo_gol.tasas())
     j = j[j["n5"] > 0]   # no jugó ninguno de los últimos 5 partidos de su equipo: fuera de la lista
-    probables = {e: [{"j": f.jugador, "t": round(float(f.tasa), 5)}
-                     for f in j[j["equipo"] == e].nlargest(MOSTRAR, "tasa").itertuples()]
-                 for e in equipos}
     tabla = tabla_goleadores(apar, eqp, temporada).drop(columns="jugador_id")
-    return {"nota": NOTA, "probables": probables, "tabla": json.loads(tabla.to_json(orient="records"))}
+    return {"nota": NOTA + " Tampoco incluye refuerzos; quienes tienen su salida oficial ya no están.", "probables": probables(j, equipos, salidas(apar)), "tabla": json.loads(tabla.to_json(orient="records"))}
 
 
 def historial(partidos: pd.DataFrame, equipos: list[str]) -> dict:
@@ -174,6 +198,7 @@ def construir() -> dict:
         "goleadores": goleadores(equipos, muestra),
         "historial": historial(con_secretaria, equipos),
         "registro": resumen(),
+        "prueba": prueba.leer(ANTERIOR),     # hacia atrás: se muestra mientras no haya partidos evaluados
         "corners": corners_o_nada(list(dict.fromkeys(cruces))),
     }
 
@@ -181,7 +206,7 @@ def construir() -> dict:
 if __name__ == "__main__":
     if (torneo := torneo_en_curso()) not in (ANTERIOR, TEMPORADA) or (torneo == ANTERIOR and len(partidos_futuros())):
         print(f"⚠️  El torneo en curso es {torneo}, pero la página está en {TEMPORADA}. "
-              "Mira en el README la sección «Cuando empiece un torneo nuevo».")
+              "Mira en docs/uso.md la sección «Cuando empiece un torneo nuevo».")
     for a in avisos():
         print(f"⚠️  {a}")
     try:

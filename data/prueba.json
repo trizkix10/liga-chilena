@@ -1,0 +1,70 @@
+[
+ {
+  "anio": 2023,
+  "partidos": 240,
+  "modelo": {
+   "log_loss": 1.0867,
+   "acierto": 0.4125
+  },
+  "base": {
+   "log_loss": 1.0883,
+   "acierto": 0.4083
+  },
+  "dif": -0.0017,
+  "ic": [
+   -0.0349,
+   0.0324
+  ]
+ },
+ {
+  "anio": 2024,
+  "partidos": 240,
+  "modelo": {
+   "log_loss": 1.0326,
+   "acierto": 0.475
+  },
+  "base": {
+   "log_loss": 1.0637,
+   "acierto": 0.4583
+  },
+  "dif": -0.0311,
+  "ic": [
+   -0.0659,
+   0.0039
+  ]
+ },
+ {
+  "anio": 2025,
+  "partidos": 240,
+  "modelo": {
+   "log_loss": 0.9985,
+   "acierto": 0.5125
+  },
+  "base": {
+   "log_loss": 1.0402,
+   "acierto": 0.5083
+  },
+  "dif": -0.0417,
+  "ic": [
+   -0.0779,
+   -0.0056
+  ]
+ },
+ {
+  "anio": 2026,
+  "partidos": 238,
+  "modelo": {
+   "log_loss": 1.0256,
+   "acierto": 0.4832
+  },
+  "base": {
+   "log_loss": 1.0518,
+   "acierto": 0.479
+  },
+  "dif": -0.0262,
+  "ic": [
+   -0.0613,
+   0.0102
+  ]
+ }
+]
