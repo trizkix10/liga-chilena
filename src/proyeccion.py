@@ -37,6 +37,9 @@ si sigue. Base: los mismos minutos de la temporada pasada, llevados a la cantida
 
 Rango del 80 %. Sale de la dispersión de los goles y de la de los minutos. Como los goles son números enteros, un rango nunca
 acierta exactamente 80 %: se informa también cuánto espera acertar el propio modelo.
+    Cambio del mismo día, después de medir 2020–2025 y antes de usar 2026: el rango era el central (del 10 % al 90 %) y acertaba
+    92 %, porque con pocos goles los bordes se llevan mucho. Ahora es el tramo más corto que junta 80 %. Además se mide el
+    acierto repartiendo los bordes, que sí debe dar cerca de 80 %.
 
 Quiénes. Tasa: los que juegan en T y tenían minutos antes en Primera; de los nuevos no hay historial y no se comparan. Totales:
 todos los que jugaron en T−1, también los que dejaron la liga, que cuentan con 0 minutos y 0 goles; sin arqueros. Quien pasó a
@@ -56,11 +59,13 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
-from scipy.stats import nbinom, poisson
+from scipy.stats import gamma, nbinom, poisson
 
 import jugadores
+from db import leer
 from goleadores import DURACION, Goleadores, puesto
 from modelo import ModeloDixonColes, cargar_partidos
+from nombres import persona
 
 PRIMERA, VALIDAR, FINAL = 2018, range(2020, 2026), 2026     # primera temporada con historial, las de validación y la final
 CAMPO = ["Defensa", "Medio", "Delantero"]
@@ -525,9 +530,26 @@ def pmf_total(tasa: np.ndarray, partes: np.ndarray, partidos: float, alfa: float
 
 
 def rango(pmf: np.ndarray, nivel: float = 0.8) -> tuple[np.ndarray, np.ndarray]:
-    """Del primer número que acumula (1 − nivel)/2 al primero que acumula (1 + nivel)/2."""
-    F = pmf.cumsum(axis=1)
-    return (F < (1 - nivel) / 2 - 1e-12).sum(1), (F < (1 + nivel) / 2 - 1e-12).sum(1)
+    """El tramo más corto de números seguidos que junta al menos `nivel`; si hay varios, el más probable."""
+    n, k = pmf.shape
+    F = np.concatenate([np.zeros((n, 1)), pmf.cumsum(axis=1)], axis=1)
+    bajo, alto, listo = np.zeros(n, int), np.full(n, k - 1), np.zeros(n, bool)
+    for largo in range(1, k + 1):
+        masa = F[:, largo:] - F[:, :-largo]
+        mejor = masa.argmax(axis=1)
+        nuevo = ~listo & (masa[np.arange(n), mejor] >= nivel - 1e-12)
+        bajo[nuevo], alto[nuevo] = mejor[nuevo], mejor[nuevo] + largo - 1
+        listo |= nuevo
+    return bajo, alto
+
+
+def acierto_continuo(pmf: np.ndarray, y: np.ndarray, nivel: float = 0.8) -> np.ndarray:
+    """Cuánto de cada resultado cae en el `nivel` central, repartiendo los números que quedan en el borde. Si las probabilidades
+    están bien, su promedio es `nivel` aunque los goles sean enteros."""
+    i, F = np.arange(len(y)), pmf.cumsum(axis=1)
+    arriba, p = F[i, y], np.maximum(pmf[i, y], 1e-12)
+    a, b = (1 - nivel) / 2, (1 + nivel) / 2
+    return np.clip(np.minimum(arriba, b) - np.maximum(arriba - p, a), 0, None) / p
 
 
 def historial_reciente(D: Datos, t: int) -> np.ndarray:
@@ -574,7 +596,9 @@ def totales(ev: Evaluacion, temporadas, recetas: list[Receta]) -> pd.DataFrame:
             if f is None:
                 for nivel, p in (("", todo), (" si", si)):
                     a, b = rango(p)
-                    fila |= {f"bajo{nivel}": a, f"alto{nivel}": b, f"masa{nivel}": [p[j, u:v + 1].sum() for j, (u, v) in enumerate(zip(a, b))]}
+                    fila |= {f"bajo{nivel}": a, f"alto{nivel}": b, f"masa{nivel}": [p[j, u:v + 1].sum() for j, (u, v) in enumerate(zip(a, b))],
+                             f"continuo{nivel}": acierto_continuo(p, y)}
+                fila["esperado"] = si @ np.arange(si.shape[1])
         mismos = np.maximum(D.suma(D.g, D.t == t - 1)[q] * n / partidos_por_equipo(D, t - 1), PISO_GOLES)
         fila |= {"ll Los mismos goles": ll_poisson(y, mismos), "ae Los mismos goles": np.abs(y - mismos),
                  "ll si Los mismos goles": ll_poisson(y, mismos), "ae si Los mismos goles": np.abs(y - mismos)}
@@ -611,6 +635,17 @@ def tabla_bases(modelo: pd.DataFrame, bases: dict[str, pd.DataFrame]) -> None:
             "{} {:.4f} ({dif:+.4f} [{bajo:+.4f}, {alto:+.4f}])".format(n, x.loc[m, "pois"].mean(), **comparar(modelo[m], x[m])) for n, x in bases.items()))
 
 
+def tabla_rangos_tasa(modelo: pd.DataFrame) -> None:
+    """El rango de los goles por 90 se comprueba con los goles marcados en los minutos que jugó de verdad."""
+    c = modelo[modelo["puesto"] != "Arquero"]
+    p = np.vstack([nbinom.pmf(np.arange(61), 1 / max(a, 1e-6), 1 / (1 + max(a, 1e-6) * m))[None] for m, a in zip(c["mu"], c["alfa"])])
+    y = c["y"].to_numpy(int)
+    bajo, alto = rango(p)
+    masa = np.array([x[u:v + 1].sum() for x, u, v in zip(p, bajo, alto)])
+    print(f"Rango del 80 % de los goles dados sus minutos: acierta {((y >= bajo) & (y <= alto)).mean():.1%}, espera {masa.mean():.1%}, "
+          f"repartiendo los bordes {acierto_continuo(p, y).mean():.1%}; dispersión {dict(c.groupby('t')['alfa'].first())}")
+
+
 def tabla_totales(f: pd.DataFrame) -> None:
     g = f.groupby("t")["siguio"]
     print("Jugaron en T−1 / no volvieron en T: " + ", ".join(f"{t}: {len(x)} / {int((~x).sum())}" for t, x in g) + f"; total {len(f)} / {int((~f['siguio']).sum())}")
@@ -631,12 +666,13 @@ def tabla_totales(f: pd.DataFrame) -> None:
                 dif = (x[f"ll {pre}Modelo"] - x[f"ll {pre}{n}"]).to_numpy()
                 fin = "   {:+.4f} [{:+.4f}, {:+.4f}]".format(dif.mean(), *intervalo(dif, x["k"].to_numpy()))
             print(f"  {n:34}{x[f'll {pre}{n}'].mean():8.4f}{x[f'ae {pre}{n}'].mean():8.3f}{fin}")
-    con = s["recientes"] >= MINIMO
+    con, varios = s["recientes"] >= MINIMO, s["esperado"] >= 3
     cortes = {"todos los que jugaron en T−1": (f, ""), "los que siguieron": (s, " si"), "siguieron, 900 min o más": (s[con], " si"),
-              "siguieron, menos de 900 (pocos datos)": (s[~con], " si"), **{f"siguieron, {p}": (s[s["puesto"] == p], " si") for p in CAMPO}}
-    print("Rango del 80 % de los goles totales: acierta / espera acertar / casos")
+              "siguieron, menos de 900 (pocos datos)": (s[~con], " si"),
+              "siguieron, 900 o más y 3 goles o más": (s[con & varios], " si"), **{f"siguieron, {p}": (s[s["puesto"] == p], " si") for p in CAMPO}}
+    print("Rango del 80 % de los goles totales: acierta / espera acertar / repartiendo los bordes / casos")
     for nombre, (x, n) in cortes.items():
-        print(f"  {nombre:40}{x['y'].between(x['bajo' + n], x['alto' + n]).mean():7.1%}{x['masa' + n].mean():8.1%}{len(x):7}"
+        print(f"  {nombre:40}{x['y'].between(x['bajo' + n], x['alto' + n]).mean():7.1%}{x['masa' + n].mean():8.1%}{x['continuo' + n].mean():8.1%}{len(x):7}"
               f"   quedó bajo {(x['y'] < x['bajo' + n]).mean():.1%}, sobre {(x['y'] > x['alto' + n]).mean():.1%}")
 
 
@@ -660,13 +696,91 @@ def validar() -> None:
         print(linea(titulo, c), c["por_anio"])
     print("\nGoles dados sus minutos, 2020–2025")
     tabla_bases(pasos["Elegido"], {n: ev.correr(VALIDAR, f, o) for n, (f, o) in BASES.items()})
+    tabla_rangos_tasa(pasos["Elegido"])
     print("\nMinutos y goles totales, 2020–2025")
     tabla_totales(totales(ev, VALIDAR, recetas))
 
 
+QUEDARON: list[Receta] = con_kappa([Receta()])     # lo que pasó la regla en 2020–2025: solo la parte simple
+
+
+def final() -> None:
+    """2026 con lo elegido en 2020–2025. Es una prueba ya mirada: sus goles se conocían antes de escribir este modelo."""
+    ev = Evaluacion(cargar_datos())
+    modelo = ev.correr([FINAL], None, QUEDARON)
+    print(f"{FINAL}, prueba ya mirada. Elegido: {modelo['opcion'].iloc[0]}; {int((modelo['puesto'] != 'Arquero').sum())} jugadores")
+    tabla_bases(modelo, {n: ev.correr([FINAL], f, o) for n, (f, o) in BASES.items()})
+    tabla_rangos_tasa(modelo)
+    print()
+    tabla_totales(totales(ev, [FINAL], QUEDARON))
+
+
+# ---------------------------------------------------------------- temporada siguiente
+def planteles_actuales() -> dict[str, str]:
+    """{jugador: equipo} de la temporada que viene, con los fichajes aplicados. Quien aparece en dos planteles queda en el que lo
+    ficha; si no se sabe, en ninguno."""
+    import fichajes
+    import planteles
+    movimientos, _, equipos = fichajes.cargar(con_red=False)
+    p, w = (planteles._por_equipo(leer(f"SELECT * FROM {x} ORDER BY equipo, jugador")) for x in ("planteles", "plantillas_wiki"))
+    correcciones, temporada = planteles.leer_correcciones(), fichajes.por_temporada(planteles.ANTERIOR)
+    donde: dict[str, list[tuple[bool, str]]] = {}
+    for e in equipos:
+        for j in planteles.armar_plantel(e, p, w.get(e, []), movimientos, correcciones, temporada, True)[0]:
+            if j["jugador_id"]:
+                donde.setdefault(persona(j["jugador_id"], e, planteles.ANTERIOR), []).append((bool(j["llega"]), e))
+    salida = {}
+    for i, lista in donde.items():
+        mejores = [e for llega, e in lista if llega] or [e for _, e in lista]
+        if len(mejores) == 1:
+            salida[i] = mejores[0]
+    return salida
+
+
+def proyectar(club: dict[str, str] | None = None) -> pd.DataFrame:
+    """Una fila por jugador de los planteles de la temporada siguiente que ya jugó en Primera: goles por 90, minutos y goles, con
+    su rango del 80 %, suponiendo que juega en Primera. `pocos_datos`: sin proyección, menos de MINIMO minutos recientes o ninguno
+    en la última temporada."""
+    from torneo import equipos_torneo
+    D = cargar_datos()
+    t = D.temporadas[-1] + 1
+    D.equipos_siguientes, D.club_siguiente = equipos_torneo(), planteles_actuales() if club is None else club
+    ev = Evaluacion(D)
+    x = ev.elegir(t, None, QUEDARON)
+    alfa = dispersion(ev, t, None, x)
+    q, X = rasgos_minutos(D, t)
+    partes, n = Minutos(D, t).predecir(X)[1], partidos_por_equipo(D, t)
+    tasa, recientes = tasas(D, t, x), historial_reciente(D, t)
+    pmf = pmf_total(tasa[q], partes, n, alfa)
+    bajo, alto = rango(pmf)
+    f = pd.DataFrame({"k": q, "minutos": 90 * n * partes.mean(1), "min_bajo": 90 * n * np.quantile(partes, 0.1, axis=1),
+                      "min_alto": 90 * n * np.quantile(partes, 0.9, axis=1), "goles": pmf @ np.arange(pmf.shape[1]), "bajo": bajo, "alto": alto})
+    todos = pd.DataFrame({"k": np.arange(D.n), "jugador_id": D.ids, "jugador": D.nombre, "equipo": pd.Series(D.ids).map(D.club_siguiente), "puesto": D.puestos(t),
+                          "edad": ((D.dia.max() + 60 - D.nacimiento) / 365.25), "recientes": recientes, "tasa": tasa,
+                          "tasa_baja": gamma.ppf(0.1, 1 / alfa, scale=alfa * tasa), "tasa_alta": gamma.ppf(0.9, 1 / alfa, scale=alfa * tasa),
+                          "goles_antes": D.suma(D.g, D.t == t - 1), "min_antes": 90 * D.suma(D.e, D.t == t - 1),
+                          "goles_total": D.suma(D.g, D.t < t), "min_total": 90 * D.suma(D.e, D.t < t)})
+    todos = todos[todos["equipo"].notna() & (todos["puesto"] != "Arquero")].merge(f, on="k", how="left")
+    todos["pocos_datos"] = (todos["recientes"] < MINIMO) | todos["minutos"].isna()
+    todos.attrs = {"temporada": t, "kappa": x.kappa, "dispersion": alfa}
+    return todos.sort_values(["pocos_datos", "goles"], ascending=[True, False]).reset_index(drop=True)
+
+
+def imprimir_proyeccion(n: int) -> None:
+    f = proyectar()
+    print(f"{f.attrs}; {len(f)} jugadores de campo con historial en Primera, {int(f['pocos_datos'].sum())} con pocos datos")
+    for j in f[~f["pocos_datos"]].head(n).itertuples():
+        print(f"{j.jugador:26}{j.equipo:20}{j.puesto:10}{j.goles:5.1f} goles ({j.bajo:.0f} a {j.alto:.0f}) | {j.tasa:.2f} por 90 ({j.tasa_baja:.2f} a {j.tasa_alta:.2f})"
+              f" | {j.minutos:.0f} min ({j.min_bajo:.0f} a {j.min_alto:.0f}) | antes: {j.goles_antes:.0f} en {j.min_antes:.0f} min")
+
+
 if __name__ == "__main__":
-    orden = (sys.argv[1:2] or [""])[0]
+    orden, resto = (sys.argv[1:2] or [""])[0], sys.argv[2:]
     if orden == "validar":
         validar()
+    elif orden == "final":
+        final()
+    elif orden == "proyectar":
+        imprimir_proyeccion(int(resto[0]) if resto else 30)
     else:
         print(__doc__)

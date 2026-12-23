@@ -120,10 +120,16 @@ class Piezas(unittest.TestCase):
         propio = py.base_historico(self.D, 2021, 0.0)
         np.testing.assert_allclose(py.tasas(self.D, 2021, Receta(kappa=1e-9)), propio, atol=1e-8)
 
-    def test_rango(self):
-        pmf = np.array([[0.05, 0.10, 0.60, 0.20, 0.05], [0.95, 0.05, 0, 0, 0]])
+    def test_rango_es_el_tramo_mas_corto(self):
+        pmf = np.array([[0.05, 0.10, 0.60, 0.20, 0.05], [0.95, 0.05, 0, 0, 0], [0.45, 0.40, 0.10, 0.05, 0], [0.2, 0.2, 0.2, 0.2, 0.2]])
         bajo, alto = py.rango(pmf)
-        self.assertEqual((bajo.tolist(), alto.tolist()), ([1, 0], [3, 0]))
+        self.assertEqual((bajo.tolist(), alto.tolist()), ([2, 0, 0, 0], [3, 0, 1, 3]))
+
+    def test_acierto_continuo_da_el_nivel_si_las_probabilidades_son_ciertas(self):
+        for p in ([0.7, 0.2, 0.1], [0.3, 0.3, 0.2, 0.2]):
+            p = np.array(p)
+            valor = sum(q * py.acierto_continuo(p[None], np.array([k]))[0] for k, q in enumerate(p))
+            self.assertAlmostEqual(valor, 0.8)
 
     def test_pmf_suma_uno_y_binomial_negativa_abre_el_rango(self):
         partes = np.full((1, 50), 0.8)
