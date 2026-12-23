@@ -206,6 +206,12 @@ Con los datos al 22 de diciembre de 2026 y un fixture simulado de 2027, en 100.0
 
 Al jugar un partido, el cambio por la cuenta de partidos es de 1,1 puntos como máximo en la probabilidad de ganar cualquier cruce (Cobreloa). El resto depende del resultado: al repetir 2026 y dos torneos 2027 simulados, partido a partido, el mayor cambio fue de 6,7 puntos; con el modelo anterior, 18,6. `tests/test_fuerzas.py` lo comprueba con partidos ficticios.
 
+## Modelo congelado desde el 23 de diciembre de 2026 (versión v2)
+
+El modelo de partidos queda fijo en la versión `v2` hasta que termine la primera rueda del torneo 2027 (las primeras 15 fechas). Hasta entonces no cambian las fuerzas, los parámetros ni las reglas, salvo para corregir un error real; en ese caso se anota aquí qué se corrigió y cuándo, y sube `VERSION`. Así el registro de esas fechas mide siempre el mismo modelo.
+
+Agregar partidos nuevos no es un cambio: las fuerzas se siguen recalculando con cada resultado, con las mismas reglas.
+
 ## Experimentos que no cambiaron el modelo (diciembre de 2026)
 
 Estos experimentos entrenaron con datos desde 2022, antes de agregar 2017–2021. Se probaron alternativas eligiendo todo con 2023–2025 en modo móvil (720 partidos) y midiendo una sola vez en 2026 (238 partidos). Δ es la diferencia de log loss contra el modelo actual (negativo = mejor), con intervalo bootstrap del 95 % que remuestrea fechas completas.
