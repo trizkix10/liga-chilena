@@ -185,6 +185,45 @@ Error absoluto medio en 2026 (modelo / liga / equipo): córners 2,153 / 2,231 / 
 
 Todas las variantes están en `data/conteos_validacion.csv` y `data/conteos_2026.csv`.
 
+### Proyección de jugadores para la temporada siguiente
+
+`src/proyeccion.py` proyecta los goles por 90 minutos, los minutos y los goles totales de cada jugador. Todavía no está en la página. La especificación y la regla para aceptar cada parte quedaron escritas en el archivo antes de medir (commit `7bf1228`).
+
+La tasa es `(goles + 27 × promedio de su puesto) / (partidos de 90 minutos + 27)`: con pocos minutos queda cerca de su puesto. El 27 se elige cada año con las temporadas anteriores (40 en 2020 y 27 desde 2021).
+
+Goles de cada jugador en la temporada, dados sus minutos. Validación móvil 2020–2025: 1.859 casos, sin arqueros. Menos es mejor:
+
+| | Log loss (Poisson) | Binomial negativa | Error absoluto | Modelo − base, log loss (IC 95 %) |
+|---|---|---|---|---|
+| **Modelo** | **1.3386** | **1.3206** | **1.019** | |
+| Promedio del puesto | 1.4593 | 1.3830 | 1.163 | −0.121 [−0.169, −0.078] |
+| Promedio histórico del jugador | 1.4286 | 1.3793 | 1.134 | −0.090 [−0.129, −0.057] |
+| Su última temporada | 1.6380 | 1.4595 | 1.375 | −0.299 [−0.402, −0.221] |
+| Modelo de goleadores actual, llevado a 90 minutos | 1.4226 | 1.3669 | 1.098 | −0.084 [−0.116, −0.054] |
+
+Los intervalos salen de sortear jugadores completos. En defensas y en quienes tenían menos de 900 minutos, el modelo no le gana con claridad al promedio del puesto.
+
+Ninguna variable pasó la regla (intervalo completo bajo 0 y mejora en 4 de 6 temporadas):
+
+| Se agrega | Diferencia (IC 95 %) | Mejora en |
+|---|---|---|
+| Forma reciente | +0.0016 [−0.0010, +0.0042] | 1 de 6 |
+| Tiros al arco, corregidos por año | −0.0138 [−0.0300, +0.0031] | 5 de 6 |
+| … con 2021–2024 como "sin dato" de tiros | −0.0047 [−0.0195, +0.0105] | 4 de 6 |
+| … sin las temporadas 2021–2024 | −0.0128 [−0.0479, +0.0219] | 3 de 3 |
+| Edad | +0.0016 [−0.0031, +0.0062] | 4 de 6 |
+| Fuerza del equipo | 0 (nunca se eligió usarla) | 0 de 6 |
+| Época del año, toda la liga | +0.0003 [−0.0002, +0.0007] | 4 de 6 |
+| Época del año por jugador | entre +0.0001 y +0.0059, según cuánto se acerca a cero | 0 a 2 de 6 |
+
+2026 se midió una vez, al final, y es una prueba ya mirada: modelo 1.3555, promedio del puesto 1.4460, histórico 1.4357, última temporada 1.5422, goleadores actual 1.3819. A este último no le gana con claridad: −0.026 [−0.085, +0.031].
+
+**Goles totales.** Se evalúa a todos los que jugaron el año anterior, también a los que no volvieron a Primera, que cuentan con 0 (985 de 2.620). Con los mismos minutos proyectados, el modelo no le gana con claridad al promedio histórico en 2020–2025 (−0.006 [−0.018, +0.006]) y en 2026 no le gana al puesto, al histórico ni al modelo actual. Los minutos se proyectan aparte: error de 565 contra 635 al repetir los del año anterior.
+
+**Rango del 80 %.** En los que siguieron, el de los goles totales acertó 86,1 % en 2020–2025 y 83,9 % en 2026. Acierta más de 80 % porque los goles son números enteros; repartiendo los bordes, 78,8 % y 76,4 %. El de los minutos acertó 80,0 % y 77,7 %. Con menos de 900 minutos en las últimas tres temporadas, o sin jugar en la última, se muestra "pocos datos".
+
+Reproduce con `python src/proyeccion.py validar`, `final` y `proyectar`.
+
 ### Registro de predicciones
 
 `src/predicciones.py` guarda en la tabla `predicciones` lo que dice el modelo antes de cada partido: 1X2, goles esperados, versión (hash del commit, con `+cambios` si `src/` tenía cambios sin commit) y fecha y hora en UTC.
@@ -355,6 +394,13 @@ python src/goleadores.py tabla 2026
 python src/goleadores.py probables "colo" "coquimbo"
 python src/goleadores.py evaluar
 
+# Jugadores: datos por partido desde 2017 y proyección de la temporada siguiente
+python src/jugadores.py descargar 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026
+python src/jugadores.py fichas
+python src/jugadores.py identidad      # filas y goles de los homónimos separados
+python src/proyeccion.py validar
+python src/proyeccion.py proyectar 30
+
 # Página HTML (sin servidor)
 python src/exportar.py
 open web/index.html
@@ -499,6 +545,8 @@ liga-chilena/
 │   ├── planteles.py          # planteles con los fichajes aplicados; genera web/planteles.js
 │   ├── divisiones.py         # modelo con las dos divisiones juntas (no se usa en la página)
 │   ├── goleadores.py         # tabla de goleadores, rachas y probabilidad de marcar
+│   ├── jugadores.py          # minutos, goles y tiros por jugador y partido (ESPN)
+│   ├── proyeccion.py         # proyección de cada jugador para la temporada siguiente
 │   ├── migrar.py             # copia SQLite → PostgreSQL
 │   ├── nombres.py            # unificación de nombres de equipos
 │   ├── modelo.py             # modelo Dixon-Coles + ridge y evaluación
@@ -523,7 +571,9 @@ liga-chilena/
 │   ├── test_estadisticas.py  # enlace con ESPN, datos que faltan, descarga y planteles
 │   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
 │   ├── test_historica.py     # prueba del importador de 2017–2021
-│   ├── test_nombres.py       # nombres de jugadores corregidos o completados
+│   ├── test_nombres.py       # nombres de jugadores e identidad por número de ESPN
+│   ├── test_jugadores.py     # minutos, goles y datos que faltan de cada jugador en un partido
+│   ├── test_proyeccion.py    # la proyección de jugadores no usa datos futuros
 │   ├── test_porcentajes.py   # los tres porcentajes de los 240 cruces suman 100
 │   ├── test_predicciones.py  # pruebas del registro en una base temporal
 │   └── test_torneo.py        # sin fixture, sin jugar, primera fecha a medias y en curso
@@ -593,7 +643,7 @@ Tarjetas, córners, tapadas, tiros, faltas y posesión salen de la API pública 
 - De los menores de 18 años se publica solo la edad. De quien no se sabe la edad, tampoco nacimiento, estatura ni nacionalidad.
 - Si dos jugadores figuran con el mismo número, queda solo en el que confirma la planilla de su último partido (`data/planteles.csv`). Si no se pudo confirmar, en ninguno.
 - La estatura llega en pulgadas enteras, por lo que en metros puede variar en 1 o 2 cm. No se muestra en un equipo si le falta a más de la mitad.
-- ESPN junta en un solo registro a dos Mario Sandoval, el de Limache y Deportes Concepción y el de Audax Italiano. Aquí van separados (`DOS_PERSONAS` en `src/nombres.py`), también en los goleadores.
+- ESPN junta en un solo registro a dos Mario Sandoval, el de Limache y Deportes Concepción y el de Audax Italiano. Aquí van separados (`DOS_PERSONAS` en `src/nombres.py`), también en los goleadores. Desde 2017 hay otros nueve casos; dos están por confirmar (Matias Fredes en Cobresal 2022 y Diego Plaza en Coquimbo Unido 2024). El de Matías Sepúlveda en Cobresal todavía no se separa en el modelo de goleadores, porque mueve en 1 punto 11 cruces de la página (`SIN_SEPARAR` en `src/goleadores.py`).
 - Cuatro jugadores que ESPN trae con el nombre a medias se completaron con otras fuentes (`COMPLETOS` en `src/nombres.py`).
 
 ### Fichajes
@@ -627,7 +677,7 @@ En 2026 (238 partidos) no cambia ningún valor a tres decimales, ni en modo móv
 - Si descargas la misma temporada desde API-Football y desde ESPN, los partidos quedan duplicados (cada fuente usa ids distintos). Descarga cada temporada desde una sola fuente.
 - El modelo no considera lesiones, fichajes ni cambios de DT.
 - Los equipos recién ascendidos tienen pocos datos, así que sus predicciones son menos precisas.
-- Los goles por jugador existen solo desde 2025 (ESPN). En 1 de los 451 partidos jugados los goles de ESPN no suman el marcador (Unión Española 2-2 Limache, 2025: falta un gol de Limache); se guarda igual y queda marcado en `detalle_partidos.cuadra = 0`.
+- La tabla de goleadores y su modelo usan los goles por jugador desde 2025 (ESPN); la proyección de jugadores, desde 2017. En 1 de los 451 partidos jugados los goles de ESPN no suman el marcador (Unión Española 2-2 Limache, 2025: falta un gol de Limache); se guarda igual y queda marcado en `detalle_partidos.cuadra = 0`.
 - Everton 3-0 U. La Calera y U. La Calera 0-3 Cobresal (2026) se resolvieron por secretaría: La Calera había ganado 1-0 y 3-1, pero alineó extranjeros de más. ESPN los muestra como terminados, así que `SECRETARIA` en `src/espn.py` los guarda como AWD: cuentan en la tabla de puntos, pero no en el modelo de partidos, ni en el de goleadores, ni en la tabla de goleadores. Si aparece otro caso, agrégalo ahí.
 - `src/migrar.py` copia solo la tabla de partidos; los goles se descargan de nuevo con `python src/espn.py goles 2025 2026`, y las estadísticas y los planteles, con los comandos de `src/estadisticas.py` y `src/planteles.py`.
 
