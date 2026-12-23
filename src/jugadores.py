@@ -187,7 +187,7 @@ def cargar(separar: bool = True) -> pd.DataFrame:
     `nacimiento` queda vacío si con esa fecha habría debutado antes de los 15 años y medio, y también para los números que
     ESPN usa para dos personas: no se sabe de cuál de las dos es."""
     estados = ", ".join(f"'{e}'" for e in ESTADOS_JUGADOS)
-    d = leer("SELECT j.*, p.temporada, p.fecha, p.local, p.visita, e.tiros_arco AS arco_equipo, f.nacimiento, f.puesto AS puesto_ficha "
+    d = leer("SELECT j.*, p.temporada, p.fecha, p.local, p.visita, p.gl, p.gv, e.tiros_arco AS arco_equipo, f.nacimiento, f.puesto AS puesto_ficha "
              "FROM jugadores_partido j JOIN partidos p ON p.id = j.partido_id "
              "LEFT JOIN estadisticas_equipo e ON e.partido_id = j.partido_id AND e.lado = j.lado "
              f"LEFT JOIN fichas_jugador f ON f.jugador_id = j.jugador_id WHERE p.estado IN ({estados}) ORDER BY p.fecha, p.id, j.jugador_id, j.lado")
@@ -196,6 +196,7 @@ def cargar(separar: bool = True) -> pd.DataFrame:
         d[c] = d[c].map(canonico)
     es_local = d["lado"] == "local"
     d["equipo"], d["rival"] = d["local"].where(es_local, d["visita"]), d["visita"].where(es_local, d["local"])
+    d["goles_equipo"] = d["gl"].where(es_local, d["gv"])
     d["numero_espn"] = d["jugador_id"]
     d = unificar_jugadores(d, frozenset() if separar else frozenset(DOS_PERSONAS))
     d["jugador_id"] = d["jugador_id"].astype(object)
@@ -206,7 +207,7 @@ def cargar(separar: bool = True) -> pd.DataFrame:
     d["puesto_ficha"] = d["puesto_ficha"].map(PUESTO_FICHA)
     for c in ("minutos", "titular", "tiros_arco", "tiros", "asistencias", "arco_equipo"):
         d[c] = d[c].astype(float)
-    return d.drop(columns=["local", "visita"]).sort_values(["fecha", "partido_id", "jugador_id"], kind="stable").reset_index(drop=True)
+    return d.drop(columns=["local", "visita", "gl", "gv"]).sort_values(["fecha", "partido_id", "jugador_id"], kind="stable").reset_index(drop=True)
 
 
 def cobertura() -> pd.DataFrame:
