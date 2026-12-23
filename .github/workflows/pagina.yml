@@ -1,21 +1,42 @@
-# Publica la carpeta web/ en GitHub Pages: https://trizkix10.github.io/liga-chilena/
-name: Publicar la página
+# En cada push a main corre todas las pruebas, también si solo cambia código. Si pasan, publica la carpeta web/ en
+# GitHub Pages: https://trizkix10.github.io/liga-chilena/
+name: Probar y publicar la página
 
 on:
   push:
     branches: [main]
-    paths: ["web/**"]
+  pull_request:
 
 # Sin permisos por defecto: cada trabajo pide solo los que usa.
 permissions: {}
 
 # Una publicación a la vez. La que está en curso termina; de las que esperan, queda la última.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Las pruebas usan bases temporales: no hacen falta .env, Docker ni red.
+      - run: python -m unittest discover tests
+
+  # Solo en main, y solo si pasaron las pruebas.
   preparar:
+    needs: pruebas
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
