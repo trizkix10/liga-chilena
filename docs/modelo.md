@@ -152,6 +152,41 @@ La proyección de un torneo completo multiplica las fuerzas por `REGRESION = 0.7
 
 1.0 no cumplió ninguna de las dos condiciones, así que se mantiene 0.7. Reproduce con `python src/experimentos.py regresion` y `python src/experimentos.py regresion-probar`.
 
+## Acercar las fuerzas solo al empezar el torneo: no pasó la regla
+
+La Cartelera sin fixture usa las fuerzas × 0.7 y las predicciones de partidos, las del modelo tal cual. `src/arranque.py` prueba usar lo mismo en todas partes: 0.7 fijo, o un factor que sube de 0.7 a 1.0 mientras cada equipo juega sus primeros 15 partidos. La regla quedó escrita antes de medir (commit `8630e77`): intervalo al 97,5 % bajo 0 en 2023–2025, mejora en 2 de 3 temporadas y ningún tramo claramente peor. **No la cumple ninguna, así que nada cambia.**
+
+Diferencia de log loss contra el modelo actual (negativo = mejor), con intervalo del 95 % por fechas del calendario y los ascendidos como hoy:
+
+| 2023–2025 | Partidos | 0.7 fijo | De 0.7 a 1.0 |
+|---|---|---|---|
+| **Todos** | 720 | +0.0005 [−0.0040, +0.0048] | −0.0016 [−0.0039, +0.0004] |
+| Fechas 1–5 | 122 | −0.0078 [−0.0209, +0.0042] | −0.0062 [−0.0177, +0.0044] |
+| Fechas 6–10 | 120 | −0.0059 [−0.0155, +0.0036] | −0.0035 [−0.0087, +0.0016] |
+| Fechas 11–20 | 242 | +0.0009 [−0.0062, +0.0078] | +0.0000 [−0.0012, +0.0012] |
+| Fechas 21–30 | 236 | +0.0075 [−0.0001, +0.0152] | 0 (ya es el modelo actual) |
+
+| 2026 (prueba ya mirada) | Partidos | 0.7 fijo | De 0.7 a 1.0 |
+|---|---|---|---|
+| **Todos** | 238 | −0.0018 [−0.0109, +0.0066] | −0.0012 [−0.0046, +0.0018] |
+| Fechas 1–5 | 38 | −0.0093 [−0.0306, +0.0084] | −0.0082 [−0.0269, +0.0076] |
+| Fechas 6–10 | 41 | +0.0024 [−0.0160, +0.0200] | +0.0005 [−0.0083, +0.0093] |
+| Fechas 11–20 | 81 | +0.0058 [−0.0072, +0.0181] | +0.0001 [−0.0016, +0.0018] |
+| Fechas 21–30 | 78 | −0.0083 [−0.0283, +0.0091] | 0 (ya es el modelo actual) |
+
+Los ascendidos se probaron aparte, en los 174 partidos de 2023–2025 en que juega alguno: partir como en la proyección, con el promedio de los 4 más débiles, y pasar a su propia fuerza en 15 partidos da −0.0026 [−0.0202, +0.0132] (97,5 %) sobre el modelo actual. Tampoco cumple.
+
+**El salto al aparecer el fixture**, sin partidos jugados y con los datos al 22 de diciembre de 2026 (50.000 simulaciones, puntos porcentuales):
+
+| | Campeón, salto mayor | Descenso, salto mayor | Descenso, salto medio |
+|---|---|---|---|
+| Como hoy | +8,7 (U. de Chile) | +43,9 (Cobreloa) | 7,2 |
+| De 0.7 a 1.0, ascendidos como hoy | −1,2 (Cobreloa) | +44,1 (Cobreloa) | 7,2 |
+| De 0.7 a 1.0, ascendidos con el mismo factor | −1,1 (Cobreloa) | +28,7 (Cobreloa) | 4,6 |
+| De 0.7 a 1.0, ascendidos como en la proyección | +0,1 | −0,5 | 0,2 |
+
+La última opción quita el salto. Contra el modelo actual da −0.0019 [−0.0069, +0.0027] en 2023–2025 y −0.0023 [−0.0086, +0.0034] en 2026: no muestra una mejora ni un daño claro. Reproduce con `python src/arranque.py validar`, `probar` y `salto`.
+
 ## Experimentos que no cambiaron el modelo (diciembre de 2026)
 
 Estos experimentos entrenaron con datos desde 2022, antes de agregar 2017–2021. Se probaron alternativas eligiendo todo con 2023–2025 en modo móvil (720 partidos) y midiendo una sola vez en 2026 (238 partidos). Δ es la diferencia de log loss contra el modelo actual (negativo = mejor), con intervalo bootstrap del 95 % que remuestrea fechas completas.
