@@ -27,8 +27,9 @@ Todas las variantes están en `data/conteos_validacion.csv` y `data/conteos_2026
 
 ## Registro de predicciones
 
-`src/predicciones.py` guarda en la tabla `predicciones` lo que dice el modelo antes de cada partido: 1X2, goles esperados, versión (hash del commit, con `+cambios` si `src/` tenía cambios sin commit) y fecha y hora en UTC.
+`src/predicciones.py` guarda en la tabla `predicciones` lo que dice el modelo antes de cada partido: 1X2, goles esperados, versión y fecha y hora en UTC.
 
+- La versión junta la del modelo de partidos y el commit, por ejemplo `v2 1a2b3c4d5e6f`, con `+cambios` si `src/` tenía cambios sin commit. `VERSION` está en `src/modelo.py` y sube cuando cambia la forma de calcular: la 1 usaba las fuerzas tal cual y la 2 las acerca al empezar el torneo. No hay predicciones guardadas con la 1.
 - Solo se guardan partidos que no han empezado. Un postergado espera a tener fecha nueva; lo ya predicho sigue valiendo.
 - Una predicción guardada no se modifica ni se borra: la base lo rechaza. Si cambia la predicción o la fecha del partido, se agrega otra fila. Que cambie solo la versión no agrega filas.
 - Se evalúa la última predicción anterior al inicio de cada partido, contra las frecuencias históricas de local, empate y visita que se conocían en ese momento. Los partidos por secretaría no cuentan. El intervalo se muestra desde 30 partidos.

@@ -20,7 +20,12 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
    - **Ridge:** se resta `3 · Σ(ataque² + defensa²)` a la verosimilitud. Así un equipo con pocos partidos no queda con una fuerza infinita (el modelo anterior llegó a dar 0 % de probabilidad a un resultado que ocurrió).
    - **Corrección de Dixon-Coles:** `P(x, y) = τ(x, y) · Poisson(x; λ_local) · Poisson(y; λ_visita)`, con `τ(0,0) = 1 − λ_local·λ_visita·ρ`, `τ(0,1) = 1 + λ_local·ρ`, `τ(1,0) = 1 + λ_visita·ρ`, `τ(1,1) = 1 − ρ` y `τ = 1` en el resto. En la liga chilena ρ ≈ +0.16: hay menos 0-0 y 1-1, y más 1-0 y 0-1, de lo que da un Poisson simple.
    - **Ascendidos:** a los equipos que juegan el torneo actual y no jugaron el anterior, el ridge los acerca al promedio de los 4 más débiles del torneo anterior, y no a 0, hayan debutado o no. Uno sin partidos en la base parte justo ahí; uno con historia parte de ahí y se aleja según cuánto pesen sus partidos.
-4. **Simulación:** se sortea el marcador de cada partido pendiente desde la matriz de Dixon-Coles, miles de veces, y se cuentan las posiciones finales. Los partidos postergados (PST) o sin fecha (TBD) cuentan como pendientes; los ganados por secretaría (AWD, WO) cuentan en la tabla pero no entrenan el modelo.
+   - **Al empezar un torneo** las fuerzas parten acercadas al promedio y se sueltan con los partidos de cada equipo. Con `s = min(partidos jugados en el torneo / 15, 1)`:
+     - los que siguen: `(0.7 + 0.3 · s) ·` su fuerza;
+     - los ascendidos: `(1 − s) ·` el promedio de los 4 más débiles que siguen `+ s · (0.7 + 0.3 · s) ·` su fuerza. Antes de debutar todos valen lo mismo; en cada partido pesa un quinceavo más lo suyo, sin saltos, y desde el 15 es solo su fuerza.
+
+     La cuenta está en una sola función, `fuerzas_torneo`, y la usan el Cruce, los Partidos, la Cartelera, Quién marca, la API, Streamlit, la consola, la simulación y el registro. Base, localía y ρ no cambian, y los córners tienen su propio modelo. [Por qué se adoptó](#decisión-las-mismas-fuerzas-en-todas-partes-diciembre-de-2026).
+4. **Simulación:** se sortea el marcador de cada partido pendiente desde la matriz de Dixon-Coles, miles de veces, y se cuentan las posiciones finales. Usa las fuerzas del día para todos los partidos que faltan: dentro de una simulación no suben con los partidos sorteados ni cambian con sus resultados. Los partidos postergados (PST) o sin fecha (TBD) cuentan como pendientes; los ganados por secretaría (AWD, WO) cuentan en la tabla pero no entrenan el modelo.
 5. **Página sin servidor** (`web/index.html`): repite el cálculo del modelo en JavaScript para que el Cruce funcione con cualquier par de equipos. `src/exportar.py` guarda en `web/datos.js` las probabilidades que calcula Python para los partidos pendientes; al cargar, la página compara las suyas y avisa en la consola si no coinciden. La página también marca lo que ya está decidido por puntos (por ejemplo, un campeón matemático) y avisa si hay partidos con fecha pasada sin resultado.
    - **Porcentajes:** local, empate y visita se muestran en enteros que siempre suman 100: se redondea hacia abajo y los puntos que faltan van a los que tienen el decimal más alto. Es solo lo que se lee: el modelo, la API, el registro y la comparación con Python usan los valores exactos.
    - **Compartir:** el botón del Cruce dibuja en el navegador una imagen del pronóstico que se ve, vertical (1080 x 1920) o cuadrada (1080 x 1080), con los mismos números de la página. En el celular abre el menú de compartir; si el navegador no lo permite, la descarga. "Copiar link" copia una dirección que abre ese cruce, por ejemplo `?local=colo-colo&visita=u-de-chile`; si un equipo no existe o no está en el torneo, se abre el cruce de siempre.
@@ -38,7 +43,8 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
 
 | Modelo | Log loss | Brier | RPS | Acierto | ECE |
 |---|---|---|---|---|---|
-| **Dixon-Coles + ridge** | **1.030** | **0.619** | **0.223** | **52.1%** | 0.026 |
+| **Dixon-Coles + ridge (el de la página)** | **1.029** | **0.619** | **0.223** | 50.0% | 0.029 |
+| El mismo, con las fuerzas tal cual (el anterior) | 1.030 | 0.619 | 0.223 | 52.1% | 0.026 |
 | Poisson anterior (GLM) | 1.039 | 0.626 | 0.225 | 49.2% | 0.043 |
 | Base (frecuencias históricas) | 1.052 | 0.634 | 0.231 | 47.9% | 0.029 |
 
@@ -46,11 +52,12 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
 
 | Modelo | Log loss | Brier | RPS | Acierto | ECE |
 |---|---|---|---|---|---|
-| **Dixon-Coles + ridge** | **1.026** | **0.616** | **0.222** | 48.3% | 0.033 |
+| **Dixon-Coles + ridge (el de la página)** | **1.023** | **0.614** | **0.221** | 46.6% | 0.030 |
+| El mismo, con las fuerzas tal cual (el anterior) | 1.026 | 0.616 | 0.222 | 48.3% | 0.033 |
 | Poisson anterior (GLM) | 1.035 | 0.621 | 0.224 | 48.7% | 0.054 |
 | Base (frecuencias históricas) | 1.052 | 0.634 | 0.231 | 47.9% | 0.028 |
 
-Más bajo es mejor, salvo en el acierto. El ridge (3) se eligió con las temporadas 2023–2025, sin mirar 2026. Ejecuta `python src/modelo.py evaluar` para reproducir las tablas, o `python src/comparar.py` para la comparación completa (también Elo y combinaciones).
+Más bajo es mejor, salvo en el acierto. **2026 es una prueba ya mirada:** la forma de empezar el torneo se decidió después de ver estos resultados. En modo móvil, contra el modelo anterior la diferencia de log loss es −0.0023 [−0.0086, +0.0034], que no es concluyente, y acierta menos: 46.6 % contra 48.3 %, también por debajo de la base. El ridge (3) se eligió con las temporadas 2023–2025, sin mirar 2026. Ejecuta `python src/modelo.py evaluar` para reproducir las tablas, o `python src/comparar.py` para la comparación completa (también Elo y combinaciones).
 
 ## Prueba hacia atrás contra la base
 
@@ -58,12 +65,12 @@ Más bajo es mejor, salvo en el acierto. El ridge (3) se eligió con las tempora
 
 | Torneo | Partidos | Log loss, modelo | Log loss, base | Acierto, modelo | Acierto, base | Diferencia de log loss [IC 95 %] |
 |---|---|---|---|---|---|---|
-| 2023 | 240 | 1.0867 | 1.0883 | 41.2% | 40.8% | −0.0017 [−0.0349, +0.0324] |
-| 2024 | 240 | 1.0326 | 1.0637 | 47.5% | 45.8% | −0.0311 [−0.0659, +0.0039] |
-| 2025 | 240 | 0.9985 | 1.0402 | 51.2% | 50.8% | −0.0417 [−0.0779, −0.0056] |
-| 2026 | 238 | 1.0256 | 1.0518 | 48.3% | 47.9% | −0.0262 [−0.0613, +0.0102] |
+| 2023 | 240 | 1.0847 | 1.0883 | 41.7% | 40.8% | −0.0036 [−0.0314, +0.0251] |
+| 2024 | 240 | 1.0285 | 1.0637 | 47.5% | 45.8% | −0.0352 [−0.0669, −0.0031] |
+| 2025 | 240 | 0.9989 | 1.0402 | 52.1% | 50.8% | −0.0413 [−0.0744, −0.0086] |
+| 2026 | 238 | 1.0233 | 1.0518 | 46.6% | 47.9% | −0.0285 [−0.0611, +0.0050] |
 
-El modelo queda mejor en los cuatro, pero solo en 2025 el intervalo completo está bajo cero: en 2026 la ventaja no es concluyente.
+El modelo tiene menos log loss en los cuatro, pero solo en 2024 y 2025 el intervalo completo está bajo cero. En 2026, que es una prueba ya mirada, la ventaja no es concluyente y el modelo acierta menos que la base. La forma de empezar el torneo se eligió después de ver los cuatro, así que ninguno es una prueba independiente de ese cambio. Con el modelo anterior las diferencias eran −0.0017, −0.0311, −0.0417 y −0.0262.
 
 ## Evaluación de los goleadores (2026, sin datos del futuro)
 
@@ -93,7 +100,7 @@ Es una corrección de lógica, no una mejora: en 2023–2025 el error no cambia 
 | Estática, total | 1.0614 | 1.0617 | +0.0003 [−0.0006, +0.0012] |
 | — solo con ascendidos | 0.9926 | 0.9938 | +0.0012 [−0.0026, +0.0051] |
 
-Reproduce con `python src/experimentos.py ascendidos`. Las secciones que siguen, salvo la de `REGRESION`, se midieron antes de esta corrección, y sus comandos siguen usando el modelo de entonces.
+Reproduce con `python src/experimentos.py ascendidos`. Las secciones que siguen, salvo la de `REGRESION`, se midieron antes de esta corrección, y sus comandos siguen usando el modelo de entonces. Todas, también esta, usan las fuerzas tal cual en los partidos, sin acercarlas al empezar el torneo.
 
 ## Más historia: temporadas 2017–2021
 
@@ -140,7 +147,7 @@ No cumplió el criterio, así que el modelo, la página y la proyección 2027 si
 
 ## Acercar las fuerzas al promedio al proyectar un torneo
 
-La proyección de un torneo completo multiplica las fuerzas por `REGRESION = 0.7` (`src/prediccion_2027.py`), porque entre temporadas cambian los planteles. Se comparó con no hacerlo (1.0), proyectando cada torneo con lo jugado antes de empezar. El criterio, fijado antes de medir: usar 1.0 solo si en 2023–2025 bajaban el log loss estático y el error en puntos de todos los equipos.
+La proyección de un torneo completo multiplica las fuerzas por `REGRESION = 0.7` (`src/modelo.py`), porque entre temporadas cambian los planteles. Se comparó con no hacerlo (1.0), proyectando cada torneo con lo jugado antes de empezar. El criterio, fijado antes de medir: usar 1.0 solo si en 2023–2025 bajaban el log loss estático y el error en puntos de todos los equipos.
 
 | | 0.7 | 1.0 | Diferencia [IC 95 %] |
 |---|---|---|---|
@@ -154,7 +161,7 @@ La proyección de un torneo completo multiplica las fuerzas por `REGRESION = 0.7
 
 ## Acercar las fuerzas solo al empezar el torneo: no pasó la regla
 
-La Cartelera sin fixture usa las fuerzas × 0.7 y las predicciones de partidos, las del modelo tal cual. `src/arranque.py` prueba usar lo mismo en todas partes: 0.7 fijo, o un factor que sube de 0.7 a 1.0 mientras cada equipo juega sus primeros 15 partidos. La regla quedó escrita antes de medir (commit `8630e77`): intervalo al 97,5 % bajo 0 en 2023–2025, mejora en 2 de 3 temporadas y ningún tramo claramente peor. **No la cumple ninguna, así que nada cambia.**
+Cuando se hizo este experimento, la Cartelera sin fixture usaba las fuerzas × 0.7 y las predicciones de partidos, las del modelo tal cual. `src/arranque.py` prueba usar lo mismo en todas partes: 0.7 fijo, o un factor que sube de 0.7 a 1.0 mientras cada equipo juega sus primeros 15 partidos. La regla quedó escrita antes de medir (commit `8630e77`): intervalo al 97,5 % bajo 0 en 2023–2025, mejora en 2 de 3 temporadas y ningún tramo claramente peor. **No la cumple ninguna: no hay una mejora demostrada.** En esta sección, "modelo actual" y "como hoy" son lo que había entonces.
 
 Diferencia de log loss contra el modelo actual (negativo = mejor), con intervalo del 95 % por fechas del calendario y los ascendidos como hoy:
 
@@ -186,6 +193,18 @@ Los ascendidos se probaron aparte, en los 174 partidos de 2023–2025 en que jue
 | De 0.7 a 1.0, ascendidos como en la proyección | +0,1 | −0,5 | 0,2 |
 
 La última opción quita el salto. Contra el modelo actual da −0.0019 [−0.0069, +0.0027] en 2023–2025 y −0.0023 [−0.0086, +0.0034] en 2026: no muestra una mejora ni un daño claro. Reproduce con `python src/arranque.py validar`, `probar` y `salto`.
+
+## Decisión: las mismas fuerzas en todas partes (diciembre de 2026)
+
+Se adoptó la última opción de la tabla anterior: de 0.7 a 1.0 en 15 partidos, con los ascendidos como en la proyección. **Es una decisión por coherencia, no por precisión, y se tomó después de ver los resultados.** No cambia lo dicho arriba: la regla no se cumplió y no hay una mejora demostrada.
+
+- **Qué se gana:** el Cruce y la Cartelera usan las mismas fuerzas, y campeón y descenso ya no saltan al aparecer el fixture.
+- **Qué se arriesga:** en 2023–2025 no se ve un daño claro, −0.0019 [−0.0069, +0.0027] de log loss contra el modelo anterior. El intervalo tampoco descarta que sea algo peor.
+- **Qué no prueba:** 2026 ya estaba mirado, así que el primer torneo que la pone a prueba es 2027, con el registro.
+
+Con los datos al 22 de diciembre de 2026 y un fixture simulado de 2027, en 100.000 simulaciones ningún equipo se mueve más de 0,4 puntos porcentuales entre la proyección y el torneo recién publicado. Antes, Cobreloa pasaba de 19 % a 63 % de descender. La página hace 10.000 simulaciones: ahí el azar solo puede mover una cifra hasta unos 1,5 puntos.
+
+Al jugar un partido, el cambio por la cuenta de partidos es de 1,1 puntos como máximo en la probabilidad de ganar cualquier cruce (Cobreloa). El resto depende del resultado: al repetir 2026 y dos torneos 2027 simulados, partido a partido, el mayor cambio fue de 6,7 puntos; con el modelo anterior, 18,6. `tests/test_fuerzas.py` lo comprueba con partidos ficticios.
 
 ## Experimentos que no cambiaron el modelo (diciembre de 2026)
 

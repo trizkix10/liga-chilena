@@ -8,7 +8,7 @@
 
 ## Resultado
 
-En cuatro torneos probados hacia atrás, entrenando solo con lo anterior a cada fecha, el modelo tuvo menos error que usar siempre las frecuencias históricas. La ventaja es chica y solo en 2025 es clara: **en 2026 no es concluyente** (log loss 1,026 contra 1,052; acierto 48,3 % contra 47,9 %). Los parámetros se eligieron con 2023–2025.
+En cuatro torneos probados hacia atrás, entrenando solo con lo anterior a cada fecha, el modelo tuvo menos error que usar siempre las frecuencias históricas. La ventaja es chica y solo en 2024 y 2025 es clara: **en 2026, una prueba ya mirada, no es concluyente** (log loss 1,023 contra 1,052, pero acertó 46,6 % contra 47,9 %). La forma de empezar cada torneo se decidió [por coherencia, después de ver estos resultados](docs/modelo.md#decisión-las-mismas-fuerzas-en-todas-partes-diciembre-de-2026).
 
 ![Diferencia de log loss entre el modelo y la base en 2023, 2024, 2025 y 2026, con su intervalo del 95 %](docs/resultado.svg)
 

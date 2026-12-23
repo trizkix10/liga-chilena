@@ -37,7 +37,7 @@ liga-chilena/
 │   ├── modelo.py             # modelo Dixon-Coles + ridge y evaluación
 │   ├── comparar.py           # comparación de modelos (estática y móvil)
 │   ├── prueba.py             # modelo contra base en los torneos terminados, para la página y el README
-│   ├── arranque.py           # experimento: acercar las fuerzas al empezar un torneo (no se usa en la página)
+│   ├── arranque.py           # experimento: acercar las fuerzas al empezar un torneo
 │   ├── modelos_nuevos.py     # Elo y pi-ratings (candidatos comparados)
 │   ├── experimentos.py       # ascendidos, vida media × ridge, ratings y combinación
 │   ├── predicciones.py       # registro de predicciones y su evaluación
@@ -54,6 +54,7 @@ liga-chilena/
 │   ├── test_correcciones.py  # fechas corregidas: volver a descargar no devuelve la mala
 │   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
 │   ├── test_arranque.py      # el experimento de las fuerzas al empezar hace lo que dice su regla
+│   ├── test_fuerzas.py       # las mismas fuerzas en todas partes y sin saltos
 │   ├── test_conteos.py       # modelo de córners, amarillas y tapadas, con datos inventados
 │   ├── test_registro_conteos.py # registro de córners y amarillas, en una base temporal
 │   ├── test_estadisticas.py  # enlace con ESPN, datos que faltan, descarga y planteles

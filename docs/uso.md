@@ -119,6 +119,7 @@ python src/experimentos.py ascendidos  # efecto de la corrección de los ascendi
 python src/experimentos.py validar   # alternativas probadas, solo 2023–2025
 python src/experimentos.py historia  # con y sin 2017–2021, solo 2023–2025
 python src/experimentos.py divisiones  # con y sin Primera B y Copa Chile, solo 2023–2025
+python src/arranque.py validar       # fuerzas acercadas al empezar un torneo; también probar (2026) y salto
 
 # Córners, amarillas y tapadas
 python src/conteos.py validar   # 2021–2025, todas las variantes
@@ -284,13 +285,4 @@ Si ESPN publica el fixture por partes, los partidos que faltan se simulan igual 
 
 #### Qué cambia al pasar de la proyección al torneo en curso
 
-Las probabilidades de campeón y descenso saltan el día que aparece el fixture, aunque no se haya jugado nada, porque se calculan distinto:
-
-| | Proyección (sin fixture) | Torneo en curso y predicciones de partidos |
-|---|---|---|
-| Fuerzas de los equipos | Acercadas al promedio: por `REGRESION = 0.7` | Las del modelo, sin `REGRESION` |
-| Ascendidos | Todos la misma: el promedio de los 4 más débiles que siguen | Parten del promedio de los 4 más débiles del torneo anterior y se alejan según sus propios partidos en Primera |
-
-Las predicciones de partidos (página, API y registro) nunca usan `REGRESION`, tampoco mientras se muestra la proyección.
-
-Con los datos al 22 de diciembre de 2026 y ningún partido de 2027 jugado, U. de Chile pasa de 29,9 % a 39,2 % de ser campeón. La probabilidad de descender de Cobreloa sube de 19,7 % a 63,0 %, por su mala campaña de 2024, y la de San Luis, de 19,1 % a 32,0 %: sus últimos partidos en Primera son de 2018 y casi no pesan, así que parte como los 4 más débiles de 2026.
+Las fuerzas, no: la proyección, la simulación y las predicciones de partidos usan las mismas, y el día que aparece el fixture campeón y descenso solo se mueven por el azar de las simulaciones. Desde ahí cada equipo se suelta con sus propios partidos: parte con sus fuerzas × 0.7 y llega a la suya completa en el partido 15. Un ascendido parte con el promedio de los 4 más débiles que siguen y pasa de a poco a la suya. El detalle está en [cómo funciona](modelo.md#cómo-funciona).
