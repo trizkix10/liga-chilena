@@ -137,6 +137,26 @@
   .probable span { white-space: nowrap; font-size: var(--t16); }
   .probable b { font: 400 var(--t44)/1 var(--afiche); margin-right: var(--e8); vertical-align: -.14em; }
 
+  .boton { display: flex; align-items: center; justify-content: center; gap: var(--e8); min-height: 48px; padding: var(--e8) var(--e16); border: 2px solid var(--tinta); font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; transition: transform 140ms var(--sale); }
+  .boton:active { transform: scale(.97); }
+  .boton.lleno { background: var(--tinta); color: var(--claro); }
+  .boton svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; }
+  .talon .boton { margin-top: var(--e12); }
+
+  /* ---------- Compartir: vista previa de la imagen, formato y qué hacer con ella ---------- */
+  .hoja { width: min(780px, 100% - 2 * var(--lado)); max-width: none; max-height: calc(100dvh - 2 * var(--e16)); margin: auto; border: 2px solid var(--tinta); background: var(--claro); color: var(--tinta); overflow: auto; overscroll-behavior: contain; }
+  .hoja::backdrop { background: rgb(23 17 14 / .62); }
+  .hoja > div { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: var(--e16) var(--e24); padding: var(--e24); }
+  .hoja .muestra { grid-row: 1 / 4; display: grid; place-items: center; height: min(35.5rem, 100dvh - 6rem); min-height: 0; }
+  .muestra img { display: block; max-width: 100%; max-height: 100%; min-height: 0; border: 2px solid var(--tinta); }
+  .cab-hoja { display: flex; align-items: center; justify-content: space-between; gap: var(--e12); }
+  .cab-hoja h2 { outline: 0; font: 800 var(--t24)/1.2 var(--texto); }
+  .cab-hoja button { flex: none; width: 48px; height: 48px; display: grid; place-items: center; }
+  .cab-hoja svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 3; }
+  .hoja .elegir-lista { margin: 0; } .hoja .elegir-lista button { flex: 1; padding: var(--e4) var(--e8); line-height: 1.25; } .hoja .elegir-lista small { display: block; font-size: var(--t14); font-weight: 600; }
+  .acciones { display: grid; gap: var(--e8); align-content: start; }
+  .acciones p { min-height: 1.5em; } .acciones input { width: 100%; min-height: 48px; padding: 0 var(--e12); border: 2px solid; border-radius: 0; background: #fff; color: inherit; font: 400 var(--t16)/1 var(--maquina); }
+
   /* ---------- El dorso: lo que sale del mismo cálculo ---------- */
   .dorso { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e32); padding-top: var(--e32); }
   .dorso h3 { font: 800 var(--t20)/1.3 var(--texto); border-bottom: 2px solid; padding-bottom: var(--e4); margin-bottom: var(--e8); }
@@ -367,7 +387,7 @@
   footer p { max-width: 96ch; }
 
   @media (hover: hover) and (pointer: fine) {
-    .cambia:hover, .mas:hover { background: var(--tinta); color: var(--papel); }
+    .cambia:hover, .mas:hover, .boton:not(.lleno):hover, .cab-hoja button:hover { background: var(--tinta); color: var(--papel); }
     /* En el menú y en los botones de opción, lo negro es lo elegido: al pasar el mouse solo se subraya. */
     .bajo-titulo nav a:hover, .elegir-lista button:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
     .cambia:hover .pista { opacity: 1; transition-delay: 250ms; }
@@ -426,6 +446,11 @@
     .probs span { font-size: min(var(--t14), max(14px, 4vw)); }
     .probs span i { display: block; }
     .probable b { font-size: var(--t32); }
+    /* La hoja de compartir sube desde abajo, a todo el ancho, con los botones cerca del pulgar. */
+    .hoja { width: 100%; max-height: calc(100dvh - var(--e24)); margin: auto 0 0; border-width: 2px 0 0; }
+    .hoja > div { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--e12); padding: var(--e12) var(--lado) calc(var(--e12) + env(safe-area-inset-bottom)); }
+    .hoja .muestra { grid-row: auto; order: 1; height: max(200px, min(100dvh - 25rem, 30rem)); } .hoja .formatos { order: 2; } .hoja .acciones { order: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .acciones > :is(p, input, #enviar) { grid-column: 1 / -1; }
     .dorso { grid-template-columns: minmax(0, 1fr); gap: var(--e24); padding-top: var(--e24); }
     .tit { font-size: min(var(--t60), 8.6vw); gap: var(--e12); white-space: nowrap; margin-bottom: var(--e16); }
     .partido { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); min-height: 64px; }
@@ -481,7 +506,7 @@
   @media (max-width: 22em) { .mercado > li > details > summary { grid-template-columns: repeat(3, minmax(0, 1fr)) 24px; } .mercado .eq { grid-column: 1 / -1; min-height: 48px; border-right: 0; border-bottom: 2px solid var(--tinta); } .cuenta { padding: var(--e4) 0; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .cambia:active svg, .mas:active, button.partido:active { transform: none; }
+    .cambia:active svg, .mas:active, .boton:active, button.partido:active { transform: none; }
   }
 </style>
 </head>
@@ -588,6 +613,27 @@
 
 <footer><p id="pie"></p></footer>
 
+<dialog class="hoja" id="hoja" aria-labelledby="hoja-titulo">
+  <div>
+    <div class="muestra"><img id="muestra" alt="" hidden></div>
+    <div class="cab-hoja">
+      <h2 id="hoja-titulo" tabindex="-1" autofocus>Compartir pronóstico</h2>
+      <button type="button" id="cerrar-hoja" aria-label="Cerrar"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3l16 16M19 3L3 19"/></svg></button>
+    </div>
+    <div class="elegir-lista formatos" role="group" aria-label="Formato de la imagen">
+      <button type="button" data-formato="historia" aria-pressed="true">Vertical<small>para historias</small></button>
+      <button type="button" data-formato="cuadrada" aria-pressed="false">Cuadrada<small>para chats</small></button>
+    </div>
+    <div class="acciones">
+      <button type="button" class="boton lleno" id="enviar" hidden>Compartir imagen</button>
+      <a class="boton" id="descargar" aria-disabled="true">Descargar<span class="oculto"> la imagen</span></a>
+      <button type="button" class="boton" id="copiar">Copiar link</button>
+      <input type="text" id="link-cruce" aria-label="Link de este cruce" readonly hidden>
+      <p class="nota" role="status" id="hoja-dicho"></p>
+    </div>
+  </div>
+</dialog>
+
 <script src="datos.js"></script>
 <script src="copas.js"></script>
 <script src="fichajes.js"></script>
@@ -638,15 +684,17 @@
     "Deportes Temuco": ["#0a7a35", "#ffffff", "#ffffff", "franja"], "Deportes Copiapó": ["#c4161f", "#ffffff", "#ffffff", "mitad"],
   };
   const club = (e) => CLUBES[e] || ["#3a3a3a", "#ffffff", "#ffffff", "filo"];
-  function tela([c1, c2, , dibujo]) {
+  // Franjas de color de cada dibujo: [ángulo en grados, [color, desde %, hasta %]…]. Las usan el CSS y la imagen para compartir.
+  function franjas([c1, c2, , dibujo]) {
     return {
-      pecho: `linear-gradient(${c1} 0 50%, ${c2} 50%)`, filo: `linear-gradient(${c1} 0 72%, ${c2} 72%)`,
-      franja: `linear-gradient(${c1} 0 33%, ${c2} 33% 67%, ${c1} 67%)`, mitad: `linear-gradient(90deg, ${c1} 0 50%, ${c2} 50%)`,
-      rayas: `linear-gradient(90deg, ${c1} 0 20%, ${c2} 20% 40%, ${c1} 40% 60%, ${c2} 60% 80%, ${c1} 80%)`,
-      tres: "linear-gradient(90deg, #c81f2d 0 33%, #ffffff 33% 67%, #0b7440 67%)",
-      diagonal: `linear-gradient(135deg, ${c1} 0 36%, ${c2} 36% 64%, ${c1} 64%)`,
+      pecho: [180, [c1, 0, 50], [c2, 50, 100]], filo: [180, [c1, 0, 72], [c2, 72, 100]],
+      franja: [180, [c1, 0, 33], [c2, 33, 67], [c1, 67, 100]], mitad: [90, [c1, 0, 50], [c2, 50, 100]],
+      rayas: [90, [c1, 0, 20], [c2, 20, 40], [c1, 40, 60], [c2, 60, 80], [c1, 80, 100]],
+      tres: [90, ["#c81f2d", 0, 33], ["#ffffff", 33, 67], ["#0b7440", 67, 100]],
+      diagonal: [135, [c1, 0, 36], [c2, 36, 64], [c1, 64, 100]],
     }[dibujo];
   }
+  const tela = (c) => { const [giro, ...f] = franjas(c); return `linear-gradient(${giro}deg, ${f.map(([color, a, b]) => `${color} ${a}% ${b}%`).join(", ")})`; };
   const lineal = (hex) => [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   const luz = (hex) => { const [r, g, b] = lineal(hex); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const contraste = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
@@ -658,12 +706,13 @@
   const PARECIDOS = 36;   // distancia en CIELAB: abajo de esto dos colores se confunden (dos azules, dos rojos, dos verdes)
   const estilo = (c, fondo = c[0], texto = c[2]) => `--c1:${fondo};--ct:${texto};--tela:${tela(c)}`;
   // Colores de un cruce. Si los dos clubes se parecen, la visita juega con la camiseta alternativa, como en la cancha.
-  function colores(local, visita) {
-    const a = club(local), b = club(visita);
-    if (Math.hypot(...lab(a[0]).map((v, i) => v - lab(b[0])[i])) >= PARECIDOS) return [estilo(a), estilo(b)];
+  function camisetas(local, visita) {
+    const a = club(local), b = club(visita), [ca, cb] = [a, b].map((c) => ({ club: c, fondo: c[0], texto: c[2] }));
+    if (Math.hypot(...lab(a[0]).map((v, i) => v - lab(b[0])[i])) >= PARECIDOS) return [ca, cb];
     const claro = luz(b[0]) > 0.45, fondo = claro ? b[1] : "#ffffff";
-    return [estilo(a), estilo(b, fondo, claro ? "#ffffff" : contraste(b[0], fondo) >= 4.5 ? b[0] : b[2])];
+    return [ca, { club: b, fondo, texto: claro ? "#ffffff" : contraste(b[0], fondo) >= 4.5 ? b[0] : b[2] }];
   }
+  const colores = (local, visita) => camisetas(local, visita).map((c) => estilo(c.club, c.fondo, c.texto));
   const corto = (e) => (e === "Deportes Concepción" ? "Dep. Concepción" : e.replace(/^Deportes /, ""));
 
   /* ---------- El modelo ---------- */
@@ -762,8 +811,16 @@
   const selL = $("sel-local"), selV = $("sel-visita");
   for (const e of equipos) { selL.add(new Option(e, e)); selV.add(new Option(e, e)); }
   // Al abrir: el próximo partido; sin fixture, los dos favoritos del torneo que viene.
-  const cruce = D.pendientes.length ? { L: D.pendientes[0].local, V: D.pendientes[0].visita }
-    : final ? { L: P.tabla[0].equipo, V: P.tabla[1].equipo } : { L: equipos[0], V: equipos[1] };
+  // Con un link compartido (?local=colo-colo&visita=u-de-chile), ese cruce; si los equipos no son válidos, el de siempre.
+  const clave = (e) => e.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const consulta = (L, V) => "?local=" + clave(L) + "&visita=" + clave(V);
+  function cruceDelLink() {
+    const q = new URLSearchParams(location.search), [L, V] = ["local", "visita"].map((k) => equipos.find((e) => clave(e) === clave(q.get(k) || "")));
+    return L && V && L !== V ? { L, V } : null;
+  }
+  const delLink = cruceDelLink();
+  const cruce = delLink || (D.pendientes.length ? { L: D.pendientes[0].local, V: D.pendientes[0].visita }
+    : final ? { L: P.tabla[0].equipo, V: P.tabla[1].equipo } : { L: equipos[0], V: equipos[1] });
 
   function situacion(e) {
     const f = posicion[e];
@@ -832,31 +889,42 @@
       '<details class="todos"><summary>Ver la probabilidad de cada marcador</summary><table class="matriz"><caption class="oculto">Probabilidad de cada marcador, en porcentaje</caption><thead><tr><th><span class="oculto">Goles</span></th>' +
         [0, 1, 2, 3, 4, 5].map((j) => '<th scope="col">' + j + "</th>").join("") + "</tr></thead><tbody>" + filas + '</tbody></table><p class="nota">En porcentaje. Filas: goles de ' + esc(local) + ". Columnas: goles de " + esc(visita) + ".</p></details>";
   }
+  // Lo que se lee del pronóstico: lo usan la entrada y la imagen para compartir, así nunca dicen números distintos.
+  function pronostico(L, V) {
+    const r = predecir(L, V), partido = D.pendientes.find((p) => p.local === L && p.visita === V);
+    return { r, m: r.marcadores[0], mayor: Math.max(r.pL, r.pE, r.pV),
+      cuando: partido ? nombreDia(partido.fecha) : "Torneo " + D.temporada + (final ? ", sin fecha" : ""),
+      dicho: "Gana " + L + ", " + pct(r.pL) + ". Empate, " + pct(r.pE) + ". Gana " + V + ", " + pct(r.pV) + "." };
+  }
   function pintarCruce() {
-    const { L, V } = cruce, r = predecir(L, V), m = r.marcadores[0], [cl, cv] = colores(L, V);
+    const { L, V } = cruce, { r, m, mayor, cuando, dicho } = pronostico(L, V), [cl, cv] = colores(L, V);
     for (const [id, sel, e] of [["campo-local", selL, L], ["campo-visita", selV, V]]) {
       sel.value = e;
       $(id).querySelector(".nombre").textContent = e;
       $(id).querySelector(".tela").style.cssText = estilo(club(e));
     }
-    const partido = D.pendientes.find((p) => p.local === L && p.visita === V);
     // "Gana" y el club; los nombres de una palabra ("Colo-Colo") no se parten en el guion.
     const gana = (e) => "<i>Gana</i> " + '<i' + (/ /.test(e) ? "" : ' class="junto"') + ">" + esc(corto(e)).replace("U. ", "U.\u00a0") + "</i>";
-    const mayor = Math.max(r.pL, r.pE, r.pV), abierto = !!document.querySelector(".todos[open]");
+    const abierto = !!document.querySelector(".todos[open]");
     const prob = (texto, p) => "<li" + (p === mayor ? ' class="mayor"' : "") + "><span>" + texto + "</span><b>" + pctGrande(p) + "</b></li>";
     $("resultado").innerHTML =
       '<div class="boleto"><div class="cuerpo">' +
-        '<p class="cab-boleto"><span>Local' + situacion(L) + '</span><span class="dato">' + (partido ? esc(nombreDia(partido.fecha)) : "Torneo " + D.temporada + (final ? ", sin fecha" : "")) + "</span></p>" +
+        '<p class="cab-boleto"><span>Local' + situacion(L) + '</span><span class="dato">' + esc(cuando) + "</span></p>" +
         lado(L, cl) + '<p class="entre"><span>Visita' + situacion(V) + '</span><span class="contra">contra</span></p>' + lado(V, cv) + "</div>" +
       '<div class="talon"><h3>Pronóstico</h3><ul class="probs">' +
         prob(gana(L), r.pL) + prob("Empate", r.pE) + prob(gana(V), r.pV) + "</ul>" +
         '<div class="reparto" aria-hidden="true"><i style="' + cl + ";width:" + r.pL * 100 + '%"></i><i class="emp" style="width:' + r.pE * 100 + '%"></i><i style="' + cv + ';flex:1"></i></div>' +
-        '<p class="probable">Marcador más probable <span><b>' + m.i + "–" + m.j + "</b>" + pct(m.p, 1) + "</span></p></div></div>" + dorso(L, V, r);
+        '<p class="probable">Marcador más probable <span><b>' + m.i + "–" + m.j + "</b>" + pct(m.p, 1) + "</span></p>" +
+        '<button type="button" class="boton" id="compartir" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V2M5.5 6L10 1.8 14.5 6M3 10v8h14v-8"/></svg><span>Compartir<span class="oculto"> el pronóstico de ' + esc(L) + " contra " + esc(V) + "</span></span></button></div></div>" + dorso(L, V, r);
     if (abierto) document.querySelector(".todos").open = true;
     ajustar();
-    return "Gana " + L + ", " + pct(r.pL) + ". Empate, " + pct(r.pE) + ". Gana " + V + ", " + pct(r.pV) + ".";
+    return dicho;
   }
-  function elegir(L, V) { cruce.L = L; cruce.V = V; $("dicho").textContent = pintarCruce(); }
+  function elegir(L, V) {
+    cruce.L = L; cruce.V = V; $("dicho").textContent = pintarCruce();
+    // Si se entró con un link, la dirección sigue al cruce que se ve. Safari puede negarse (file:// o muchos cambios seguidos).
+    if (delLink) try { history.replaceState(null, "", consulta(L, V) + location.hash); } catch (e) { /* la página sigue igual */ }
+  }
 
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
   // Las cifras nuevas se imprimen en el talón: una aparición corta, para que se note que cambiaron.
@@ -882,6 +950,178 @@
     // Cada franja llega desde el lugar que tenía: se ve que los equipos cambiaron de lado.
     const franjas = [...document.querySelectorAll(".franja")], ahora = franjas.map(alto);
     franjas.forEach((el, k) => el.animate && el.animate([{ transform: "translateY(" + (antes[k] - ahora[k]) + "px)" }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.77,0,.175,1)" }));
+  });
+
+  /* ---------- Imagen para compartir: se dibuja aquí mismo, sin servidor ---------- */
+  const PAGINA = document.querySelector('meta[property="og:url"]').content;   // también si se abrió como archivo
+  // Medidas en px de la imagen. En la vertical, lo que se lee queda entre 250 y 1580: arriba y abajo van los botones de
+  // las historias, y ahí solo hay color.
+  const FORMATOS = {
+    historia: { alto: 1920, titulo: 252, altoTitulo: 128, boleto: 402, margen: 28, cab: 60, franja: 222, entre: 76, talon: 412, cifra: 180, probable: 130, marcador: 78, pie: 1490, renglon: 42, telas: 176 },
+    cuadrada: { alto: 1080, titulo: 28, altoTitulo: 114, boleto: 158, margen: 22, cab: 52, franja: 142, entre: 56, talon: 356, cifra: 134, probable: 116, marcador: 64, pie: 986, renglon: 34, telas: 0 },
+  };
+  const raiz = getComputedStyle(document.documentElement), css = (v) => raiz.getPropertyValue(v).trim();
+  // Espera las letras de la página. Sin conexión, o si tardan más de 5 segundos, se dibuja con las del sistema.
+  function letras(texto) {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    const usa = ["400 100px " + css("--afiche"), "700 100px " + css("--maquina")].concat([600, 700, 800, 900].map((p) => p + " 100px " + css("--texto")));
+    return Promise.race([Promise.all(usa.map((f) => document.fonts.load(f, texto))).catch(() => {}), new Promise((listo) => setTimeout(listo, 5000))]);
+  }
+  function dibujar(L, V, formato) {
+    const M = FORMATOS[formato], ANCHO = 1080, X = 54, A = ANCHO - 2 * X, hoja = document.createElement("canvas");
+    hoja.width = ANCHO; hoja.height = M.alto;
+    const g = hoja.getContext("2d"), papel = css("--papel"), claro = css("--claro"), tinta = css("--tinta"), rojo = css("--rojo");
+    const afiche = css("--afiche"), leer = css("--texto"), { r, m, mayor, cuando } = pronostico(L, V), ropa = camisetas(L, V);
+    const caja = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+    const marco = (x, y, w, h) => { g.strokeStyle = tinta; g.lineWidth = 4; g.strokeRect(x + 2, y + 2, w - 4, h - 4); };
+    const hoyo = (x, y, radio) => { g.fillStyle = papel; g.beginPath(); g.arc(x, y, radio, 0, 2 * Math.PI); g.fill(); };
+    // Texto en una línea. "y" es la línea de base; si no cabe en "max", se achica.
+    function texto(t, x, y, letra, tam, { color = tinta, lado = "left", max = A } = {}) {
+      const poner = (n) => { g.font = letra.replace("#", n.toFixed(1) + "px"); return g.measureText(t).width; };
+      const w = poner(tam);
+      if (w > max) poner(tam * max / w);
+      g.fillStyle = color; g.textAlign = lado; g.fillText(t, x, y);
+      return Math.min(w, max);
+    }
+    function camiseta(c, x, y, w, h) {
+      const [giro, ...f] = franjas(c), a = giro * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), largo = (Math.abs(w * dx) + Math.abs(h * dy)) / 2;
+      const d = g.createLinearGradient(x + w / 2 - dx * largo, y + h / 2 - dy * largo, x + w / 2 + dx * largo, y + h / 2 + dy * largo);
+      for (const [color, de, a2] of f) { d.addColorStop(de / 100, color); d.addColorStop(a2 / 100, color); }
+      caja(x, y, w, h, d);
+    }
+    // Nombre del club: llena la franja a lo ancho o a lo alto, midiendo la tinta para no cortar tildes ni la Ñ.
+    function franja(e, c, y) {
+      const x = X + M.margen, w = A - 2 * M.margen, h = M.franja, t = e.toLocaleUpperCase("es"), libre = w - 48 - 30 - 28;
+      caja(x, y, w, h, c.fondo); camiseta(c.club, x, y, 48, h); caja(x + 48, y, 4, h, tinta); marco(x, y, w, h);
+      g.font = "400 100px " + afiche; g.textAlign = "left";
+      const k = g.measureText(t), sube = k.actualBoundingBoxAscent, baja = k.actualBoundingBoxDescent;
+      const tam = Math.min(libre / k.width, (h - 44) / (sube + baja));
+      texto(t, x + 48 + 30, y + h / 2 + (sube - baja) / 2 * tam, "400 # " + afiche, 100 * tam, { color: c.texto, max: libre + 1 });
+    }
+
+    caja(0, 0, ANCHO, M.alto, papel);
+    if (M.telas) {
+      // Si la visita juega con la alternativa, su franja también: el color que manda es el de su nombre.
+      const alterna = ({ club: [c1, c2, t, dibujo], fondo }) => (fondo === c1 ? [c1, c2, t, dibujo] : [fondo, c1, t, dibujo]);
+      camiseta(ropa[0].club, 0, 0, ANCHO, M.telas); caja(0, M.telas, ANCHO, 4, tinta);
+      camiseta(alterna(ropa[1]), 0, M.alto - M.telas, ANCHO, M.telas); caja(0, M.alto - M.telas - 4, ANCHO, 4, tinta);
+    }
+    // Título: el boleto rojo de la página, con los bordes picados.
+    const altoTitulo = M.altoTitulo, nombre = $("titulo").textContent.trim();
+    caja(X, M.titulo, A, altoTitulo, rojo);
+    for (let n = Math.round(altoTitulo / 25), i = 0; i < n; i++) { const y = M.titulo + (i + 0.5) * altoTitulo / n; hoyo(X, y, 9); hoyo(X + A, y, 9); }
+    g.font = "900 100px " + leer;
+    const letra = [...nombre].map((c) => g.measureText(c).width), aire = 7.5, k = (A - 84) / (letra.reduce((s, w) => s + w, 0) + aire * (nombre.length - 1));
+    const alta = g.measureText("L").actualBoundingBoxAscent * k;
+    g.font = "900 " + (100 * k).toFixed(1) + "px " + leer; g.fillStyle = papel; g.textAlign = "left";
+    [...nombre].reduce((x, c, i) => { g.fillText(c, x, M.titulo + altoTitulo / 2 + alta / 2); return x + (letra[i] + aire) * k; }, X + 42);
+
+    // La entrada: los dos equipos arriba y el pronóstico abajo.
+    const x0 = X + M.margen, x1 = X + A - M.margen, y1 = M.boleto + M.cab, y2 = y1 + M.franja + M.entre, corte = y2 + M.franja + 28, fin = corte + M.talon;
+    caja(X, M.boleto, A, fin - M.boleto, claro);
+    texto("Local", x0, y1 - 17, "600 # " + leer, 36);
+    texto(cuando, x1, y1 - 17, "700 # " + css("--maquina"), 34, { lado: "right", max: 700 });
+    franja(L, ropa[0], y1);
+    texto("Visita", x0, y2 - (M.entre - 26) / 2, "600 # " + leer, 36);
+    texto("contra", x1, y2 - (M.entre - 26) / 2, "italic 800 # " + leer, 38, { lado: "right" });
+    franja(V, ropa[1], y2);
+    g.setLineDash([16, 12]); g.strokeStyle = "rgb(23 17 14 / .4)"; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(X + 34, corte); g.lineTo(X + A - 34, corte); g.stroke(); g.setLineDash([]);
+    hoyo(X, corte, 22); hoyo(X + A, corte, 22);
+
+    // Las tres probabilidades, con el mismo redondeo de la página.
+    const col = (x1 - x0) / 3, yb = fin - M.probable;
+    [["Gana", corto(L), r.pL], ["", "Empate", r.pE], ["Gana", corto(V), r.pV]].forEach(([arriba, abajo, p], i) => {
+      const cx = x0 + col * (i + 0.5), color = p === mayor ? rojo : tinta, de = "400 # " + afiche;
+      if (i) caja(x0 + col * i - 1, corte + 26, 2, yb - corte - 48, "rgb(23 17 14 / .4)");
+      const cifra = num(p * 100);
+      g.font = de.replace("#", M.cifra + "px"); const wc = g.measureText(cifra).width, sube = g.measureText("0").actualBoundingBoxAscent;
+      g.font = de.replace("#", M.cifra / 2 + "px"); const wp = g.measureText("%").width, xi = cx - (wc + 8 + wp) / 2;
+      texto(cifra, xi, corte + 26 + sube, de, M.cifra, { color }); texto("%", xi + wc + 8, corte + 26 + sube, de, M.cifra / 2, { color });
+      const base = yb - 26;
+      if (arriba) texto(arriba, cx, base - 40, "600 # " + leer, 34, { lado: "center", max: col - 20 });
+      texto(abajo, cx, arriba ? base : base - 19, "600 # " + leer, 34, { lado: "center", max: col - 20 });
+    });
+    const ancho = x1 - x0, wl = ancho * r.pL, we = ancho * r.pE;
+    caja(x0, yb, wl, 28, ropa[0].fondo); caja(x0 + wl + we, yb, ancho - wl - we, 28, ropa[1].fondo); caja(x0 + wl, yb, we, 28, claro);
+    g.save(); g.beginPath(); g.rect(x0 + wl, yb, we, 28); g.clip(); g.strokeStyle = tinta; g.lineWidth = 3;
+    for (let x = x0 + wl - 28; x < x0 + wl + we; x += 14) { g.beginPath(); g.moveTo(x, yb + 28); g.lineTo(x + 28, yb); g.stroke(); }
+    g.restore(); caja(x0 + wl - 2, yb, 4, 28, tinta); caja(x0 + wl + we - 2, yb, 4, 28, tinta); marco(x0, yb, ancho, 28);
+    const base = fin - 26, porc = pct(m.p, 1);
+    texto("Marcador más probable", x0, base, "600 # " + leer, 36);
+    const wq = texto(porc, x1, base, "600 # " + leer, 40, { lado: "right" });
+    texto(m.i + "–" + m.j, x1 - wq - 20, base, "400 # " + afiche, M.marcador, { lado: "right" });
+
+    // Pie: el link, la fecha y las fuentes de los datos.
+    const c = ANCHO / 2, al = { lado: "center" };
+    texto(PAGINA.replace(/^https?:\/\/|\/$/g, ""), c, M.pie, "800 # " + leer, 38, al);
+    texto("Actualizado el " + fmtLargo.format(fechaLocal(D.generado)), c, M.pie + M.renglon, "600 # " + leer, 30, al);
+    texto("Datos: ESPN, API-Football y Wikipedia (CC BY-SA 4.0)", c, M.pie + 2 * M.renglon - 2, "600 # " + leer, 28, al);
+    return hoja;
+  }
+
+  const hoja = $("hoja"), tactil = matchMedia("(pointer: coarse)").matches, botonesFormato = [...hoja.querySelectorAll("[data-formato]")];
+  let formato = "historia", imagenes = {}, turno = 0;
+  const decir = (t) => { $("hoja-dicho").textContent = t; };
+  function mostrarImagen() {
+    const im = imagenes[formato], puede = !!im && tactil && !!navigator.canShare && navigator.canShare({ files: [im.archivo] });
+    botonesFormato.forEach((b) => b.setAttribute("aria-pressed", b.dataset.formato === formato));
+    $("muestra").hidden = !im;
+    $("enviar").hidden = !puede;
+    $("descargar").classList.toggle("lleno", !puede);
+    if (!im) { $("descargar").removeAttribute("href"); $("descargar").setAttribute("aria-disabled", "true"); return; }
+    $("muestra").src = im.url; $("muestra").alt = im.alt;
+    $("descargar").href = im.url; $("descargar").download = im.archivo.name; $("descargar").removeAttribute("aria-disabled");
+  }
+  // Las dos imágenes quedan listas antes de tocar "Compartir imagen": Safari solo abre el menú si el toque es inmediato.
+  async function prepararImagenes(L, V) {
+    const este = ++turno, { m, dicho } = pronostico(L, V);
+    Object.values(imagenes).forEach((im) => URL.revokeObjectURL(im.url));
+    imagenes = {};
+    mostrarImagen();
+    decir("Preparando la imagen…");
+    try {
+      await letras([L, V, document.body.textContent.slice(0, 4000), "0123456789–%"].join(" "));
+      for (const f of [formato, ...Object.keys(FORMATOS).filter((x) => x !== formato)]) {
+        const blob = await new Promise((listo, falla) => dibujar(L, V, f).toBlob((b) => (b ? listo(b) : falla(new Error("sin imagen"))), "image/png"));
+        if (este !== turno) return;
+        const archivo = new File([blob], "la-cabapio-" + clave(L) + "-" + clave(V) + "-" + f + ".png", { type: "image/png" });
+        imagenes[f] = { archivo, url: URL.createObjectURL(blob), alt: "Imagen del pronóstico. " + dicho + " Marcador más probable: " + m.i + "–" + m.j + ", " + pct(m.p, 1) + "." };
+        if (f === formato) { mostrarImagen(); decir(tactil && $("enviar").hidden ? "También puedes mantener presionada la imagen para guardarla." : ""); }
+      }
+    } catch (e) {
+      if (este === turno) decir("No se pudo crear la imagen en este navegador. Puedes copiar el link.");
+    }
+  }
+  $("resultado").addEventListener("click", (ev) => {
+    if (!ev.target.closest("#compartir")) return;
+    $("link-cruce").hidden = true;
+    if (hoja.showModal) hoja.showModal(); else hoja.setAttribute("open", "");
+    if (!conTeclado && hoja.animate) hoja.animate(quieto.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.23,1,.32,1)" });
+    prepararImagenes(cruce.L, cruce.V);
+  });
+  const cerrarHoja = () => { if (hoja.close) hoja.close(); else hoja.removeAttribute("open"); };
+  $("cerrar-hoja").addEventListener("click", cerrarHoja);
+  hoja.addEventListener("click", (ev) => { if (ev.target === hoja) cerrarHoja(); });   // toque fuera de la hoja
+  botonesFormato.forEach((b) => b.addEventListener("click", () => { formato = b.dataset.formato; mostrarImagen(); }));
+  $("descargar").addEventListener("click", (ev) => {
+    if (!imagenes[formato]) { ev.preventDefault(); return; }
+    decir(tactil ? "Imagen descargada. Si no la ves, mantén presionada la imagen de arriba para guardarla." : "Imagen descargada.");
+  });
+  $("enviar").addEventListener("click", () => {
+    // Solo la imagen: en iPhone, si además va un texto, varias aplicaciones botan la imagen. El link se copia aparte.
+    navigator.share({ files: [imagenes[formato].archivo] }).catch((e) => { if (e.name !== "AbortError") $("descargar").click(); });
+  });
+  $("copiar").addEventListener("click", async () => {
+    const link = PAGINA + consulta(cruce.L, cruce.V), campo = $("link-cruce");
+    let listo = false;
+    try { await navigator.clipboard.writeText(link); listo = true; } catch (e) { /* sin permiso o abierta como archivo */ }
+    if (!listo) {
+      campo.value = link; campo.hidden = false; campo.focus(); campo.select();
+      try { listo = document.execCommand("copy"); } catch (e) { /* queda a la vista para copiarlo a mano */ }
+      if (listo) { campo.hidden = true; $("copiar").focus(); }
+    }
+    decir(listo ? "Link copiado. Abre este mismo cruce." : "Copia el link desde el recuadro.");
   });
 
   /* ---------- Partidos ---------- */
