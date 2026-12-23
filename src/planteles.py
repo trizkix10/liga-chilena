@@ -28,7 +28,7 @@ import requests
 import espn
 import fichajes
 from db import leer, reemplazar
-from nombres import DOS_PERSONAS, NOMBRES_JUGADORES, canonico, clave_jugador
+from nombres import NOMBRES_JUGADORES, canonico, clave_jugador, persona
 from primera_b import URL_WIKI, limpiar
 from torneo import ANTERIOR, TEMPORADA, equipos_torneo
 
@@ -229,7 +229,7 @@ def comparar() -> pd.DataFrame:
 def leer_correcciones(ruta: Path = CORRECCIONES) -> dict[tuple[str, str], dict]:
     """{(equipo, id de ESPN): arreglo}. `campo` es "numero" (el que confirma la planilla de un partido, para cuando ESPN
     le da el mismo a dos), "quitar" (no es de ese equipo) u "homonimo" (ESPN junta a dos personas en un id, ver
-    DOS_PERSONAS: sus datos personales no se usan, porque no se sabe de cuál son; `valor` es su puesto)."""
+    nombres.DOS_PERSONAS: sus datos personales no se usan, porque no se sabe de cuál son; `valor` es su puesto)."""
     with open(ruta, encoding="utf-8-sig", newline="") as f:
         return {(c["equipo"], c["jugador_id"]): c for c in csv.DictReader(f)}
 
@@ -263,7 +263,7 @@ def armar_plantel(equipo: str, espn_: dict[str, list[dict]], wiki: list[dict], m
             j = next((j for j in jugadores if j["jugador_id"] == id), None)
             if j is None:
                 jugadores.append(j := {"jugador": arreglo["jugador"], "jugador_id": id, "numero": None, "puesto": arreglo["valor"]} | NUEVA_FILA)
-            j.update(nacimiento=None, estatura=None, nacionalidad=None, jugador_id=DOS_PERSONAS.get((id, equipo), id))
+            j.update(nacimiento=None, estatura=None, nacionalidad=None, jugador_id=persona(id, equipo))
 
     for w in wiki:
         j = _uno(w["jugador"], jugadores)

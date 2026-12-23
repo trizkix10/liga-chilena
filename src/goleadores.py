@@ -37,6 +37,10 @@ DURACION = pd.Timedelta(minutes=115)   # lo que dura un partido con entretiempo 
 MOSTRAR = 5                 # jugadores por equipo que se exportan a la página
 NOTA = "No considera alineaciones, lesiones ni suspensiones."
 
+# Separar a los dos Matías Sepúlveda (nombres.DOS_PERSONAS) cambia el puesto típico y mueve en 1 punto 11 cruces de la
+# página. Mientras no se apruebe ese cambio, este modelo los sigue contando como uno.
+SIN_SEPARAR = frozenset({("179904", "Cobresal")})
+
 PUESTOS = {
     "G": "Arquero",
     "CD": "Defensa", "CB": "Defensa", "LB": "Defensa", "RB": "Defensa", "D": "Defensa", "LWB": "Defensa", "RWB": "Defensa", "SW": "Defensa",
@@ -70,6 +74,7 @@ def cargar_detalle() -> tuple[pd.DataFrame, pd.DataFrame]:
     apar = leer("SELECT partido_id, jugador_id, jugador, equipo, posicion, titular FROM apariciones ORDER BY partido_id, jugador_id")
     goles["equipo"] = goles["equipo"].map(canonico)
     apar["equipo"] = apar["equipo"].map(canonico)
+    goles, apar = (t[t["partido_id"].isin(partidos["partido_id"])].reset_index(drop=True) for t in (goles, apar))
 
     eqp = pd.concat([
         partidos.rename(columns={"local": "equipo", "visita": "rival"}).assign(es_local=True),
@@ -80,8 +85,9 @@ def cargar_detalle() -> tuple[pd.DataFrame, pd.DataFrame]:
 
     # Nombres unificados con apariciones y goles juntos (los autogoles no: su equipo es el rival).
     propios = goles[goles["autogol"] == 0].reset_index(drop=True)
-    juntos = unificar_jugadores(pd.concat([apar[["jugador_id", "jugador", "equipo"]],
-                                           propios[["jugador_id", "jugador", "equipo"]]], ignore_index=True))
+    juntos = pd.concat([apar, propios], ignore_index=True)[["partido_id", "jugador_id", "jugador", "equipo"]]
+    juntos["temporada"] = juntos["partido_id"].map(partidos.set_index("partido_id")["temporada"])
+    juntos = unificar_jugadores(juntos, SIN_SEPARAR)
     apar[["jugador_id", "jugador"]] = juntos.iloc[:len(apar)][["jugador_id", "jugador"]].to_numpy()
     propios[["jugador_id", "jugador"]] = juntos.iloc[len(apar):][["jugador_id", "jugador"]].to_numpy()
 

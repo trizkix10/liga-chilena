@@ -6,6 +6,7 @@ Uso:
 import re
 import sys
 import unicodedata
+from typing import NamedTuple
 
 
 NOMBRES = {
@@ -163,61 +164,77 @@ COMPLETOS = {
 NOMBRES_JUGADORES = CON_TILDE | COMPLETOS
 
 
-# ESPN junta en un id a dos personas. (id, equipo del que no es dueño del id): id propio.
+class Homonimo(NamedTuple):
+    """La otra persona que ESPN guarda bajo el número de alguien: su número propio y los años en que juega en ese equipo."""
+    propio: str
+    desde: int
+    hasta: int | None = None      # None: sigue ahí
+    por_confirmar: bool = False
+
+
+# ESPN junta en un número a dos personas. (número, equipo del que no es su dueño): quién es. Fuera de esos años, el mismo
+# número en ese equipo es el dueño. Se detectaron en las alineaciones de 2017 a 2026: el número aparece en los dos equipos
+# de un partido, en dos clubes el mismo día o alternando entre clubes. Los que van "por confirmar" solo alternan una vez.
 DOS_PERSONAS = {
-    ("222007", "Audax Italiano"): "222007-audax",   # Mario Sandoval Molina; el otro es Mario Sandoval Toro (Limache y D. Concepción)
+    ("222007", "Audax Italiano"): Homonimo("222007-audax", 2024),        # Mario Sandoval Molina; el dueño es Mario Sandoval Toro
+    ("202487", "Cobresal"): Homonimo("202487-cobresal", 2020, 2020),     # Facundo Castro (O'Higgins)
+    ("202540", "Palestino"): Homonimo("202540-palestino", 2017, 2020),   # Sebastián Silva (Coquimbo Unido y Cobresal)
+    ("116462", "San Luis"): Homonimo("116462-sanluis", 2018, 2018),      # Maximiliano Rodríguez (Huachipato)
+    ("179904", "Cobresal"): Homonimo("179904-cobresal", 2024),           # Matías Sepúlveda (O'Higgins, Audax Italiano y U. de Chile)
+    ("198740", "Palestino"): Homonimo("198740-palestino", 2017, 2017),   # Diego Díaz (Deportes Temuco y Curicó Unido)
+    ("200569", "Palestino"): Homonimo("200569-palestino", 2019, 2019),   # Diego Oyarzún (Coquimbo Unido, Huachipato y Everton)
+    ("82355", "Unión Española"): Homonimo("82355-espanola", 2018, 2018),  # Fernando Cornejo (Audax Italiano y otros)
+    ("320535", "Cobresal"): Homonimo("320535-cobresal", 2022, 2022, por_confirmar=True),        # Matías Fredes (Antofagasta)
+    ("312416", "Coquimbo Unido"): Homonimo("312416-coquimbo", 2024, 2024, por_confirmar=True),  # Diego Plaza (Colo-Colo)
 }
 
+# Dos números de ESPN que son la misma persona: {número que se deja: número que queda}. Solo entra aquí un caso revisado a
+# mano, con su fuente. En 2017–2026 no hay ninguno: los cuatro pares con igual nombre y equipo son personas distintas.
+MISMA_PERSONA: dict[str, str] = {}
 
-def unificar_jugadores(df):
-    """Recibe un DataFrame con jugador_id, jugador y equipo (ya unificado) y devuelve una copia donde:
-      - las dos personas que ESPN junta en un id quedan con ids distintos (DOS_PERSONAS);
-      - cada jugador_id tiene un solo nombre (mejor_nombre de sus variantes, o el de NOMBRES_JUGADORES);
-      - dos ids con el mismo nombre (sin tildes ni mayúsculas) en el mismo equipo pasan a ser uno;
-      - una fila sin id o con nombre abreviado ('J. Giani') toma el id del jugador del mismo equipo
-        cuyo nombre coincide ('Justo Giani'), si hay uno solo. Si no, queda con id 'nombre:<clave>'.
-    Los homónimos de equipos distintos (dos 'Diego García') siguen separados por su id."""
+
+def persona(ident: str, equipo: str, temporada: int | None = None) -> str:
+    """El número propio de quien usa el número `ident` en `equipo` ese año. Sin año, el del homónimo que sigue ahí."""
+    h = DOS_PERSONAS.get((ident, equipo))
+    if h and (h.hasta is None if temporada is None else h.desde <= temporada <= (h.hasta or temporada)):
+        return h.propio
+    return MISMA_PERSONA.get(ident, ident)
+
+
+def unificar_jugadores(df, sin_separar=frozenset()):
+    """Recibe un DataFrame con jugador_id, jugador, equipo (ya unificado) y temporada, y devuelve una copia donde:
+      - manda el número de ESPN: dos números distintos solo se juntan si están en MISMA_PERSONA;
+      - las dos personas que ESPN junta en un número quedan con números distintos (DOS_PERSONAS), salvo `sin_separar`;
+      - una fila sin número, con el nombre completo o abreviado ('J. Giani'), toma el del jugador que calza ('Justo Giani')
+        en ese equipo y ese año, si hay uno solo. Si no, queda como 'nombre:<clave>:<equipo>';
+      - cada jugador tiene un solo nombre (mejor_nombre de sus variantes, o el de NOMBRES_JUGADORES)."""
     import pandas as pd
 
     df = df.copy()
     df["jugador_id"] = df["jugador_id"].astype("string")
-    for (ident, equipo), propio in DOS_PERSONAS.items():
-        df.loc[(df["jugador_id"] == ident) & (df["equipo"] == equipo), "jugador_id"] = propio
-    df["clave_j"] = df["jugador"].map(clave_jugador)
+    con_numero = df["jugador_id"].notna()
+    df.loc[con_numero, "jugador_id"] = [i if (i, e) in sin_separar else persona(i, e, int(t)) for i, e, t in
+                                        zip(df.loc[con_numero, "jugador_id"], df.loc[con_numero, "equipo"], df.loc[con_numero, "temporada"])]
+    if not con_numero.all():
+        plantel: dict[tuple, dict[str, set]] = {}
+        for i, n, e, t in df.loc[con_numero, ["jugador_id", "jugador", "equipo", "temporada"]].drop_duplicates().itertuples(index=False):
+            if not ABREVIADO.match(n or ""):
+                plantel.setdefault((e, t), {}).setdefault(clave_jugador(n), set()).add(i)
 
-    # 1) Ids distintos con la misma clave en el mismo equipo: se queda el id con más filas.
-    con_id = df[df["jugador_id"].notna()]
-    filas = con_id.groupby("jugador_id").size()
-    reemplazo: dict[str, str] = {}
-    for _, g in con_id.groupby(["equipo", "clave_j"]):
-        ids = g["jugador_id"].unique()
-        if len(ids) > 1:
-            principal = max(ids, key=lambda i: filas[i])
-            reemplazo.update({i: principal for i in ids if i != principal})
-    df["jugador_id"] = df["jugador_id"].replace(reemplazo)
+        def buscar(nombre: str, equipo: str, temporada: int) -> str:
+            suyos, k = plantel.get((equipo, temporada), {}), clave_jugador(nombre)
+            ids, m = suyos.get(k, set()), ABREVIADO.match(nombre or "")
+            if m:
+                inicial, apellido = clave_jugador(m.group(1)), clave_jugador(m.group(2))
+                ids = set().union(*(v for c, v in suyos.items() if c.startswith(inicial) and c.endswith(" " + apellido)))
+            return next(iter(ids)) if len(ids) == 1 else f"nombre:{k}:{clave(equipo)}"
+        sin = ~con_numero
+        df.loc[sin, "jugador_id"] = [buscar(n, e, t) for n, e, t in zip(df.loc[sin, "jugador"], df.loc[sin, "equipo"], df.loc[sin, "temporada"])]
 
-    # 2) Filas sin id o abreviadas: se buscan en el mismo equipo por clave completa o por inicial + apellido.
-    conocidos = df[df["jugador_id"].notna() & ~df["jugador"].fillna("").str.match(ABREVIADO)]
-    por_clave = conocidos.groupby(["equipo", "clave_j"])["jugador_id"].agg(lambda x: set(x))
-    def buscar(fila):
-        if pd.notna(fila.jugador_id) and not ABREVIADO.match(fila.jugador or ""):
-            return fila.jugador_id
-        ids = por_clave.get((fila.equipo, fila.clave_j), set())
-        m = ABREVIADO.match(fila.jugador or "")
-        if not ids and m:
-            inicial, apellido = clave_jugador(m.group(1)), clave_jugador(m.group(2))
-            ids = set().union(*[v for (eq, k), v in por_clave.items()
-                                if eq == fila.equipo and k.startswith(inicial) and k.endswith(" " + apellido)] or [set()])
-        if len(ids) == 1:
-            return next(iter(ids))
-        return fila.jugador_id if pd.notna(fila.jugador_id) else f"nombre:{fila.clave_j}"
-    df["jugador_id"] = [buscar(f) for f in df.itertuples()]
-
-    # 3) Un nombre por id.
     nombres = df.groupby("jugador_id")["jugador"].agg(lambda x: mejor_nombre(list(x)))
     nombres.update(pd.Series({i: n for i, n in NOMBRES_JUGADORES.items() if i in nombres.index}, dtype="object"))
     df["jugador"] = df["jugador_id"].map(nombres)
-    return df.drop(columns="clave_j")
+    return df
 
 
 if __name__ == "__main__":
