@@ -3,6 +3,7 @@
 Uso:
     python tests/test_proyeccion.py
 """
+import json
 import unittest
 
 import base_temporal  # noqa: F401  (ninguna prueba llega a la base real)
@@ -176,6 +177,43 @@ class Piezas(unittest.TestCase):
         self.assertTrue(py.pasa(base))
         for cambio in ({"alto": 0.001}, {"mejora_en": 3}, {"dif": 0.01}):
             self.assertFalse(py.pasa(base | cambio))
+
+
+class Comparar(unittest.TestCase):
+    """Lo que sale a la página en "Comparar jugadores"."""
+
+    def test_probabilidad_contra_una_simulacion(self):
+        r = np.random.default_rng(2027)
+        for a, fa, b, fb in ((0.70, 17.6, 0.61, 13.5), (0.46, 11.4, 0.33, 14.0), (0.05, 2.4, 0.33, 14.0), (0.03, 1.0, 0.04, 1.8), (0.5, 9.0, 0.5, 9.0)):
+            x, y = r.gamma(fa, a / fa, 400_000), r.gamma(fb, b / fb, 400_000)
+            p = float(py.prob_mejor(a, fa, b, fb))
+            self.assertAlmostEqual(p, float((x > y).mean()), delta=0.004)
+            self.assertAlmostEqual(p + float(py.prob_mejor(b, fb, a, fa)), 1.0)
+        self.assertAlmostEqual(float(py.prob_mejor(0.5, 9.0, 0.5, 9.0)), 0.5)
+
+    def test_mejor_escrito_solo_cambia_tildes(self):
+        self.assertEqual(py.mejor_escrito("Victor Campos", "Víctor Campos"), "Víctor Campos")
+        self.assertEqual(py.mejor_escrito("Benjamín Pérez", "Benjamin Pérez"), "Benjamín Pérez")
+        self.assertEqual(py.mejor_escrito("Juan Soto", "José Pérez"), "Juan Soto")
+
+    def test_archivo_publicado(self):
+        """Sin arqueros ni fechas de nacimiento; con pocos datos no hay proyección; los pares de control están en la lista."""
+        texto = py.SALIDA.read_text(encoding="utf-8")
+        d = json.loads(texto[texto.index("{"):texto.rindex("}") + 1])
+        self.assertEqual(d["columnas"], ["id", "jugador", "equipo", "puesto", "tasa", "bajo", "alto", "forma", "goles", "minutos", "antes"])
+        filas = {f[0]: dict(zip(d["columnas"], f)) for f in d["jugadores"]}
+        self.assertEqual(len(filas), len(d["jugadores"]))
+        self.assertEqual({f["puesto"] for f in filas.values()}, {"Defensa", "Medio", "Delantero"})
+        for f in filas.values():
+            modelo = [f[c] for c in ("tasa", "bajo", "alto", "forma")]
+            self.assertIn(modelo.count(None), (0, 4))
+            self.assertEqual(f["goles"] is None, f["minutos"] is None)
+            if f["tasa"] is not None:
+                self.assertTrue(f["bajo"] < f["tasa"] < f["alto"])
+                self.assertIsNotNone(f["minutos"])
+        for a, b, p in d["control"]:
+            x, y = filas[a], filas[b]
+            self.assertAlmostEqual(float(py.prob_mejor(x["tasa"], x["forma"], y["tasa"], y["forma"])), p, places=4)
 
 
 if __name__ == "__main__":

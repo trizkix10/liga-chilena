@@ -52,6 +52,8 @@ Se adopta solo si en 2020–2025, en jugadores de campo con 900 minutos previos 
     (2) la distancia media entre el acierto (repartiendo los bordes) y 80 %, en los seis grupos, no es mayor que la del actual.
 Los grupos: 900–2.000, 2.000–5.000 y más de 5.000 minutos previos; defensas, medios y delanteros. Si no, queda el actual.
 2026 solo se informa, como prueba ya mirada.
+    Resultado: se adopta. −0,0108 [−0,0168, −0,0049], mejora en 6 de 6, y la distancia a 80 % baja de 2,6 a 2,1 puntos. En 2026
+    el log loss queda igual: +0,0002 [−0,0158, +0,0172].
 
 Quiénes. Tasa: los que juegan en T y tenían minutos antes en Primera; de los nuevos no hay historial y no se comparan. Totales:
 todos los que jugaron en T−1, también los que dejaron la liga, que cuentan con 0 minutos y 0 goles; sin arqueros. Quien pasó a
@@ -64,7 +66,9 @@ Uso:
     python src/proyeccion.py final              # 2026, una vez, con lo que quedó
     python src/proyeccion.py rango              # el rango de los goles por 90: igual para todos o según el historial
     python src/proyeccion.py proyectar [N]      # temporada siguiente
+    python src/proyeccion.py exportar           # genera web/jugadores.js, para "Comparar jugadores"
 """
+import json
 import sys
 from dataclasses import dataclass, replace
 from functools import lru_cache
@@ -72,13 +76,15 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
+from scipy.special import betainc
 from scipy.stats import gamma, nbinom, poisson
 
 import jugadores
-from db import leer
+from db import RAIZ, leer
 from goleadores import DURACION, Goleadores, puesto
 from modelo import ModeloDixonColes, cargar_partidos
-from nombres import persona
+from nombres import clave_jugador, persona
+from torneo import TEMPORADA, equipos_torneo
 
 PRIMERA, VALIDAR, FINAL = 2018, range(2020, 2026), 2026     # primera temporada con historial, las de validación y la final
 CAMPO = ["Defensa", "Medio", "Delantero"]
@@ -99,6 +105,8 @@ PISO_GOLES = 0.1           # goles mínimos que se esperan con la base "los mism
 MINIMO = 900               # con menos minutos en las últimas RECIENTES temporadas se muestra "pocos datos"
 RECIENTES = 3
 REMUESTRAS = 4000
+SALIDA = RAIZ / "web" / "jugadores.js"
+ACIERTO_RANGO = 0.794      # del rango de los goles por 90 en 2020–2025, repartiendo los bordes: `python src/proyeccion.py rango`
 
 
 @dataclass(frozen=True)
@@ -800,54 +808,101 @@ def final() -> None:
 
 
 # ---------------------------------------------------------------- temporada siguiente
-def planteles_actuales() -> dict[str, str]:
-    """{jugador: equipo} de la temporada que viene, con los fichajes aplicados. Quien aparece en dos planteles queda en el que lo
+def mejor_escrito(a: str, b: str) -> str:
+    """De dos formas del mismo nombre que solo difieren en las tildes, la que tiene más."""
+    return max(a, b, key=lambda s: sum(ord(c) > 127 for c in s)) if clave_jugador(a) == clave_jugador(b) else a
+
+
+def planteles_actuales() -> dict[str, tuple[str, str]]:
+    """{jugador: (equipo, nombre)} de la temporada que viene, con los fichajes aplicados. Quien aparece en dos planteles queda en el que lo
     ficha; si no se sabe, en ninguno."""
     import fichajes
     import planteles
     movimientos, _, equipos = fichajes.cargar(con_red=False)
     p, w = (planteles._por_equipo(leer(f"SELECT * FROM {x} ORDER BY equipo, jugador")) for x in ("planteles", "plantillas_wiki"))
     correcciones, temporada = planteles.leer_correcciones(), fichajes.por_temporada(planteles.ANTERIOR)
-    donde: dict[str, list[tuple[bool, str]]] = {}
+    donde: dict[str, list[tuple[bool, str, str]]] = {}
     for e in equipos:
         for j in planteles.armar_plantel(e, p, w.get(e, []), movimientos, correcciones, temporada, True)[0]:
             if j["jugador_id"]:
-                donde.setdefault(persona(j["jugador_id"], e, planteles.ANTERIOR), []).append((bool(j["llega"]), e))
+                donde.setdefault(persona(j["jugador_id"], e, planteles.ANTERIOR), []).append((bool(j["llega"]), e, j["jugador"]))
     salida = {}
     for i, lista in donde.items():
-        mejores = [e for llega, e in lista if llega] or [e for _, e in lista]
+        mejores = [(e, n) for llega, e, n in lista if llega] or [(e, n) for _, e, n in lista]
         if len(mejores) == 1:
             salida[i] = mejores[0]
     return salida
 
 
-def proyectar(club: dict[str, str] | None = None) -> pd.DataFrame:
+def proyectar(club: dict[str, tuple[str, str]] | None = None) -> pd.DataFrame:
     """Una fila por jugador de los planteles de la temporada siguiente que ya jugó en Primera: goles por 90, minutos y goles, con
     su rango del 80 %, suponiendo que juega en Primera. `pocos_datos`: sin proyección, menos de MINIMO minutos recientes o ninguno
     en la última temporada."""
-    from torneo import equipos_torneo
-    D = cargar_datos()
-    t = D.temporadas[-1] + 1
-    D.equipos_siguientes, D.club_siguiente = equipos_torneo(), planteles_actuales() if club is None else club
+    D, t = cargar_datos(), TEMPORADA       # lo ya jugado de TEMPORADA no se usa: es la proyección de antes de empezar
+    club = planteles_actuales() if club is None else club
+    D.equipos_siguientes, D.club_siguiente = equipos_torneo(), {i: e for i, (e, _) in club.items()}
     ev = Evaluacion(D)
     x = ev.elegir(t, None, QUEDARON)
     alfa = dispersion(ev, t, None, x)
     q, X = rasgos_minutos(D, t)
     partes, n = Minutos(D, t).predecir(X)[1], partidos_por_equipo(D, t)
     tasa, recientes = tasas(D, t, x), historial_reciente(D, t)
+    variacion = variacion_anual(ev, t, x)
+    ancho = juntar(falta_saber(D, t, x), variacion)     # varianza relativa de la tasa de cada jugador
+    antes = D.d[D.t == t - 1].groupby("jugador_id")["equipo"].last()
     pmf = pmf_total(tasa[q], partes, n, alfa)
     bajo, alto = rango(pmf)
     f = pd.DataFrame({"k": q, "minutos": 90 * n * partes.mean(1), "min_bajo": 90 * n * np.quantile(partes, 0.1, axis=1),
                       "min_alto": 90 * n * np.quantile(partes, 0.9, axis=1), "goles": pmf @ np.arange(pmf.shape[1]), "bajo": bajo, "alto": alto})
-    todos = pd.DataFrame({"k": np.arange(D.n), "jugador_id": D.ids, "jugador": D.nombre, "equipo": pd.Series(D.ids).map(D.club_siguiente), "puesto": D.puestos(t),
+    todos = pd.DataFrame({"k": np.arange(D.n), "jugador_id": D.ids, "jugador": [mejor_escrito(n, club[i][1]) if i in club else n for i, n in zip(D.ids, D.nombre)], "equipo": pd.Series(D.ids).map(D.club_siguiente), "puesto": D.puestos(t),
                           "edad": ((D.dia.max() + 60 - D.nacimiento) / 365.25), "recientes": recientes, "tasa": tasa,
-                          "tasa_baja": gamma.ppf(0.1, 1 / alfa, scale=alfa * tasa), "tasa_alta": gamma.ppf(0.9, 1 / alfa, scale=alfa * tasa),
+                          "tasa_baja": gamma.ppf(0.1, 1 / ancho, scale=ancho * tasa), "tasa_alta": gamma.ppf(0.9, 1 / ancho, scale=ancho * tasa),
+                          "forma": 1 / ancho, "equipo_antes": pd.Series(D.ids).map(antes),
                           "goles_antes": D.suma(D.g, D.t == t - 1), "min_antes": 90 * D.suma(D.e, D.t == t - 1),
                           "goles_total": D.suma(D.g, D.t < t), "min_total": 90 * D.suma(D.e, D.t < t)})
     todos = todos[todos["equipo"].notna() & (todos["puesto"] != "Arquero")].merge(f, on="k", how="left")
     todos["pocos_datos"] = (todos["recientes"] < MINIMO) | todos["minutos"].isna()
-    todos.attrs = {"temporada": t, "kappa": x.kappa, "dispersion": alfa}
+    todos.attrs = {"temporada": t, "kappa": x.kappa, "dispersion": alfa, "variacion": variacion}
     return todos.sort_values(["pocos_datos", "goles"], ascending=[True, False]).reset_index(drop=True)
+
+
+def prob_mejor(tasa_a, forma_a, tasa_b, forma_b):
+    """P(la tasa de A supere a la de B), con cada una Gamma de media `tasa` y varianza `tasa`²/`forma`, independientes. Sale de que
+    X / (X + Y) es Beta si X e Y son Gamma de igual escala. La página hace la misma cuenta."""
+    a, b = np.divide(tasa_a, forma_a), np.divide(tasa_b, forma_b)
+    return betainc(forma_b, forma_a, a / (a + b))
+
+
+def exportar() -> None:
+    """Escribe web/jugadores.js: los jugadores de campo de los planteles de TEMPORADA que ya jugaron en Primera. Con pocos datos va
+    solo lo que hicieron. Sin edades ni fechas de nacimiento."""
+    if leer("SELECT COUNT(*) AS n FROM jugadores_partido j JOIN partidos p ON p.id = j.partido_id WHERE p.temporada = :t", t=TEMPORADA - 1)["n"].iloc[0] == 0:
+        sys.exit(f"Faltan los partidos por jugador de {TEMPORADA - 1}: python src/jugadores.py descargar {TEMPORADA - 1} y python src/jugadores.py fichas")
+    f = proyectar()
+    if f.empty:
+        sys.exit("No hay jugadores que exportar: python src/planteles.py descargar")
+    D = cargar_datos()
+    hasta = D.d.loc[D.t < TEMPORADA, "fecha"].max().tz_convert("America/Santiago").strftime("%Y-%m-%d")
+    actualizado = pd.to_datetime(leer("SELECT MAX(descargado) AS d FROM planteles")["d"].iloc[0], utc=True).tz_convert("America/Santiago").strftime("%Y-%m-%d")
+    filas = []
+    for j in f.itertuples():
+        jugo = isinstance(j.equipo_antes, str)
+        modelo = [None] * 4 if j.pocos_datos else [round(j.tasa, 4), round(j.tasa_baja, 3), round(j.tasa_alta, 3), round(j.forma, 3)]
+        filas.append([j.jugador_id, j.jugador, j.equipo, j.puesto, *modelo, int(j.goles_antes) if jugo else None, round(j.min_antes) if jugo else None,
+                      j.equipo_antes if jugo and j.equipo_antes != j.equipo else None])
+    filas.sort(key=lambda x: (-(x[4] or 0), x[1], x[0]))
+    con = [x for x in filas if x[4] is not None]
+    # Pares de control: la página avisa en la consola si su cuenta se aparta de esta.
+    pares = [(con[i], con[k]) for i, k in ((0, 1), (0, len(con) - 1), (len(con) // 2, 5), (3, 4), (len(con) - 2, len(con) // 3))] if len(con) > 10 else []
+    control = [[a[0], b[0], round(float(prob_mejor(a[4], a[7], b[4], b[7])), 5)] for a, b in pares]
+    columnas = ["id", "jugador", "equipo", "puesto", "tasa", "bajo", "alto", "forma", "goles", "minutos", "antes"]
+    compacto = dict(ensure_ascii=False, separators=(",", ":"))
+    SALIDA.write_text("// Se genera con: python src/proyeccion.py exportar. Datos de ESPN y data/fichajes.csv.\n"
+                      f'window.JUGADORES = {{"temporada": {TEMPORADA}, "anio": {TEMPORADA - 1}, "desde": {D.temporadas[0]}, "hasta": "{hasta}",\n'
+                      f' "actualizado": "{actualizado}",\n'
+                      f' "minimo": {MINIMO}, "recientes": {RECIENTES}, "acierto": {ACIERTO_RANGO},\n "control": {json.dumps(control, **compacto)},\n'
+                      f' "columnas": {json.dumps(columnas)},\n "jugadores": [\n' + ",\n".join(json.dumps(x, **compacto) for x in filas) + "]};\n", encoding="utf-8")
+    print(f"Listo: {SALIDA}. {len(filas)} jugadores, {len(filas) - len(con)} con pocos datos, {SALIDA.stat().st_size / 1024:.0f} KB.")
 
 
 def imprimir_proyeccion(n: int) -> None:
@@ -868,5 +923,7 @@ if __name__ == "__main__":
         informe_rangos()
     elif orden == "proyectar":
         imprimir_proyeccion(int(resto[0]) if resto else 30)
+    elif orden == "exportar":
+        exportar()
     else:
         print(__doc__)
