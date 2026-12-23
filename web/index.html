@@ -293,6 +293,9 @@
   .medir { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: var(--e16); align-items: center; padding-top: var(--e8); }
   .medir > b { font: 400 var(--t60)/1 var(--afiche); font-variant-numeric: tabular-nums; }
   .medir .rango80 { grid-column: 2; font-weight: 600; line-height: 1.3; }
+  .medir .fuera { grid-column: 1 / -1; margin-top: var(--e8); padding-left: var(--e12); border-left: 4px solid var(--rojo); font-size: var(--t14); font-weight: 600; line-height: 1.4; max-width: 62ch; }
+  .jug:has(.fuera) + .eje { padding-top: var(--e12); }
+  .mejor .segun { font-weight: 700; line-height: 1.3; text-wrap: balance; }
   .medir.solo { display: block; }
   .regla { position: relative; height: 40px; border-bottom: 2px solid; background: repeating-linear-gradient(90deg, var(--linea) 0 1px, #0000 1px var(--paso)); }
   .regla::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 1px; background: var(--linea); }
@@ -1437,16 +1440,18 @@
       const porque = (j) => (j.minutos === null ? "No jugó en Primera en " + J.anio + "." : "Jugó menos de " + num(J.minimo) + " minutos en Primera en las últimas " + J.recientes + " temporadas.");
       const ficha = (j, k) => '<div class="jug" style="' + col[k] + '"><div class="banda"><i class="tela"></i><p><b>' + esc(j.jugador) + "</b>" + juega(j) + "</p></div>" +
         (j.tasa === null ? '<div class="medir solo"><p><strong>Pocos datos.</strong> ' + porque(j) + " No hay proyección.</p></div>"
-          : '<div class="medir"><b>' + dos(j.tasa) + '</b><div class="regla" aria-hidden="true" style="--paso:' + en(paso) + '"><i style="left:' + en(j.bajo) + ";width:" + en(j.alto - j.bajo) + '"></i><b style="left:' + en(j.tasa) + '"></b></div><p class="rango80">entre ' + dos(j.bajo) + " y " + dos(j.alto) + "</p></div>") + "</div>";
+          : '<div class="medir"><b>' + dos(j.tasa) + '</b><div class="regla" aria-hidden="true" style="--paso:' + en(paso) + '"><i style="left:' + en(j.bajo) + ";width:" + en(j.alto - j.bajo) + '"></i><b style="left:' + en(j.tasa) + '"></b></div><p class="rango80">entre ' + dos(j.bajo) + " y " + dos(j.alto) + "</p>" + (j.fuera ? '<p class="fuera">En ' + J.anio + " hizo " + dos(j.goles / j.minutos * 90) + ". El modelo espera " + (j.fuera > 0 ? "menos" : "más") + " porque mira toda su carrera desde " + J.desde + " y el promedio de su puesto.</p>" : "") + "</div>") + "</div>";
       const eje = con.length ? '<div class="medir eje" aria-hidden="true"><ol>' + Array.from({ length: Math.round(tope / paso) + 1 }, (_, i) => '<li style="left:' + en(i * paso) + '">' + (i ? num(i * paso, Number.isInteger(Math.round(paso * 100) / 10) ? 1 : 2) : "0") + "</li>").join("") + "</ol></div>" : "";
 
       let mejor, dicho;
       if (con.length === 2) {
         const p = probMejor(A, B), cien = enteros([p, 1 - p]), parejos = cien[0] >= 40 && cien[0] <= 60;
+        // Casi seguro según el modelo, pero alguno viene de un año muy distinto a su historial: se dice.
+        const ojo = Math.max(p, 1 - p) > 0.95 && (A.fuera || B.fuera) ? "Según su historial, no según su último año." : "";
         const cifra = (n) => (n === 100 ? "&gt;99" : n === 0 ? "&lt;1" : n) + "<small>%</small>", leer = (n) => (n === 100 ? "más de 99" : n === 0 ? "menos de 1" : n) + "\u00a0%";
         const fila = (j, k) => "<li" + (!parejos && cien[k] > 50 ? ' class="mayor"' : "") + "><span>" + esc(j.jugador) + "</span><b>" + cifra(cien[k]) + "</b></li>";
-        mejor = "<h3>¿Quién tendría la mejor tasa?</h3>" + '<div class="mejor">' + (parejos ? '<p class="parejos">Muy parejos</p>' : "") + "<ul>" + fila(A, 0) + fila(B, 1) + '</ul><div class="reparto" aria-hidden="true"><i style="' + col[0] + ";width:" + p * 100 + '%;border-right:2px solid var(--tinta)"></i><i style="' + col[1] + ';flex:1"></i></div></div>';
-        dicho = (parejos ? "Muy parejos. " : "") + "Mejor tasa: " + A.jugador + ", " + leer(cien[0]) + "; " + B.jugador + ", " + leer(cien[1]) + ".";
+        mejor = "<h3>¿Quién tendría la mejor tasa?</h3>" + '<div class="mejor">' + (parejos ? '<p class="parejos">Muy parejos</p>' : "") + "<ul>" + fila(A, 0) + fila(B, 1) + '</ul><div class="reparto" aria-hidden="true"><i style="' + col[0] + ";width:" + p * 100 + '%;border-right:2px solid var(--tinta)"></i><i style="' + col[1] + ';flex:1"></i></div>' + (ojo ? '<p class="segun">' + ojo + "</p>" : "") + "</div>";
+        dicho = (parejos ? "Muy parejos. " : "") + "Mejor tasa: " + A.jugador + ", " + leer(cien[0]) + "; " + B.jugador + ", " + leer(cien[1]) + "." + (ojo ? " " + ojo : "");
       } else {
         const sin = par.filter((j) => j.tasa === null).map((j) => j.jugador);
         dicho = "Pocos datos de " + sin.join(" y de ") + ".";

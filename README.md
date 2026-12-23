@@ -238,6 +238,8 @@ Mejora en 6 de 6 temporadas, casi todo por los delanteros. En 2026, prueba ya mi
 
 La probabilidad de que un jugador tenga mejor tasa que otro sale de comparar sus dos distribuciones (`prob_mejor`), suponiéndolas independientes. La página hace la misma cuenta: en los 23.220 pares coincide con Python, y contra una simulación de 200.000 sorteos la mayor diferencia es de 0,4 puntos.
 
+Si los goles por 90 de 2026 quedan fuera del rango de un jugador, la página lo avisa: les pasa a 135 de los 216 con proyección (52 sobre el rango y 83 bajo él, 76 de ellos sin goles). El rango es de su nivel para 2027; los goles de un solo año varían más.
+
 Reproduce con `python src/proyeccion.py validar`, `final`, `rango` y `proyectar`.
 
 ### Registro de predicciones

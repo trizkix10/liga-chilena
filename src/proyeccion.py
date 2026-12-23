@@ -873,6 +873,15 @@ def prob_mejor(tasa_a, forma_a, tasa_b, forma_b):
     return betainc(forma_b, forma_a, a / (a + b))
 
 
+def fuera_de_rango(goles: float, minutos: float, bajo: float, alto: float) -> int:
+    """1 si los goles por 90 de la última temporada quedan sobre el rango, −1 si quedan bajo él, 0 si caen dentro o no jugó. Con
+    los valores sin redondear."""
+    if not minutos:
+        return 0
+    hizo = goles / minutos * 90
+    return int(hizo > alto) - int(hizo < bajo)
+
+
 def exportar() -> None:
     """Escribe web/jugadores.js: los jugadores de campo de los planteles de TEMPORADA que ya jugaron en Primera. Con pocos datos va
     solo lo que hicieron. Sin edades ni fechas de nacimiento."""
@@ -889,20 +898,22 @@ def exportar() -> None:
         jugo = isinstance(j.equipo_antes, str)
         modelo = [None] * 4 if j.pocos_datos else [round(j.tasa, 4), round(j.tasa_baja, 3), round(j.tasa_alta, 3), round(j.forma, 3)]
         filas.append([j.jugador_id, j.jugador, j.equipo, j.puesto, *modelo, int(j.goles_antes) if jugo else None, round(j.min_antes) if jugo else None,
-                      j.equipo_antes if jugo and j.equipo_antes != j.equipo else None])
+                      j.equipo_antes if jugo and j.equipo_antes != j.equipo else None,
+                      0 if j.pocos_datos or not jugo else fuera_de_rango(j.goles_antes, j.min_antes, j.tasa_baja, j.tasa_alta)])
     filas.sort(key=lambda x: (-(x[4] or 0), x[1], x[0]))
     con = [x for x in filas if x[4] is not None]
     # Pares de control: la página avisa en la consola si su cuenta se aparta de esta.
     pares = [(con[i], con[k]) for i, k in ((0, 1), (0, len(con) - 1), (len(con) // 2, 5), (3, 4), (len(con) - 2, len(con) // 3))] if len(con) > 10 else []
     control = [[a[0], b[0], round(float(prob_mejor(a[4], a[7], b[4], b[7])), 5)] for a, b in pares]
-    columnas = ["id", "jugador", "equipo", "puesto", "tasa", "bajo", "alto", "forma", "goles", "minutos", "antes"]
+    columnas = ["id", "jugador", "equipo", "puesto", "tasa", "bajo", "alto", "forma", "goles", "minutos", "antes", "fuera"]
     compacto = dict(ensure_ascii=False, separators=(",", ":"))
     SALIDA.write_text("// Se genera con: python src/proyeccion.py exportar. Datos de ESPN y data/fichajes.csv.\n"
                       f'window.JUGADORES = {{"temporada": {TEMPORADA}, "anio": {TEMPORADA - 1}, "desde": {D.temporadas[0]}, "hasta": "{hasta}",\n'
                       f' "actualizado": "{actualizado}",\n'
                       f' "minimo": {MINIMO}, "recientes": {RECIENTES}, "acierto": {ACIERTO_RANGO},\n "control": {json.dumps(control, **compacto)},\n'
                       f' "columnas": {json.dumps(columnas)},\n "jugadores": [\n' + ",\n".join(json.dumps(x, **compacto) for x in filas) + "]};\n", encoding="utf-8")
-    print(f"Listo: {SALIDA}. {len(filas)} jugadores, {len(filas) - len(con)} con pocos datos, {SALIDA.stat().st_size / 1024:.0f} KB.")
+    print(f"Listo: {SALIDA}. {len(filas)} jugadores, {len(filas) - len(con)} con pocos datos, "
+          f"{sum(x[11] > 0 for x in con)} sobre su rango y {sum(x[11] < 0 for x in con)} bajo él en {TEMPORADA - 1}, {SALIDA.stat().st_size / 1024:.0f} KB.")
 
 
 def imprimir_proyeccion(n: int) -> None:

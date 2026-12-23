@@ -196,11 +196,18 @@ class Comparar(unittest.TestCase):
         self.assertEqual(py.mejor_escrito("Benjamín Pérez", "Benjamin Pérez"), "Benjamín Pérez")
         self.assertEqual(py.mejor_escrito("Juan Soto", "José Pérez"), "Juan Soto")
 
+    def test_fuera_de_rango(self):
+        self.assertEqual(py.fuera_de_rango(30, 2406, 0.499, 0.926), 1)
+        self.assertEqual(py.fuera_de_rango(1, 1386, 0.222, 0.443), -1)
+        self.assertEqual(py.fuera_de_rango(9, 1999, 0.356, 0.690), 0)
+        self.assertEqual(py.fuera_de_rango(10, 900, 0.5, 0.9999), 1)      # 1,0000 contra 0,9999: iguales al redondear
+        self.assertEqual(py.fuera_de_rango(0, 0, 0.1, 0.2), 0)            # no jugó
+
     def test_archivo_publicado(self):
         """Sin arqueros ni fechas de nacimiento; con pocos datos no hay proyección; los pares de control están en la lista."""
         texto = py.SALIDA.read_text(encoding="utf-8")
         d = json.loads(texto[texto.index("{"):texto.rindex("}") + 1])
-        self.assertEqual(d["columnas"], ["id", "jugador", "equipo", "puesto", "tasa", "bajo", "alto", "forma", "goles", "minutos", "antes"])
+        self.assertEqual(d["columnas"], ["id", "jugador", "equipo", "puesto", "tasa", "bajo", "alto", "forma", "goles", "minutos", "antes", "fuera"])
         filas = {f[0]: dict(zip(d["columnas"], f)) for f in d["jugadores"]}
         self.assertEqual(len(filas), len(d["jugadores"]))
         self.assertEqual({f["puesto"] for f in filas.values()}, {"Defensa", "Medio", "Delantero"})
@@ -211,6 +218,11 @@ class Comparar(unittest.TestCase):
             if f["tasa"] is not None:
                 self.assertTrue(f["bajo"] < f["tasa"] < f["alto"])
                 self.assertIsNotNone(f["minutos"])
+                hizo = f["goles"] / f["minutos"] * 90
+                if min(abs(hizo - f["bajo"]), abs(hizo - f["alto"])) > 0.001:   # el archivo trae el rango redondeado
+                    self.assertEqual(f["fuera"], (hizo > f["alto"]) - (hizo < f["bajo"]))
+            else:
+                self.assertEqual(f["fuera"], 0)
         for a, b, p in d["control"]:
             x, y = filas[a], filas[b]
             self.assertAlmostEqual(float(py.prob_mejor(x["tasa"], x["forma"], y["tasa"], y["forma"])), p, places=4)
