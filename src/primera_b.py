@@ -205,7 +205,7 @@ def importar() -> None:
     from modelo import cargar_partidos, temporadas_por_equipo
     primera = temporadas_por_equipo(cargar_partidos())
     if faltan := [t for t in REVISIONES if t not in primera]:
-        sys.exit(f"Falta Primera {faltan} en la base (mira «Descargar datos» en el README).")
+        sys.exit(f"Falta Primera {faltan} en la base (mira «Descargar datos» en docs/uso.md).")
     p = reunir(paginas(), eventos_copa(), primera)
     conteo = {t: (int((g["competencia"] == "Primera B").sum()), int((g["competencia"] == "Copa Chile").sum()))
               for t, g in p.groupby("temporada")}

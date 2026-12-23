@@ -12,7 +12,7 @@ Es el modelo del proyecto (src/modelo.py) con los mismos hiperparámetros y tres
      cambia nada, así que el nivel sale de la Copa Chile y de los equipos que subieron o bajaron.
   3. En cancha neutral no hay localía.
 
-No reemplazó al modelo del proyecto: en 2023–2025 empeoró en los partidos con ascendidos (mira el README).
+No reemplazó al modelo del proyecto: en 2023–2025 empeoró en los partidos con ascendidos (mira docs/modelo.md).
 
 Uso:
     python src/divisiones.py    # nivel estimado, fuerzas de los ascendidos y proyección 2027 con cada modelo

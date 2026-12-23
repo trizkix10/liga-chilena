@@ -1,0 +1,81 @@
+# Estructura del repositorio
+
+[Volver al README](../README.md).
+
+```
+liga-chilena/
+├── data/
+│   ├── liga.db               # base SQLite (no se sube a git)
+│   ├── partidos.csv          # datos de ejemplo (solo lo usa tabla.py)
+│   ├── fichajes.csv          # mercado de pases, se llena a mano
+│   ├── tecnicos.csv          # cambios de técnico, se llena a mano
+│   ├── planteles.csv         # números confirmados y errores de ESPN en los planteles, a mano
+│   ├── correcciones.csv      # fechas de partidos corregidas, con sus fuentes
+│   ├── predicciones_conteos.csv # registro de córners y amarillas (ídem)
+│   ├── prueba.json           # prueba hacia atrás contra la base (la crea src/prueba.py)
+│   └── predicciones.csv      # registro de predicciones (lo crea actualizar.sh; no editar a mano)
+├── docs/                     # esta documentación y el gráfico del README (resultado.svg, de src/prueba.py)
+├── src/
+│   ├── db.py                 # conexión a PostgreSQL o SQLite
+│   ├── datos.py              # descarga desde API-Football
+│   ├── correcciones.py       # aplica data/correcciones.csv al guardar partidos
+│   ├── espn.py               # descarga desde ESPN (partidos, goles y planillas)
+│   ├── historica.py          # importa Primera 2017–2021
+│   ├── primera_b.py          # importa Primera B y Copa Chile (tabla otros_partidos)
+│   ├── copas.py              # genera web/copas.js: copas 2026 y camino a Primera (solo informativo)
+│   ├── fichajes.py           # revisa los fichajes y genera web/fichajes.js
+│   ├── conteos.py            # modelo de córners, amarillas y tapadas, con su validación
+│   ├── registro_conteos.py   # córners y amarillas predichos antes de cada partido, y su evaluación
+│   ├── estadisticas.py       # tarjetas, córners, tapadas, tiros, árbitro y público; genera web/estadisticas.js
+│   ├── planteles.py          # planteles con los fichajes aplicados; genera web/planteles.js
+│   ├── divisiones.py         # modelo con las dos divisiones juntas (no se usa en la página)
+│   ├── goleadores.py         # tabla de goleadores, rachas y probabilidad de marcar
+│   ├── jugadores.py          # minutos, goles y tiros por jugador y partido (ESPN)
+│   ├── proyeccion.py         # proyección de cada jugador para la temporada siguiente
+│   ├── migrar.py             # copia SQLite → PostgreSQL
+│   ├── nombres.py            # unificación de nombres de equipos
+│   ├── modelo.py             # modelo Dixon-Coles + ridge y evaluación
+│   ├── comparar.py           # comparación de modelos (estática y móvil)
+│   ├── prueba.py             # modelo contra base en los torneos terminados, para la página y el README
+│   ├── modelos_nuevos.py     # Elo y pi-ratings (candidatos comparados)
+│   ├── experimentos.py       # ascendidos, vida media × ridge, ratings y combinación
+│   ├── predicciones.py       # registro de predicciones y su evaluación
+│   ├── torneo.py             # qué torneo se muestra, quién bajó y quién subió (lo único que se edita)
+│   ├── simulacion.py         # Monte Carlo del torneo en curso
+│   ├── prediccion_2027.py    # proyección del torneo siguiente
+│   ├── exportar.py           # genera web/datos.js
+│   ├── porcentajes.py        # local, empate y visita en enteros que suman 100 (solo para mostrarlos)
+│   ├── api.py                # API con FastAPI
+│   ├── app.py                # página con Streamlit
+│   └── tabla.py              # tabla de posiciones (ejercicio inicial)
+├── tests/
+│   ├── base_temporal.py      # una base temporal nueva para cada clase de pruebas
+│   ├── test_correcciones.py  # fechas corregidas: volver a descargar no devuelve la mala
+│   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
+│   ├── test_conteos.py       # modelo de córners, amarillas y tapadas, con datos inventados
+│   ├── test_registro_conteos.py # registro de córners y amarillas, en una base temporal
+│   ├── test_estadisticas.py  # enlace con ESPN, datos que faltan, descarga y planteles
+│   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
+│   ├── test_documentos.py    # los enlaces entre el README y docs/ llevan a algo que existe
+│   ├── test_historica.py     # prueba del importador de 2017–2021
+│   ├── test_nombres.py       # nombres de jugadores e identidad por número de ESPN
+│   ├── test_jugadores.py     # minutos, goles y datos que faltan de cada jugador en un partido
+│   ├── test_proyeccion.py    # la proyección de jugadores no usa datos futuros
+│   ├── test_porcentajes.py   # los tres porcentajes de los 240 cruces suman 100
+│   ├── test_predicciones.py  # pruebas del registro en una base temporal
+│   └── test_torneo.py        # sin fixture, sin jugar, primera fecha a medias y en curso
+├── web/
+│   ├── index.html            # página sin servidor
+│   ├── icono.svg, icono.png  # ícono de la página y de Streamlit
+│   ├── compartir.png         # imagen que se ve al compartir el link
+│   ├── fichajes.js           # generado por src/fichajes.py (no editar a mano)
+│   ├── estadisticas.js       # generado por src/estadisticas.py (no editar a mano)
+│   ├── planteles.js          # generado por src/planteles.py (no editar a mano)
+│   ├── jugadores.js          # generado por src/proyeccion.py (no editar a mano); se carga al llegar a Goleadores
+│   └── datos.js              # generado por src/exportar.py (no editar a mano)
+├── .github/workflows/        # pruebas y publicación de la página en cada push a main
+├── actualizar.sh             # actualiza base, datos de ESPN y los de la página
+├── docker-compose.yml        # PostgreSQL en 127.0.0.1:5433
+├── .env.example              # plantilla de .env (sin valores reales)
+└── requirements.txt
+```

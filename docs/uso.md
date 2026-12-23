@@ -1,0 +1,296 @@
+# Instalación, uso y mantenimiento
+
+[Volver al README](../README.md).
+
+## Instalación
+
+Requiere **Python 3.15.2** (las versiones de `requirements.txt` están fijadas con esa versión). La página de Streamlit necesita Streamlit 1.49 o superior, porque usa `width="stretch"`.
+
+```bash
+git clone https://github.com/trizkix10/liga-chilena.git
+cd liga-chilena
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Completa en `.env` tu key gratuita de API-Football (`API_FOOTBALL_KEY`).
+
+### Base de datos: PostgreSQL con Docker (opcional)
+
+Sin `DATABASE_URL` en `.env`, el proyecto usa SQLite (`data/liga.db`) y no necesitas nada más.
+
+Para usar PostgreSQL:
+
+1. Completa en `.env` `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` y `DATABASE_URL` (mira `.env.example`). El contenedor escucha en `127.0.0.1:5433`, para no chocar con un PostgreSQL instalado en tu equipo (que suele usar el 5432):
+
+   ```
+   DATABASE_URL=postgresql+psycopg://USUARIO:CLAVE@localhost:5433/BASE
+   ```
+
+2. Levanta la base y copia los datos que ya tengas en SQLite:
+
+   ```bash
+   docker compose up -d
+   python src/migrar.py
+   ```
+
+Si la conexión falla, los scripts muestran un mensaje que explica qué revisar.
+
+## Uso
+
+### Actualizar todo con un comando
+
+```bash
+./actualizar.sh          # Docker + partidos y goles de ESPN del torneo en curso + predicciones + los datos de la página (web/)
+./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones, fichajes o planteles), commit de esos archivos y git push
+```
+
+Cada push a `main` corre todas las pruebas en GitHub Actions, también si solo cambia código. Si pasan, publica la carpeta `web/`, y nada más del repo, en https://trizkix10.github.io/liga-chilena/ (`.github/workflows/pagina.yml`). Si una falla, la página queda como estaba. `./actualizar.sh --push` la actualiza así con los datos nuevos.
+
+Se puede correr desde cualquier carpeta. El script:
+
+1. Activa `venv/`.
+2. Abre Docker Desktop si está cerrado y espera hasta 90 segundos a que responda.
+3. Corre `docker compose up -d` y espera a que `liga-db` esté *healthy*.
+4. Descarga los partidos y los goles del torneo en curso. Usa el año del torneo, no el de hoy: es el más antiguo con partidos por jugar y, si ya no le queda ninguno, pide también el siguiente. Los goles solo se piden para los partidos que todavía no están en la base.
+5. Guarda las predicciones nuevas y actualiza `data/predicciones.csv`.
+6. Descarga de ESPN las estadísticas de los partidos que falten y, si tienen más de un día, los planteles. Si algo de esto falla, avisa y sigue: lo que falte se pide la próxima vez. Entre medio guarda las predicciones de córners y amarillas en `data/predicciones_conteos.csv`; si falla, también avisa y sigue.
+7. Corre `src/exportar.py` y `src/fichajes.py exportar`. Si `data/fichajes.csv` tiene un error, lo muestra y sigue: la página conserva los fichajes anteriores.
+8. Corre `src/estadisticas.py exportar`, `src/planteles.py exportar` y `src/proyeccion.py exportar`. Si uno falla, avisa y sigue con lo que ya estaba en la página.
+9. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
+
+Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`; también de `web/estadisticas.js`, `web/planteles.js`, `web/jugadores.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+
+### Agregar un fichaje a mano
+
+1. Agrega una línea al final de `data/fichajes.csv`, en este orden: `jugador,puesto,sale_de,llega_a,tipo,fecha,estado,anuncia,link,link_2,revisado,nota`. Lo que no sepas se deja vacío (sin dato). Por ejemplo:
+
+   ```
+   Juan Pérez,Delantero,Colo-Colo,Everton,libre,2027-01-05,oficial,club,https://sitio-del-club.cl/nota,,2027-01-05,
+   ```
+
+2. Corre `python src/fichajes.py validar`. Si hay un error, dice la línea y qué corregir.
+3. Corre `python src/fichajes.py exportar` y abre `web/index.html`.
+
+- `tipo`: compra, libre, préstamo, retorno (vuelve de un préstamo) o retiro (deja el fútbol).
+- `estado`: es `oficial` solo si lo anunció un club (`anuncia` = club) o si lo confirman dos sitios distintos (`link` y `link_2`). Si no, `por confirmar`. No van rumores.
+- `fecha`: si lo anunció un club, la del anuncio. Si no, la de la nota: la página la muestra como "Informado el…".
+- Un traspaso entre dos equipos de Primera es una sola fila: la página lo muestra en los dos.
+- Si se confirma algo que ya estaba, edita su fila en vez de agregar otra. Los técnicos van en `data/tecnicos.csv`.
+- Los partidos y goles se unen solos, por nombre completo y club anterior. Si hay dudas no se unen y el comando lo avisa; los casos comprobados a mano van en `OTRO_NOMBRE` (`src/fichajes.py`).
+
+### Paso a paso
+
+```bash
+# Descargar datos
+python src/historica.py importar      # 2017–2021, una sola vez por base
+python src/primera_b.py importar      # opcional: Primera B y Copa Chile, solo para los experimentos
+python src/copas.py importar          # opcional: rehace web/copas.js (copas 2026 y camino a Primera)
+python src/fichajes.py validar        # revisa data/fichajes.csv y data/tecnicos.csv, y abre sus links
+python src/fichajes.py exportar       # genera web/fichajes.js
+python src/datos.py descargar 265 2022 2023 2024
+python src/espn.py descargar 2025 2026
+python src/espn.py goles 2025 2026
+python src/datos.py resumen
+python src/correcciones.py aplicar    # solo si la base ya tenía partidos de antes de data/correcciones.csv
+python src/estadisticas.py enlazar 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026    # qué evento de ESPN es cada partido
+python src/estadisticas.py descargar 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026  # solo lo que falta
+python src/estadisticas.py previas    # amarilla que ya tenía cada expulsado, si falta
+python src/estadisticas.py arbitros   # árbitro y público
+python src/estadisticas.py cobertura  # cuántos partidos tienen cada dato
+python src/estadisticas.py raros      # valores que conviene mirar
+python src/estadisticas.py validar 30 # muestra de 2022–2024 contra API-Football (gasta 31 de las 100 peticiones del día)
+python src/estadisticas.py exportar   # genera web/estadisticas.js
+python src/planteles.py descargar     # planteles de los equipos del torneo que viene
+python src/planteles.py comparar      # diferencias con data/fichajes.csv
+python src/planteles.py exportar      # genera web/planteles.js, con los fichajes aplicados
+
+# Revisar nombres de equipos unificados
+python src/nombres.py
+
+# Modelo
+python src/modelo.py evaluar
+python src/modelo.py predecir "coquimbo" "colo"
+python src/comparar.py
+python src/prueba.py                  # modelo contra base desde 2023; rehace data/prueba.json y docs/resultado.svg
+python src/experimentos.py ascendidos  # efecto de la corrección de los ascendidos, solo 2023–2025
+python src/experimentos.py validar   # alternativas probadas, solo 2023–2025
+python src/experimentos.py historia  # con y sin 2017–2021, solo 2023–2025
+python src/experimentos.py divisiones  # con y sin Primera B y Copa Chile, solo 2023–2025
+
+# Córners, amarillas y tapadas
+python src/conteos.py validar   # 2021–2025, todas las variantes
+python src/conteos.py localia   # localía con y sin público
+python src/conteos.py elegir 2027   # vida media y ridge de ese torneo, para ELEGIDO
+python src/registro_conteos.py registrar   # guarda córners y amarillas de los partidos que no han empezado
+python src/registro_conteos.py evaluar     # cómo van contra las dos bases
+python tests/test_registro_conteos.py
+python src/conteos.py probar    # 2026: se mide una sola vez y no se repite
+python tests/test_conteos.py
+
+# Simulaciones
+python src/simulacion.py 2026
+python src/torneo.py                 # torneo que se muestra, sus equipos y si ya hay fixture
+python src/prediccion_2027.py        # proyección, con los equipos de src/torneo.py
+
+# Todas las pruebas juntas, cada clase en su propia base temporal (o python -m pytest tests, si instalas pytest)
+python -m unittest discover tests
+
+# Registro de predicciones
+python src/predicciones.py registrar
+python src/predicciones.py evaluar
+python tests/test_predicciones.py    # pruebas con partidos ficticios, en una base temporal
+python tests/test_historica.py       # prueba del importador de 2017–2021, sin red ni base
+python tests/test_divisiones.py      # pruebas de Primera B y Copa Chile, en una base temporal
+python tests/test_torneo.py          # paso de un torneo a otro, en una base temporal
+python tests/test_correcciones.py    # fechas corregidas, en una base temporal
+python tests/test_porcentajes.py     # los tres porcentajes de cada cruce suman 100, sin red ni base
+python tests/test_documentos.py      # los enlaces entre el README y docs/
+python tests/test_copas.py           # copas 2026 y camino a Primera, sin red ni base
+python tests/test_fichajes.py        # fichajes e historial entre equipos, sin red ni base
+python tests/test_estadisticas.py    # estadísticas por partido y planteles, sin red y en una base temporal
+
+# Goleadores
+python src/goleadores.py tabla 2026
+python src/goleadores.py probables "colo" "coquimbo"
+python src/goleadores.py evaluar
+
+# Jugadores: datos por partido desde 2017 y proyección de la temporada siguiente
+python src/jugadores.py descargar 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026
+python src/jugadores.py fichas
+python src/jugadores.py identidad      # filas y goles de los homónimos separados
+python src/proyeccion.py validar
+python src/proyeccion.py rango
+python src/proyeccion.py proyectar 30
+python src/proyeccion.py exportar      # genera web/jugadores.js
+
+# Página HTML (sin servidor)
+python src/exportar.py
+open web/index.html
+
+# Página con Streamlit
+streamlit run src/app.py
+```
+
+### API (FastAPI)
+
+```bash
+uvicorn api:app --reload --app-dir src
+open http://127.0.0.1:8000/docs
+```
+
+| Endpoint | Qué devuelve |
+|---|---|
+| `GET /equipos` | Equipos de la temporada |
+| `GET /predecir?local=coquimbo&visita=colo` | 1X2, goles esperados y los 5 marcadores más probables |
+| `GET /pendientes` | Partidos por jugar con su predicción |
+| `GET /resultados?equipo=coquimbo&limite=5` | Últimos resultados |
+| `GET /tabla` | Posiciones + probabilidad de campeón, top 3 y descenso |
+| `GET /proyeccion-2027` | Torneo 2027 simulado, mientras no haya fixture |
+| `GET /goleadores` | Tabla de goleadores |
+| `GET /goleadores/probables?local=coquimbo&visita=colo` | Jugadores con más probabilidad de marcar |
+| `POST /recargar` | Recalcula tras `./actualizar.sh` |
+
+Los equipos se pueden escribir en parte (`colo`, `coquimbo`). Un nombre que no existe responde 404; uno ambiguo, 400. Sin `temporada`, `/tabla`, `/resultados` y `/goleadores` responden con el torneo en curso o, si aún no hay fixture, con el anterior.
+
+### Qué hacer en cada torneo nuevo
+
+En orden, cuando ya se jugó todo el torneo anterior. El ejemplo pasa de 2027 a 2028; los comandos van con `venv` activado.
+
+1. **Cierra el torneo que terminó**, antes de tocar `src/torneo.py`. `evaluar` mira el torneo de `TEMPORADA`: dice cómo les fue a los córners y si las amarillas cumplen su regla.
+
+   ```bash
+   ./actualizar.sh --push
+   python src/registro_conteos.py evaluar
+   ```
+
+2. **Edita `src/torneo.py`:** `TEMPORADA = 2028`, `DESCIENDEN`, `ASCIENDEN`, `DESCENSOS` si cambia cuántos bajan, y las cifras de `NOTA_ASCENDIDOS`. Un ascendido sin definir se deja fuera de la lista.
+
+3. **Elige los parámetros de córners y amarillas**, y agrega lo que muestra a `ELEGIDO` en `src/conteos.py`, sin borrar los años anteriores.
+
+   ```bash
+   python src/conteos.py elegir 2028
+   ```
+
+4. **Revisa quién baja y quién sube.** Tienen que salir los equipos correctos. Agrega la página de Wikipedia de cada ascendido a `PAGINAS` en `src/planteles.py` y, si no tiene colores, ponlos en `CLUBES` de `web/index.html`.
+
+   ```bash
+   python src/torneo.py
+   ```
+
+5. **Empieza los fichajes de cero.** En `data/fichajes.csv` y `data/tecnicos.csv` deja solo la primera línea (los anteriores quedan en el historial de git) y anota los nuevos. Mientras estén vacíos, la página dice "Todavía no hay fichajes anotados".
+
+   ```bash
+   python src/fichajes.py validar
+   ```
+
+6. **Revisa los planteles.** Borra de `data/planteles.csv` los arreglos que ya no correspondan y mira si a algún equipo le faltan jugadores.
+
+   ```bash
+   python src/planteles.py descargar
+   python src/planteles.py cobertura
+   python src/planteles.py comparar
+   ```
+
+7. **Baja los partidos por jugador del torneo que terminó**, para "Comparar jugadores".
+
+   ```bash
+   python src/jugadores.py descargar 2027
+   python src/jugadores.py fichas
+   ```
+
+8. **Rehaz la prueba hacia atrás**, que la página muestra hasta que haya partidos evaluados, y actualiza sus números en el README y en `docs/modelo.md`.
+
+   ```bash
+   python src/prueba.py
+   ```
+
+9. **Prueba sin publicar.** Al terminar, abre `web/index.html` y revisa los avisos (⚠️) de la salida.
+
+   ```bash
+   ./actualizar.sh
+   ```
+
+10. **Guarda los cambios hechos a mano y publica.** `--push` no hace commit de `src/` ni de `web/index.html`, pero sí sube los commits pendientes.
+
+   ```bash
+   git add src data web docs README.md && git commit -m "Pasa la página al torneo 2028"
+   ./actualizar.sh --push
+   ```
+
+Desde ahí basta con `./actualizar.sh --push`. Córrelo antes de cada fecha: una predicción solo cuenta si se guardó antes del partido. Cuando ESPN publique el fixture, la página pasa sola de la proyección al torneo.
+
+### Cuando empiece un torneo nuevo
+
+Qué torneo se muestra, cuántos bajan, quién bajó y quién subió está solo en `src/torneo.py`. Lo usan `src/exportar.py` (y con él la página), `src/app.py`, `src/api.py`, la simulación y la proyección. `python src/torneo.py` muestra lo que quedó y si ya hay fixture.
+
+La página cambia sola según lo que haya en la base:
+
+| | Sin fixture | Con fixture, desde antes de la primera fecha |
+|---|---|---|
+| Proyección del torneo | Sí | No (`GET /proyeccion-2027` responde 404) |
+| Tabla, resultados y goleadores | Los finales del torneo anterior | Los del torneo, con todos sus equipos aunque no hayan debutado |
+| Equipos del Cruce | Los del torneo anterior, menos `DESCIENDEN`, más `ASCIENDEN` | Los del fixture |
+
+Si ESPN publica el fixture por partes, los partidos que faltan se simulan igual y `src/exportar.py` lo avisa. También avisa si el fixture trae un equipo que no corresponde a `src/torneo.py`.
+
+**Si un fallo cambia quién bajó en 2026,** edita solo `DESCIENDEN` en `src/torneo.py` y corre `./actualizar.sh`. Cambian la proyección, los equipos, la tabla final (marca a los que dice ese archivo, aunque no sean los dos últimos) y la API. Los puntos de la tabla no cambian: si el fallo también modifica un resultado, agrégalo en `SECRETARIA` de `src/espn.py`.
+
+**Para pasar a 2028,** sigue «[Qué hacer en cada torneo nuevo](#qué-hacer-en-cada-torneo-nuevo)», más arriba. Un ascendido sin definir queda como "Ascendido 2".
+
+`VALIDACION` y `PRUEBA` en `src/comparar.py` son de los experimentos y no se tocan.
+
+#### Qué cambia al pasar de la proyección al torneo en curso
+
+Las probabilidades de campeón y descenso saltan el día que aparece el fixture, aunque no se haya jugado nada, porque se calculan distinto:
+
+| | Proyección (sin fixture) | Torneo en curso y predicciones de partidos |
+|---|---|---|
+| Fuerzas de los equipos | Acercadas al promedio: por `REGRESION = 0.7` | Las del modelo, sin `REGRESION` |
+| Ascendidos | Todos la misma: el promedio de los 4 más débiles que siguen | Parten del promedio de los 4 más débiles del torneo anterior y se alejan según sus propios partidos en Primera |
+
+Las predicciones de partidos (página, API y registro) nunca usan `REGRESION`, tampoco mientras se muestra la proyección.
+
+Con los datos al 22 de diciembre de 2026 y ningún partido de 2027 jugado, U. de Chile pasa de 29,9 % a 39,2 % de ser campeón. La probabilidad de descender de Cobreloa sube de 19,7 % a 63,0 %, por su mala campaña de 2024, y la de San Luis, de 19,1 % a 32,0 %: sus últimos partidos en Primera son de 2018 y casi no pesan, así que parte como los 4 más débiles de 2026.

@@ -6,7 +6,7 @@ Tiene las mismas garantías que src/predicciones.py, en su propia tabla (predicc
   - Se evalúa la última predicción hecha antes del inicio real de cada partido.
   - Las dos bases (promedio de la liga y del equipo) se guardan en la misma fila, antes del partido.
 
-La página muestra solo los córners. Las amarillas se registran para decidir al terminar 2027 (regla en el README):
+La página muestra solo los córners. Las amarillas se registran para decidir al terminar 2027 (regla en docs/registro.md):
 se publican solo si les ganan en log loss a las dos bases, con el intervalo del 95 % bajo cero.
 
 Uso:
