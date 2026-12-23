@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Actualiza los datos de la liga: levanta PostgreSQL (Docker), descarga de ESPN los partidos y los
 # goles del torneo en curso, guarda las predicciones nuevas (partidos, córners y amarillas) y regenera web/datos.js y web/fichajes.js.
-# También trae las estadísticas y los planteles y regenera web/estadisticas.js y web/planteles.js; si eso falla, sigue.
+# También trae las estadísticas y los planteles y regenera web/estadisticas.js, web/planteles.js y web/jugadores.js; si eso falla, sigue.
 #
 # Uso:
 #   ./actualizar.sh          # actualiza y muestra un resumen
@@ -158,6 +158,14 @@ if ! python src/planteles.py exportar; then
   echo "⚠️  Sigo con los planteles que ya estaban en la página."
 fi
 
+# La proyección usa hasta el torneo anterior: aquí solo cambian los equipos de cada jugador, por los planteles y fichajes.
+paso "Generando web/jugadores.js"
+PAGINA_JUGADORES="al día"
+if ! python src/proyeccion.py exportar; then
+  PAGINA_JUGADORES="NO se actualizó (detalle arriba)"
+  echo "⚠️  Sigo con los jugadores que ya estaban en la página."
+fi
+
 # ---------------------------------------------------------------- resumen
 JUGADOS_DESPUES="$(consultar jugados)" || fallar "No pude leer la base de datos (detalle arriba)."
 ULTIMO="$(consultar ultimo)" || fallar "No pude leer la base de datos (detalle arriba)."
@@ -175,6 +183,7 @@ echo "Registro de córners:      $CONTEOS"
 echo "Planteles:                $PLANTELES"
 echo "web/estadisticas.js:      $PAGINA_ESTADISTICAS"
 echo "web/planteles.js:         $PAGINA_PLANTELES"
+echo "web/jugadores.js:         $PAGINA_JUGADORES"
 
 # ---------------------------------------------------------------- git (opcional)
 if (( PUSH )); then
@@ -195,6 +204,9 @@ if (( PUSH )); then
   if [[ "$PAGINA_PLANTELES" == "al día" ]]; then
     git diff --quiet -I'"actualizado"' HEAD -- web/planteles.js || SUBIR+=(web/planteles.js)
     [[ -z "$(git status --porcelain -- data/planteles.csv)" ]] || SUBIR+=(data/planteles.csv)
+  fi
+  if [[ "$PAGINA_JUGADORES" == "al día" ]]; then
+    [[ -n "$(git ls-files -- web/jugadores.js)" ]] && git diff --quiet -I'"actualizado"' HEAD -- web/jugadores.js || SUBIR+=(web/jugadores.js)
   fi
   if (( ${#SUBIR[@]} == 0 )); then
     echo "Ni la página (aparte de la fecha), ni las predicciones, ni los fichajes, ni los planteles cambiaron desde el último commit. No hay nada que subir."

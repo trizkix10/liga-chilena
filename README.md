@@ -187,7 +187,7 @@ Todas las variantes están en `data/conteos_validacion.csv` y `data/conteos_2026
 
 ### Proyección de jugadores para la temporada siguiente
 
-`src/proyeccion.py` proyecta los goles por 90 minutos, los minutos y los goles totales de cada jugador. Todavía no está en la página. La especificación y la regla para aceptar cada parte quedaron escritas en el archivo antes de medir (commit `7bf1228`).
+`src/proyeccion.py` proyecta los goles por 90 minutos, los minutos y los goles totales de cada jugador. La página muestra solo los goles por 90 ("Comparar jugadores", dentro de Goleadores), porque en goles totales el modelo no supera a las bases. La especificación y la regla para aceptar cada parte quedaron escritas en el archivo antes de medir (commit `7bf1228`).
 
 La tasa es `(goles + 27 × promedio de su puesto) / (partidos de 90 minutos + 27)`: con pocos minutos queda cerca de su puesto. El 27 se elige cada año con las temporadas anteriores (40 en 2020 y 27 desde 2021).
 
@@ -222,7 +222,23 @@ Ninguna variable pasó la regla (intervalo completo bajo 0 y mejora en 4 de 6 te
 
 **Rango del 80 %.** En los que siguieron, el de los goles totales acertó 86,1 % en 2020–2025 y 83,9 % en 2026. Acierta más de 80 % porque los goles son números enteros; repartiendo los bordes, 78,8 % y 76,4 %. El de los minutos acertó 80,0 % y 77,7 %. Con menos de 900 minutos en las últimas tres temporadas, o sin jugar en la última, se muestra "pocos datos".
 
-Reproduce con `python src/proyeccion.py validar`, `final` y `proyectar`.
+**Rango de los goles por 90.** Al principio usaba la misma dispersión para todos. Ahora junta lo que falta saber por el historial, `1 / (goles + 27 × promedio del puesto)`, con la variación de un año a otro. La regla quedó escrita antes de medir (commit `236098a`). Jugadores de campo con 900 minutos previos o más, 2020–2025; acierto del 80 % repartiendo los bordes:
+
+| | Casos | Log loss, nuevo − anterior (IC 95 %) | Acierto anterior | Acierto nuevo |
+|---|---|---|---|---|
+| **Todos** | 1.437 | **−0.0108 [−0.0168, −0.0049]** | 80,4 % | 79,4 % |
+| 900–2.000 minutos | 312 | −0.0079 [−0.0177, +0.0020] | 79,7 % | 79,5 % |
+| 2.000–5.000 minutos | 587 | −0.0143 [−0.0245, −0.0043] | 81,1 % | 80,1 % |
+| Más de 5.000 minutos | 538 | −0.0086 [−0.0185, +0.0005] | 79,9 % | 78,6 % |
+| Defensas | 568 | −0.0034 [−0.0128, +0.0046] | 76,9 % | 77,4 % |
+| Medios | 606 | −0.0000 [−0.0056, +0.0055] | 79,3 % | 78,4 % |
+| Delanteros | 263 | −0.0514 [−0.0720, −0.0313] | 90,3 % | 86,2 % |
+
+Mejora en 6 de 6 temporadas, casi todo por los delanteros. En 2026, prueba ya mirada, el log loss queda igual: +0.0002 [−0.0158, +0.0172].
+
+La probabilidad de que un jugador tenga mejor tasa que otro sale de comparar sus dos distribuciones (`prob_mejor`), suponiéndolas independientes. La página hace la misma cuenta: en los 23.220 pares coincide con Python, y contra una simulación de 200.000 sorteos la mayor diferencia es de 0,4 puntos.
+
+Reproduce con `python src/proyeccion.py validar`, `final`, `rango` y `proyectar`.
 
 ### Registro de predicciones
 
@@ -297,10 +313,10 @@ Se puede correr desde cualquier carpeta. El script:
 5. Guarda las predicciones nuevas y actualiza `data/predicciones.csv`.
 6. Descarga de ESPN las estadísticas de los partidos que falten y, si tienen más de un día, los planteles. Si algo de esto falla, avisa y sigue: lo que falte se pide la próxima vez. Entre medio guarda las predicciones de córners y amarillas en `data/predicciones_conteos.csv`; si falla, también avisa y sigue.
 7. Corre `src/exportar.py` y `src/fichajes.py exportar`. Si `data/fichajes.csv` tiene un error, lo muestra y sigue: la página conserva los fichajes anteriores.
-8. Corre `src/estadisticas.py exportar` y `src/planteles.py exportar`. Si uno falla, avisa y sigue con lo que ya estaba en la página.
+8. Corre `src/estadisticas.py exportar`, `src/planteles.py exportar` y `src/proyeccion.py exportar`. Si uno falla, avisa y sigue con lo que ya estaba en la página.
 9. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
 
-Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`; también de `web/estadisticas.js`, `web/planteles.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`; también de `web/estadisticas.js`, `web/planteles.js`, `web/jugadores.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
 
 ### Agregar un fichaje a mano
 
@@ -399,7 +415,9 @@ python src/jugadores.py descargar 2017 2018 2019 2020 2021 2022 2023 2024 2025 2
 python src/jugadores.py fichas
 python src/jugadores.py identidad      # filas y goles de los homónimos separados
 python src/proyeccion.py validar
+python src/proyeccion.py rango
 python src/proyeccion.py proyectar 30
+python src/proyeccion.py exportar      # genera web/jugadores.js
 
 # Página HTML (sin servidor)
 python src/exportar.py
@@ -469,13 +487,20 @@ En orden, cuando ya se jugó todo el torneo anterior. El ejemplo pasa de 2027 a 
    python src/planteles.py comparar
    ```
 
-7. **Prueba sin publicar.** Al terminar, abre `web/index.html` y revisa los avisos (⚠️) de la salida.
+7. **Baja los partidos por jugador del torneo que terminó**, para "Comparar jugadores".
+
+   ```bash
+   python src/jugadores.py descargar 2027
+   python src/jugadores.py fichas
+   ```
+
+8. **Prueba sin publicar.** Al terminar, abre `web/index.html` y revisa los avisos (⚠️) de la salida.
 
    ```bash
    ./actualizar.sh
    ```
 
-8. **Guarda los cambios hechos a mano y publica.** `--push` no hace commit de `src/` ni de `web/index.html`, pero sí sube los commits pendientes.
+9. **Guarda los cambios hechos a mano y publica.** `--push` no hace commit de `src/` ni de `web/index.html`, pero sí sube los commits pendientes.
 
    ```bash
    git add src data web && git commit -m "Pasa la página al torneo 2028"
@@ -584,6 +609,7 @@ liga-chilena/
 │   ├── fichajes.js           # generado por src/fichajes.py (no editar a mano)
 │   ├── estadisticas.js       # generado por src/estadisticas.py (no editar a mano)
 │   ├── planteles.js          # generado por src/planteles.py (no editar a mano)
+│   ├── jugadores.js          # generado por src/proyeccion.py (no editar a mano); se carga al llegar a Goleadores
 │   └── datos.js              # generado por src/exportar.py (no editar a mano)
 ├── actualizar.sh             # actualiza base, datos de ESPN y los de la página
 ├── docker-compose.yml        # PostgreSQL en 127.0.0.1:5433

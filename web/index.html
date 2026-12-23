@@ -272,6 +272,48 @@
   .cartel .primero b, .cartel .primero .titulo { color: var(--rojo); } .cartel .titulo { font-size: var(--t32); }
   .tabla tbody .ojo { height: auto; padding: 0 0 var(--e12); font: 500 var(--t14)/1.4 var(--texto); text-align: right; white-space: normal; }
 
+  /* ---------- Comparar jugadores ---------- */
+  .jugs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e16); padding-top: 0; }
+  .jugs .campo { cursor: text; }
+  .jugs .campo svg { width: 24px; height: 24px; }
+  .jugs input { width: 100%; min-width: 0; height: 1.15em; border: 0; border-radius: 0; padding: 0; background: none; color: inherit; outline: 0; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; }
+  .jugs input::placeholder { color: var(--tinta); opacity: .62; }
+  .opciones { position: absolute; z-index: 5; top: calc(100% + 6px); left: -2px; right: -2px; max-height: min(22rem, 46dvh); overflow-y: auto; overscroll-behavior: contain; border: 2px solid var(--tinta); background: var(--claro); cursor: pointer; }
+  .opciones li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: var(--e12); min-height: 52px; padding-right: var(--e12); line-height: 1.25; }
+  .opciones li + li { border-top: 1px solid var(--linea); }
+  .campo .opciones .tela { position: static; width: auto; align-self: stretch; border-right: 2px solid var(--tinta); }
+  .opciones span { padding: var(--e4) 0; overflow-wrap: anywhere; } .opciones b { display: block; font-weight: 700; } .opciones small { font-size: var(--t14); font-weight: 600; }
+  .opciones [aria-selected="true"] { background: var(--tinta); color: var(--claro); }
+  .opciones .vacia { display: block; padding: var(--e12) var(--e16); cursor: default; }
+  .jug + .jug { margin-top: var(--e24); }
+  .jug .banda { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--e12); align-items: stretch; min-height: 60px; border: 2px solid var(--tinta); background: var(--c1); color: var(--ct); }
+  .banda .tela { border-right: 2px solid var(--tinta); }
+  .banda p { align-self: center; padding: var(--e4) var(--e8) var(--e4) 0; font-weight: 600; font-size: var(--t14); line-height: 1.25; }
+  .banda b { display: block; font: 400 var(--t32)/1.02 var(--afiche); text-transform: uppercase; overflow-wrap: anywhere; }
+  .medir { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: var(--e16); align-items: center; padding-top: var(--e8); }
+  .medir > b { font: 400 var(--t60)/1 var(--afiche); font-variant-numeric: tabular-nums; }
+  .medir .rango80 { grid-column: 2; font-weight: 600; line-height: 1.3; }
+  .medir.solo { display: block; }
+  .regla { position: relative; height: 40px; border-bottom: 2px solid; background: repeating-linear-gradient(90deg, var(--linea) 0 1px, #0000 1px var(--paso)); }
+  .regla::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 1px; background: var(--linea); }
+  .regla i { position: absolute; top: 9px; height: 20px; background: var(--c1); border: 2px solid var(--tinta); }
+  .regla b { position: absolute; z-index: 1; top: 2px; width: 6px; height: 34px; margin-left: -3px; background: var(--tinta); box-shadow: 0 0 0 2px var(--claro); }
+  .eje { padding-top: var(--e4); } .eje ol { grid-column: 2; position: relative; height: 1.4em; font: 400 var(--t14)/1.4 var(--maquina); }
+  .eje li { position: absolute; translate: -50% 0; } .eje li:first-child { translate: 0 0; } .eje li:last-child { translate: -70% 0; }
+  .mejor { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--e12); padding: var(--e8) 0 var(--e12); }
+  .mejor .parejos { color: var(--rojo); font: 400 var(--t60)/1 var(--afiche); text-transform: uppercase; }
+  .mejor ul { border-block: 1px solid var(--linea); }
+  .mejor li { display: flex; align-items: center; justify-content: space-between; gap: var(--e12); padding: var(--e4) 0; font-weight: 600; line-height: 1.25; }
+  .mejor li + li { border-top: 1px solid var(--linea); } .mejor li span { min-width: 0; overflow-wrap: anywhere; }
+  .mejor li b { flex: none; font: 400 var(--t60)/1.1 var(--afiche); font-variant-numeric: tabular-nums; } .mejor .parejos ~ ul b { font-size: var(--t44); } .mejor li b small { font-size: .5em; margin-left: .08em; }
+  .mejor .mayor b { color: var(--rojo); }
+  #comparar .talon h3 { display: block; text-wrap: balance; }
+  #comparar .talon input { width: 100%; min-height: 48px; margin-top: var(--e8); padding: 0 var(--e12); border: 2px solid; border-radius: 0; background: #fff; color: inherit; font: 400 var(--t16)/1 var(--maquina); }
+  #comparar .talon .nota:empty { display: none; } #comparar .talon .nota { margin-top: var(--e8); }
+  .hechos { table-layout: fixed; } .hechos thead th { position: static !important; height: auto !important; padding-block: var(--e8) !important; white-space: normal !important; vertical-align: bottom !important; line-height: 1.25 !important; overflow-wrap: anywhere; }
+  .hechos thead small { display: block; font-weight: 500; font-size: var(--t14); } .hechos thead .izq { width: 30%; } .tabla.hechos tbody .quien { width: auto; }
+  #comparar .nota + .nota, #comparar .hechos + .nota { margin-top: var(--e12); } #comparar .aviso { margin-top: var(--e16); }
+
   /* ---------- Fichajes ---------- */
   .pases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e16); }
   .pases + .mas { margin-bottom: var(--e8); } .pases + .pases { margin-top: var(--e16); }
@@ -464,6 +506,13 @@
     button.partido .eq.v .tela { inset: 0 0 0 auto; }
     button.partido .eq .n, button.partido .eq .p { flex: 0 0 100%; padding: 0; margin: 0; }
     .elegir-lista button { flex: 1; }
+    .jugs { grid-template-columns: minmax(0, 1fr); gap: var(--e8); padding-top: 0; }
+    .jugs .campo svg { width: 20px; height: 20px; }
+    .medir { grid-template-columns: 4.25rem minmax(0, 1fr); column-gap: var(--e12); }
+    .medir > b, .mejor .parejos, .mejor li b { font-size: 2.5rem; } .mejor .parejos ~ ul b { font-size: var(--t32); }
+    [data-gol] { flex: 1 1 auto !important; }
+    .jug + .jug { margin-top: var(--e16); }
+    .banda b { font-size: var(--t24); } .jug .banda { min-height: 52px; }
     .matriz th, .matriz td { height: 40px; }
     /* Tablas en celular: solo lo esencial, para no arrastrar hacia el lado. */
     .ancho { display: none; }
@@ -574,7 +623,28 @@
 
   <section id="goleadores" data-nav="Goleadores">
     <h2 class="tit"><span>Goleadores</span></h2>
+    <div class="elegir-lista">
+      <button type="button" data-gol="goleadores-cuerpo" aria-pressed="true">Tabla</button>
+      <button type="button" data-gol="comparar" aria-pressed="false">Comparar jugadores</button>
+    </div>
     <div id="goleadores-cuerpo"></div>
+    <div id="comparar" hidden>
+      <p class="bajada" id="comparar-que"></p>
+      <div class="elige jugs" id="jugs" hidden>
+        <div class="campo"><i class="tela"></i>
+          <div class="quien"><label class="rol" for="jug-0">Un jugador</label>
+            <input class="nombre" id="jug-0" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ops-0" placeholder="Nombre o equipo" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L22 22"/></svg>
+          <ul class="opciones" id="ops-0" role="listbox" aria-label="Jugadores" hidden></ul></div>
+        <div class="campo"><i class="tela"></i>
+          <div class="quien"><label class="rol" for="jug-1">Contra</label>
+            <input class="nombre" id="jug-1" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ops-1" placeholder="Nombre o equipo" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15.5 15.5L22 22"/></svg>
+          <ul class="opciones" id="ops-1" role="listbox" aria-label="Jugadores" hidden></ul></div>
+      </div>
+      <p class="oculto" role="status" id="comparar-dicho"></p>
+      <div id="comparar-cuerpo"></div>
+    </div>
   </section>
 
   <section id="fichajes" data-nav="Fichajes">
@@ -1281,6 +1351,204 @@
     });
   }
 
+  /* ---------- Comparar jugadores: web/jugadores.js se pide recién al llegar a Goleadores ---------- */
+  // ln Γ(x), por Lanczos, y la beta incompleta regularizada, por fracciones continuas.
+  function lnGamma(x) {
+    const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.001208650973866179, -0.000005395239384953];
+    const t = x + 5.5;
+    return (x + 0.5) * Math.log(t) - t + Math.log(2.5066282746310005 * c.reduce((s, k, i) => s + k / (x + 1 + i), 1.000000000190015) / x);
+  }
+  function beta(a, b, x) {
+    if (x <= 0 || x >= 1) return x <= 0 ? 0 : 1;
+    if (x > (a + 1) / (a + b + 2)) return 1 - beta(b, a, 1 - x);
+    const chico = (v) => (Math.abs(v) < 1e-300 ? 1e-300 : v);
+    let c = 1, d = 1 / chico(1 - (a + b) * x / (a + 1)), h = d;
+    for (let m = 1; m < 300; m++) {
+      let paso = 1;
+      for (const n of [m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m)), -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1))]) {
+        d = 1 / chico(1 + n * d); c = chico(1 + n / c); paso = c * d; h *= paso;
+      }
+      if (Math.abs(paso - 1) < 1e-12) break;
+    }
+    return h * Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a * Math.log(x) + b * Math.log(1 - x)) / a;
+  }
+  // Probabilidad de que la tasa de A supere a la de B, con cada una Gamma. La misma cuenta que prob_mejor() en src/proyeccion.py.
+  const probMejor = (a, b) => { const x = a.tasa / a.forma, y = b.tasa / b.forma; return beta(b.forma, a.forma, x / (x + y)); };
+
+  function prepararComparar() {
+    const caja = $("comparar"), cuerpo = $("comparar-cuerpo"), campos = [0, 1].map((k) => $("jug-" + k)), botones = [...document.querySelectorAll("[data-gol]")];
+    const q = new URLSearchParams(location.search), pedidos = ["jugador", "contra"].map((k) => q.get(k)), conLink = pedidos.some((x) => x !== null);
+    let J = null, lista = [], par = [], pidiendo = false, seguir = false;   // seguir: la dirección cambia con la comparación, si se entró con un link
+
+    function abrir(id) {
+      botones.forEach((b) => { b.setAttribute("aria-pressed", b.dataset.gol === id); $(b.dataset.gol).hidden = b.dataset.gol !== id; });
+      if (id === "comparar") { pedir(); campos.forEach(calzar); }
+    }
+    function pedir() {
+      if (J || pidiendo) return;
+      pidiendo = true;
+      cuerpo.innerHTML = "<p>Cargando los jugadores…</p>";
+      const s = document.createElement("script");
+      s.src = "jugadores.js";
+      s.onload = () => { pidiendo = false; if (window.JUGADORES) empezar(window.JUGADORES); else fallo(); };
+      s.onerror = () => { pidiendo = false; s.remove(); fallo(); };
+      document.head.append(s);
+    }
+    function fallo() {
+      cuerpo.innerHTML = '<div class="aviso"><b>No se pudieron cargar los jugadores.</b> Revisa tu conexión.<button type="button" class="boton" style="margin-top:12px">Reintentar</button></div>';
+      cuerpo.querySelector("button").addEventListener("click", pedir);
+    }
+
+    const plano = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    function empezar(datos) {
+      J = datos;
+      lista = J.jugadores.map((f) => { const j = Object.fromEntries(J.columnas.map((c, i) => [c, f[i]])); j.busca = " " + plano(j.jugador + " " + j.equipo + (/^U[.]/.test(j.equipo) ? " universidad" : "")); return j; });
+      $("comparar-que").textContent = "Goles por cada 90 minutos si juega en Primera en " + J.temporada + ". No considera lesiones ni cuánto va a jugar.";
+      // El link se compara con la lista: solo se usan jugadores que están en ella.
+      const suyos = pedidos.map((id) => lista.find((j) => j.id === id)), sirve = suyos[0] && suyos[1] && suyos[0] !== suyos[1];
+      par = sirve ? suyos : lista.slice(0, 2);
+      seguir = !!sirve;
+      $("jugs").hidden = false;
+      pintar();
+      if (conLink && !sirve) cuerpo.insertAdjacentHTML("afterbegin", '<p class="aviso" role="status" style="margin:0 0 16px">Ese link no corresponde a dos jugadores de esta lista. Mostramos otra comparación.</p>');
+      J.control.forEach(([a, b, p]) => {
+        const [x, y] = [a, b].map((id) => lista.find((j) => j.id === id));
+        if (!x || !y || Math.abs(probMejor(x, y) - p) > 0.002) console.warn("La comparación de jugadores no coincide con la de Python en " + a + " y " + b);
+      });
+    }
+
+    /* El nombre llena su campo: si es largo, la letra se achica hasta que cabe. */
+    function calzar(campo) {
+      campo.style.fontSize = "";
+      const s = getComputedStyle(campo), base = parseFloat(s.fontSize);
+      lienzo.font = s.fontWeight + " " + base + "px " + s.fontFamily;
+      const ancho = lienzo.measureText(campo.value.toUpperCase()).width + 4;
+      if (campo.clientWidth && ancho > campo.clientWidth) campo.style.fontSize = Math.max(18, base * campo.clientWidth / ancho).toFixed(1) + "px";
+    }
+    const nombrar = () => campos.forEach((c, k) => { c.value = par[k].jugador; c.closest(".campo").querySelector(".tela").style.cssText = estilo(club(par[k].equipo)); calzar(c); });
+
+    const juega = (j) => esc(j.equipo) + ", " + ({ Medio: "mediocampista" }[j.puesto] || j.puesto.toLowerCase());
+    function pintar() {
+      nombrar();
+      const [A, B] = par, col = A.equipo === B.equipo ? camisetas(A.equipo, B.equipo).map((c) => estilo(c.club, c.fondo, c.texto)) : colores(A.equipo, B.equipo);
+      const con = par.filter((j) => j.tasa !== null), dos = (x) => num(x, 2);
+      // Una sola escala para los dos: el primer paso redondo con el que caben en cinco tramos.
+      const maximo = Math.max(0, ...con.map((j) => j.alto)), paso = [0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1].find((p) => p * 5 >= maximo) || 1, tope = paso * Math.max(2, Math.ceil(maximo / paso - 1e-9)), en = (x) => (x / tope * 100).toFixed(2) + "%";
+      const porque = (j) => (j.minutos === null ? "No jugó en Primera en " + J.anio + "." : "Jugó menos de " + num(J.minimo) + " minutos en Primera en las últimas " + J.recientes + " temporadas.");
+      const ficha = (j, k) => '<div class="jug" style="' + col[k] + '"><div class="banda"><i class="tela"></i><p><b>' + esc(j.jugador) + "</b>" + juega(j) + "</p></div>" +
+        (j.tasa === null ? '<div class="medir solo"><p><strong>Pocos datos.</strong> ' + porque(j) + " No hay proyección.</p></div>"
+          : '<div class="medir"><b>' + dos(j.tasa) + '</b><div class="regla" aria-hidden="true" style="--paso:' + en(paso) + '"><i style="left:' + en(j.bajo) + ";width:" + en(j.alto - j.bajo) + '"></i><b style="left:' + en(j.tasa) + '"></b></div><p class="rango80">entre ' + dos(j.bajo) + " y " + dos(j.alto) + "</p></div>") + "</div>";
+      const eje = con.length ? '<div class="medir eje" aria-hidden="true"><ol>' + Array.from({ length: Math.round(tope / paso) + 1 }, (_, i) => '<li style="left:' + en(i * paso) + '">' + (i ? num(i * paso, Number.isInteger(Math.round(paso * 100) / 10) ? 1 : 2) : "0") + "</li>").join("") + "</ol></div>" : "";
+
+      let mejor, dicho;
+      if (con.length === 2) {
+        const p = probMejor(A, B), cien = enteros([p, 1 - p]), parejos = cien[0] >= 40 && cien[0] <= 60;
+        const cifra = (n) => (n === 100 ? "&gt;99" : n === 0 ? "&lt;1" : n) + "<small>%</small>", leer = (n) => (n === 100 ? "más de 99" : n === 0 ? "menos de 1" : n) + "\u00a0%";
+        const fila = (j, k) => "<li" + (!parejos && cien[k] > 50 ? ' class="mayor"' : "") + "><span>" + esc(j.jugador) + "</span><b>" + cifra(cien[k]) + "</b></li>";
+        mejor = "<h3>¿Quién tendría la mejor tasa?</h3>" + '<div class="mejor">' + (parejos ? '<p class="parejos">Muy parejos</p>' : "") + "<ul>" + fila(A, 0) + fila(B, 1) + '</ul><div class="reparto" aria-hidden="true"><i style="' + col[0] + ";width:" + p * 100 + '%;border-right:2px solid var(--tinta)"></i><i style="' + col[1] + ';flex:1"></i></div></div>';
+        dicho = (parejos ? "Muy parejos. " : "") + "Mejor tasa: " + A.jugador + ", " + leer(cien[0]) + "; " + B.jugador + ", " + leer(cien[1]) + ".";
+      } else {
+        const sin = par.filter((j) => j.tasa === null).map((j) => j.jugador);
+        dicho = "Pocos datos de " + sin.join(" y de ") + ".";
+        mejor = "<h3>¿Quién tendría la mejor tasa?</h3>" + '<div class="mejor"><p>No se puede decir: hay pocos datos de ' + sin.map(esc).join(" y de ") + ".</p></div>";
+      }
+      const celda = (v) => (v === null ? '<td><span aria-hidden="true">—</span><span class="oculto">sin partidos</span></td>' : "<td>" + v + "</td>");
+      const hechos = [["Goles", (j) => j.goles], ["Minutos", (j) => (j.minutos === null ? null : num(j.minutos))], ["Goles por 90", (j) => (j.minutos ? dos(j.goles / j.minutos * 90) : null)]];
+      const defensas = con.filter((j) => j.puesto === "Defensa");
+      cuerpo.innerHTML = '<div class="boleto"><div class="cuerpo"><p class="cab-boleto"><span>Goles por 90 minutos</span><span class="dato">Proyección ' + J.temporada + "</span></p>" + ficha(A, 0) + ficha(B, 1) + eje + "</div>" +
+        '<div class="talon">' + mejor + '<button type="button" class="boton" id="copiar-jugs">Copiar link</button><input type="text" id="link-jugs" aria-label="Link de esta comparación" readonly hidden><p class="nota" role="status" id="jugs-dicho"></p></div></div>' +
+        (defensas.length ? '<p class="aviso"><b>Defensas:</b> en las pruebas, este modelo no le ganó al promedio del puesto. Toma ' + (defensas.length === 1 ? "la proyección de " + esc(defensas[0].jugador) : "estas proyecciones") + " solo como referencia.</p>" : "") +
+        '<h3 class="sub">Lo que hicieron en Primera ' + J.anio + '</h3><table class="tabla fija-ancho hechos"><caption class="oculto">Goles, minutos y goles por 90 en Primera ' + J.anio + '</caption><thead><tr><td class="izq"></td>' +
+          par.map((j) => th(esc(j.jugador) + (j.antes ? "<small>con " + esc(j.antes) + "</small>" : ""))).join("") + "</tr></thead><tbody>" +
+          hechos.map(([t, f]) => '<tr><th scope="row" class="quien"><span class="jugador">' + t + "</span></th>" + par.map((j) => celda(f(j))).join("") + "</tr>").join("") + "</tbody></table>" +
+        (con.length ? '<p class="nota">La barra es el rango donde debería quedar su tasa 8 de cada 10 veces, y la línea, lo más esperable. Se angosta con más goles en su historial. Al probarlo en 2020–2025, acertó el ' + pct(J.acierto) + ".</p>" : "") +
+        '<p class="nota">La tasa junta lo que hizo en Primera desde ' + J.desde + " con el promedio de su puesto, que pesa más si ha jugado poco. No toma en cuenta la edad ni la forma reciente: al probarlas, no mejoraron la proyección. Incluye penales, no autogoles. Datos: ESPN, hasta el " + fmtLargo.format(fechaLocal(J.hasta)) + ". Equipos: planteles y fichajes al " + fmtLargo.format(fechaLocal(J.actualizado)) + ".</p>";
+      $("copiar-jugs").addEventListener("click", copiar);
+      return dicho;
+    }
+
+    const linkDe = () => "?jugador=" + encodeURIComponent(par[0].id) + "&contra=" + encodeURIComponent(par[1].id) + "#goleadores";
+    async function copiar() {
+      const link = PAGINA + linkDe(), campo = $("link-jugs");
+      let listo = false;
+      try { await navigator.clipboard.writeText(link); listo = true; } catch (e) { /* sin permiso o abierta como archivo */ }
+      if (!listo) {
+        campo.value = link; campo.hidden = false; campo.focus(); campo.select();
+        try { listo = document.execCommand("copy"); } catch (e) { /* queda a la vista para copiarlo a mano */ }
+        if (listo) { campo.hidden = true; $("copiar-jugs").focus(); }
+      }
+      $("jugs-dicho").textContent = listo ? "Link copiado. Abre esta misma comparación." : "Copia el link desde el recuadro.";
+    }
+
+    /* Buscadores: una lista que se filtra al escribir. Flechas, Enter y Escape; la opción activa se anuncia sin mover el foco. */
+    const TOPE = 60;
+    campos.forEach((campo, k) => {
+      const ops = $("ops-" + k), marco = campo.closest(".campo");
+      let hallados = [], activa = -1;
+      const abierta = () => !ops.hidden;
+      function marcar(i) {
+        activa = i;
+        [...ops.children].forEach((li, n) => { if (li.id) li.setAttribute("aria-selected", n === i); });
+        if (i < 0 || !hallados.length) { campo.removeAttribute("aria-activedescendant"); return; }
+        const li = ops.children[i];
+        campo.setAttribute("aria-activedescendant", li.id);
+        if (li.offsetTop < ops.scrollTop) ops.scrollTop = li.offsetTop;
+        else if (li.offsetTop + li.offsetHeight > ops.scrollTop + ops.clientHeight) ops.scrollTop = li.offsetTop + li.offsetHeight - ops.clientHeight;
+      }
+      function cerrar() { ops.hidden = true; campo.setAttribute("aria-expanded", "false"); campo.removeAttribute("aria-activedescendant"); activa = -1; }
+      function buscar(texto) {
+        const partes = plano(texto).split(" ").filter(Boolean), todos = lista.filter((j) => partes.every((p) => j.busca.includes(" " + p)));
+        hallados = todos.slice(0, TOPE);
+        ops.innerHTML = hallados.map((j, i) => '<li role="option" id="op-' + k + "-" + i + '" aria-selected="false"><i class="tela" style="' + estilo(club(j.equipo)) + '"></i><span><b>' + esc(j.jugador) + "</b><small>" + juega(j) + "</small></span>" + (j.tasa === null ? "<small>pocos datos</small>" : "") + "</li>").join("") +
+          (hallados.length ? (todos.length > TOPE ? '<li class="vacia" role="presentation">Y ' + (todos.length - TOPE) + " más: escribe un nombre o un equipo.</li>" : "")
+            : '<li class="vacia" role="presentation">Nadie con ese nombre o equipo. Están los jugadores de campo de los planteles ' + J.temporada + " que han jugado en Primera desde " + J.desde + ".</li>");
+        ops.hidden = false; ops.scrollTop = 0;
+        campo.setAttribute("aria-expanded", "true");
+        $("comparar-dicho").textContent = todos.length === 1 ? "1 jugador" : todos.length + " jugadores";
+        marcar(partes.length && hallados.length ? 0 : -1);
+      }
+      function tomar(j) {
+        cerrar();
+        // Si se elige al otro, los dos cambian de lugar: nadie se compara consigo mismo.
+        if (j === par[1 - k]) par.reverse(); else par[k] = j;
+        $("comparar-dicho").textContent = pintar();
+        if (seguir) try { history.replaceState(null, "", linkDe()); } catch (e) { /* la página sigue igual */ }
+        if (!conTeclado) campo.blur(); else campo.select();
+      }
+      campo.addEventListener("focus", () => campo.select());
+      campo.addEventListener("click", () => { if (!abierta()) buscar(""); });
+      campo.addEventListener("input", () => { campo.style.fontSize = ""; buscar(campo.value); });
+      campo.addEventListener("blur", () => { cerrar(); if (par[k]) { campo.value = par[k].jugador; calzar(campo); } });
+      campo.addEventListener("keydown", (ev) => {
+        if (ev.isComposing) return;
+        if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+          ev.preventDefault();
+          if (!abierta()) buscar("");
+          const n = hallados.length;
+          if (n) marcar(ev.key === "ArrowDown" ? (activa + 1) % n : (activa <= 0 ? n : activa) - 1);
+        } else if (ev.key === "Enter" && abierta()) {
+          ev.preventDefault();
+          if (hallados[activa]) tomar(hallados[activa]);
+        } else if (ev.key === "Escape" && abierta()) {
+          ev.preventDefault();
+          cerrar(); campo.value = par[k].jugador; calzar(campo); campo.select();
+        }
+      });
+      marco.addEventListener("pointerdown", (ev) => { if (ev.target !== campo && !ops.contains(ev.target)) { ev.preventDefault(); campo.focus(); if (!abierta()) buscar(""); } });
+      ops.addEventListener("mousedown", (ev) => ev.preventDefault());   // el foco se queda en el campo
+      ops.addEventListener("click", (ev) => { const li = ev.target.closest('[role="option"]'); if (li) tomar(hallados[[...ops.children].indexOf(li)]); });
+    });
+    addEventListener("resize", () => { if (J && !caja.hidden) campos.forEach(calzar); });
+    if (document.fonts) document.fonts.ready.then(() => { if (J) campos.forEach(calzar); });
+
+    botones.forEach((b) => b.addEventListener("click", () => abrir(b.dataset.gol)));
+    if (conLink) abrir("comparar");
+    else if (window.IntersectionObserver) {
+      const vista = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { vista.disconnect(); pedir(); } });
+      vista.observe($("goleadores"));
+    }
+  }
+
   /* ---------- Fichajes: se anotan a mano en data/fichajes.csv y llegan en web/fichajes.js ---------- */
   let fichajesDe = null;   // (equipo) => { refuerzos, vuelven, salen, detalle }: lo usa también Planteles
   function pintarFichajes() {
@@ -1624,6 +1892,7 @@
   if (F) pintarFichajes(); else $("fichajes").hidden = true;
   if (PL) pintarPlanteles(); else $("planteles").hidden = true;
   if (C) { pintarCopas(); pintarCamino(); } else $("copas").hidden = $("camino").hidden = true;
+  prepararComparar();
   menu();
   ajustar();
   let espera;
