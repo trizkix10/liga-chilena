@@ -64,6 +64,31 @@ Tarjetas, córners, tapadas, tiros, faltas y posesión salen de la API pública 
 
 Los rumores van aparte, en `data/rumores.csv` y `data/rumores_historial.csv`. Cada cambio de nivel lleva los links de las notas y quién dio la información. Las reglas están en [uso.md](uso.md#agregar-un-rumor-a-mano).
 
+### Noticias de fichajes
+
+`src/noticias.py` busca novedades para anotar a mano ([cómo se usa](uso.md#buscar-novedades-de-fichajes)). `data/fuentes.csv` tiene cada sitio y cuenta, si se permite leerlo con un programa, el link a sus condiciones y la fecha en que se revisó (27 de diciembre de 2026).
+
+- **Se leen 24 sitios**, por su RSS o su índice de noticias: 7 clubes (Cobreloa, Cobresal, Deportes Concepción, Huachipato, La Serena, O'Higgins y Palestino), ANFP, Campeonato Chileno, Sifup, La Tercera, Al Aire Libre, RedGol, Cooperativa, PrensaFútbol, Primera B Chile, Punto Seguido y 7 medios regionales. Todos lo permiten en su `robots.txt` o anuncian su RSS, y sus condiciones no lo prohíben. Varios no publican condiciones: ahí vale su `robots.txt`. La Tercera, Al Aire Libre y RedGol lo permiten para uso personal o no comercial.
+- **Van a mano**: los otros 9 clubes (no publican un RSS al día, o su sitio no responde), FIFA, BioBioChile (su RSS se detuvo en noviembre), Emol, TNT Sports, En Cancha, El Día y El Observador (no lo permiten o no está claro).
+- **Las redes sociales no se leen nunca con un programa.** Tampoco los RSS de YouTube: su `robots.txt` prohíbe `/feeds/videos.xml`. Lo mismo vale para Transfermarkt, AiScore y Google News.
+- Antes de leer un sitio mira su `robots.txt` del momento. Se presenta con su nombre (`cabapio-lector`), espera 1,5 segundos entre dos peticiones al mismo sitio, no sale de su dominio y no repite lo ya leído.
+- Lo encontrado queda en `data/noticias.csv`, que no se sube a git: link, quién lo informa, fecha, jugador, clubes y una palabra sobre qué dice (interés, negocian, acuerdo, anuncia, se cae, se va), que hace falta para calcular el nivel. No guarda títulos, textos, fotos, comentarios ni datos de seguidores.
+- **Cuentas:** 37 comprobadas. Las de los clubes, porque las enlaza su sitio oficial; las de los 4 periodistas, porque una noticia muestra su publicación. Hay 24 sin comprobar, que no se usan.
+
+**Prueba del 20 al 27 de diciembre de 2026.** Leyó 1.565 links con 174 peticiones en 66 segundos; la segunda vez, 52 peticiones y 8 segundos. Entendió 73 noticias como fichajes y dejó 19 propuestas.
+
+| Ya anotado a mano | Encontró |
+|---|---|
+| Movimientos de esos días, sin vueltas de préstamo | 8 de 21 |
+| Vueltas de préstamo | 2 de 21 |
+| Rumores abiertos | 8 de 12 |
+
+- **Lo que se le escapa** son sobre todo salidas y vueltas de préstamo que solo aparecen en listas y resúmenes, o en medios que no se leen (TVN, El Día, El Economista). A Darío Melo lo nombraban dos títulos y no los entendió como una salida.
+- **De los 8 rumores que encontró**, en 3 llegó al nivel anotado a mano (Cuevas, Reyes y Ruiz), en 4 a uno más bajo y en 1 a ninguno, porque quien lo informa no está en la lista.
+- **Falsas, 3 de las 19 propuestas:** Darío Osorio a U. de Chile (la noticia trata de juveniles que irían a su club), Francisco Rossel a U. Católica (ya juega ahí) y Nicolás Diez a U. Católica (es técnico).
+- **Sin fuente que valga, 3 más:** Alexis Sánchez a Colo-Colo, Jeisson Vargas a U. Católica y Nicolás Guerra a O'Higgins salen de medios de hinchas que cita la prensa. Las muestra "sin nivel".
+- **El nivel suele quedar corto**, porque manda el título: de Diego Valdés a Colo-Colo dice `Suena`, aunque los textos hablan de negociación.
+
 ### Fechas corregidas
 
 API-Football traía mal la fecha de 7 partidos de 2022–2024: seis por un día y U. de Chile–U. Católica 2023 por casi dos meses (30 de abril en vez del 28 de junio). No era la zona horaria: comparadas en hora de Chile, ESPN y Wikipedia coinciden entre sí en día y hora, y la fecha de API-Football es la distinta. Las buenas están en `data/correcciones.csv`, con sus fuentes, y se aplican cada vez que se guarda un partido.

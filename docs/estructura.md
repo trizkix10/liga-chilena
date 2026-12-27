@@ -11,6 +11,8 @@ liga-chilena/
 │   ├── tecnicos.csv          # cambios de técnico, se llena a mano
 │   ├── rumores.csv           # rumores del mercado, se llena a mano
 │   ├── rumores_historial.csv # cada cambio de nivel de un rumor; solo se agregan filas al final
+│   ├── fuentes.csv           # sitios y cuentas de clubes, periodistas y medios, con su permiso de lectura; a mano
+│   ├── noticias.csv          # lo que encuentra src/noticias.py: links, sin textos (no se sube a git)
 │   ├── planteles.csv         # números confirmados y errores de ESPN en los planteles, a mano
 │   ├── correcciones.csv      # fechas de partidos corregidas, con sus fuentes
 │   ├── predicciones_conteos.csv # registro de córners y amarillas (ídem)
@@ -26,7 +28,9 @@ liga-chilena/
 │   ├── primera_b.py          # importa Primera B y Copa Chile (tabla otros_partidos)
 │   ├── copas.py              # genera web/copas.js: copas 2026 y camino a Primera (solo informativo)
 │   ├── fichajes.py           # revisa los fichajes y genera web/fichajes.js
-│   ├── rumores.py            # revisa los rumores y genera web/rumores.js; ningún otro archivo los lee
+│   ├── rumores.py            # revisa los rumores y genera web/rumores.js; solo los lee noticias.py, para comparar
+│   ├── fuentes.py            # cuentas comprobadas, qué sitios se pueden leer y nombre de cada link
+│   ├── noticias.py           # recolector de noticias de fichajes: solo propone, no cambia nada
 │   ├── conteos.py            # modelo de córners, amarillas y tapadas, con su validación
 │   ├── registro_conteos.py   # córners y amarillas predichos antes de cada partido, y su evaluación
 │   ├── estadisticas.py       # tarjetas, córners, tapadas, tiros, árbitro y público; genera web/estadisticas.js
@@ -63,6 +67,7 @@ liga-chilena/
 │   ├── test_estadisticas.py  # enlace con ESPN, datos que faltan, descarga y planteles
 │   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
 │   ├── test_rumores.py       # niveles, historial de solo agregar y que los rumores no cambien nada más
+│   ├── test_noticias.py      # recolector: homónimos, cuentas falsas, links repetidos, robots.txt y que no cambie nada; sin red
 │   ├── test_webkit.py        # copiar el link de una ficha, en WebKit; se salta si no está Playwright
 │   ├── test_documentos.py    # los enlaces entre el README y docs/ llevan a algo que existe
 │   ├── test_historica.py     # prueba del importador de 2017–2021

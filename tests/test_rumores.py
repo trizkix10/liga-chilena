@@ -187,8 +187,10 @@ class Cumplidos(unittest.TestCase):
 
 class NoCambiaNadaMas(unittest.TestCase):
     def test_ningun_otro_modulo_lee_los_rumores(self):
+        """Salvo el recolector, que los compara con las noticias. A él no lo usa nadie, así que nada pasa de ahí a la página."""
         for ruta in (RAIZ / "src").glob("*.py"):
-            if ruta.name == "rumores.py":
+            self.assertNotRegex(ruta.read_text(encoding="utf-8"), r"(?m)^\s*(import|from) noticias\b", ruta.name)
+            if ruta.name in ("rumores.py", "noticias.py"):
                 continue
             arbol = ast.parse(ruta.read_text(encoding="utf-8"))
             importa = {a.name for n in ast.walk(arbol) if isinstance(n, ast.Import) for a in n.names} | {n.module for n in ast.walk(arbol) if isinstance(n, ast.ImportFrom)}

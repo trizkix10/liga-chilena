@@ -105,7 +105,7 @@ Cada nivel tiene su color en la página: amarillo, naranjo, azul, verde y gris, 
 
 - **Dos medios que citan la misma fuente cuentan como uno.** `origen` es quien dio la información: si RedGol y La Tercera citan al mismo periodista, los dos llevan su nombre y no alcanzan para `Negocian`. Si el medio informa por su cuenta, va el nombre del medio.
 - **Una fuente que no dice de dónde lo sabe y solo lo menciona al pasar no alcanza para subir de nivel.** El comando no puede detectarlo: hay que leer la noticia.
-- Un medio conocido es uno de la lista `MEDIOS` (`src/fichajes.py`). Agrega ahí los que falten.
+- Un medio conocido es uno de la lista `MEDIOS` (`src/fichajes.py`). Agrega ahí los que falten. También sirve la publicación de una cuenta comprobada de `data/fuentes.csv`, con su dueño en `origen`: la ficha la muestra como "X de César Luis Merlo" o "Instagram de Colo-Colo". `validar` no abre las redes sociales: avisa para que las abras tú.
 - `resumen` y `detalle` van con palabras propias, sin copiar la noticia. El resumen lleva 1 o 2 frases. Solo temas deportivos: nada de vida privada, salud ni sueldos. Tampoco fotos ni escudos.
 - `fecha` es la de la noticia que cambia el nivel. Se agrega una fila solo cuando el nivel cambia, para arriba o para abajo.
 - **El historial no se reescribe.** Se compara con todas sus versiones guardadas en git: si una fila guardada cambia, se borra o se mueve, el comando y las pruebas fallan. Un error ya guardado se corrige con otra fila. Los que se cayeron no se borran.
@@ -120,6 +120,36 @@ Cada nivel tiene su color en la página: amarillo, naranjo, azul, verde y gris, 
 
 **Cuántos se cumplen.** `python src/rumores.py validar` cuenta, para cada nivel, los rumores cerrados que pasaron por él y cuántos terminaron en oficial. La página muestra el porcentaje de un nivel desde 30 casos cerrados, con su intervalo del 95 % (Wilson) y la cantidad de casos. Un rumor que se cae y vuelve a sonar son dos casos.
 
+### Buscar novedades de fichajes
+
+`src/noticias.py` lee los RSS e índices permitidos y propone qué anotar. **Nunca publica ni cambia `data/fichajes.csv`, los rumores, su historial ni el modelo**: lo que sirva lo copias tú, después de leer la noticia, con los pasos de arriba. No está en `actualizar.sh` y no cuesta nada: usa solo sitios públicos, sin claves ni cuentas.
+
+```bash
+python src/noticias.py novedades            # lee lo de los últimos 3 días y propone
+python src/noticias.py novedades --dias 7   # lo mismo, con más días
+python src/noticias.py agregar LINK         # anota a mano una publicación de X, Instagram o YouTube, o una noticia
+python src/noticias.py revisar              # abre en tu navegador las cuentas de los clubes sin novedades, de a 3
+python src/noticias.py fuentes              # revisa data/fuentes.csv y muestra qué se lee y qué va a mano
+```
+
+**`novedades`** junta lo que habla del mismo jugador y destino, y lo ordena en posibles anuncios oficiales, rumores nuevos, cambios de lo ya anotado y contradicciones. De cada uno da el jugador, los clubes, la fecha, quién lo informa, los links y el nivel que tendría con la tabla de arriba. Al final dice qué clubes quedaron sin ninguna noticia. Conviene correrlo a diario: RedGol y PrensaFútbol solo publican los últimos dos días. No repite los links ya leídos.
+
+**`agregar`** sirve para lo que viste en una red social. No abre el link: pregunta jugador, clubes, fecha y qué dice, y comprueba la cuenta en `data/fuentes.csv`. Rechaza una cuenta sin comprobar (y avisa si se parece a una comprobada), una publicación borrada, una captura y un link repetido.
+
+**`revisar`** solo abre páginas en tu navegador; no lee nada de ellas. Termina con la lista de la FIFA de clubes que no pueden inscribir.
+
+Cómo decide:
+
+- Es oficial solo si lo anuncia la cuenta comprobada o el sitio de uno de los dos clubes. Si la prensa lo da por anunciado, lo pone entre los posibles anuncios y avisa que falta ver la publicación.
+- El origen es el citado, no el medio. Un periodista es una sola fuente, aunque lo citen diez medios. Si no está en `data/fuentes.csv`, o es un medio de hinchas, aparece como "sin anotar" y no da nivel.
+- Avisa si hay más de un jugador con ese nombre o si la noticia no nombra al club que se le conoce.
+- No toma en cuenta noticias publicadas antes de que abriera el mercado, aunque el sitio las haya cambiado hace poco.
+- Lo que dicen las noticias son datos: solo busca nombres, clubes y palabras de una lista (`SENALES`).
+
+Lee títulos con reglas simples y **se equivoca**: puede entender mal el destino, tomar por fichaje a alguien nombrado al pasar o no ver una salida que solo aparece en un resumen. Los resúmenes del mercado, con muchos jugadores, los deja como links para leer a mano. En la prueba del 20 al 27 de diciembre de 2026 encontró 8 de los 21 movimientos anotados esos días, sin contar vueltas de préstamo; el detalle está en [fuentes.md](fuentes.md#noticias-de-fichajes).
+
+Para agregar una fuente, súmala a `data/fuentes.csv` y corre `python src/noticias.py fuentes`. Una cuenta es `sí` en `comprobada` solo si la enlaza el sitio del club o la muestra una noticia que cita a esa persona, y `comprobada_en` lleva ese link. Un sitio se lee con el programa solo si su `robots.txt` y sus condiciones lo permiten; si no está claro, va `a mano`. Las redes sociales, siempre a mano.
+
 ### Paso a paso
 
 ```bash
@@ -131,6 +161,7 @@ python src/fichajes.py validar        # revisa data/fichajes.csv y data/tecnicos
 python src/fichajes.py exportar       # genera web/fichajes.js
 python src/rumores.py validar         # revisa los rumores y su historial, y abre sus links
 python src/rumores.py exportar        # genera web/rumores.js
+python src/noticias.py novedades      # propone fichajes y rumores para anotar; no cambia nada
 python src/datos.py descargar 265 2022 2023 2024
 python src/espn.py descargar 2025 2026
 python src/espn.py goles 2025 2026
@@ -194,6 +225,7 @@ python tests/test_copas.py           # copas 2026 y camino a Primera, sin red ni
 python tests/test_fichajes.py        # fichajes e historial entre equipos, sin red ni base
 python tests/test_webkit.py          # copiar el link de una ficha en WebKit; se salta sin Playwright (ver el archivo)
 python tests/test_rumores.py         # niveles, historial de solo agregar y que los rumores no cambien nada más
+python tests/test_noticias.py        # recolector de noticias, sin red ni base
 python tests/test_estadisticas.py    # estadísticas por partido y planteles, sin red y en una base temporal
 
 # Goleadores

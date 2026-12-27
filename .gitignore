@@ -7,3 +7,5 @@ __pycache__/
 capturas/
 skills-lock.json
 respaldos/
+data/noticias.csv
+data/noticias.tmp
