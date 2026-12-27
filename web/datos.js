@@ -852,7 +852,7 @@ const DATOS = {
    ],
    "Colo-Colo": [
     {
-     "j": "Marcelo Correa",
+     "j": "Javier Correa",
      "t": 0.15476
     },
     {
@@ -1131,7 +1131,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Marcelo Correa",
+    "jugador": "Javier Correa",
     "equipo": "Colo-Colo",
     "goles": 18,
     "penales": 1,

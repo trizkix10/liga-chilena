@@ -161,7 +161,14 @@ COMPLETOS = {
     "422218": "Franco Garrido",          # Colo-Colo. Emol, 15 de mayo de 2026, y Al Aire Libre
     "399490": "Cristóbal Zambrano",      # D. Concepción. Ficha de campeonatochileno.cl (ANFP) y Soccerway
 }
-NOMBRES_JUGADORES = CON_TILDE | COMPLETOS
+
+# Jugadores que ESPN llama por un nombre y la prensa por otro. Cada uno lleva su fuente. Solo cambia lo que se muestra.
+DE_PRENSA = {
+    "141825": "Javier Correa",           # Colo-Colo. Pauta, 9 de noviembre de 2026, y los titulares de su propia ficha en ESPN
+}
+# El nombre anterior sigue sirviendo para encontrarlos en los buscadores de la página.
+OTROS_NOMBRES = {"141825": "Marcelo Correa"}
+NOMBRES_JUGADORES = CON_TILDE | COMPLETOS | DE_PRENSA
 
 
 class Homonimo(NamedTuple):

@@ -8,7 +8,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import nombres  # noqa: E402
-from nombres import COMPLETOS, CON_TILDE, DOS_PERSONAS, clave_jugador, persona, unificar_jugadores  # noqa: E402
+from nombres import COMPLETOS, CON_TILDE, DE_PRENSA, DOS_PERSONAS, OTROS_NOMBRES, clave_jugador, persona, unificar_jugadores  # noqa: E402
 
 
 def tabla(*filas) -> pd.DataFrame:
@@ -35,6 +35,14 @@ class ConTilde(unittest.TestCase):
                               "temporada": 2026})
         self.assertEqual(list(unificar_jugadores(antes)["jugador"]), ["César Dutra", "César"])
         self.assertFalse(set(COMPLETOS) & set(CON_TILDE))
+
+    def test_nombre_de_la_prensa_sin_cambiar_el_numero(self):
+        antes = tabla(("141825", "Marcelo Correa", "Colo-Colo", 2026), ("7", "Marcelo Correa", "Everton", 2026))
+        despues = unificar_jugadores(antes)
+        self.assertEqual(list(despues["jugador"]), ["Javier Correa", "Marcelo Correa"])
+        self.assertEqual(list(despues["jugador_id"]), ["141825", "7"])
+        self.assertEqual(set(OTROS_NOMBRES), set(DE_PRENSA))   # todos se encuentran también por el nombre de ESPN
+        self.assertFalse(set(DE_PRENSA) & (set(COMPLETOS) | set(CON_TILDE)))
 
     def test_dos_personas_con_el_mismo_id(self):
         antes = pd.DataFrame({"jugador_id": ["222007"] * 3, "jugador": ["Mario Sandoval"] * 3,

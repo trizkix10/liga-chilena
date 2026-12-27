@@ -146,7 +146,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Javier Rojas","Defensa",null,"2005-08-25",1.7,"Chile",23,0,"vp"],
 ["Cristián Zavala","Delantero",null,"1999-08-03",1.7,"Chile",21,2,"vcp"],
 ["Francisco Marchant","Medio",7,"2006-07-31",1.7,"Chile",19,0,"p"],
-["Marcelo Correa","Delantero",9,"1992-10-23",1.83,"Argentina",19,18,"p"],
+["Javier Correa","Delantero",9,"1992-10-23",1.83,"Argentina",19,18,"p"],
 ["Cristian Riquelme","Defensa",null,"2003-10-14",1.73,"Chile",15,0,"vp"],
 ["Gabriel Maureira","Arquero",25,"2007-02-07",1.93,"Chile",14,0,"p"],
 ["Fernando de Paul","Arquero",1,"1991-04-25",1.83,"Chile",11,0,"p"],

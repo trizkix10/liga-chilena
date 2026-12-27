@@ -83,7 +83,7 @@ import jugadores
 from db import RAIZ, leer
 from goleadores import DURACION, Goleadores, puesto
 from modelo import ModeloDixonColes, cargar_partidos
-from nombres import clave_jugador, persona
+from nombres import OTROS_NOMBRES, clave_jugador, persona
 from torneo import TEMPORADA, equipos_torneo
 
 PRIMERA, VALIDAR, FINAL = 2018, range(2020, 2026), 2026     # primera temporada con historial, las de validación y la final
@@ -911,10 +911,12 @@ def exportar() -> None:
     control = [[a[0], b[0], round(float(prob_mejor(a[4], a[7], b[4], b[7])), 5)] for a, b in pares]
     columnas = ["id", "jugador", "equipo", "puesto", "tasa", "bajo", "alto", "forma", "goles", "minutos", "antes", "raro"]
     compacto = dict(ensure_ascii=False, separators=(",", ":"))
+    otros = {i: n for i, n in OTROS_NOMBRES.items() if any(x[0] == i for x in filas)}
     SALIDA.write_text("// Se genera con: python src/proyeccion.py exportar. Datos de ESPN y data/fichajes.csv.\n"
                       f'window.JUGADORES = {{"temporada": {TEMPORADA}, "anio": {TEMPORADA - 1}, "desde": {D.temporadas[0]}, "hasta": "{hasta}",\n'
                       f' "actualizado": "{actualizado}",\n'
                       f' "minimo": {MINIMO}, "recientes": {RECIENTES}, "acierto": {ACIERTO_RANGO},\n "control": {json.dumps(control, **compacto)},\n'
+                      f' "otros": {json.dumps(otros, **compacto)},\n'
                       f' "columnas": {json.dumps(columnas)},\n "jugadores": [\n' + ",\n".join(json.dumps(x, **compacto) for x in filas) + "]};\n", encoding="utf-8")
     print(f"Listo: {SALIDA}. {len(filas)} jugadores, {len(filas) - len(con)} con pocos datos, "
           f"{sum(x[11] > 0 for x in con)} con más goles de lo normal y {sum(x[11] < 0 for x in con)} con menos en {TEMPORADA - 1}, {SALIDA.stat().st_size / 1024:.0f} KB.")

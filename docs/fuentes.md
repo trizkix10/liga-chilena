@@ -56,6 +56,7 @@ Tarjetas, córners, tapadas, tiros, faltas y posesión salen de la API pública 
 - La estatura llega en pulgadas enteras, por lo que en metros puede variar en 1 o 2 cm. No se muestra en un equipo si le falta a más de la mitad.
 - ESPN junta en un solo registro a dos Mario Sandoval, el de Limache y Deportes Concepción y el de Audax Italiano. Aquí van separados (`DOS_PERSONAS` en `src/nombres.py`), también en los goleadores. Desde 2017 hay otros nueve casos; dos están por confirmar (Matias Fredes en Cobresal 2022 y Diego Plaza en Coquimbo Unido 2024). El de Matías Sepúlveda en Cobresal todavía no se separa en el modelo de goleadores, porque mueve en 1 punto 11 cruces de la página (`SIN_SEPARAR` en `src/goleadores.py`).
 - Cuatro jugadores que ESPN trae con el nombre a medias se completaron con otras fuentes (`COMPLETOS` en `src/nombres.py`).
+- A Marcelo Correa, de Colo-Colo, la prensa lo llama Javier Correa: así se muestra (`DE_PRENSA`). Su número de ESPN es el mismo y el buscador lo encuentra por los dos nombres (`OTROS_NOMBRES`).
 
 ### Fichajes
 

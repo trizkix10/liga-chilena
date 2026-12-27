@@ -3,10 +3,11 @@ window.JUGADORES = {"temporada": 2027, "anio": 2026, "desde": 2017, "hasta": "20
  "actualizado": "2026-12-27",
  "minimo": 900, "recientes": 3, "acierto": 0.794,
  "control": [["127264","141825",0.6666],["127264","218832",1.0],["317834","169773",0.00043],["166678","384552",0.61202],["74864","274529",0.00015]],
+ "otros": {"141825":"Marcelo Correa"},
  "columnas": ["id", "jugador", "equipo", "puesto", "tasa", "bajo", "alto", "forma", "goles", "minutos", "antes", "raro"],
  "jugadores": [
 ["127264","Fernando Zampedri","U. Católica","Delantero",0.7043,0.499,0.926,17.582,30,2406,null,1],
-["141825","Marcelo Correa","Colo-Colo","Delantero",0.6057,0.406,0.824,13.509,18,1190,null,1],
+["141825","Javier Correa","Colo-Colo","Delantero",0.6057,0.406,0.824,13.509,18,1190,null,1],
 ["140797","Cristian Palacios","Everton","Delantero",0.5967,0.414,0.795,15.787,4,820,null,0],
 ["166678","Gonzalo Sosa","Limache","Delantero",0.5156,0.356,0.69,15.318,9,1999,null,0],
 ["384552","Nicolás Montiel","Everton","Delantero",0.4643,0.284,0.666,9.421,9,1195,null,0],
