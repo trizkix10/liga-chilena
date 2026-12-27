@@ -927,17 +927,17 @@ const DATOS = {
      "t": 0.11508
     },
     {
-     "j": "Cristian Palacios",
-     "t": 0.08757,
-     "s": 1
-    },
-    {
      "j": "Josué Ovalle",
      "t": 0.07324
     },
     {
      "j": "Emiliano Ramos",
      "t": 0.04865
+    },
+    {
+     "j": "Nicolás Baeza",
+     "t": 0.03386,
+     "s": 1
     }
    ],
    "Huachipato": [
@@ -1112,7 +1112,8 @@ const DATOS = {
     },
     {
      "j": "Matías Plaza",
-     "t": 0.08357
+     "t": 0.08357,
+     "s": 1
     },
     {
      "j": "Ignacio Jeraldino",

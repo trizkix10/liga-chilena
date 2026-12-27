@@ -57,8 +57,8 @@ window.FICHAJES = {
    },
    "vuelven": null,
    "salen": {
-    "n": 10,
-    "confirmar": 0
+    "n": 13,
+    "confirmar": 3
    }
   },
   "Everton": {
@@ -66,7 +66,7 @@ window.FICHAJES = {
    "vuelven": null,
    "salen": {
     "n": 17,
-    "confirmar": 6
+    "confirmar": 2
    }
   },
   "Huachipato": {
@@ -149,8 +149,8 @@ window.FICHAJES = {
    },
    "vuelven": null,
    "salen": {
-    "n": 7,
-    "confirmar": 0
+    "n": 11,
+    "confirmar": 4
    }
   }
  },
@@ -174,6 +174,7 @@ window.FICHAJES = {
   "es.wikipedia.org": "Wikipedia",
   "espn.cl": "ESPN",
   "huachipatofc.cl": "Huachipato",
+  "infobae.com": "Infobae",
   "intermiamicf.com": "Inter Miami",
   "knowledge.fifa.com": "FIFA",
   "latercera.com": "La Tercera",
@@ -205,6 +206,61 @@ window.FICHAJES = {
   }
  ],
  "movimientos": [
+  {
+   "j": "Matías Plaza",
+   "puesto": "Medio",
+   "de": "Ñublense",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-27",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://radiocontacto.cl/2026/12/27/nublense-se-renueva-nuevo-tecnico-siete-renovaciones-y-tres-posibles-bajas/",
+    "https://sabes.cl/2026/12/07/dos-figuras-de-nublense-dirian-adios-la-u-tendria-listo-a-uno-en-el-mercado-de-pases"
+   ],
+   "nota": "Es una posible salida. Falta que Ñublense la confirme.",
+   "g": {
+    "pj": 29,
+    "min": 1862,
+    "goles": 4,
+    "en": [
+     {
+      "e": "Ñublense",
+      "pj": 29,
+      "min": 1862,
+      "goles": 4
+     }
+    ]
+   }
+  },
+  {
+   "j": "Felipe Campos",
+   "puesto": "Defensa",
+   "de": "Ñublense",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-27",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://radiocontacto.cl/2026/12/27/nublense-se-renueva-nuevo-tecnico-siete-renovaciones-y-tres-posibles-bajas/"
+   ],
+   "nota": "Es una posible salida. Falta que Ñublense la confirme.",
+   "g": {
+    "pj": 20,
+    "min": 1226,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Ñublense",
+      "pj": 20,
+      "min": 1226,
+      "goles": 0
+     }
+    ]
+   }
+  },
   {
    "j": "Sebastián Pino",
    "puesto": "Defensa",
@@ -291,6 +347,34 @@ window.FICHAJES = {
    }
   },
   {
+   "j": "Lucas Pratto",
+   "puesto": "Delantero",
+   "de": "Coquimbo Unido",
+   "a": "Sport Boys",
+   "tipo": "libre",
+   "fecha": "2026-12-26",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.infobae.com/peru/deportes/2026/12/26/sport-boys-se-refuerza-con-campeon-de-la-copa-libertadores-lucas-pratto-defendera-la-rosada-en-su-centenario/",
+    "https://www.cooperativa.cl/noticias/deportes/futbol/coquimbo/pratto-se-despidio-de-coquimbo-gracias-por-darme-la-oportunidad-de/2026-12-12/165229.html"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 22,
+    "min": 646,
+    "goles": 4,
+    "en": [
+     {
+      "e": "Coquimbo Unido",
+      "pj": 22,
+      "min": 646,
+      "goles": 4
+     }
+    ]
+   }
+  },
+  {
    "j": "Jean Meneses",
    "puesto": "Medio",
    "de": "Limache",
@@ -302,7 +386,7 @@ window.FICHAJES = {
    "links": [
     "https://www.latercera.com/el-deportivo/noticia/revisa-las-movidas-de-los-clubes-de-la-liga-de-primera-para-el-2027/"
    ],
-   "nota": "",
+   "nota": "Un solo medio lo da como salida. Falta que Limache lo confirme.",
    "g": {
     "pj": 30,
     "min": 2633,
@@ -316,6 +400,22 @@ window.FICHAJES = {
      }
     ]
    }
+  },
+  {
+   "j": "Gonzalo Bustos",
+   "puesto": "Medio",
+   "de": "San Luis",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-26",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://primerabchile.cl/trasandino-estaria-interesado-en-el-ex-san-luis-de-quillota-gonzalo-bustos/",
+    "https://tudeporteradio.cl/deportes-concepcion-asi-va-el-mercado-de-fichajes-del-leon-para-la-temporada-2027/"
+   ],
+   "nota": "Los dos medios mencionan su salida al pasar. Falta que San Luis la confirme.",
+   "g": null
   },
   {
    "j": "Diego Rubio",
@@ -514,6 +614,22 @@ window.FICHAJES = {
    }
   },
   {
+   "j": "David Fernández",
+   "puesto": "Delantero",
+   "de": "O'Higgins",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-22",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://redgol.cl/chile/se-fue-arnaldo-castillo-y-tambien-arnaldito-ohiggins-suma-otra-baja-en-delantera",
+    "https://eltipografo.cl/2026/12/ohiggins-proyecta-la-temporada-2027-con-la-continuidad-de-bovaglio-y-cambios-en-su-plantel"
+   ],
+   "nota": "La prensa da su salida por inminente. Falta que O'Higgins la confirme.",
+   "g": null
+  },
+  {
    "j": "Darío Melo",
    "puesto": "Arquero",
    "de": "U. Católica",
@@ -607,9 +723,9 @@ window.FICHAJES = {
    "estado": "por confirmar",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
-    "https://redgol.cl/colocolo/tras-la-salida-de-maximiliano-romero-colo-colo-define-postura-por-salomon-rodriguez"
+    "https://redgol.cl/colocolo/inviable-el-nuevo-golpe-que-complica-a-colo-colo-en-el-mercado-de-fichajes"
    ],
-   "nota": "Terminó su préstamo, pero puede salir cedido a otro club.",
+   "nota": "Terminó su préstamo, pero puede salir a otro club. Peñarol preguntó por él y no puede pagar el pase, según un periodista.",
    "g": null
   },
   {
@@ -862,7 +978,7 @@ window.FICHAJES = {
    "links": [
     "https://redgol.cl/chile/san-luis-de-quillota-le-dice-adios-a-goleador-y-yunta-de-humberto-suazo-madrigal"
    ],
-   "nota": "",
+   "nota": "El jugador se despidió, según un solo medio. Falta otra fuente o el anuncio de San Luis.",
    "g": null
   },
   {
@@ -1242,6 +1358,34 @@ window.FICHAJES = {
    }
   },
   {
+   "j": "Ramiro González",
+   "puesto": "Defensa",
+   "de": "Everton",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-18",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://puranoticia.pnt.cl/deportes/everton-de-vina-del-mar-no-le-teme-al-santos-de-neymar-buscaremos-hacer",
+    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
+   ],
+   "nota": "El gerente deportivo de Everton dijo que terminó su contrato.",
+   "g": {
+    "pj": 6,
+    "min": 299,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Everton",
+      "pj": 6,
+      "min": 299,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
    "j": "Germán Estigarribia",
    "puesto": "Delantero",
    "de": "Deportes Recoleta",
@@ -1256,6 +1400,62 @@ window.FICHAJES = {
    ],
    "nota": "",
    "g": null
+  },
+  {
+   "j": "Cristian Palacios",
+   "puesto": "Delantero",
+   "de": "Everton",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-18",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://puranoticia.pnt.cl/deportes/everton-de-vina-del-mar-no-le-teme-al-santos-de-neymar-buscaremos-hacer",
+    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
+   ],
+   "nota": "El gerente deportivo de Everton dijo que terminó su contrato.",
+   "g": {
+    "pj": 20,
+    "min": 820,
+    "goles": 4,
+    "en": [
+     {
+      "e": "Everton",
+      "pj": 20,
+      "min": 820,
+      "goles": 4
+     }
+    ]
+   }
+  },
+  {
+   "j": "Byron Navarro",
+   "puesto": "",
+   "de": "Everton",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-18",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://puranoticia.pnt.cl/deportes/everton-de-vina-del-mar-no-le-teme-al-santos-de-neymar-buscaremos-hacer",
+    "https://www.latercera.com/el-deportivo/noticia/revisa-las-movidas-de-los-clubes-de-la-liga-de-primera-para-el-2027/"
+   ],
+   "nota": "El gerente deportivo de Everton dijo que terminó su contrato.",
+   "g": {
+    "pj": 2,
+    "min": 42,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Everton",
+      "pj": 2,
+      "min": 42,
+      "goles": 0
+     }
+    ]
+   }
   },
   {
    "j": "Axel Herrera",
@@ -1652,34 +1852,6 @@ window.FICHAJES = {
    }
   },
   {
-   "j": "Ramiro González",
-   "puesto": "Defensa",
-   "de": "Everton",
-   "a": "",
-   "tipo": "libre",
-   "fecha": "2026-12-15",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html",
-    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
-   ],
-   "nota": "La prensa cita a un periodista. Falta que Everton lo confirme.",
-   "g": {
-    "pj": 6,
-    "min": 299,
-    "goles": 0,
-    "en": [
-     {
-      "e": "Everton",
-      "pj": 6,
-      "min": 299,
-      "goles": 0
-     }
-    ]
-   }
-  },
-  {
    "j": "Nicolás Baeza",
    "puesto": "Defensa",
    "de": "Everton",
@@ -1692,7 +1864,7 @@ window.FICHAJES = {
     "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html",
     "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
    ],
-   "nota": "La prensa cita a un periodista. Falta que Everton lo confirme.",
+   "nota": "La prensa cita a un periodista. El gerente deportivo de Everton no lo nombró entre los que terminaron contrato.",
    "g": {
     "pj": 24,
     "min": 1339,
@@ -1870,34 +2042,6 @@ window.FICHAJES = {
    }
   },
   {
-   "j": "Cristian Palacios",
-   "puesto": "Delantero",
-   "de": "Everton",
-   "a": "",
-   "tipo": "libre",
-   "fecha": "2026-12-15",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html",
-    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
-   ],
-   "nota": "La prensa cita a un periodista. Falta que Everton lo confirme.",
-   "g": {
-    "pj": 20,
-    "min": 820,
-    "goles": 4,
-    "en": [
-     {
-      "e": "Everton",
-      "pj": 20,
-      "min": 820,
-      "goles": 4
-     }
-    ]
-   }
-  },
-  {
    "j": "Carlos Morales",
    "puesto": "Delantero",
    "de": "Limache",
@@ -2059,6 +2203,161 @@ window.FICHAJES = {
      }
     ]
    }
+  },
+  {
+   "j": "Yonatan Rodríguez",
+   "puesto": "Medio",
+   "de": "Deportes Concepción",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-14",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://tudeporteradio.cl/deportes-concepcion-asi-va-el-mercado-de-fichajes-del-leon-para-la-temporada-2027/",
+    "https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027"
+   ],
+   "nota": "Falta que Deportes Concepción lo confirme.",
+   "g": {
+    "pj": 20,
+    "min": 1357,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Deportes Concepción",
+      "pj": 20,
+      "min": 1357,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Norman Rodríguez",
+   "puesto": "Defensa",
+   "de": "Deportes Concepción",
+   "a": "Carabobo",
+   "tipo": "retorno",
+   "fecha": "2026-12-14",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://tudeporteradio.cl/deportes-concepcion-asi-va-el-mercado-de-fichajes-del-leon-para-la-temporada-2027/",
+    "https://redgol.cl/mercado-de-fichajes/lo-sigue-un-grande-de-chile-es-un-puntal-de-deportes-concepcion-y-habla-en-tono-de-adios-siempre-me-quise-quedar"
+   ],
+   "nota": "Estaba a préstamo. Falta que Deportes Concepción confirme su salida.",
+   "g": {
+    "pj": 25,
+    "min": 2217,
+    "goles": 3,
+    "en": [
+     {
+      "e": "Deportes Concepción",
+      "pj": 25,
+      "min": 2217,
+      "goles": 3
+     }
+    ]
+   }
+  },
+  {
+   "j": "Misael Dávila",
+   "puesto": "Medio",
+   "de": "Deportes Concepción",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-14",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://tudeporteradio.cl/deportes-concepcion-asi-va-el-mercado-de-fichajes-del-leon-para-la-temporada-2027/",
+    "https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027"
+   ],
+   "nota": "Falta que Deportes Concepción lo confirme.",
+   "g": {
+    "pj": 23,
+    "min": 1550,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Deportes Concepción",
+      "pj": 23,
+      "min": 1550,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Fernando Romero",
+   "puesto": "Delantero",
+   "de": "Deportes Concepción",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-14",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://tudeporteradio.cl/deportes-concepcion-asi-va-el-mercado-de-fichajes-del-leon-para-la-temporada-2027/"
+   ],
+   "nota": "Falta que Deportes Concepción lo confirme.",
+   "g": {
+    "pj": 7,
+    "min": 198,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Deportes Concepción",
+      "pj": 7,
+      "min": 198,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Fernando Martínez",
+   "puesto": "Medio",
+   "de": "Deportes Concepción",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-14",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://tudeporteradio.cl/deportes-concepcion-asi-va-el-mercado-de-fichajes-del-leon-para-la-temporada-2027/",
+    "https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027"
+   ],
+   "nota": "Falta que Deportes Concepción lo confirme.",
+   "g": {
+    "pj": 9,
+    "min": 252,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Deportes Concepción",
+      "pj": 9,
+      "min": 252,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Fabrizio Manzo",
+   "puesto": "Medio",
+   "de": "Deportes Concepción",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-14",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://tudeporteradio.cl/deportes-concepcion-asi-va-el-mercado-de-fichajes-del-leon-para-la-temporada-2027/",
+    "https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027"
+   ],
+   "nota": "Falta que Deportes Concepción lo confirme.",
+   "g": null
   },
   {
    "j": "Vicente Cárcamo",
@@ -2368,34 +2667,6 @@ window.FICHAJES = {
       "pj": 9,
       "min": 137,
       "goles": 0
-     }
-    ]
-   }
-  },
-  {
-   "j": "Lucas Pratto",
-   "puesto": "Delantero",
-   "de": "Coquimbo Unido",
-   "a": "",
-   "tipo": "libre",
-   "fecha": "2026-12-12",
-   "anuncia": "prensa",
-   "estado": "oficial",
-   "links": [
-    "https://www.cooperativa.cl/noticias/deportes/futbol/coquimbo/pratto-se-despidio-de-coquimbo-gracias-por-darme-la-oportunidad-de/2026-12-12/165229.html",
-    "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
-   ],
-   "nota": "",
-   "g": {
-    "pj": 22,
-    "min": 646,
-    "goles": 4,
-    "en": [
-     {
-      "e": "Coquimbo Unido",
-      "pj": 22,
-      "min": 646,
-      "goles": 4
      }
     ]
    }
