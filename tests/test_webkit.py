@@ -44,7 +44,7 @@ class CopiarLaFicha(unittest.TestCase):
         self.addCleanup(pagina.close)
         if antes:
             pagina.add_init_script(antes)
-        pagina.goto(self.base)
+        pagina.goto(self.base, wait_until="networkidle")   # con las letras ya puestas: al llegar reacomodan la página y el clic cae al lado
         enlace = pagina.locator("#fichajes-cuerpo a[data-ficha]").first
         clave = enlace.get_attribute("data-ficha")
         enlace.click()
@@ -89,7 +89,7 @@ class CopiarLaFicha(unittest.TestCase):
             with self.subTest(ancho=ancho):
                 pagina = self.navegador.new_page(viewport={"width": ancho, "height": alto})
                 self.addCleanup(pagina.close)
-                pagina.goto(self.base)
+                pagina.goto(self.base, wait_until="networkidle")
                 botones, guardado = pagina.locator(".ver-mas"), "[...document.querySelectorAll('.resto')].filter((x) => !x.checkVisibility()).length"
                 self.assertGreater(botones.count(), 0)
                 if ancho > 700:   # en pantallas anchas está todo a la vista
