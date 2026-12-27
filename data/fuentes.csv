@@ -1,0 +1,100 @@
+nombre,red,direccion,tipo,clubes,lectura,indice,permiso,condiciones,comprobada,comprobada_en,revisado,nota
+Audax Italiano,sitio,https://audaxitaliano.cl/,club,Audax Italiano,a mano,,no está claro,,sí,https://audaxitaliano.cl/,2026-12-27,"No publica robots.txt, RSS ni condiciones."
+Audax Italiano,X,https://x.com/audaxitaliano,club,Audax Italiano,a mano,,no,https://x.com/en/tos,sí,https://audaxitaliano.cl/,2026-12-27,
+Audax Italiano,Instagram,https://www.instagram.com/audaxoficial,club,Audax Italiano,a mano,,no,https://help.instagram.com/581066165581870,sí,https://audaxitaliano.cl/,2026-12-27,
+Audax Italiano,YouTube,,club,Audax Italiano,a mano,,no,https://www.youtube.com/robots.txt,sin comprobar,,2026-12-27,El sitio del club no la enlaza.
+Cobreloa,sitio,https://cobreloa.cl/,club,Cobreloa,RSS,https://cobreloa.cl/feed/,sí,https://cobreloa.cl/robots.txt,sí,https://cobreloa.cl/,2026-12-27,
+Cobreloa,X,https://x.com/Cobreloa_SADP,club,Cobreloa,a mano,,no,https://x.com/en/tos,sí,https://cobreloa.cl/,2026-12-27,
+Cobreloa,Instagram,https://www.instagram.com/cobreloasadpoficial,club,Cobreloa,a mano,,no,https://help.instagram.com/581066165581870,sí,https://cobreloa.cl/,2026-12-27,
+Cobreloa,YouTube,https://www.youtube.com/@cobreloatv,club,Cobreloa,a mano,,no,https://www.youtube.com/robots.txt,sí,https://cobreloa.cl/,2026-12-27,
+Cobresal,sitio,https://cdcobresal.cl/,club,Cobresal,RSS,https://cdcobresal.cl/feed/,sí,https://cdcobresal.cl/robots.txt,sí,https://cdcobresal.cl/,2026-12-27,
+Cobresal,X,,club,Cobresal,a mano,,no,https://x.com/en/tos,sin comprobar,,2026-12-27,El sitio del club no la enlaza.
+Cobresal,Instagram,,club,Cobresal,a mano,,no,https://help.instagram.com/581066165581870,sin comprobar,,2026-12-27,El sitio del club no la enlaza.
+Cobresal,YouTube,https://www.youtube.com/channel/UChLL7l8jnVDiPWrw46d12Fw,club,Cobresal,a mano,,no,https://www.youtube.com/robots.txt,sí,https://cdcobresal.cl/,2026-12-27,
+Colo-Colo,sitio,https://www.colocolo.cl/,club,Colo-Colo,a mano,,no está claro,https://www.colocolo.cl/robots.txt,sí,https://www.colocolo.cl/,2026-12-27,"robots.txt lo permite, pero no ofrece RSS y su índice es de 2020."
+Colo-Colo,X,https://x.com/colocolo,club,Colo-Colo,a mano,,no,https://x.com/en/tos,sí,https://www.colocolo.cl/,2026-12-27,
+Colo-Colo,Instagram,https://www.instagram.com/colocolooficial,club,Colo-Colo,a mano,,no,https://help.instagram.com/581066165581870,sí,https://www.colocolo.cl/,2026-12-27,
+Colo-Colo,YouTube,https://www.youtube.com/channel/UC8sRB0-aqDg_Gb08md1bQKg,club,Colo-Colo,a mano,,no,https://www.youtube.com/robots.txt,sí,https://www.colocolo.cl/,2026-12-27,
+Coquimbo Unido,sitio,https://www.coquimbounido.cl/,club,Coquimbo Unido,a mano,,no está claro,,sí,https://www.coquimbounido.cl/,2026-12-27,"No publica robots.txt, RSS ni condiciones."
+Coquimbo Unido,X,https://x.com/coquimbounido,club,Coquimbo Unido,a mano,,no,https://x.com/en/tos,sí,https://www.coquimbounido.cl/,2026-12-27,
+Coquimbo Unido,Instagram,https://www.instagram.com/coquimbounidooficial,club,Coquimbo Unido,a mano,,no,https://help.instagram.com/581066165581870,sí,https://www.coquimbounido.cl/,2026-12-27,
+Coquimbo Unido,YouTube,https://www.youtube.com/@CoquimboUnidoOficial,club,Coquimbo Unido,a mano,,no,https://www.youtube.com/robots.txt,sí,https://www.coquimbounido.cl/,2026-12-27,
+Deportes Concepción,sitio,https://elconce.cl/,club,Deportes Concepción,RSS,https://elconce.cl/feed/,sí,https://elconce.cl/robots.txt,sí,https://elconce.cl/,2026-12-27,
+Deportes Concepción,X,https://x.com/elconce_cl,club,Deportes Concepción,a mano,,no,https://x.com/en/tos,sí,https://elconce.cl/,2026-12-27,
+Deportes Concepción,Instagram,https://www.instagram.com/deportesconcepcionsadp,club,Deportes Concepción,a mano,,no,https://help.instagram.com/581066165581870,sí,https://elconce.cl/,2026-12-27,
+Deportes Concepción,YouTube,https://www.youtube.com/channel/UC_Rcbo4GaTtCAvqeQiRsd3g,club,Deportes Concepción,a mano,,no,https://www.youtube.com/robots.txt,sí,https://elconce.cl/,2026-12-27,
+Everton,sitio,https://www.everton.cl/,club,Everton,a mano,,no está claro,,sin comprobar,,2026-12-27,"El sitio lleva a su tienda, que no respondió."
+Everton,X,https://x.com/evertonsadp,club,Everton,a mano,,no,https://x.com/en/tos,sin comprobar,,2026-12-27,"La cita Cooperativa, pero no se pudo comprobar en el sitio del club."
+Everton,Instagram,,club,Everton,a mano,,no,https://help.instagram.com/581066165581870,sin comprobar,,2026-12-27,Su sitio no se pudo abrir.
+Everton,YouTube,,club,Everton,a mano,,no,https://www.youtube.com/robots.txt,sin comprobar,,2026-12-27,Su sitio no se pudo abrir.
+Huachipato,sitio,https://huachipatofc.cl/,club,Huachipato,RSS,https://huachipatofc.cl/feed/,sí,https://huachipatofc.cl/robots.txt,sí,https://huachipatofc.cl/,2026-12-27,
+Huachipato,X,https://x.com/huachipato,club,Huachipato,a mano,,no,https://x.com/en/tos,sí,https://huachipatofc.cl/,2026-12-27,
+Huachipato,Instagram,https://www.instagram.com/huachipato_fc,club,Huachipato,a mano,,no,https://help.instagram.com/581066165581870,sí,https://huachipatofc.cl/,2026-12-27,
+Huachipato,YouTube,https://www.youtube.com/channel/UCueWAV5S6Q09n8zh1yY4W7Q,club,Huachipato,a mano,,no,https://www.youtube.com/robots.txt,sí,https://huachipatofc.cl/,2026-12-27,
+La Serena,sitio,https://www.cdlaserena.cl/,club,La Serena,RSS,https://www.cdlaserena.cl/feed/,sí,https://www.cdlaserena.cl/robots.txt,sí,https://www.cdlaserena.cl/,2026-12-27,No publica desde el 6 de noviembre de 2026.
+La Serena,X,https://x.com/CDLS_OFICIAL,club,La Serena,a mano,,no,https://x.com/en/tos,sí,https://www.cdlaserena.cl/,2026-12-27,
+La Serena,Instagram,https://www.instagram.com/cdlsoficial,club,La Serena,a mano,,no,https://help.instagram.com/581066165581870,sí,https://www.cdlaserena.cl/,2026-12-27,
+La Serena,YouTube,https://www.youtube.com/channel/UCmuRlntOLqa0P9n46gzuvGw,club,La Serena,a mano,,no,https://www.youtube.com/robots.txt,sí,https://www.cdlaserena.cl/,2026-12-27,
+Limache,sitio,https://www.deporteslimache.cl/,club,Limache,a mano,,no está claro,,sí,https://www.deporteslimache.cl/,2026-12-27,Su RSS no cambia desde 2019.
+Limache,X,,club,Limache,a mano,,no,https://x.com/en/tos,sin comprobar,,2026-12-27,El sitio del club no la enlaza.
+Limache,Instagram,https://www.instagram.com/cdlimache,club,Limache,a mano,,no,https://help.instagram.com/581066165581870,sí,https://www.deporteslimache.cl/,2026-12-27,
+Limache,YouTube,https://www.youtube.com/@deporteslimacheoficial,club,Limache,a mano,,no,https://www.youtube.com/robots.txt,sí,https://www.deporteslimache.cl/,2026-12-27,
+O'Higgins,sitio,https://www.ohigginsfc.cl/,club,O'Higgins,RSS,https://www.ohigginsfc.cl/rss/,sí,https://www.ohigginsfc.cl/robots.txt,sí,https://www.ohigginsfc.cl/,2026-12-27,
+O'Higgins,X,,club,O'Higgins,a mano,,no,https://x.com/en/tos,sin comprobar,,2026-12-27,El sitio del club no la enlaza.
+O'Higgins,Instagram,,club,O'Higgins,a mano,,no,https://help.instagram.com/581066165581870,sin comprobar,,2026-12-27,El sitio del club no la enlaza.
+O'Higgins,YouTube,,club,O'Higgins,a mano,,no,https://www.youtube.com/robots.txt,sin comprobar,,2026-12-27,El sitio del club no la enlaza.
+Palestino,sitio,https://palestino.cl/,club,Palestino,RSS,https://palestino.cl/feed/,sí,https://palestino.cl/robots.txt,sí,https://palestino.cl/,2026-12-27,
+Palestino,X,https://x.com/CDPalestinoSADP,club,Palestino,a mano,,no,https://x.com/en/tos,sí,https://palestino.cl/,2026-12-27,
+Palestino,Instagram,https://www.instagram.com/palestino,club,Palestino,a mano,,no,https://help.instagram.com/581066165581870,sí,https://palestino.cl/,2026-12-27,
+Palestino,YouTube,https://www.youtube.com/channel/UCxz6d-6GzfnUz7bVZjAH4kQ,club,Palestino,a mano,,no,https://www.youtube.com/robots.txt,sí,https://palestino.cl/,2026-12-27,
+San Luis,sitio,https://www.sanluissa.cl/,club,San Luis,a mano,,no está claro,,sin comprobar,,2026-12-27,El sitio está caído (error 503). La dirección sale de fichas antiguas de Emol.
+San Luis,X,,club,San Luis,a mano,,no,https://x.com/en/tos,sin comprobar,,2026-12-27,Emol anotaba una en 2017; no se pudo comprobar.
+San Luis,Instagram,,club,San Luis,a mano,,no,https://help.instagram.com/581066165581870,sin comprobar,,2026-12-27,Su sitio no se pudo abrir.
+San Luis,YouTube,,club,San Luis,a mano,,no,https://www.youtube.com/robots.txt,sin comprobar,,2026-12-27,Su sitio no se pudo abrir.
+U. Católica,sitio,https://cruzados.cl/,club,U. Católica,a mano,,no está claro,https://cruzados.cl/robots.txt,sí,https://cruzados.cl/,2026-12-27,"robots.txt lo permite, pero no ofrece RSS ni índice."
+U. Católica,X,https://x.com/Cruzados,club,U. Católica,a mano,,no,https://x.com/en/tos,sí,https://cruzados.cl/,2026-12-27,
+U. Católica,Instagram,https://www.instagram.com/cruzados_oficial,club,U. Católica,a mano,,no,https://help.instagram.com/581066165581870,sí,https://cruzados.cl/,2026-12-27,
+U. Católica,YouTube,https://www.youtube.com/user/OficialCruzados,club,U. Católica,a mano,,no,https://www.youtube.com/robots.txt,sí,https://cruzados.cl/,2026-12-27,
+U. de Chile,sitio,https://www.udechile.cl/,club,U. de Chile,a mano,,no está claro,,sí,https://www.udechile.cl/,2026-12-27,"No publica robots.txt, RSS ni condiciones."
+U. de Chile,X,https://x.com/udechile,club,U. de Chile,a mano,,no,https://x.com/en/tos,sí,https://www.udechile.cl/,2026-12-27,
+U. de Chile,Instagram,https://www.instagram.com/udechileoficial,club,U. de Chile,a mano,,no,https://help.instagram.com/581066165581870,sí,https://www.udechile.cl/,2026-12-27,
+U. de Chile,YouTube,https://www.youtube.com/user/canaludechileoficial,club,U. de Chile,a mano,,no,https://www.youtube.com/robots.txt,sí,https://www.udechile.cl/,2026-12-27,
+Ñublense,sitio,https://www.losdiablosrojos.cl/,club,Ñublense,a mano,,no está claro,,sí,https://www.losdiablosrojos.cl/,2026-12-27,cdnublense.cl lleva a este sitio. No publica noticias desde 2023.
+Ñublense,X,https://x.com/nublensesadp,club,Ñublense,a mano,,no,https://x.com/en/tos,sin comprobar,,2026-12-27,"La citan BioBioChile y T13, pero su sitio no la enlaza."
+Ñublense,Instagram,,club,Ñublense,a mano,,no,https://help.instagram.com/581066165581870,sin comprobar,,2026-12-27,El sitio del club no la enlaza.
+Ñublense,YouTube,https://www.youtube.com/channel/UCQmWkixF4p2OMbWpYo3NuaQ,club,Ñublense,a mano,,no,https://www.youtube.com/robots.txt,sí,https://www.losdiablosrojos.cl/,2026-12-27,
+FIFA,sitio,https://knowledge.fifa.com/registration-bans,organismo,,a mano,,no está claro,https://www.fifa.com/en/terms-of-service,sí,https://knowledge.fifa.com/registration-bans,2026-12-27,Clubes que no pueden inscribir. Se actualiza cada 6 horas. No ofrece RSS y solo da permiso de uso privado.
+ANFP,sitio,https://www.anfp.cl/,organismo,,RSS,https://www.anfp.cl/feed/,sí,https://www.anfp.cl/robots.txt,sí,https://www.anfp.cl/,2026-12-27,
+Campeonato Chileno,sitio,https://www.campeonatochileno.cl/,organismo,,RSS,https://www.campeonatochileno.cl/feed/,sí,https://www.campeonatochileno.cl/robots.txt,sí,https://www.campeonatochileno.cl/,2026-12-27,
+Sifup,sitio,https://sifup.cl/web/,organismo,,RSS,https://sifup.cl/web/feed/,sí,https://sifup.cl/web/,sí,https://sifup.cl/web/,2026-12-27,No publica robots.txt. Su portada anuncia el RSS.
+La Tercera,sitio,https://www.latercera.com/,prensa,,RSS,https://www.latercera.com/arc/outboundfeeds/rss/category/el-deportivo/?outputType=xml https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml,sí,https://www.latercera.com/terminos-y-condiciones/,sí,https://www.latercera.com/,2026-12-27,"Permite revisar y copiar para uso personal, no comercial."
+Al Aire Libre,sitio,https://www.alairelibre.cl/,prensa,,RSS,https://www.alairelibre.cl/feed/ https://www.alairelibre.cl/sitemap-{anio}-WP.xml,sí,https://www.alairelibre.cl/terminos-y-condiciones-de-uso/,sí,https://www.alairelibre.cl/,2026-12-27,Solo uso personal y no comercial.
+RedGol,sitio,https://redgol.cl/,prensa,,índice,https://redgol.cl/sitemaps/news,sí,https://redgol.cl/info/terminos-y-condiciones,sí,https://redgol.cl/,2026-12-27,Permite bajar la información para uso personal o no comercial. El índice cubre dos días.
+Cooperativa,sitio,https://www.cooperativa.cl/,prensa,,índice,https://www.cooperativa.cl/noticias/sitemap_pags.xml,sí,https://www.cooperativa.cl/robots.txt,sí,https://www.cooperativa.cl/,2026-12-27,No publica condiciones de uso: vale lo que dice su robots.txt.
+BioBioChile,sitio,https://www.biobiochile.cl/,prensa,,a mano,,sí,https://www.biobiochile.cl/robots.txt,sí,https://www.biobiochile.cl/,2026-12-27,"robots.txt lo permite, pero su RSS se detuvo en noviembre de 2026 y su índice en julio de 2025."
+Emol,sitio,https://www.emol.com/,prensa,,a mano,,no está claro,https://digital.elmercurio.com/assets/docs/TERMINOS%20Y%20CONDICIONES%20GENERALES%20DE%20USO%20v2023.pdf,sí,https://www.emol.com/,2026-12-27,Solo uso estrictamente personal; prohíbe almacenar y no ofrece RSS.
+TNT Sports,sitio,https://tntsports.cl/,prensa,,a mano,,no,https://tntsports.cl/robots.txt,sí,https://tntsports.cl/,2026-12-27,Rechaza a los programas (error 403).
+En Cancha,sitio,https://www.encancha.cl/,prensa,,a mano,,no,https://www.encancha.cl/p/terminos-y-condiciones,sí,https://www.encancha.cl/,2026-12-27,"Prohíbe cualquier uso sin permiso escrito, salvo citar con link."
+PrensaFútbol,sitio,https://www.prensafutbol.cl/,prensa,,índice,https://www.prensafutbol.cl/news-sitemap.xml,sí,https://www.prensafutbol.cl/robots.txt,sí,https://www.prensafutbol.cl/,2026-12-27,No publica condiciones de uso: vale lo que dice su robots.txt. El índice cubre dos días.
+Primera B Chile,sitio,https://primerabchile.cl/,prensa,,RSS,https://primerabchile.cl/feed/,sí,https://primerabchile.cl/robots.txt,sí,https://primerabchile.cl/,2026-12-27,No publica condiciones de uso: vale lo que dice su robots.txt.
+Punto Seguido,sitio,https://puntoseguido.cl/,prensa,U. Católica,RSS,https://puntoseguido.cl/feed/,sí,https://puntoseguido.cl/robots.txt,sí,https://puntoseguido.cl/,2026-12-27,Permite citar con link; no entrenar programas con sus textos.
+En la Línea,sitio,https://www.enlalinea.cl/,regional,Cobreloa,RSS,https://www.enlalinea.cl/feed/,sí,https://www.enlalinea.cl/robots.txt,sí,https://www.enlalinea.cl/,2026-12-27,Calama. Permite citar con link.
+Timeline Antofagasta,sitio,https://www.timeline.cl/,regional,Cobreloa; Cobresal,RSS,https://www.timeline.cl/feed/,sí,https://www.timeline.cl/robots.txt,sí,https://www.timeline.cl/,2026-12-27,Región de Antofagasta.
+Mi Radio LS,sitio,https://www.miradiols.cl/,regional,La Serena; Coquimbo Unido,RSS,https://www.miradiols.cl/feed/,sí,https://www.miradiols.cl/robots.txt,sí,https://www.miradiols.cl/,2026-12-27,La Serena y Coquimbo.
+El Día,sitio,https://www.diarioeldia.cl/,regional,La Serena; Coquimbo Unido,a mano,,no,https://www.diarioeldia.cl/legal/terminos,sí,https://www.diarioeldia.cl/,2026-12-27,La Serena y Coquimbo. Prohíbe la extracción automatizada.
+Pura Noticia,sitio,https://puranoticia.pnt.cl/,regional,Everton; Limache; San Luis,índice,https://puranoticia.pnt.cl/cms/site/sitemap_news.xml,sí,https://puranoticia.pnt.cl/robots.txt,sí,https://puranoticia.pnt.cl/,2026-12-27,Región de Valparaíso.
+El Observador,sitio,https://www.elobservador.cl/,regional,San Luis; Limache,a mano,,no,https://www.elobservador.cl/robots.txt,sí,https://www.elobservador.cl/,2026-12-27,Quillota y Limache. robots.txt lo prohíbe.
+El Rancagüino,sitio,https://www.elrancaguino.cl/,regional,O'Higgins,RSS,https://www.elrancaguino.cl/feed/,sí,https://www.elrancaguino.cl/robots.txt,sí,https://www.elrancaguino.cl/,2026-12-27,Rancagua.
+La Discusión,sitio,https://ladiscusion.cl/,regional,Ñublense,RSS,https://ladiscusion.cl/feed/,sí,https://www.ladiscusion.cl/robots.txt,sí,https://ladiscusion.cl/,2026-12-27,Chillán.
+Diario Concepción,sitio,https://www.diarioconcepcion.cl/,regional,Deportes Concepción; Huachipato,índice,https://www.diarioconcepcion.cl/sitemap_news.xml,sí,https://www.diarioconcepcion.cl/robots.txt,sí,https://www.diarioconcepcion.cl/,2026-12-27,Gran Concepción.
+César Luis Merlo,X,https://x.com/CLMerlo,periodista,,a mano,,no,https://x.com/en/tos,sí,https://redgol.cl/mercado-de-fichajes/el-mercado-de-fichajes-en-chile-se-remece-con-otro-traspaso-al-atlante-de-mexico-llega-libre,2026-12-27,
+Diego Peralta,X,https://x.com/peraltafifo,periodista,,a mano,,no,https://x.com/en/tos,sí,https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores,2026-12-27,
+Pedro Marín Navarro,X,https://x.com/marinnster,periodista,Cobreloa,a mano,,no,https://x.com/en/tos,sí,https://redgol.cl/mercado-de-fichajes/cobreloa-pasa-la-podadora-y-confirma-ocho-bajas-en-el-inicio-del-mercado-de-fichajes-mario-salas-me-notifico,2026-12-27,
+Christopher Brandt,X,https://x.com/chrisbrandtr,periodista,,a mano,,no,https://x.com/en/tos,sí,https://redgol.cl/colocolo/tras-la-salida-de-maximiliano-romero-colo-colo-define-postura-por-salomon-rodriguez,2026-12-27,ESPN Chile.
+Rodrigo Arellano,X,,periodista,,a mano,,no,https://x.com/en/tos,sin comprobar,https://primerabchile.cl/trasandino-estaria-interesado-en-el-ex-san-luis-de-quillota-gonzalo-bustos/,2026-12-27,"La noticia lo cita, pero no enlaza su cuenta."
+Edson Figueroa,X,,periodista,,a mano,,no,https://x.com/en/tos,sin comprobar,https://redgol.cl/colocolo/bruno-barticciotto-colo-colo-talleres-prestamo-opcion-compra-oferta-2027,2026-12-27,"La noticia lo cita, pero no enlaza su cuenta."
+Bruno Sampieri,X,,periodista,,a mano,,no,https://x.com/en/tos,sin comprobar,https://www.prensafutbol.cl/universidad-catolica-nuevo-fichaje-de-belgrano/,2026-12-27,"La noticia lo cita, pero no enlaza su cuenta."
+Gonzalo Fouillioux,X,,periodista,,a mano,,no,https://x.com/en/tos,sin comprobar,https://puntoseguido.cl/2026/12/no-sigue-en-la-uc-cristian-cuevas-tiene-todo-listo-para-partir-al-extranjero/,2026-12-27,"La noticia lo cita, pero no enlaza su cuenta."
+Renzo Luvecce,X,,periodista,,a mano,,no,https://x.com/en/tos,sin comprobar,https://puntoseguido.cl/2026/12/la-uc-cerro-un-nuevo-refuerzo-chileno-a-prestamo-por-todo-2027/,2026-12-27,"La noticia lo cita, pero no enlaza su cuenta."
+Germán García Grova,X,,periodista,,a mano,,no,https://x.com/en/tos,sin comprobar,https://www.alairelibre.cl/futbol/campeonato-nacional/pablo-ruiz-universidad-catolica-negociacion-remates-zuqui-medel/,2026-12-27,"La noticia lo cita, pero no enlaza su cuenta."
+Facundo Priante,X,,periodista,,a mano,,no,https://x.com/en/tos,sin comprobar,https://miradiols.cl/2026/12/26/sin-marin-ni-vargas-confirmados-deportes-la-serena-sigue-armandose-para-su-primer-desafio-internacional,2026-12-27,"Play FM, Argentina. La noticia lo cita, pero no enlaza su cuenta."

@@ -1,6 +1,6 @@
 """Rumores del mercado: revisa data/rumores.csv y data/rumores_historial.csv y los pasa a la página (web/rumores.js).
 
-Van aparte de los fichajes. Ningún otro archivo de src/ los lee: no cambian los planteles, Quién marca, Comparar jugadores
+Van aparte de los fichajes. En src/ solo los lee noticias.py, para compararlos con lo que encuentra: no cambian los planteles, Quién marca, Comparar jugadores
 ni el modelo.
 
 data/rumores.csv, una fila por jugador y club al que iría:
@@ -28,6 +28,7 @@ from pathlib import Path
 
 import fichajes
 from fichajes import ABRE_MERCADO, MEDIOS, RAIZ, VALORES, error_club, lo_jugado, nombres_medios, sitio
+from fuentes import duenio, lugar, nombre_link
 from nombres import clave_jugador
 from torneo import ANTERIOR, TEMPORADA, equipos_torneo
 
@@ -78,6 +79,11 @@ def leer_fecha(texto: str) -> date | None:
     return d if d.isoformat() == texto else None
 
 
+def error_medio(link: str) -> str | None:
+    """Un rumor se apoya en un medio conocido o en una cuenta comprobada."""
+    return None if sitio(link) in MEDIOS or nombre_link(link) else fichajes.error_red(link) or f"{sitio(link)} no está en los medios conocidos (MEDIOS, en src/fichajes.py)"
+
+
 def errores_paso(h: dict, antes: dict | None, hoy: date) -> list[str]:
     """Los errores de una fila del historial. `antes`: la fila anterior del mismo rumor."""
     malos = [f"falta {c}" for c in ("jugador", "llega_a", "detalle", "link", "origen") if not h[c]]
@@ -99,9 +105,10 @@ def errores_paso(h: dict, antes: dict | None, hoy: date) -> list[str]:
     if bool(h["link_2"]) != bool(h["origen_2"]):
         malos.append("link_2 y origen_2 van juntos")
     if h["nivel"] in ABIERTOS:
-        malos += [f"{sitio(x)} no está en los medios conocidos (MEDIOS, en src/fichajes.py)" for x, _ in links if sitio(x) not in MEDIOS]
+        malos += [error_medio(x) for x, _ in links if error_medio(x)]
+        malos += [f"{nombre_link(x)} es de {de['nombre']}: ese es su origen" for x, o in links if (de := duenio(x)) and clave_jugador(o) != clave_jugador(de["nombre"])]
     if h["nivel"] in DOS_FUENTES:
-        if len({sitio(x) for x, _ in links}) < 2:
+        if len({lugar(x) for x, _ in links}) < 2:
             malos.append(f'"{h["nivel"]}" exige links de dos medios distintos')
         elif len({clave_jugador(o) for _, o in links}) < 2:
             malos.append(f'"{h["nivel"]}" exige dos fuentes distintas: los dos links citan a {h["origen"]}')
@@ -122,8 +129,8 @@ def revisar(rumores: list[dict], historial: list[dict], oficiales: list[dict], e
             malos.append("sale y llega al mismo club")
         if len(re.findall(r"[.!?](?:\s|$)", re.sub(r"\bU\. ", "U ", r["resumen"]))) > 2:
             malos.append("el resumen lleva 1 o 2 frases")
-        if r["link_resumen"] and sitio(r["link_resumen"]) not in MEDIOS:
-            malos.append(f'link_resumen: {sitio(r["link_resumen"])} no está en los medios conocidos (MEDIOS, en src/fichajes.py)')
+        if r["link_resumen"] and (e := error_medio(r["link_resumen"])):
+            malos.append(f"link_resumen: {e}")
         if (antes := vistos.setdefault(k, r["linea"])) != r["linea"]:
             malos.append(f"repetido: ya está en la línea {antes}")
         revisado, ultimo = leer_fecha(r["revisado"]), pasos[k][-1] if k in pasos else None

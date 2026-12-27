@@ -1663,7 +1663,7 @@
     const etiqueta = (n, texto = n, tag = "span") => "<" + tag + ' class="estado nivel ' + tono(n) + (n === "Oficial" ? "" : " falta") + '">' + esc(texto) + "</" + tag + ">";
     const estado = (m) => m.estado === "oficial" ? etiqueta("Oficial", m.estado) : '<span class="estado falta">' + esc(m.estado) + "</span>";
     const MEDIOS = Object.assign({}, F.medios, RU && RU.medios);
-    const sitio = (u) => { const s = u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]; return MEDIOS[s] || s; };
+    const sitio = (u) => { if (MEDIOS[u]) return MEDIOS[u]; const s = u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]; return MEDIOS[s] || s; };
     const links = (m) => '<p class="fuentes ancho">' + (m.links.length > 1 ? "Fuentes: " : "Fuente: ") + m.links.map((u, i) => '<span class="junto"><a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>" + (i < m.links.length - 1 ? "," : "") + "</span>").join(" ") + "</p>";
     // Si no lo anunció un club, la fecha es la de la noticia, no la del movimiento.
     const fecha = (m) => (m.fecha ? (m.anuncia === "club" ? "" : "Informado el ") + '<time datetime="' + m.fecha + '">' + diaMesAnio(m.fecha) + "</time>" : "Fecha " + SIN);
@@ -1836,7 +1836,7 @@
       if (m && !(r && m.estado !== "oficial")) pasos.push({ fecha: m.fecha, t: m.estado === "oficial" ? "Oficial" : "Por confirmar",
         d: (m.a ? "" : "Su salida de " + m.de + ". ") + (m.anuncia === "club" ? "Lo anunció un club." : m.estado === "oficial" ? "Lo confirman dos fuentes." : "Lo informa la prensa."), f: m.links.map((u) => [u, ""]) });
       pasos.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
-      const fuente = ([u, origen]) => '<span class="junto"><a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>" + (origen && origen !== sitio(u) ? " (cita a " + esc(origen) + ")" : "") + "</span>";
+      const fuente = ([u, origen]) => '<span class="junto"><a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>" + (origen && origen !== sitio(u) && !sitio(u).endsWith(" de " + origen) ? " (cita a " + esc(origen) + ")" : "") + "</span>";
       $("ficha-titulo").textContent = x.j; $("ficha-titulo").classList.toggle("caido", nivel === "Se cayó");
       $("ficha-cuerpo").innerHTML = '<p class="que"><span>' + esc(x.puesto || "Puesto " + SIN) + (x.tipo && x.tipo !== "retorno" && x.tipo !== "retiro" ? ", " + TIPO[x.tipo].toLowerCase() : "") + "</span>" + (nivel === "Por confirmar" ? '<span class="estado falta">' + nivel + "</span>" : etiqueta(nivel, (vivo ? "Rumor: " : "") + nivel)) + "</p>" +
         '<div class="ruta">' + eq(x.de, cd, "Sale de ", "Sin dato") + FLECHA.replace('role="img" aria-label="a"', 'aria-hidden="true"') + eq(x.a, ca, "Va a ", x.tipo === "retiro" ? "Se retira" : "Sin dato") + "</div>" +

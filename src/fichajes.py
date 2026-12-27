@@ -10,6 +10,7 @@ data/fichajes.csv, una fila por jugador (un traspaso entre dos equipos de Primer
 data/tecnicos.csv: tecnico, movimiento (llega, sale), equipo, y desde fecha las mismas columnas.
 
 "oficial" exige que lo anuncie un club o que lo confirmen dos sitios distintos.
+Un link de X, Instagram o YouTube tiene que ser de una cuenta comprobada de data/fuentes.csv, y no se abre con el programa.
 
 Uso:
     python src/fichajes.py validar             # columnas, equipos, duplicados, fechas y links (los abre todos)
@@ -28,6 +29,7 @@ from urllib.parse import urlsplit
 import pandas as pd
 import requests
 
+from fuentes import duenio, lugar, nombre_link, prohibido, red
 from nombres import NOMBRES, OTROS_NOMBRES, canonico, clave, clave_jugador
 from torneo import ANTERIOR, TEMPORADA, equipos_torneo
 
@@ -88,9 +90,15 @@ def sitio(link: str) -> str:
 
 
 def nombres_medios(links) -> dict[str, str]:
-    """{sitio: nombre} de los links, para la página. Un sitio que no está en las listas se muestra con su dirección."""
-    nombres = MEDIOS | OTROS_SITIOS
-    return {s: nombres[s] for s in sorted({sitio(x) for x in links if x}) if s in nombres}
+    """{sitio: nombre} de los links, para la página. Un sitio que no está en las listas se muestra con su dirección. Los de una
+    red social van con el link completo: {link: "X de César Luis Merlo"}."""
+    nombres, links = MEDIOS | OTROS_SITIOS, sorted({x for x in links if x})
+    return {s: nombres[s] for s in sorted({sitio(x) for x in links}) if s in nombres} | {x: n for x in links if (n := nombre_link(x))}
+
+
+def error_red(link: str) -> str | None:
+    """Un link de una red social vale solo si dice de quién es y esa cuenta está comprobada."""
+    return f"{red(link)}: el link no es de una cuenta comprobada de data/fuentes.csv" if red(link) and not duenio(link) else None
 
 
 def error_club(nombre: str) -> str | None:
@@ -124,7 +132,11 @@ def errores_comunes(f: dict, hoy: date) -> list[str]:
         u = urlsplit(f[c])
         if f[c] and (u.scheme not in ("http", "https") or "." not in u.netloc or " " in f[c]):
             malos.append(f'{c}: "{f[c]}" no es una dirección web')
-    if f["estado"] == "oficial" and f["anuncia"] != "club" and (not f["link_2"] or sitio(f["link"]) == sitio(f["link_2"])):
+        elif e := error_red(f[c]):
+            malos.append(f"{c}: {e}")
+        elif f["anuncia"] == "club" and red(f[c]) and duenio(f[c])["nombre"] not in (f.get("sale_de"), f.get("llega_a"), f.get("equipo")):
+            malos.append(f"{c}: {nombre_link(f[c])} no es la cuenta de ninguno de los dos clubes")
+    if f["estado"] == "oficial" and f["anuncia"] != "club" and (not f["link_2"] or lugar(f["link"]) == lugar(f["link_2"])):
         malos.append("oficial exige el anuncio de un club o dos links de sitios distintos")
     return malos
 
@@ -161,7 +173,7 @@ def revisar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], hoy:
 
 def abrir_links(filas: list[dict]) -> tuple[list[str], list[str]]:
     """(rotos, sin comprobar). Roto: el sitio dice que la página no existe. Un sitio que bloquea o no responde no es
-    un error del archivo: se avisa para abrirlo a mano."""
+    un error del archivo: se avisa para abrirlo a mano. Las redes sociales no se abren nunca."""
     lineas = {}
     for f in filas:
         for c in ("link", "link_2"):
@@ -175,11 +187,12 @@ def abrir_links(filas: list[dict]) -> tuple[list[str], list[str]]:
                 return r.status_code
         except requests.RequestException:
             return 0
+    a_mano = [f"{lineas.pop(k)}: {k} (no se abre con un programa)" for k in list(lineas) if prohibido(k)]
     with ThreadPoolExecutor(12) as varios:
         estados = dict(zip(lineas, varios.map(estado, lineas)))
     rotos = [f"{lineas[k]}: {k} (código {e})" for k, e in estados.items() if e in (404, 410)]
     dudosos = [f"{lineas[k]}: {k} ({f'código {e}' if e else 'no respondió'})" for k, e in estados.items() if e not in (200, 404, 410)]
-    return rotos, dudosos
+    return rotos, dudosos + a_mano
 
 
 # ---------------------------------------------------------------- partidos y goles del año anterior
