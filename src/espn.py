@@ -25,6 +25,7 @@ URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/chi.1/scoreboard"
 URL_DETALLE = "https://site.api.espn.com/apis/site/v2/sports/soccer/chi.1/summary"
 LIGA = 265
 SESION = requests.Session()
+MINIMO_DE_ANTES = 0.9   # con menos de esta parte de los partidos que ya había, la respuesta de ESPN no se guarda
 
 # Partidos que ESPN muestra como terminados (FT) pero cuyo resultado lo fijó el Tribunal de Disciplina.
 # ESPN ya trae el marcador oficial; aquí solo se cambia el estado a AWD, para que cuenten en la tabla
@@ -78,6 +79,21 @@ def a_fila(evento: dict, temporada: int) -> tuple | None:
     )
 
 
+class MuyPocos(Exception):
+    """ESPN trajo muchos menos partidos que los que ya están guardados."""
+
+
+def comprobar_cantidad(temporada: int, filas: list[tuple]) -> None:
+    """Compara lo que trajo ESPN con lo guardado de ESPN en ese torneo, en total y en partidos jugados. Una respuesta vacía o a
+    medias no se guarda: dejaría resultados como si no se hubieran jugado."""
+    antes = leer("SELECT estado FROM partidos WHERE temporada = :t AND id < 0", t=temporada)["estado"]
+    for que, habia, hay in (("partidos", len(antes), len(filas)),
+                            ("partidos jugados", int((~antes.isin(["NS", "TBD", "PST"])).sum()), sum(f[5] != "NS" for f in filas))):
+        if hay < habia * MINIMO_DE_ANTES:
+            raise MuyPocos(f"ESPN trajo {hay} {que} del torneo {temporada} y hay {habia} guardados. No guardé nada: "
+                           "puede ser una falla de ESPN. Inténtalo más tarde.")
+
+
 def descargar(temporada: int) -> None:
     """Partidos del torneo `temporada`. Si sigue después de diciembre, continúa en los meses del año siguiente."""
     filas = []
@@ -91,6 +107,7 @@ def descargar(temporada: int) -> None:
         año, mes = (año, mes + 1) if mes < 12 else (año + 1, 1)
         time.sleep(0.5)
 
+    comprobar_cantidad(temporada, filas)
     guardar(filas)
     jugados = sum(1 for f in filas if f[5] != "NS")
     print(f"Temporada {temporada}: {len(filas)} partidos ({jugados} jugados)")
@@ -215,6 +232,9 @@ if __name__ == "__main__":
             print(*torneos_por_descargar())
         else:
             print(__doc__)
+    except MuyPocos as e:
+        print(e, file=sys.stderr)
+        sys.exit(3)   # actualizar.sh lo distingue de los demás errores
     except requests.RequestException as e:
         error_conexion(e)
     except (KeyError, IndexError, TypeError, ValueError) as e:

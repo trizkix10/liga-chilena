@@ -6,6 +6,9 @@
 # Uso:
 #   ./actualizar.sh          # actualiza y muestra un resumen
 #   ./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones, fichajes, rumores o planteles), commit de esos archivos y git push
+#
+# Solo corre una a la vez: si hay otra, espera a que termine. automatico.sh la corre con LIGA_AUTOMATICA=1, que es más estricta:
+# no toca fichajes, rumores ni avisos, se detiene ante cualquier falla de ESPN y corre las pruebas antes de publicar.
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,7 +23,14 @@ for arg in "$@"; do
   esac
 done
 
-fallar() { echo; echo "❌ $*" >&2; exit 1; }
+AUTOMATICA="${LIGA_AUTOMATICA:-0}"
+
+fallar() {   # con LIGA_MOTIVO, deja además la primera línea en ese archivo: es lo que dice la notificación
+  echo; echo "❌ $*" >&2
+  if [[ -n "${LIGA_MOTIVO:-}" ]]; then printf '%s\n' "$*" | head -1 | sed 's/ (detalle arriba)//' > "$LIGA_MOTIVO"; fi
+  exit 1
+}
+fallar_si_automatica() { if (( AUTOMATICA )); then fallar "$@"; fi; }
 paso() { echo; echo "▶ $*"; }
 trap 'echo "❌ Falló inesperadamente en la línea $LINENO: $BASH_COMMAND" >&2' ERR
 
@@ -34,12 +44,19 @@ set +u   # el script de activación usa variables que pueden no existir
 source venv/bin/activate
 set -u
 
+# ---------------------------------------------------------------- una a la vez
+# El candado es de la carpeta (descriptor 9) y se suelta solo al terminar, aunque el script se corte. automatico.sh ya lo trae tomado.
+if [[ "${LIGA_CANDADO:-}" != "tomado" ]]; then
+  exec 9<"$RAIZ"
+  python src/candado.py 2100 || fallar "Hay otra actualización corriendo hace más de 35 minutos. Revisa: ./automatico.sh estado"
+fi
+
 # ---------------------------------------------------------------- Docker y base de datos
 paso "Docker"
 command -v docker >/dev/null || fallar "No encontré el comando docker. Instala Docker Desktop."
 if ! docker info >/dev/null 2>&1; then
   echo "Docker Desktop no está abierto: lo abro y espero hasta 90 segundos..."
-  open -a Docker 2>/dev/null || fallar "No pude abrir Docker Desktop (open -a Docker). ¿Está instalado?"
+  open -a Docker 2>/dev/null 9>&- || fallar "No pude abrir Docker Desktop (open -a Docker). ¿Está instalado?"
   espera=0
   until docker info >/dev/null 2>&1; do
     if (( espera >= 90 )); then
@@ -52,7 +69,7 @@ fi
 echo "Docker responde."
 
 paso "Base de datos (docker compose up -d)"
-docker compose up -d || fallar "docker compose up -d falló. Revisa que .env tenga POSTGRES_USER, POSTGRES_PASSWORD y POSTGRES_DB."
+docker compose up -d 9>&- || fallar "docker compose up -d falló. Revisa que .env tenga POSTGRES_USER, POSTGRES_PASSWORD y POSTGRES_DB."
 espera=0
 until [[ "$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' liga-db 2>/dev/null || true)" == "healthy" ]]; do
   if (( espera >= 60 )); then
@@ -100,7 +117,10 @@ HUELLA_ANTES="$(huella)"
 # ---------------------------------------------------------------- descargas y exportación
 # $TORNEOS va sin comillas a propósito: pueden ser dos años.
 paso "Partidos $TORNEOS desde ESPN"
-python src/espn.py descargar $TORNEOS || fallar "Falló la descarga de partidos desde ESPN (detalle arriba)."
+python src/espn.py descargar $TORNEOS || {
+  if [[ $? == 3 ]]; then fallar "ESPN respondió vacío o con muchos menos partidos que antes: conservo los guardados (detalle arriba)."; fi
+  fallar "Falló la descarga de partidos desde ESPN (detalle arriba)."
+}
 
 paso "Registro de predicciones (solo partidos que no han empezado)"
 python src/predicciones.py registrar || fallar "src/predicciones.py falló (detalle arriba)."
@@ -112,6 +132,7 @@ python src/espn.py goles $TORNEOS || fallar "Falló la descarga de goles desde E
 paso "Estadísticas $TORNEOS desde ESPN (solo los partidos que faltan)"
 ESTADISTICAS="al día"
 if ! python src/estadisticas.py actualizar $TORNEOS; then
+  fallar_si_automatica "Falló la descarga de estadísticas desde ESPN (detalle arriba)."
   ESTADISTICAS="incompletas: se piden de nuevo la próxima vez (detalle arriba)"
   echo "⚠️  Sigo sin las estadísticas que faltan."
 fi
@@ -120,16 +141,18 @@ fi
 paso "Registro de córners y amarillas (solo partidos que no han empezado)"
 CONTEOS="al día"
 if ! python src/registro_conteos.py registrar; then
+  fallar_si_automatica "No se pudieron registrar los córners y amarillas (detalle arriba)."
   CONTEOS="NO se registraron (detalle arriba)"
   echo "⚠️  Sigo sin registrar córners ni amarillas."
 fi
 
 paso "Planteles desde ESPN (si tienen más de un día)"
 PLANTELES="al día"
-if ! python src/planteles.py descargar; then
+python src/planteles.py descargar || {
+  if [[ $? != 4 ]]; then fallar_si_automatica "Falló la descarga de planteles desde ESPN (detalle arriba)."; fi   # 4: solo faltó Wikipedia, que es un apoyo
   PLANTELES="incompletos: queda el último de cada equipo (detalle arriba)"
   echo "⚠️  Sigo con los planteles que ya estaban."
-fi
+}
 
 paso "Generando web/datos.js"
 python src/exportar.py || fallar "src/exportar.py falló (detalle arriba)."
@@ -137,7 +160,10 @@ python src/exportar.py || fallar "src/exportar.py falló (detalle arriba)."
 # Los fichajes se anotan a mano: un error en data/fichajes.csv no detiene lo demás y deja la versión anterior en la página.
 paso "Generando web/fichajes.js"
 FICHAJES="al día"
-if ! python src/fichajes.py exportar; then
+if (( AUTOMATICA )); then
+  FICHAJES="sin tocar: se revisan a mano"
+  echo "La actualización automática no toca los fichajes ni los avisos."
+elif ! python src/fichajes.py exportar; then
   FICHAJES="NO se actualizaron: corrige data/fichajes.csv, data/tecnicos.csv o data/avisos.csv (detalle arriba)"
   echo "⚠️  Sigo con los fichajes que ya estaban en la página."
 fi
@@ -145,7 +171,10 @@ fi
 # También a mano, y aparte: los rumores no cambian ningún otro archivo de la página.
 paso "Generando web/rumores.js"
 RUMORES="al día"
-if ! python src/rumores.py exportar; then
+if (( AUTOMATICA )); then
+  RUMORES="sin tocar: se revisan a mano"
+  echo "La actualización automática no toca los rumores."
+elif ! python src/rumores.py exportar; then
   RUMORES="NO se actualizaron: corrige data/rumores.csv o data/rumores_historial.csv (detalle arriba)"
   echo "⚠️  Sigo con los rumores que ya estaban en la página."
 fi
@@ -155,6 +184,7 @@ fi
 paso "Generando web/estadisticas.js"
 PAGINA_ESTADISTICAS="al día"
 if ! python src/estadisticas.py exportar; then
+  fallar_si_automatica "No se pudo generar web/estadisticas.js (detalle arriba)."
   PAGINA_ESTADISTICAS="NO se actualizó (detalle arriba)"
   echo "⚠️  Sigo con las estadísticas que ya estaban en la página."
 fi
@@ -162,6 +192,7 @@ fi
 paso "Generando web/planteles.js"
 PAGINA_PLANTELES="al día"
 if ! python src/planteles.py exportar; then
+  fallar_si_automatica "No se pudo generar web/planteles.js (detalle arriba)."
   PAGINA_PLANTELES="NO se actualizó (detalle arriba)"
   echo "⚠️  Sigo con los planteles que ya estaban en la página."
 fi
@@ -170,6 +201,7 @@ fi
 paso "Generando web/jugadores.js"
 PAGINA_JUGADORES="al día"
 if ! python src/proyeccion.py exportar; then
+  fallar_si_automatica "No se pudo generar web/jugadores.js (detalle arriba)."
   PAGINA_JUGADORES="NO se actualizó (detalle arriba)"
   echo "⚠️  Sigo con los jugadores que ya estaban en la página."
 fi
@@ -193,6 +225,45 @@ echo "Planteles:                $PLANTELES"
 echo "web/estadisticas.js:      $PAGINA_ESTADISTICAS"
 echo "web/planteles.js:         $PAGINA_PLANTELES"
 echo "web/jugadores.js:         $PAGINA_JUGADORES"
+
+# ---------------------------------------------------------------- publicar en la automática
+probar_todo() {
+  paso "Pruebas"
+  python -m unittest discover tests || fallar "Una prueba falló: no publiqué nada (detalle arriba)."
+}
+
+# Arma el commit aparte, con un índice propio, y lo sube; main avanza en este Mac solo cuando GitHub ya lo tiene. Así un corte o un
+# push fallido nunca deja un commit sin publicar, y lo que tengas preparado con git add no entra. LIGA_BASE es el commit que revisó automatico.sh.
+publicar_automatica() {
+  local mensaje arbol nuevo
+  mensaje="Actualiza datos de la liga ($(date +%Y-%m-%d))"
+  paso "Publicar"
+  [[ "$(git symbolic-ref --quiet --short HEAD)" == main && "$(git rev-parse HEAD)" == "$LIGA_BASE" ]] ||
+    fallar "Cambió la rama o hay un commit nuevo desde que empezó: no publiqué nada."
+  # Los fichajes aplicados a los planteles salen de estos archivos: si alguien los editó mientras corría, no están aprobados.
+  [[ -z "$(git status --porcelain --untracked-files=no -- "${REVISADOS_A_MANO[@]}" src)" ]] ||
+    fallar "Se editaron archivos que revisas a mano mientras corría: no publiqué nada."
+  export GIT_INDEX_FILE="$LIGA_ESTADO/indice"
+  git read-tree "$LIGA_BASE" && git add -- "${SUBIR[@]}" && arbol="$(git write-tree)" &&
+    nuevo="$(git commit-tree "$arbol" -p "$LIGA_BASE" -m "$mensaje")" || fallar "No pude armar el commit (detalle arriba)."
+  unset GIT_INDEX_FILE
+  rm -f "$LIGA_ESTADO/indice"
+  git --no-pager diff --stat "$LIGA_BASE" "$nuevo"
+  if [[ -n "${LIGA_PROBAR:-}" ]]; then
+    git push --dry-run origin "$nuevo:refs/heads/main" 9>&- || fallar "GitHub no acepta el push: revisa gh auth status."
+    echo "Es una prueba: no publiqué nada."
+    return
+  fi
+  echo "$nuevo" > "$LIGA_ESTADO/publicando"   # si se corta justo después de subir, la próxima corrida lo reconoce
+  if ! git push origin "$nuevo:refs/heads/main" 9>&-; then
+    [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$nuevo" ]] || fallar "No pude subir los datos a GitHub (git push falló)."
+  fi
+  git update-ref -m "actualización automática" refs/heads/main "$nuevo" "$LIGA_BASE" && git add -- "${SUBIR[@]}" ||
+    fallar "Publiqué, pero main quedó atrás en este Mac: corre git pull."
+  rm -f "$LIGA_ESTADO/publicando"
+  echo "Subido: $mensaje"
+}
+REVISADOS_A_MANO=(data/fichajes.csv data/tecnicos.csv data/avisos.csv data/rumores.csv data/rumores_historial.csv data/planteles.csv data/correcciones.csv web/fichajes.js web/rumores.js)
 
 # ---------------------------------------------------------------- git (opcional)
 if (( PUSH )); then
@@ -223,12 +294,18 @@ if (( PUSH )); then
     [[ -n "$(git ls-files -- web/jugadores.js)" ]] && git diff --quiet -I'"actualizado"' HEAD -- web/jugadores.js || SUBIR+=(web/jugadores.js)
   fi
   if (( ${#SUBIR[@]} == 0 )); then
+    if [[ -n "${LIGA_PROBAR:-}" ]]; then probar_todo; fi
     echo "Ni la página (aparte de la fecha), ni las predicciones, ni los fichajes, ni los rumores, ni los planteles cambiaron desde el último commit. No hay nada que subir."
+  elif (( AUTOMATICA )); then
+    probar_todo
+    publicar_automatica
   else
     FECHA="$(date +%Y-%m-%d)"
     git add -- "${SUBIR[@]}"
-    git commit -m "Actualiza datos de la liga ($FECHA)" -- "${SUBIR[@]}" || fallar "git commit falló (detalle arriba)."
-    git push || fallar "git push falló. El commit quedó hecho en local; revisa tu conexión o permisos y corre: git push"
+    git commit -m "Actualiza datos de la liga ($FECHA)" -- "${SUBIR[@]}" 9>&- || fallar "git commit falló (detalle arriba)."
+    git push 9>&- || fallar "git push falló. El commit quedó hecho en local; revisa tu conexión o permisos y corre: git push"
     echo "Subido: Actualiza datos de la liga ($FECHA)"
   fi
+  # Para ./automatico.sh estado y sus avisos. Solo si está instalado: a mano no deja nada.
+  if [[ -d registros/estado && -z "${LIGA_PROBAR:-}" ]]; then date +%s > registros/estado/ultima_buena; fi
 fi

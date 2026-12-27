@@ -195,7 +195,7 @@ class Planteles(base_temporal.BaseTemporal):
             {"team": {"id": "1", "displayName": "Everton CD"}}]}]}]}
         with mock.patch.object(planteles, "equipos_torneo", lambda: ["Everton"]), mock.patch.object(planteles, "pedir", respuesta), \
                 mock.patch.object(planteles.time, "sleep"):
-            self.assertEqual(planteles.descargar(), 1)
+            self.assertEqual(planteles.descargar(), (1, 0))
         self.assertEqual(list(db.leer("SELECT jugador FROM planteles")["jugador"]), ["Juan Pérez"])
 
 

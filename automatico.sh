@@ -1,0 +1,347 @@
+#!/usr/bin/env bash
+# Corre ./actualizar.sh --push todos los días a las 10:00 y 23:30, con launchd. Se instala una vez y no hay que hacer nada más.
+#
+# Uso:
+#   ./automatico.sh instalar   # lo programa (también sirve para reanudarlo después de pausar)
+#   ./automatico.sh estado     # la última corrida, si salió bien y cuándo es la próxima
+#   ./automatico.sh probar     # una corrida completa con launchd, sin publicar
+#   ./automatico.sh pausar     # deja de correr; conserva los registros
+#   ./automatico.sh quitar     # lo saca y borra los registros: no deja rastros
+#
+# Los registros quedan en registros/ (git los ignora) y se borran a los 30 días. Detalles: docs/uso.md
+set -uo pipefail
+
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "${RAIZ:?}" || exit 1
+
+# Las variables LIGA_... son para las pruebas: por defecto no hay que definir ninguna.
+NOMBRE="${LIGA_NOMBRE:-cl.lacabapio.actualizar}"
+AGENTES="${LIGA_AGENTES:-$HOME/Library/LaunchAgents}"
+LIMITE="${LIGA_LIMITE:-1800}"            # segundos: una corrida que demora más se corta
+PAUSA_RED="${LIGA_PAUSA_RED:-20}"        # segundos entre intentos: al despertar, la red demora en volver
+INTENTOS_RED=6
+RUTA="${LIGA_PATH:-/opt/homebrew/bin:/usr/local/bin:$HOME/.docker/bin:/usr/bin:/bin:/usr/sbin:/sbin}"   # launchd solo trae /usr/bin:/bin:/usr/sbin:/sbin
+
+REGISTROS="$RAIZ/registros"
+ESTADO="$REGISTROS/estado"
+PYTHON="$RAIZ/venv/bin/python"
+HORA=3600
+# Lo único que cambia la actualización automática. Todo se puede volver a generar desde la base.
+GENERADOS=(web/datos.js web/estadisticas.js web/planteles.js web/jugadores.js data/predicciones.csv data/predicciones_conteos.csv)
+
+leer_dato() { cat "$ESTADO/$1" 2>/dev/null || true; }
+olvidar() { local n; for n in "$@"; do rm -f "${ESTADO:?}/${n:?}"; done; }
+fecha() { date -r "$1" "+$2" 2>/dev/null || date -d "@$1" "+$2"; }
+avisar() { osascript -e 'on run a' -e 'display notification (item 1 of a) with title "LA CABAPIO"' -e 'end run' "$1" >/dev/null 2>&1 || true; }
+una_linea() { tr '\n' ' ' | sed 's/  */ /g; s/ $//'; }
+
+referencia() {   # la última actualización buena o, si todavía no hay, cuándo se instaló
+  local buena instalado
+  buena="$(leer_dato ultima_buena)"; instalado="$(leer_dato instalado)"
+  if (( ${buena:-0} > ${instalado:-0} )); then echo "$buena"; else echo "${instalado:-0}"; fi
+}
+
+# ---------------------------------------------------------------- procesos
+HIJO=""
+matar_arbol() {
+  local p
+  for p in $(pgrep -P "$1" 2>/dev/null); do matar_arbol "$p"; done
+  kill -TERM "$1" 2>/dev/null
+}
+con_limite() {   # con_limite SEGUNDOS comando...: lo corta si demora más y devuelve 124
+  local limite=$((SECONDS + $1)) codigo vueltas=0
+  shift
+  "$@" &
+  HIJO=$!
+  while kill -0 "$HIJO" 2>/dev/null; do
+    if (( SECONDS >= limite )); then
+      matar_arbol "$HIJO"; sleep 1; kill -KILL "$HIJO" 2>/dev/null
+      wait "$HIJO" 2>/dev/null; HIJO=""
+      return 124
+    fi
+    if (( vueltas++ < 40 )); then sleep 0.05; else sleep 0.5; fi
+  done
+  wait "$HIJO"; codigo=$?; HIJO=""
+  return "$codigo"
+}
+
+# ---------------------------------------------------------------- git
+sin_guardar() {   # archivos con cambios sin guardar que la actualización modifica o usa. No cuenta los que solo cambiaron de fecha.
+  local archivo
+  { git status --porcelain --untracked-files=no -- data web tests actualizar.sh automatico.sh docker-compose.yml requirements.txt
+    git status --porcelain -- src; } | cut -c4- | while read -r archivo; do
+    case "$archivo" in
+      web/datos.js) git diff --quiet -I'"generado"' HEAD -- "$archivo" && continue ;;
+      web/estadisticas.js|web/planteles.js|web/jugadores.js) git diff --quiet -I'"actualizado"' HEAD -- "$archivo" && continue ;;
+    esac
+    echo "$archivo"
+  done
+}
+restaurar() { git checkout --quiet HEAD -- "${GENERADOS[@]}" && olvidar en_curso indice; }
+traer() {
+  local i
+  for (( i = 1; i <= INTENTOS_RED; i++ )); do
+    con_limite 60 git -c maintenance.auto=false fetch --quiet origin main 9>&- && return 0
+    (( i == INTENTOS_RED )) || { echo "Sin conexión con GitHub: intento de nuevo en $PAUSA_RED segundos ($i de $INTENTOS_RED)."; sleep "$PAUSA_RED"; }
+  done
+  return 1
+}
+
+# ---------------------------------------------------------------- Docker
+pid_docker() { pgrep -f '/com\.docker\.backend$' 2>/dev/null | head -1 || true; }   # sin el || true, no encontrarlo parecería que Docker no abrió
+docker_responde() { con_limite 20 docker info >/dev/null 2>&1 9>&-; }
+abrir_docker() {
+  if docker_responde; then echo "Docker ya estaba abierto: no lo toco."; return 0; fi
+  echo "Docker estaba cerrado: lo abro sin mostrar ventanas."
+  echo "abriendo" > "$ESTADO/docker_abierto"
+  open -g -j -a Docker 9>&- || return 1
+  local limite=$((SECONDS + 180))
+  until docker_responde; do
+    (( SECONDS < limite )) || return 1
+    sleep 3
+  done
+  pid_docker > "$ESTADO/docker_abierto"
+}
+cerrar_docker() {   # solo si lo abrió esta actualización (o una anterior que se cortó) y nadie más lo usa
+  [[ -f "$ESTADO/docker_abierto" ]] || return 0
+  local suyo otros conexiones
+  suyo="$(leer_dato docker_abierto)"
+  olvidar docker_abierto
+  if [[ "$suyo" != "abriendo" && "$suyo" != "$(pid_docker)" ]]; then return 0; fi   # ya es otro Docker
+  if ! otros="$(con_limite 30 docker ps --format '{{.Names}}' 2>/dev/null 9>&-)"; then
+    echo "⚠️  Docker no responde: no sé si hay otros contenedores, así que no lo cierro."
+    return 0
+  fi
+  otros="$(grep -vx liga-db <<<"$otros" | una_linea)"
+  conexiones="$(con_limite 20 docker exec liga-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT COUNT(*) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid()"' 2>/dev/null 9>&- || true)"
+  if [[ -n "$otros" ]]; then
+    echo "No cierro Docker: también están corriendo $otros."
+  elif [[ -n "$conexiones" && "$conexiones" != 0 ]]; then
+    echo "No cierro Docker: otro programa está usando la base."
+  elif con_limite 120 docker desktop stop 9>&-; then
+    echo "Cerré Docker."
+  else
+    echo "⚠️  No pude cerrar Docker."
+  fi
+}
+
+# ---------------------------------------------------------------- una corrida
+PROBAR=""; MOTIVO=""; EMPEZO=0; REGISTRO=""; TOCO=0
+anotar() {   # $1: resultado; $2: motivo
+  printf 'inicio=%s\nfin=%s\nresultado=%s\nmotivo=%s\nregistro=%s\n' "$EMPEZO" "$(date +%s)" "$1" "$2" "$REGISTRO" > "$ESTADO/ultima_${PROBAR:-corrida}"
+}
+dato() { sed -n "s/^$2=//p" "$ESTADO/$1" 2>/dev/null | head -1; }
+detener() { MOTIVO="$1"; exit 1; }
+
+terminar() {   # pase lo que pase: deja los archivos como estaban, cierra Docker si lo abrió, anota y avisa
+  local codigo=$? ahora hoy
+  trap - EXIT; trap '' TERM INT HUP
+  if [[ -n "$HIJO" ]]; then matar_arbol "$HIJO"; wait "$HIJO" 2>/dev/null; HIJO=""; fi
+  # Si publicó, ya están en el commit; si no, vuelven a lo anterior. También los que solo cambiaron de fecha.
+  if (( TOCO )) && ! restaurar; then codigo=1; MOTIVO="${MOTIVO:-No pude dejar los archivos como estaban.}"; fi
+  cerrar_docker
+  if (( codigo == 0 )); then
+    echo; echo "✅ Terminó bien en $(( $(date +%s) - EMPEZO )) segundos."
+    anotar bien ""
+    if [[ -n "$PROBAR" ]]; then avisar "Prueba terminada: todo bien. Así se ve un aviso."; fi
+    exit 0
+  fi
+  if [[ -s "$ESTADO/motivo" && -z "$MOTIVO" ]]; then MOTIVO="$(una_linea < "$ESTADO/motivo")"; fi
+  MOTIVO="${MOTIVO:-Falló inesperadamente. Mira el registro.}"
+  echo; echo "❌ No se actualizó: $MOTIVO"
+  anotar "falló" "$MOTIVO"
+  ahora="$(date +%s)"; hoy="$(date +%Y-%m-%d)"
+  if [[ -z "$PROBAR" ]] && (( ahora - $(referencia) > 48 * HORA )) && [[ "$(leer_dato aviso_48h)" != "$hoy" ]]; then
+    echo "$hoy" > "$ESTADO/aviso_48h"
+    MOTIVO="Más de 48 horas sin datos nuevos. $MOTIVO"
+  fi
+  avisar "$MOTIVO"
+  exit "$codigo"
+}
+
+correr() {
+  local al_iniciar=0 pendientes atras adelante subido codigo
+  case "${1:-}" in --inicio) al_iniciar=1 ;; --probar) PROBAR=prueba ;; esac
+  export PATH="$RUTA" GIT_TERMINAL_PROMPT=0 GIT_OPTIONAL_LOCKS=0
+  EMPEZO="$(date +%s)"
+  if (( al_iniciar && EMPEZO - $(referencia) <= 12 * HORA )); then return 0; fi
+
+  mkdir -p "$ESTADO"
+  REGISTRO="$REGISTROS/$(date +%Y-%m-%d_%H%M%S)_$$.log"
+  exec >>"$REGISTRO" 2>&1 </dev/null
+  echo "Actualización automática, $(date '+%Y-%m-%d %H:%M:%S %z')${1:+ ($1)}"
+  find "${REGISTROS:?}" -maxdepth 1 -name '*.log' -mtime +30 -delete
+
+  if [[ ! -x "$PYTHON" ]]; then MOTIVO="No encontré el entorno virtual (venv/)."; echo "❌ $MOTIVO"; anotar "falló" "$MOTIVO"; avisar "$MOTIVO"; return 1; fi
+  exec 9<"$RAIZ"
+  "$PYTHON" "$RAIZ/src/candado.py" 0; codigo=$?
+  if (( codigo == 75 )); then echo "Ya hay otra actualización corriendo: no hago nada."; return 0; fi
+  if (( codigo )); then MOTIVO="No pude tomar el candado. Mira el registro."; echo "❌ $MOTIVO"; anotar "falló" "$MOTIVO"; avisar "$MOTIVO"; return 1; fi
+
+  olvidar motivo
+  trap terminar EXIT
+  trap 'MOTIVO="Se cortó antes de terminar."; exit 143' TERM INT HUP
+  anotar corriendo ""
+  if command -v caffeinate >/dev/null; then caffeinate -i -w $$ 9>&- & fi   # que el Mac no se duerma a la mitad
+
+  # ---- comprobaciones: mientras no pasen todas, solo se ordena lo que dejó una corrida cortada
+  [[ "$(git symbolic-ref --quiet --short HEAD)" == main ]] || detener "La carpeta no está en la rama main."
+  if [[ -f "$ESTADO/en_curso" ]]; then
+    echo "La corrida anterior se cortó: dejo como estaban los archivos que alcanzó a generar."
+    restaurar || detener "No pude ordenar lo que dejó una corrida cortada."
+  fi
+  pendientes="$(sin_guardar | una_linea)"
+  [[ -z "$pendientes" ]] || detener "Hay cambios sin guardar: $pendientes"
+  traer || detener "No pude conectarme a GitHub. ¿Hay internet?"
+  subido="$(leer_dato publicando)"
+  if [[ -n "$subido" && "$(git rev-parse origin/main)" == "$subido" && "$(git rev-parse HEAD)" == "$(git rev-parse "$subido^")" ]]; then
+    echo "La corrida anterior alcanzó a publicar antes de cortarse: pongo main al día."
+    git merge --quiet --ff-only origin/main || detener "No pude poner main al día: corre git pull."
+  fi
+  olvidar publicando
+  adelante="$(git rev-list --count origin/main..HEAD)"; atras="$(git rev-list --count HEAD..origin/main)"
+  if (( adelante )); then detener "main tiene $adelante commit(s) sin publicar."; fi
+  if (( atras )); then detener "main está atrasada en $atras commit(s): corre git pull."; fi
+
+  # ---- desde aquí sí
+  abrir_docker || detener "Docker no abrió en 3 minutos."
+  git rev-parse HEAD > "$ESTADO/en_curso"; TOCO=1
+  export LIGA_AUTOMATICA=1 LIGA_CANDADO=tomado LIGA_PROBAR="$PROBAR" LIGA_ESTADO="$ESTADO" LIGA_MOTIVO="$ESTADO/motivo"
+  LIGA_BASE="$(git rev-parse HEAD)"; export LIGA_BASE
+  con_limite "$LIMITE" ./actualizar.sh --push; codigo=$?
+  if (( codigo == 124 )); then detener "Demoró más de $((LIMITE / 60)) minutos y la corté."; fi
+  exit "$codigo"
+}
+
+# ---------------------------------------------------------------- launchd
+dominio() { echo "gui/$(id -u)"; }
+cargado() { launchctl print "$(dominio)/$1" >/dev/null 2>&1; }
+descargar_agente() {
+  local i
+  cargado "$1" || return 0
+  launchctl bootout "$(dominio)/$1" 2>/dev/null
+  for (( i = 0; i < 90; i++ )); do cargado "$1" || return 0; sleep 1; done
+  echo "launchd no soltó $1." >&2; return 1
+}
+escribir_plist() {   # escribir_plist ARCHIVO NOMBRE horario|inicio|probar
+  "$PYTHON" - "$1" "$2" "$3" "$RAIZ" <<'PY'
+import plistlib, sys
+archivo, nombre, tipo, raiz = sys.argv[1:]
+orden = {"horario": [], "inicio": ["--inicio"], "probar": ["--probar"]}[tipo]
+d = {"Label": nombre, "ProgramArguments": ["/bin/bash", f"{raiz}/automatico.sh", "correr", *orden], "WorkingDirectory": raiz,
+     "StandardErrorPath": f"{raiz}/registros/estado/launchd.txt",   # solo si ni siquiera alcanza a abrir su registro
+     "ProcessType": "Background", "Nice": 10, "LowPriorityIO": True, "ExitTimeOut": 60}
+d |= {"StartCalendarInterval": [{"Hour": 10, "Minute": 0}, {"Hour": 23, "Minute": 30}]} if tipo == "horario" else {"RunAtLoad": True}
+with open(archivo, "wb") as f:
+    plistlib.dump(d, f)
+PY
+}
+necesario() {
+  local falta="" c
+  [[ "$(uname)" == Darwin ]] || { echo "launchd solo existe en macOS." >&2; return 1; }
+  [[ -x "$PYTHON" ]] || falta="venv/ "
+  for c in docker git gh; do PATH="$RUTA" command -v "$c" >/dev/null || falta="$falta$c "; done
+  [[ -z "$falta" ]] || { echo "Falta: $falta" >&2; return 1; }
+  if [[ "$(date +%z)" != "$(TZ=America/Santiago date +%z)" ]]; then
+    echo "⚠️  Este Mac no está en la hora de Chile: launchd usa la hora del Mac, así que correrá a las 10:00 y 23:30 de $(date +%Z)."
+  fi
+}
+
+instalar() {
+  necesario || return 1
+  mkdir -p "$ESTADO" "$AGENTES"
+  [[ -f "$ESTADO/instalado" ]] || date +%s > "$ESTADO/instalado"
+  local tipo nombre
+  for tipo in horario inicio; do
+    nombre="$NOMBRE"; [[ $tipo == horario ]] || nombre="$NOMBRE.$tipo"
+    descargar_agente "$nombre" || return 1
+    escribir_plist "$AGENTES/$nombre.plist" "$nombre" "$tipo" || return 1
+    launchctl bootstrap "$(dominio)" "$AGENTES/$nombre.plist" || { echo "launchd no aceptó $nombre." >&2; return 1; }
+  done
+  olvidar pausado
+  echo "Listo: corre todos los días a las 10:00 y 23:30."
+  [[ "$(git symbolic-ref --quiet --short HEAD)" == main ]] || echo "⚠️  Ahora no estás en main: mientras sea así, no va a actualizar."
+  echo "Pruébalo sin publicar con: ./automatico.sh probar"
+}
+
+sacar_agentes() {
+  local nombre
+  for nombre in "$NOMBRE" "$NOMBRE.inicio" "$NOMBRE.prueba"; do
+    descargar_agente "$nombre" || return 1
+    rm -f "${AGENTES:?}/${nombre:?}.plist"
+  done
+}
+pausar() {
+  sacar_agentes || return 1
+  if [[ -d "$ESTADO" ]]; then date +%s > "$ESTADO/pausado"; fi
+  echo "En pausa. Para reanudar: ./automatico.sh instalar"
+}
+quitar() {
+  sacar_agentes || return 1
+  if [[ -d "$REGISTROS" ]]; then
+    exec 9<"$RAIZ"
+    "$PYTHON" "$RAIZ/src/candado.py" 120 || { echo "Hay una actualización corriendo. Espera a que termine y vuelve a correr ./automatico.sh quitar" >&2; return 1; }
+    if [[ -f "$ESTADO/en_curso" && "$(git symbolic-ref --quiet --short HEAD)" == main ]]; then restaurar; fi
+    rm -rf "${RAIZ:?}/registros"
+  fi
+  echo "Quitado: no queda nada programado ni registros."
+}
+
+probar() {
+  necesario || return 1
+  local nombre="$NOMBRE.prueba" plist="$ESTADO/prueba.plist" visto=0 registro="" total
+  descargar_agente "$nombre" || return 1
+  mkdir -p "$ESTADO"; olvidar ultima_prueba
+  escribir_plist "$plist" "$nombre" probar || return 1
+  trap 'descargar_agente "$NOMBRE.prueba"; olvidar prueba.plist; exit 130' INT TERM
+  echo "Corrida de prueba con launchd: hace todo menos publicar."
+  launchctl bootstrap "$(dominio)" "$plist" || { olvidar prueba.plist; return 1; }
+  while launchctl print "$(dominio)/$nombre" 2>/dev/null | grep -q 'last exit code = (never exited)'; do   # al arrancar todavía no dice "running"
+    registro="$(dato ultima_prueba registro)"
+    if [[ -n "$registro" ]]; then
+      total="$(wc -l < "$registro")"
+      if (( total > visto )); then sed -n "$((visto + 1)),$((total))p" "$registro"; visto=$total; fi
+    fi
+    sleep 0.5
+  done
+  registro="$(dato ultima_prueba registro)"
+  if [[ -n "$registro" ]]; then tail -n "+$((visto + 1))" "$registro"; else echo "No alcanzó a empezar: puede haber otra actualización corriendo."; fi
+  descargar_agente "$nombre"; olvidar prueba.plist; trap - INT TERM
+  [[ "$(dato ultima_prueba resultado)" == bien ]]
+}
+
+estado() {
+  local inicio fin resultado motivo buena hhmm
+  if cargado "$NOMBRE"; then echo "Programado:       sí, a las 10:00 y 23:30"
+  elif [[ -f "$ESTADO/pausado" ]]; then echo "Programado:       no, en pausa desde $(fecha "$(leer_dato pausado)" '%Y-%m-%d %H:%M')"
+  else echo "Programado:       no está instalado"; fi
+  inicio="$(dato ultima_corrida inicio)"; fin="$(dato ultima_corrida fin)"; resultado="$(dato ultima_corrida resultado)"; motivo="$(dato ultima_corrida motivo)"
+  if [[ -z "$inicio" ]]; then echo "Última corrida:   todavía ninguna"
+  else
+    echo "Última corrida:   $(fecha "$inicio" '%Y-%m-%d %H:%M')"
+    case "$resultado" in
+      bien) echo "Resultado:        ✅ bien, en $((fin - inicio)) segundos" ;;
+      corriendo) echo "Resultado:        no ha terminado (está corriendo o se cortó)" ;;
+      *) echo "Resultado:        ❌ $motivo" ;;
+    esac
+    echo "Registro:         $(dato ultima_corrida registro)"
+  fi
+  buena="$(leer_dato ultima_buena)"
+  echo "Última buena:     $(if [[ -n "$buena" ]]; then fecha "$buena" '%Y-%m-%d %H:%M'; else echo "todavía ninguna"; fi)"
+  if cargado "$NOMBRE"; then
+    hhmm=$((10#$(date +%H%M)))
+    if (( hhmm < 1000 )); then echo "Próxima:          hoy a las 10:00"
+    elif (( hhmm < 2330 )); then echo "Próxima:          hoy a las 23:30"
+    else echo "Próxima:          mañana a las 10:00"; fi
+    echo "                  (si el Mac está dormido a esa hora, al despertar)"
+  fi
+}
+
+principal() {
+  case "${1:-}" in
+    instalar|estado|probar|pausar|quitar) "$1" ;;
+    correr) correr "${2:-}" ;;   # lo llama launchd
+    *) sed -n '2,11p' "$RAIZ/automatico.sh" | sed 's/^# \{0,1\}//'; [[ "${1:-}" =~ ^(-h|--help)?$ ]] || return 2 ;;
+  esac
+}
+principal "$@"; exit   # todo está leído antes de empezar: el archivo puede cambiar mientras corre

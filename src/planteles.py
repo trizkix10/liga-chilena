@@ -92,14 +92,15 @@ def a_filas(equipo: str, datos: dict, competencia: str, descargado: str) -> list
     return list(filas.values())
 
 
-def descargar() -> int:
-    """Reemplaza el plantel de cada equipo. Si ESPN no responde o lo trae vacío, deja el anterior. Devuelve los que faltaron."""
+def descargar() -> tuple[int, int]:
+    """Reemplaza el plantel de cada equipo. Si ESPN no responde o lo trae vacío, deja el anterior. Devuelve cuántos faltaron por
+    ESPN y cuántos solo por Wikipedia."""
     ahora = datetime.now(timezone.utc)
     ultima = leer("SELECT equipo, MAX(descargado) AS d FROM planteles GROUP BY equipo").set_index("equipo")["d"]
     equipos = [e for e in equipos_torneo() if e not in ultima or ahora - datetime.fromisoformat(ultima[e]) > VIGENCIA]
     if not equipos:
         print("Planteles: todos tienen menos de un día")
-        return 0
+        return 0, 0
     en_curso = set(leer("SELECT DISTINCT local FROM partidos WHERE temporada = (SELECT MAX(temporada) FROM partidos)")["local"].map(canonico))
     ids = {liga: ids_equipos(liga) for liga in LIGAS}
     sin_plantel = []
@@ -120,6 +121,7 @@ def descargar() -> int:
         else:
             print(f"  ⚠️  {e}: ESPN no trae su plantel; queda el anterior, si había")
             sin_plantel.append(e)
+    por_espn = len(sin_plantel)
     suben = [e for e in equipos if e in PAGINAS and e not in en_curso]
     if suben:
         try:
@@ -131,7 +133,7 @@ def descargar() -> int:
             print(f"  ⚠️  {e}: no pude leer su plantilla en Wikipedia; queda la anterior, si había")
         sin_plantel += [e for e in sin_wiki if e not in sin_plantel]
     print(f"Planteles: {len(equipos) - len(sin_plantel)} de {len(equipos)} equipos actualizados")
-    return len(sin_plantel)
+    return por_espn, len(sin_plantel) - por_espn
 
 
 def leer_wiki(texto: str) -> list[dict]:
@@ -383,7 +385,8 @@ def exportar() -> None:
 if __name__ == "__main__":
     try:
         if sys.argv[1:] == ["descargar"]:
-            sys.exit(1 if descargar() else 0)
+            por_espn, por_wikipedia = descargar()
+            sys.exit(1 if por_espn else 4 if por_wikipedia else 0)   # actualizar.sh los distingue
         elif sys.argv[1:] == ["cobertura"]:
             cobertura()
         elif sys.argv[1:] == ["comparar"]:
