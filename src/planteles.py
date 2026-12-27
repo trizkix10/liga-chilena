@@ -213,6 +213,7 @@ def buscar(nombre: str, plantel: pd.DataFrame) -> pd.DataFrame:
 def comparar() -> pd.DataFrame:
     """Cada movimiento de data/fichajes.csv contra los planteles de ESPN."""
     p = leer("SELECT * FROM planteles")
+    p["jugador"] = [NOMBRES_JUGADORES.get(i, n) for i, n in zip(p["jugador_id"], p["jugador"])]
     equipos, filas = set(p["equipo"]), []
     for m in fichajes.leer_csv(fichajes.FICHAJES):
         sale, llega = m["sale_de"], m["llega_a"]
@@ -300,7 +301,7 @@ def armar_plantel(equipo: str, espn_: dict[str, list[dict]], wiki: list[dict], m
     for m in (m for m in movimientos if m["llega_a"] == equipo):
         j = _uno(m["jugador"], jugadores)
         if j is None:
-            origen = _uno(m["jugador"], espn_.get(m["sale_de"], [])) or {}
+            origen = _uno(m["jugador"], [x | {"jugador": NOMBRES_JUGADORES.get(x["jugador_id"], x["jugador"])} for x in espn_.get(m["sale_de"], [])]) or {}
             j = {"jugador": m["jugador"], "jugador_id": origen.get("jugador_id"), "numero": None, "puesto": m["puesto"] or origen.get("puesto"),
                  "nacimiento": origen.get("nacimiento"), "estatura": origen.get("estatura"), "nacionalidad": origen.get("nacionalidad")} | NUEVA_FILA
             jugadores.append(j)

@@ -107,10 +107,17 @@ class CopiarLaFicha(unittest.TestCase):
         self.addCleanup(pagina.close)
         pagina.goto(self.base, wait_until="networkidle")   # con las letras ya puestas: al llegar reacomodan la página
         pagina.locator("[data-gol=comparar]").click()
-        for texto in ("javier correa", "marcelo correa"):
+        for texto, nombre in (("javier correa", "Javier Correa"), ("marcelo correa", "Javier Correa"), ("vejar", "Brayan Véjar"), ("bryan vejar", "Brayan Véjar"), ("lolo reyes", "Lorenzo Reyes")):
             pagina.locator("#jug-0").click()
             pagina.locator("#jug-0").fill(texto)
-            self.assertEqual(pagina.locator("#ops-0 [role=option] b").all_inner_texts(), ["Javier Correa"])
+            self.assertEqual(pagina.locator("#ops-0 [role=option] b").all_inner_texts(), [nombre])
+
+    def test_el_link_con_el_nombre_anterior_abre_la_ficha(self):
+        pagina = self.navegador.new_page(viewport={"width": 390, "height": 844})
+        self.addCleanup(pagina.close)
+        for quien in ("bryan-vejar", "brayan-vejar"):
+            pagina.goto(self.base + "?ficha=" + quien + "-union-espanola")
+            self.assertEqual(pagina.locator("#ficha-titulo").inner_text(), "Brayan Véjar")
 
 
 if __name__ == "__main__":

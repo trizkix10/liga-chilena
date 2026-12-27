@@ -1527,6 +1527,7 @@ window.FICHAJES = {
   },
   {
    "j": "Augusto Aguirre",
+   "antes": "Augosto Aguirre",
    "puesto": "Defensa",
    "de": "Limache",
    "a": "Atlante",
@@ -3410,7 +3411,8 @@ window.FICHAJES = {
    }
   },
   {
-   "j": "Bryan Vejar",
+   "j": "Brayan Véjar",
+   "antes": "Bryan Vejar",
    "puesto": "Defensa",
    "de": "Deportes Concepción",
    "a": "Unión Española",

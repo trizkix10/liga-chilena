@@ -830,7 +830,7 @@ const DATOS = {
    "Cobreloa": [],
    "Cobresal": [
     {
-     "j": "Stefan Pino",
+     "j": "Steffan Pino",
      "t": 0.1553
     },
     {
@@ -951,7 +951,7 @@ const DATOS = {
      "t": 0.16625
     },
     {
-     "j": "Sergio Ñúñez",
+     "j": "Sergio Núñez",
      "t": 0.15827
     },
     {
@@ -1239,7 +1239,7 @@ const DATOS = {
     "seguidos": 1
    },
    {
-    "jugador": "Stefan Pino",
+    "jugador": "Steffan Pino",
     "equipo": "Cobresal",
     "goles": 9,
     "penales": 1,
@@ -1473,7 +1473,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Brian Nicolas Ferreyra",
+    "jugador": "Nicolás Ferreyra",
     "equipo": "U. La Calera",
     "goles": 4,
     "penales": 0,
@@ -1905,7 +1905,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Sergio Ñúñez",
+    "jugador": "Sergio Núñez",
     "equipo": "Huachipato",
     "goles": 2,
     "penales": 0,
@@ -2697,7 +2697,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Ian Gargues",
+    "jugador": "Ian Garguez",
     "equipo": "Palestino",
     "goles": 1,
     "penales": 0,
@@ -2904,7 +2904,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Lolo Reyes",
+    "jugador": "Lorenzo Reyes",
     "equipo": "Ñublense",
     "goles": 1,
     "penales": 0,
@@ -2949,7 +2949,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Augosto Aguirre",
+    "jugador": "Augusto Aguirre",
     "equipo": "Limache",
     "goles": 1,
     "penales": 0,

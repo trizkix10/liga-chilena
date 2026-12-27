@@ -165,9 +165,21 @@ COMPLETOS = {
 # Jugadores que ESPN llama por un nombre y la prensa por otro. Cada uno lleva su fuente. Solo cambia lo que se muestra.
 DE_PRENSA = {
     "141825": "Javier Correa",           # Colo-Colo. Pauta, 9 de noviembre de 2026, y los titulares de su propia ficha en ESPN
+    "301762": "Aaron Astudillo",         # Cobresal. Ficha de campeonatochileno.cl (ANFP)
+    "380433": "Ian Garguez",             # Palestino. Wikipedia en inglés y FotMob
+    "272821": "Steffan Pino",            # Cobresal. Ficha de campeonatochileno.cl (ANFP) y RedGol
+    "252099": "Augusto Aguirre",         # Limache. Ficha de campeonatochileno.cl (ANFP)
+    "185797": "Brayan Véjar",            # D. Concepción. Wikipedia en inglés y Soccerway
+    "307472": "Sergio Núñez",            # Huachipato. Al Aire Libre, al presentarlo el club
+    "289045": "Daniel González",         # U. Católica. RedGol y ficha de campeonatochileno.cl (ANFP)
+    "134171": "Lorenzo Reyes",           # Ñublense. Cancha Llena y FotMob
+    "310726": "Nicolás Ferreyra",        # U. La Calera. PrensaFútbol. El 180904 es otro del mismo nombre (U. La Calera 2024 y La Serena 2025)
 }
-# El nombre anterior sigue sirviendo para encontrarlos en los buscadores de la página.
-OTROS_NOMBRES = {"141825": "Marcelo Correa"}
+# El nombre anterior sigue sirviendo para encontrarlos en el buscador y para los links de sus fichas.
+OTROS_NOMBRES = {
+    "141825": "Marcelo Correa", "301762": "Aaron Astullido", "380433": "Ian Gargues", "272821": "Stefan Pino", "252099": "Augosto Aguirre",
+    "185797": "Bryan Vejar", "307472": "Sergio Ñúñez", "289045": "Daniel Gónzalez", "134171": "Lolo Reyes", "310726": "Brian Nicolas Ferreyra",
+}
 NOMBRES_JUGADORES = CON_TILDE | COMPLETOS | DE_PRENSA
 
 

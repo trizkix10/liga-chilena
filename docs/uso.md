@@ -79,7 +79,7 @@ Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `da
 - `fecha`: si lo anunció un club, la del anuncio. Si no, la de la nota: la página la muestra como "Informado el…".
 - Un traspaso entre dos equipos de Primera es una sola fila: la página lo muestra en los dos.
 - Si se confirma algo que ya estaba, edita su fila en vez de agregar otra. Los técnicos van en `data/tecnicos.csv`.
-- Los partidos, minutos y goles se unen solos, por nombre completo y club anterior. Si hay dudas no se unen y el comando lo avisa; los casos comprobados a mano van en `OTRO_NOMBRE` (`src/fichajes.py`).
+- Los partidos, minutos y goles se unen solos, por nombre completo y club anterior. Si hay dudas no se unen y el comando lo avisa; los casos comprobados a mano van en `OTRO_NOMBRE` (`src/fichajes.py`). Si el jugador está en `DE_PRENSA` (`src/nombres.py`), va con ese nombre.
 - En la página, el nombre de cada jugador abre su ficha, con un link propio (`?ficha=luis-pavez-u-catolica`). Su resumen sale de los datos de la fila y de la `nota`.
 
 - En el celular la tarjeta muestra quién, de dónde a dónde, el tipo, la fecha y el estado. Las fuentes, la nota y los números están en la ficha.

@@ -28,7 +28,7 @@ from urllib.parse import urlsplit
 import pandas as pd
 import requests
 
-from nombres import NOMBRES, canonico, clave, clave_jugador
+from nombres import NOMBRES, OTROS_NOMBRES, canonico, clave, clave_jugador
 from torneo import ANTERIOR, TEMPORADA, equipos_torneo
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -268,7 +268,8 @@ def armar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], tempor
                 sumar(f["llega_a"], "vuelven" if f["tipo"] == "retorno" else "refuerzos", g["goles"], f["estado"])
             if f["sale_de"] in goles and (aqui := [x for x in g["en"] if x["e"] == f["sale_de"]]):
                 sumar(f["sale_de"], "salen", aqui[0]["goles"], f["estado"])
-        movimientos.append({"j": f["jugador"], "puesto": f["puesto"], "de": f["sale_de"], "a": f["llega_a"], "tipo": f["tipo"],
+        antes = OTROS_NOMBRES.get(buscar_jugador(f, temporada)[0])   # su nombre anterior, para que el link viejo de su ficha siga abriendo
+        movimientos.append({"j": f["jugador"], **({"antes": antes} if antes else {}), "puesto": f["puesto"], "de": f["sale_de"], "a": f["llega_a"], "tipo": f["tipo"],
                             "fecha": f["fecha"], "anuncia": f["anuncia"], "estado": f["estado"], "links": [x for x in (f["link"], f["link_2"]) if x],
                             "nota": f["nota"], "g": g})
     return {

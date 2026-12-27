@@ -44,6 +44,12 @@ class ConTilde(unittest.TestCase):
         self.assertEqual(set(OTROS_NOMBRES), set(DE_PRENSA))   # todos se encuentran también por el nombre de ESPN
         self.assertFalse(set(DE_PRENSA) & (set(COMPLETOS) | set(CON_TILDE)))
 
+    def test_dos_nicolas_ferreyra_no_se_mezclan(self):
+        antes = tabla(("310726", "Brian Nicolas Ferreyra", "U. La Calera", 2026), ("180904", "Nicolás Ferreyra", "U. La Calera", 2024))
+        despues = unificar_jugadores(antes)
+        self.assertEqual(list(despues["jugador"]), ["Nicolás Ferreyra"] * 2)
+        self.assertEqual(list(despues["jugador_id"]), ["310726", "180904"])
+
     def test_dos_personas_con_el_mismo_id(self):
         antes = pd.DataFrame({"jugador_id": ["222007"] * 3, "jugador": ["Mario Sandoval"] * 3,
                               "equipo": ["Audax Italiano", "Deportes Concepción", "Limache"], "temporada": 2026})

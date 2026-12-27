@@ -211,7 +211,7 @@
   .n-casi-listo { --nivel: #123a96; --sobre-nivel: #fff; }
   .n-oficial { --nivel: #0b6b3a; --sobre-nivel: #fff; }
   .n-se-cayo { --nivel: #55504b; --sobre-nivel: #fff; }
-  .estado.nivel { background: var(--nivel) padding-box; color: var(--sobre-nivel); border-color: var(--tinta); }
+  .estado.nivel { background: var(--nivel) padding-box; color: var(--sobre-nivel); border-color: var(--tinta); } .estado.nivel:not(.falta) { background-clip: border-box; }
   /* Franja al costado de la tarjeta, del lado contrario al color de los clubes. */
   .rumor.con-nivel, .pase.con-nivel > .cuerpo { box-shadow: inset 8px 0 var(--nivel), inset 10px 0 var(--tinta); }
   .caido { text-decoration: line-through; text-decoration-thickness: 3px; }
@@ -1685,7 +1685,7 @@
       const r = rumorDe(m), f = r ? fichas.get(llave(r)) : { llave: llave(m), r: null, m };
       f.m = m;
       // El link de alguien sin club sigue sirviendo cuando se le anota uno.
-      [llave(m), m.de && clave(m.j) + "-deja-" + clave(m.de)].forEach((k) => { if (k && !fichas.has(k)) fichas.set(k, f); });
+      [m.j, m.antes].filter(Boolean).flatMap((j) => [llave({ j, a: m.a, de: m.de }), m.de && clave(j) + "-deja-" + clave(m.de)]).forEach((k) => { if (k && !fichas.has(k)) fichas.set(k, f); });
     });
     const conFicha = (x) => { const f = fichas.get(llave(x)); return '<a class="ver' + (x.nivel === "Se cayó" ? " caido" : "") + '" href="?ficha=' + f.llave + '" data-ficha="' + f.llave + '" aria-haspopup="dialog">' + esc(x.j) + "</a>"; };
     // Un "por confirmar" que tiene su rumor se muestra una sola vez, en Rumores. En Planteles y Quién marca nada cambia.
