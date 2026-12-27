@@ -78,7 +78,7 @@ class SinFichajes(unittest.TestCase):
             for ruta, texto in zip(rutas, (fichajes, tecnicos)):
                 ruta.write_text(texto, encoding="utf-8")
             with mock.patch.multiple(f, FICHAJES=rutas[0], TECNICOS=rutas[1], SALIDA=rutas[2], equipos_torneo=lambda: EQUIPOS,
-                                     por_temporada=lambda anio: Goles.TEMPORADA), contextlib.redirect_stdout(io.StringIO()) as dicho:
+                                     por_temporada=lambda anio: Goles.TEMPORADA, con_minutos=lambda t, anio: t), contextlib.redirect_stdout(io.StringIO()) as dicho:
                 f.exportar()
             return json.loads(rutas[2].read_text(encoding="utf-8").split("window.FICHAJES = ")[1].rstrip(";\n")), dicho.getvalue()
 
@@ -98,19 +98,24 @@ class SinFichajes(unittest.TestCase):
 
 
 class Goles(unittest.TestCase):
-    TEMPORADA = pd.DataFrame([("1", "Juan Perez", "Huachipato", 20, 5), ("1", "Juan Perez", "Colo-Colo", 4, 1),
-                              ("2", "Zambrano", "Huachipato", 4, 0), ("3", "Pedro Soto", "Ñublense", 9, 2)],
-                             columns=["jugador_id", "jugador", "equipo", "pj", "goles"])
+    TEMPORADA = pd.DataFrame([("1", "Juan Perez", "Huachipato", 20, 5, 1500.0), ("1", "Juan Perez", "Colo-Colo", 4, 1, 90.0),
+                              ("2", "Zambrano", "Huachipato", 4, 0, 200.0), ("3", "Pedro Soto", "Ñublense", 9, 2, float("nan"))],
+                             columns=["jugador_id", "jugador", "equipo", "pj", "goles", "minutos"])
 
     def armar(self, *filas):
         return f.armar(list(filas), [], EQUIPOS, self.TEMPORADA)
 
     def test_suma_en_ambos_equipos(self):
         d = self.armar(fila())
-        self.assertEqual(d["movimientos"][0]["g"], {"pj": 24, "goles": 6, "en": ["Huachipato", "Colo-Colo"]})
+        self.assertEqual(d["movimientos"][0]["g"], {"pj": 24, "min": 1590, "goles": 6, "en": [
+            {"e": "Huachipato", "pj": 20, "min": 1500, "goles": 5}, {"e": "Colo-Colo", "pj": 4, "min": 90, "goles": 1}]})
         seis, cinco = {"n": 6, "confirmar": 0}, {"n": 5, "confirmar": 0}
         self.assertEqual(d["goles"]["Ñublense"], {"refuerzos": seis, "vuelven": None, "salen": None})     # sin dato, no 0
         self.assertEqual(d["goles"]["Huachipato"], {"refuerzos": None, "vuelven": None, "salen": cinco})   # solo los que hizo ahí
+
+    def test_minutos_sin_dato(self):
+        g = self.armar(fila(jugador="Pedro Soto", sale_de="Ñublense", llega_a="San Luis"))["movimientos"][0]["g"]
+        self.assertEqual((g["pj"], g["min"], g["goles"]), (9, None, 2))   # sin dato, no 0
 
     def test_los_que_vuelven_y_los_por_confirmar_van_aparte(self):
         d = self.armar(fila(tipo="retorno", estado="por confirmar"), fila(jugador="Pedro Soto", sale_de="Ñublense", llega_a="Colo-Colo", linea=3))

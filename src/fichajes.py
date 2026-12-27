@@ -42,6 +42,20 @@ VALORES = {"puesto": ("Arquero", "Defensa", "Medio", "Delantero"), "tipo": ("com
 OBLIGATORIAS = ("jugador", "tecnico", "movimiento", "equipo", "estado", "anuncia", "link", "revisado")
 ABRE_MERCADO = date(ANTERIOR, 10, 1)   # antes de esta fecha, un movimiento es de otro mercado
 
+# Medios y otros sitios, con el nombre que muestra la página. Un rumor solo se puede apoyar en un medio de MEDIOS.
+MEDIOS = {
+    "alairelibre.cl": "Al Aire Libre", "am.com.mx": "AM", "biobiochile.cl": "BioBioChile", "bolavip.com": "Bolavip", "canalshowsport.com.ar": "Canal Showsport",
+    "colistas.cl": "Colistas", "cooperativa.cl": "Cooperativa", "diarioeldia.cl": "El Día", "diarioepoca.com": "Diario Época", "eleconomista.com.ar": "El Economista",
+    "elrancaguino.cl": "El Rancagüino", "emol.com": "Emol", "encancha.cl": "En Cancha", "enlalinea.cl": "En la Línea", "espn.cl": "ESPN",
+    "excelsior.com.mx": "Excélsior", "infobae.com": "Infobae", "latercera.com": "La Tercera", "miradiols.cl": "Mi Radio LS", "pasiondehincha.cl": "Pasión de Hincha",
+    "prensafutbol.cl": "PrensaFútbol", "primerabchile.cl": "Primera B Chile", "puntoseguido.cl": "Punto Seguido", "puranoticia.pnt.cl": "Pura Noticia",
+    "redgol.cl": "RedGol", "sabes.cl": "Sabes", "studiofutbol.com.ec": "StudioFútbol", "t13.cl": "T13", "tudeporteradio.cl": "Tu Deporte Radio", "tvn.cl": "TVN",
+}
+OTROS_SITIOS = {
+    "cdcobresal.cl": "Cobresal", "cruzados.cl": "U. Católica", "elconce.cl": "Deportes Concepción", "es.wikipedia.org": "Wikipedia", "huachipatofc.cl": "Huachipato",
+    "intermiamicf.com": "Inter Miami", "palestino.cl": "Palestino", "udechile.cl": "U. de Chile",
+}
+
 # Jugadores que ESPN llama de otra forma: (club, nombre en el CSV) -> id de ESPN. Solo con la identidad comprobada.
 OTRO_NOMBRE = {
     ("Huachipato", "ezequiel canete"): "301984",   # "Martín Cañete": Martín Ezequiel, mismo nacimiento (17-06-1999) y número 10
@@ -71,6 +85,12 @@ def leer_csv(ruta: Path) -> list[dict]:
 
 def sitio(link: str) -> str:
     return urlsplit(link).netloc.lower().removeprefix("www.")
+
+
+def nombres_medios(links) -> dict[str, str]:
+    """{sitio: nombre} de los links, para la página. Un sitio que no está en las listas se muestra con su dirección."""
+    nombres = MEDIOS | OTROS_SITIOS
+    return {s: nombres[s] for s in sorted({sitio(x) for x in links if x}) if s in nombres}
 
 
 def error_club(nombre: str) -> str | None:
@@ -205,10 +225,34 @@ def por_temporada(anio: int) -> pd.DataFrame:
     return (a.groupby(["jugador_id", "jugador", "equipo"]).agg(pj=("partido_id", "nunique"), goles=("goles", "sum")).reset_index())
 
 
+def con_minutos(temporada: pd.DataFrame, anio: int) -> pd.DataFrame:
+    """Agrega los minutos a lo que da por_temporada. Quedan vacíos si falta el dato de algún partido."""
+    from jugadores import cargar
+    d = cargar()
+    m = (d[d["temporada"] == anio].groupby(["jugador_id", "equipo"])
+         .agg(vistos=("partido_id", "nunique"), minutos=("minutos", lambda s: s.sum(skipna=False))).reset_index())
+    t = temporada.merge(m, how="left", on=["jugador_id", "equipo"])
+    t.loc[t["vistos"] != t["pj"], "minutos"] = float("nan")
+    return t.drop(columns="vistos")
+
+
+def lo_jugado(f: dict, temporada: pd.DataFrame) -> dict | str | None:
+    """Partidos, minutos y goles de un jugador en Primera, en total y por equipo. None: no jugó o es de otra liga;
+    "duda": hay alguien parecido y no se unió."""
+    quien, duda = buscar_jugador(f, temporada)
+    suyos = temporada[temporada["jugador_id"] == quien]
+    if suyos.empty:
+        return "duda" if duda and quien is None else None
+
+    def cifras(d: pd.DataFrame) -> dict:
+        minutos = d["minutos"].sum(skipna=False)
+        return {"pj": int(d["pj"].sum()), "min": None if pd.isna(minutos) else int(minutos), "goles": int(d["goles"].sum())}
+    return {**cifras(suyos), "en": [{"e": e, **cifras(d)} for e, d in suyos.groupby("equipo", sort=False)]}
+
+
 # ---------------------------------------------------------------- página
 def armar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], temporada: pd.DataFrame) -> dict:
-    """Lo que lee la página. `g`: partidos y goles en Primera el año anterior (None: no jugó o es de otra liga;
-    "duda": hay alguien parecido y no se unió). `goles`: por equipo, los de los refuerzos, los de quienes vuelven de un
+    """Lo que lee la página. `g`: lo que jugó en Primera el año anterior (ver lo_jugado). `goles`: por equipo, los de los refuerzos, los de quienes vuelven de un
     préstamo y los que se van; `confirmar` es la parte de `n` que está por confirmar (None: sin dato)."""
     movimientos = []
     goles = {e: {"refuerzos": None, "vuelven": None, "salen": None} for e in equipos}
@@ -218,15 +262,12 @@ def armar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], tempor
         c["n"] += n
         c["confirmar"] += n if estado != "oficial" else 0
     for f in sorted(fichajes, key=lambda f: (f["fecha"], f["jugador"]), reverse=True):
-        quien, duda = buscar_jugador(f, temporada)
-        suyos = temporada[temporada["jugador_id"] == quien]
-        g = "duda" if duda and quien is None else None
-        if len(suyos):
-            g = {"pj": int(suyos["pj"].sum()), "goles": int(suyos["goles"].sum()), "en": suyos["equipo"].tolist()}
+        g = lo_jugado(f, temporada)
+        if isinstance(g, dict):
             if f["llega_a"] in goles:
                 sumar(f["llega_a"], "vuelven" if f["tipo"] == "retorno" else "refuerzos", g["goles"], f["estado"])
-            if f["sale_de"] in goles and f["sale_de"] in g["en"]:
-                sumar(f["sale_de"], "salen", int(suyos[suyos["equipo"] == f["sale_de"]]["goles"].sum()), f["estado"])
+            if f["sale_de"] in goles and (aqui := [x for x in g["en"] if x["e"] == f["sale_de"]]):
+                sumar(f["sale_de"], "salen", aqui[0]["goles"], f["estado"])
         movimientos.append({"j": f["jugador"], "puesto": f["puesto"], "de": f["sale_de"], "a": f["llega_a"], "tipo": f["tipo"],
                             "fecha": f["fecha"], "anuncia": f["anuncia"], "estado": f["estado"], "links": [x for x in (f["link"], f["link_2"]) if x],
                             "nota": f["nota"], "g": g})
@@ -234,6 +275,7 @@ def armar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], tempor
         "temporada": TEMPORADA, "anio": ANTERIOR,
         "revisado": max((f["revisado"] for f in fichajes + tecnicos), default=None),   # None: no hay nada anotado
         "goles": goles,
+        "medios": nombres_medios(x for f in fichajes + tecnicos for x in (f["link"], f["link_2"])),
         "movimientos": movimientos,
         "tecnicos": [{"t": t["tecnico"], "mov": t["movimiento"], "equipo": t["equipo"], "fecha": t["fecha"], "anuncia": t["anuncia"], "estado": t["estado"],
                       "links": [x for x in (t["link"], t["link_2"]) if x], "nota": t["nota"]} for t in tecnicos],
@@ -262,7 +304,7 @@ def cargar(con_red: bool) -> tuple[list[dict], list[dict], list[str]]:
 
 def exportar() -> None:
     fichajes, tecnicos, equipos = cargar(con_red=False)
-    datos = armar(fichajes, tecnicos, equipos, por_temporada(ANTERIOR))
+    datos = armar(fichajes, tecnicos, equipos, con_minutos(por_temporada(ANTERIOR), ANTERIOR))
     SALIDA.write_text("// Se genera con: python src/fichajes.py exportar. Los datos se editan en data/fichajes.csv y data/tecnicos.csv.\n"
                       f"window.FICHAJES = {json.dumps(datos, ensure_ascii=False, indent=1)};\n", encoding="utf-8")
     if not fichajes and not tecnicos:

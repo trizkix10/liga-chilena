@@ -154,6 +154,42 @@ window.FICHAJES = {
    }
   }
  },
+ "medios": {
+  "alairelibre.cl": "Al Aire Libre",
+  "am.com.mx": "AM",
+  "biobiochile.cl": "BioBioChile",
+  "canalshowsport.com.ar": "Canal Showsport",
+  "cdcobresal.cl": "Cobresal",
+  "colistas.cl": "Colistas",
+  "cooperativa.cl": "Cooperativa",
+  "cruzados.cl": "U. Católica",
+  "diarioeldia.cl": "El Día",
+  "diarioepoca.com": "Diario Época",
+  "elconce.cl": "Deportes Concepción",
+  "eleconomista.com.ar": "El Economista",
+  "elrancaguino.cl": "El Rancagüino",
+  "emol.com": "Emol",
+  "encancha.cl": "En Cancha",
+  "enlalinea.cl": "En la Línea",
+  "es.wikipedia.org": "Wikipedia",
+  "espn.cl": "ESPN",
+  "huachipatofc.cl": "Huachipato",
+  "intermiamicf.com": "Inter Miami",
+  "latercera.com": "La Tercera",
+  "miradiols.cl": "Mi Radio LS",
+  "palestino.cl": "Palestino",
+  "pasiondehincha.cl": "Pasión de Hincha",
+  "primerabchile.cl": "Primera B Chile",
+  "puntoseguido.cl": "Punto Seguido",
+  "puranoticia.pnt.cl": "Pura Noticia",
+  "redgol.cl": "RedGol",
+  "sabes.cl": "Sabes",
+  "studiofutbol.com.ec": "StudioFútbol",
+  "t13.cl": "T13",
+  "tudeporteradio.cl": "Tu Deporte Radio",
+  "tvn.cl": "TVN",
+  "udechile.cl": "U. de Chile"
+ },
  "movimientos": [
   {
    "j": "Sebastián Pino",
@@ -186,9 +222,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 27,
+    "min": 2081,
     "goles": 1,
     "en": [
-     "La Serena"
+     {
+      "e": "La Serena",
+      "pj": 27,
+      "min": 2081,
+      "goles": 1
+     }
     ]
    }
   },
@@ -222,9 +264,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 1,
+    "min": 45,
     "goles": 0,
     "en": [
-     "Audax Italiano"
+     {
+      "e": "Audax Italiano",
+      "pj": 1,
+      "min": 45,
+      "goles": 0
+     }
     ]
    }
   },
@@ -243,9 +291,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 30,
+    "min": 2633,
     "goles": 6,
     "en": [
-     "Limache"
+     {
+      "e": "Limache",
+      "pj": 30,
+      "min": 2633,
+      "goles": 6
+     }
     ]
    }
   },
@@ -265,9 +319,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 26,
+    "min": 1561,
     "goles": 5,
     "en": [
-     "La Serena"
+     {
+      "e": "La Serena",
+      "pj": 26,
+      "min": 1561,
+      "goles": 5
+     }
     ]
    }
   },
@@ -287,9 +347,15 @@ window.FICHAJES = {
    "nota": "Faltan los exámenes médicos, la firma y el anuncio.",
    "g": {
     "pj": 26,
+    "min": 2043,
     "goles": 1,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 26,
+      "min": 2043,
+      "goles": 1
+     }
     ]
    }
   },
@@ -325,9 +391,15 @@ window.FICHAJES = {
    "nota": "Estaba a préstamo desde Argentinos Juniors.",
    "g": {
     "pj": 25,
+    "min": 1598,
     "goles": 11,
     "en": [
-     "Colo-Colo"
+     {
+      "e": "Colo-Colo",
+      "pj": 25,
+      "min": 1598,
+      "goles": 11
+     }
     ]
    }
   },
@@ -361,9 +433,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 24,
+    "min": 1731,
     "goles": 2,
     "en": [
-     "O'Higgins"
+     {
+      "e": "O'Higgins",
+      "pj": 24,
+      "min": 1731,
+      "goles": 2
+     }
     ]
    }
   },
@@ -382,9 +460,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 19,
+    "min": 932,
     "goles": 0,
     "en": [
-     "Colo-Colo"
+     {
+      "e": "Colo-Colo",
+      "pj": 19,
+      "min": 932,
+      "goles": 0
+     }
     ]
    }
   },
@@ -403,9 +487,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 26,
+    "min": 1541,
     "goles": 3,
     "en": [
-     "U. La Calera"
+     {
+      "e": "U. La Calera",
+      "pj": 26,
+      "min": 1541,
+      "goles": 3
+     }
     ]
    }
   },
@@ -425,9 +515,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 9,
+    "min": 810,
     "goles": 0,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 9,
+      "min": 810,
+      "goles": 0
+     }
     ]
    }
   },
@@ -446,9 +542,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 27,
+    "min": 1967,
     "goles": 12,
     "en": [
-     "O'Higgins"
+     {
+      "e": "O'Higgins",
+      "pj": 27,
+      "min": 1967,
+      "goles": 12
+     }
     ]
    }
   },
@@ -468,9 +570,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 8,
+    "min": 432,
     "goles": 0,
     "en": [
-     "Cobresal"
+     {
+      "e": "Cobresal",
+      "pj": 8,
+      "min": 432,
+      "goles": 0
+     }
     ]
    }
   },
@@ -538,9 +646,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 7,
+    "min": 41,
     "goles": 0,
     "en": [
-     "La Serena"
+     {
+      "e": "La Serena",
+      "pj": 7,
+      "min": 41,
+      "goles": 0
+     }
     ]
    }
   },
@@ -560,9 +674,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 26,
+    "min": 1523,
     "goles": 7,
     "en": [
-     "La Serena"
+     {
+      "e": "La Serena",
+      "pj": 26,
+      "min": 1523,
+      "goles": 7
+     }
     ]
    }
   },
@@ -598,9 +718,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 24,
+    "min": 1640,
     "goles": 3,
     "en": [
-     "Everton"
+     {
+      "e": "Everton",
+      "pj": 24,
+      "min": 1640,
+      "goles": 3
+     }
     ]
    }
   },
@@ -620,9 +746,15 @@ window.FICHAJES = {
    "nota": "Termina su préstamo, pero su contrato con Palestino vence en diciembre de 2026.",
    "g": {
     "pj": 13,
+    "min": 788,
     "goles": 1,
     "en": [
-     "Palestino"
+     {
+      "e": "Palestino",
+      "pj": 13,
+      "min": 788,
+      "goles": 1
+     }
     ]
    }
   },
@@ -658,10 +790,21 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 23,
+    "min": 1650,
     "goles": 0,
     "en": [
-     "Deportes Concepción",
-     "Limache"
+     {
+      "e": "Deportes Concepción",
+      "pj": 9,
+      "min": 471,
+      "goles": 0
+     },
+     {
+      "e": "Limache",
+      "pj": 14,
+      "min": 1179,
+      "goles": 0
+     }
     ]
    }
   },
@@ -681,9 +824,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 18,
+    "min": 799,
     "goles": 2,
     "en": [
-     "Ñublense"
+     {
+      "e": "Ñublense",
+      "pj": 18,
+      "min": 799,
+      "goles": 2
+     }
     ]
    }
   },
@@ -718,9 +867,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 24,
+    "min": 896,
     "goles": 5,
     "en": [
-     "Ñublense"
+     {
+      "e": "Ñublense",
+      "pj": 24,
+      "min": 896,
+      "goles": 5
+     }
     ]
    }
   },
@@ -740,9 +895,15 @@ window.FICHAJES = {
    "nota": "Hay acuerdo, según la prensa. Falta el anuncio.",
    "g": {
     "pj": 25,
+    "min": 2211,
     "goles": 0,
     "en": [
-     "Coquimbo Unido"
+     {
+      "e": "Coquimbo Unido",
+      "pj": 25,
+      "min": 2211,
+      "goles": 0
+     }
     ]
    }
   },
@@ -777,9 +938,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 27,
+    "min": 1809,
     "goles": 2,
     "en": [
-     "Deportes Concepción"
+     {
+      "e": "Deportes Concepción",
+      "pj": 27,
+      "min": 1809,
+      "goles": 2
+     }
     ]
    }
   },
@@ -815,9 +982,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 23,
+    "min": 2065,
     "goles": 0,
     "en": [
-     "U. La Calera"
+     {
+      "e": "U. La Calera",
+      "pj": 23,
+      "min": 2065,
+      "goles": 0
+     }
     ]
    }
   },
@@ -837,9 +1010,15 @@ window.FICHAJES = {
    "nota": "Termina su préstamo, pero puede seguir en Coquimbo Unido o ir a otro club.",
    "g": {
     "pj": 21,
+    "min": 1336,
     "goles": 2,
     "en": [
-     "Coquimbo Unido"
+     {
+      "e": "Coquimbo Unido",
+      "pj": 21,
+      "min": 1336,
+      "goles": 2
+     }
     ]
    }
   },
@@ -859,10 +1038,21 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 15,
+    "min": 798,
     "goles": 0,
     "en": [
-     "Colo-Colo",
-     "Deportes Concepción"
+     {
+      "e": "Colo-Colo",
+      "pj": 1,
+      "min": 15,
+      "goles": 0
+     },
+     {
+      "e": "Deportes Concepción",
+      "pj": 14,
+      "min": 783,
+      "goles": 0
+     }
     ]
    }
   },
@@ -882,9 +1072,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 5,
+    "min": 301,
     "goles": 0,
     "en": [
-     "Audax Italiano"
+     {
+      "e": "Audax Italiano",
+      "pj": 5,
+      "min": 301,
+      "goles": 0
+     }
     ]
    }
   },
@@ -904,9 +1100,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 27,
+    "min": 1915,
     "goles": 1,
     "en": [
-     "La Serena"
+     {
+      "e": "La Serena",
+      "pj": 27,
+      "min": 1915,
+      "goles": 1
+     }
     ]
    }
   },
@@ -942,9 +1144,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 23,
+    "min": 1309,
     "goles": 1,
     "en": [
-     "La Serena"
+     {
+      "e": "La Serena",
+      "pj": 23,
+      "min": 1309,
+      "goles": 1
+     }
     ]
    }
   },
@@ -980,9 +1188,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 13,
+    "min": 262,
     "goles": 0,
     "en": [
-     "Huachipato"
+     {
+      "e": "Huachipato",
+      "pj": 13,
+      "min": 262,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1001,9 +1215,15 @@ window.FICHAJES = {
    "nota": "La prensa lo da en San Luis. Falta el anuncio.",
    "g": {
     "pj": 1,
+    "min": 90,
     "goles": 0,
     "en": [
-     "U. de Chile"
+     {
+      "e": "U. de Chile",
+      "pj": 1,
+      "min": 90,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1069,9 +1289,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 28,
+    "min": 2290,
     "goles": 3,
     "en": [
-     "Palestino"
+     {
+      "e": "Palestino",
+      "pj": 28,
+      "min": 2290,
+      "goles": 3
+     }
     ]
    }
   },
@@ -1106,9 +1332,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 6,
+    "min": 267,
     "goles": 0,
     "en": [
-     "Colo-Colo"
+     {
+      "e": "Colo-Colo",
+      "pj": 6,
+      "min": 267,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1128,9 +1360,15 @@ window.FICHAJES = {
    "nota": "El jugador ya se despidió de Huachipato. Falta el anuncio de Ñublense.",
    "g": {
     "pj": 29,
+    "min": 1880,
     "goles": 10,
     "en": [
-     "Huachipato"
+     {
+      "e": "Huachipato",
+      "pj": 29,
+      "min": 1880,
+      "goles": 10
+     }
     ]
    }
   },
@@ -1149,9 +1387,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 9,
+    "min": 143,
     "goles": 0,
     "en": [
-     "Colo-Colo"
+     {
+      "e": "Colo-Colo",
+      "pj": 9,
+      "min": 143,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1186,9 +1430,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 16,
+    "min": 617,
     "goles": 2,
     "en": [
-     "Colo-Colo"
+     {
+      "e": "Colo-Colo",
+      "pj": 16,
+      "min": 617,
+      "goles": 2
+     }
     ]
    }
   },
@@ -1207,9 +1457,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 16,
+    "min": 941,
     "goles": 1,
     "en": [
-     "O'Higgins"
+     {
+      "e": "O'Higgins",
+      "pj": 16,
+      "min": 941,
+      "goles": 1
+     }
     ]
    }
   },
@@ -1229,9 +1485,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 9,
+    "min": 656,
     "goles": 0,
     "en": [
-     "O'Higgins"
+     {
+      "e": "O'Higgins",
+      "pj": 9,
+      "min": 656,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1251,9 +1513,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 13,
+    "min": 750,
     "goles": 2,
     "en": [
-     "O'Higgins"
+     {
+      "e": "O'Higgins",
+      "pj": 13,
+      "min": 750,
+      "goles": 2
+     }
     ]
    }
   },
@@ -1273,9 +1541,15 @@ window.FICHAJES = {
    "nota": "Hay acuerdo de palabra, según la prensa. Falta el anuncio.",
    "g": {
     "pj": 30,
+    "min": 2700,
     "goles": 1,
     "en": [
-     "Limache"
+     {
+      "e": "Limache",
+      "pj": 30,
+      "min": 2700,
+      "goles": 1
+     }
     ]
    }
   },
@@ -1295,9 +1569,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 4,
+    "min": 252,
     "goles": 0,
     "en": [
-     "Everton"
+     {
+      "e": "Everton",
+      "pj": 4,
+      "min": 252,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1317,9 +1597,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 18,
+    "min": 1368,
     "goles": 0,
     "en": [
-     "Everton"
+     {
+      "e": "Everton",
+      "pj": 18,
+      "min": 1368,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1338,9 +1624,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 10,
+    "min": 770,
     "goles": 1,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 10,
+      "min": 770,
+      "goles": 1
+     }
     ]
    }
   },
@@ -1360,9 +1652,15 @@ window.FICHAJES = {
    "nota": "La prensa cita a un periodista. Falta que Everton lo confirme.",
    "g": {
     "pj": 6,
+    "min": 299,
     "goles": 0,
     "en": [
-     "Everton"
+     {
+      "e": "Everton",
+      "pj": 6,
+      "min": 299,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1382,9 +1680,15 @@ window.FICHAJES = {
    "nota": "La prensa cita a un periodista. Falta que Everton lo confirme.",
    "g": {
     "pj": 24,
+    "min": 1339,
     "goles": 2,
     "en": [
-     "Everton"
+     {
+      "e": "Everton",
+      "pj": 24,
+      "min": 1339,
+      "goles": 2
+     }
     ]
    }
   },
@@ -1403,9 +1707,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 16,
+    "min": 341,
     "goles": 4,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 16,
+      "min": 341,
+      "goles": 4
+     }
     ]
    }
   },
@@ -1424,9 +1734,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 18,
+    "min": 1535,
     "goles": 1,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 18,
+      "min": 1535,
+      "goles": 1
+     }
     ]
    }
   },
@@ -1445,9 +1761,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 10,
+    "min": 658,
     "goles": 0,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 10,
+      "min": 658,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1466,9 +1788,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 20,
+    "min": 1256,
     "goles": 0,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 20,
+      "min": 1256,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1487,9 +1815,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 18,
+    "min": 1173,
     "goles": 1,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 18,
+      "min": 1173,
+      "goles": 1
+     }
     ]
    }
   },
@@ -1508,9 +1842,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 8,
+    "min": 118,
     "goles": 0,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 8,
+      "min": 118,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1530,9 +1870,15 @@ window.FICHAJES = {
    "nota": "La prensa cita a un periodista. Falta que Everton lo confirme.",
    "g": {
     "pj": 20,
+    "min": 820,
     "goles": 4,
     "en": [
-     "Everton"
+     {
+      "e": "Everton",
+      "pj": 20,
+      "min": 820,
+      "goles": 4
+     }
     ]
    }
   },
@@ -1551,9 +1897,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 19,
+    "min": 502,
     "goles": 0,
     "en": [
-     "Limache"
+     {
+      "e": "Limache",
+      "pj": 19,
+      "min": 502,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1573,9 +1925,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 27,
+    "min": 935,
     "goles": 3,
     "en": [
-     "Everton"
+     {
+      "e": "Everton",
+      "pj": 27,
+      "min": 935,
+      "goles": 3
+     }
     ]
    }
   },
@@ -1594,9 +1952,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 10,
+    "min": 508,
     "goles": 0,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 10,
+      "min": 508,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1615,9 +1979,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 13,
+    "min": 277,
     "goles": 0,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 13,
+      "min": 277,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1636,9 +2006,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 8,
+    "min": 516,
     "goles": 0,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 8,
+      "min": 516,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1657,9 +2033,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 17,
+    "min": 981,
     "goles": 0,
     "en": [
-     "U. Católica"
+     {
+      "e": "U. Católica",
+      "pj": 17,
+      "min": 981,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1679,10 +2061,21 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 11,
+    "min": 182,
     "goles": 0,
     "en": [
-     "Limache",
-     "U. Católica"
+     {
+      "e": "Limache",
+      "pj": 7,
+      "min": 110,
+      "goles": 0
+     },
+     {
+      "e": "U. Católica",
+      "pj": 4,
+      "min": 72,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1702,9 +2095,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 21,
+    "min": 775,
     "goles": 4,
     "en": [
-     "O'Higgins"
+     {
+      "e": "O'Higgins",
+      "pj": 21,
+      "min": 775,
+      "goles": 4
+     }
     ]
    }
   },
@@ -1756,9 +2155,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 13,
+    "min": 511,
     "goles": 0,
     "en": [
-     "U. La Calera"
+     {
+      "e": "U. La Calera",
+      "pj": 13,
+      "min": 511,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1778,9 +2183,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 9,
+    "min": 274,
     "goles": 0,
     "en": [
-     "U. de Chile"
+     {
+      "e": "U. de Chile",
+      "pj": 9,
+      "min": 274,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1800,9 +2211,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 5,
+    "min": 142,
     "goles": 0,
     "en": [
-     "Deportes Concepción"
+     {
+      "e": "Deportes Concepción",
+      "pj": 5,
+      "min": 142,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1838,9 +2255,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 5,
+    "min": 96,
     "goles": 0,
     "en": [
-     "La Serena"
+     {
+      "e": "La Serena",
+      "pj": 5,
+      "min": 96,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1922,9 +2345,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 9,
+    "min": 137,
     "goles": 0,
     "en": [
-     "Huachipato"
+     {
+      "e": "Huachipato",
+      "pj": 9,
+      "min": 137,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1944,9 +2373,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 22,
+    "min": 646,
     "goles": 4,
     "en": [
-     "Coquimbo Unido"
+     {
+      "e": "Coquimbo Unido",
+      "pj": 22,
+      "min": 646,
+      "goles": 4
+     }
     ]
    }
   },
@@ -1966,9 +2401,15 @@ window.FICHAJES = {
    "nota": "Termina su préstamo. Falta confirmar si sigue en O'Higgins.",
    "g": {
     "pj": 2,
+    "min": 180,
     "goles": 0,
     "en": [
-     "O'Higgins"
+     {
+      "e": "O'Higgins",
+      "pj": 2,
+      "min": 180,
+      "goles": 0
+     }
     ]
    }
   },
@@ -1988,9 +2429,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 24,
+    "min": 1494,
     "goles": 6,
     "en": [
-     "Coquimbo Unido"
+     {
+      "e": "Coquimbo Unido",
+      "pj": 24,
+      "min": 1494,
+      "goles": 6
+     }
     ]
    }
   },
@@ -2009,9 +2456,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 23,
+    "min": 1211,
     "goles": 3,
     "en": [
-     "Palestino"
+     {
+      "e": "Palestino",
+      "pj": 23,
+      "min": 1211,
+      "goles": 3
+     }
     ]
    }
   },
@@ -2031,9 +2484,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 25,
+    "min": 2064,
     "goles": 1,
     "en": [
-     "Audax Italiano"
+     {
+      "e": "Audax Italiano",
+      "pj": 25,
+      "min": 2064,
+      "goles": 1
+     }
     ]
    }
   },
@@ -2053,9 +2512,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 4,
+    "min": 360,
     "goles": 0,
     "en": [
-     "Huachipato"
+     {
+      "e": "Huachipato",
+      "pj": 4,
+      "min": 360,
+      "goles": 0
+     }
     ]
    }
   },
@@ -2075,9 +2540,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 18,
+    "min": 734,
     "goles": 1,
     "en": [
-     "Huachipato"
+     {
+      "e": "Huachipato",
+      "pj": 18,
+      "min": 734,
+      "goles": 1
+     }
     ]
    }
   },
@@ -2096,9 +2567,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 16,
+    "min": 665,
     "goles": 0,
     "en": [
-     "Palestino"
+     {
+      "e": "Palestino",
+      "pj": 16,
+      "min": 665,
+      "goles": 0
+     }
     ]
    }
   },
@@ -2133,9 +2610,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 24,
+    "min": 1048,
     "goles": 0,
     "en": [
-     "Huachipato"
+     {
+      "e": "Huachipato",
+      "pj": 24,
+      "min": 1048,
+      "goles": 0
+     }
     ]
    }
   },
@@ -2155,9 +2638,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 23,
+    "min": 1210,
     "goles": 3,
     "en": [
-     "Huachipato"
+     {
+      "e": "Huachipato",
+      "pj": 23,
+      "min": 1210,
+      "goles": 3
+     }
     ]
    }
   },
@@ -2177,9 +2666,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 27,
+    "min": 2263,
     "goles": 0,
     "en": [
-     "Ñublense"
+     {
+      "e": "Ñublense",
+      "pj": 27,
+      "min": 2263,
+      "goles": 0
+     }
     ]
    }
   },
@@ -2199,9 +2694,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 23,
+    "min": 1451,
     "goles": 9,
     "en": [
-     "Coquimbo Unido"
+     {
+      "e": "Coquimbo Unido",
+      "pj": 23,
+      "min": 1451,
+      "goles": 9
+     }
     ]
    }
   },
@@ -2220,9 +2721,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 15,
+    "min": 496,
     "goles": 0,
     "en": [
-     "Palestino"
+     {
+      "e": "Palestino",
+      "pj": 15,
+      "min": 496,
+      "goles": 0
+     }
     ]
    }
   },
@@ -2256,9 +2763,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 25,
+    "min": 1215,
     "goles": 2,
     "en": [
-     "Palestino"
+     {
+      "e": "Palestino",
+      "pj": 25,
+      "min": 1215,
+      "goles": 2
+     }
     ]
    }
   },
@@ -2294,9 +2807,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 23,
+    "min": 1806,
     "goles": 0,
     "en": [
-     "La Serena"
+     {
+      "e": "La Serena",
+      "pj": 23,
+      "min": 1806,
+      "goles": 0
+     }
     ]
    }
   },
@@ -2348,9 +2867,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 9,
+    "min": 345,
     "goles": 1,
     "en": [
-     "Cobresal"
+     {
+      "e": "Cobresal",
+      "pj": 9,
+      "min": 345,
+      "goles": 1
+     }
     ]
    }
   },
@@ -2402,9 +2927,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 7,
+    "min": 478,
     "goles": 0,
     "en": [
-     "Deportes Concepción"
+     {
+      "e": "Deportes Concepción",
+      "pj": 7,
+      "min": 478,
+      "goles": 0
+     }
     ]
    }
   },
@@ -2424,10 +2955,21 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 11,
+    "min": 277,
     "goles": 0,
     "en": [
-     "Cobresal",
-     "U. de Chile"
+     {
+      "e": "Cobresal",
+      "pj": 10,
+      "min": 275,
+      "goles": 0
+     },
+     {
+      "e": "U. de Chile",
+      "pj": 1,
+      "min": 2,
+      "goles": 0
+     }
     ]
    }
   },
@@ -2447,9 +2989,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 25,
+    "min": 1522,
     "goles": 5,
     "en": [
-     "Everton"
+     {
+      "e": "Everton",
+      "pj": 25,
+      "min": 1522,
+      "goles": 5
+     }
     ]
    }
   },
@@ -2469,9 +3017,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 29,
+    "min": 2380,
     "goles": 4,
     "en": [
-     "U. de Concepción"
+     {
+      "e": "U. de Concepción",
+      "pj": 29,
+      "min": 2380,
+      "goles": 4
+     }
     ]
    }
   },
@@ -2539,9 +3093,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 7,
+    "min": 144,
     "goles": 1,
     "en": [
-     "Limache"
+     {
+      "e": "Limache",
+      "pj": 7,
+      "min": 144,
+      "goles": 1
+     }
     ]
    }
   },
@@ -2673,9 +3233,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 22,
+    "min": 1047,
     "goles": 3,
     "en": [
-     "U. de Concepción"
+     {
+      "e": "U. de Concepción",
+      "pj": 22,
+      "min": 1047,
+      "goles": 3
+     }
     ]
    }
   },
@@ -2804,9 +3370,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 26,
+    "min": 2104,
     "goles": 8,
     "en": [
-     "Deportes Concepción"
+     {
+      "e": "Deportes Concepción",
+      "pj": 26,
+      "min": 2104,
+      "goles": 8
+     }
     ]
    }
   },
@@ -2825,9 +3397,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 4,
+    "min": 126,
     "goles": 0,
     "en": [
-     "U. de Concepción"
+     {
+      "e": "U. de Concepción",
+      "pj": 4,
+      "min": 126,
+      "goles": 0
+     }
     ]
    }
   },
@@ -2846,9 +3424,15 @@ window.FICHAJES = {
    "nota": "",
    "g": {
     "pj": 12,
+    "min": 493,
     "goles": 0,
     "en": [
-     "Deportes Concepción"
+     {
+      "e": "Deportes Concepción",
+      "pj": 12,
+      "min": 493,
+      "goles": 0
+     }
     ]
    }
   }
