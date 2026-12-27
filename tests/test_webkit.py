@@ -1,4 +1,4 @@
-"""Copiar el link de una ficha en WebKit, el motor de Safari: queda en el portapapeles y se ve el aviso.
+"""La página en WebKit, el motor de Safari: copiar el link de una ficha, los botones "Ver más" y el buscador de jugadores.
 
 Playwright no está en requirements.txt; sin él, esta prueba se salta. Para correrla:
     pip install playwright && playwright install webkit
@@ -83,6 +83,34 @@ class CopiarLaFicha(unittest.TestCase):
                 self.assertIn("No se pudo copiar solo", self.aviso(pagina))
                 self.assertTrue(pagina.locator("#link-ficha").is_visible())
                 self.assertTrue(pagina.locator("#link-ficha").input_value().endswith("?ficha=" + clave))
+
+    def test_ver_mas_solo_en_el_celular(self):
+        for ancho, alto in TAMANOS:
+            with self.subTest(ancho=ancho):
+                pagina = self.navegador.new_page(viewport={"width": ancho, "height": alto})
+                self.addCleanup(pagina.close)
+                pagina.goto(self.base)
+                botones, guardado = pagina.locator(".ver-mas"), "[...document.querySelectorAll('.resto')].filter((x) => !x.checkVisibility()).length"
+                self.assertGreater(botones.count(), 0)
+                if ancho > 700:   # en pantallas anchas está todo a la vista
+                    self.assertEqual((pagina.evaluate(guardado), botones.first.is_visible()), (0, False))
+                    continue
+                self.assertGreater(pagina.evaluate(guardado), 0)
+                for i in range(botones.count()):
+                    botones.nth(i).click()
+                    self.assertEqual(botones.nth(i).get_attribute("aria-expanded"), "true")
+                self.assertEqual(pagina.evaluate(guardado), 0)
+                self.assertLessEqual(pagina.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
+
+    def test_busca_por_el_nombre_de_la_prensa_y_el_de_espn(self):
+        pagina = self.navegador.new_page(viewport={"width": 390, "height": 844})
+        self.addCleanup(pagina.close)
+        pagina.goto(self.base, wait_until="networkidle")   # con las letras ya puestas: al llegar reacomodan la página
+        pagina.locator("[data-gol=comparar]").click()
+        for texto in ("javier correa", "marcelo correa"):
+            pagina.locator("#jug-0").click()
+            pagina.locator("#jug-0").fill(texto)
+            self.assertEqual(pagina.locator("#ops-0 [role=option] b").all_inner_texts(), ["Javier Correa"])
 
 
 if __name__ == "__main__":

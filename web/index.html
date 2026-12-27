@@ -25,7 +25,9 @@
 <link rel="apple-touch-icon" href="icono.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Besley:wght@400..900&family=Courier+Prime:wght@400;700&family=League+Gothic&display=swap" rel="stylesheet">
+<!-- Las letras no detienen la página: si Google tarda, se lee con las del equipo y ajustar() corrige al llegar. -->
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@400..900&family=Courier+Prime:wght@400;700&family=League+Gothic&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Besley:wght@400..900&family=Courier+Prime:wght@400;700&family=League+Gothic&display=swap" rel="stylesheet"></noscript>
 <style>
   /* Programa de partido: un solo papel de color y dos tintas. El resto del color lo ponen los clubes.
      Tres letras: Besley para leer, League Gothic (afiche) para clubes y cifras, Courier solo para fechas y datos cortos. */
@@ -200,7 +202,20 @@
   .balance b { display: block; font: 400 var(--t60)/1.1 var(--afiche); } .balance span { display: block; font-weight: 600; line-height: 1.25; }
   .ultimos li { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--e8); align-items: center; min-height: 40px; line-height: 1.25; }
   .ultimos li + li { border-top: 1px solid var(--linea); }
-  .ultimos b { font: 400 var(--t24)/1 var(--afiche); } .ultimos span:nth-of-type(1) { text-align: right; } .ultimos .gana { font-weight: 800; } .historial .nota { grid-column: 1 / -1; }
+  .ultimos b { font: 400 var(--t24)/1 var(--afiche); } .ultimos span:nth-of-type(1) { text-align: right; } .ultimos .gana { font-weight: 800; } .ultimos span, .balance span, .puntos li { min-width: 0; overflow-wrap: anywhere; } .historial .nota { grid-column: 1 / -1; }
+
+  /* ---------- Niveles de un fichaje ---------- */
+  /* El color de cada nivel se define solo aquí. Siempre acompaña al nombre escrito. "Por confirmar" no es un nivel: va sin color. */
+  .n-suena { --nivel: #f2c230; --sobre-nivel: #17110e; }
+  .n-negocian { --nivel: #e8792b; --sobre-nivel: #17110e; }
+  .n-casi-listo { --nivel: #123a96; --sobre-nivel: #fff; }
+  .n-oficial { --nivel: #0b6b3a; --sobre-nivel: #fff; }
+  .n-se-cayo { --nivel: #55504b; --sobre-nivel: #fff; }
+  .estado.nivel { background: var(--nivel) padding-box; color: var(--sobre-nivel); border-color: var(--tinta); }
+  /* Franja al costado de la tarjeta, del lado contrario al color de los clubes. */
+  .rumor.con-nivel, .pase.con-nivel > .cuerpo { box-shadow: inset 8px 0 var(--nivel), inset 10px 0 var(--tinta); }
+  .caido { text-decoration: line-through; text-decoration-thickness: 3px; }
+  .guia { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: var(--e24); }
 
   /* ---------- Títulos de sección ---------- */
   main > section { padding-top: var(--e80); scroll-margin-top: calc(var(--e16) - var(--e80)); }
@@ -323,7 +338,7 @@
   .pases + .mas { margin-bottom: var(--e8); } .pases + .pases { margin-top: var(--e16); }
   .pase { grid-template-columns: minmax(0, 1fr) 10.5rem; }
   .pase h4 { font: 900 var(--t24)/1.2 var(--texto); }
-  .pase .cuerpo { display: flex; flex-direction: column; padding-right: var(--e24); } .pase .cuerpo > p { margin-bottom: var(--e8); }
+  .pase .cuerpo { display: flex; flex-direction: column; padding-right: var(--e24); } .pase.con-nivel .cuerpo { padding-left: calc(var(--e16) + 10px); } .pase .cuerpo > p { margin-bottom: var(--e8); }
   .ruta { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); align-items: center; gap: var(--e8); margin-top: auto; }
   .ruta > svg { width: 30px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; }
   .ruta .eq { align-self: stretch; min-height: 64px; border: 2px solid var(--tinta); gap: var(--e8); } .ruta .eq .tela { width: 14px; } .ruta .eq .n { font-size: var(--t24); padding-right: var(--e4); }
@@ -358,10 +373,11 @@
   .pase .fuentes a, .movs .fuentes a { position: relative; z-index: 1; }
   .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--e12) var(--e32); margin-bottom: var(--e24); } .filtros .elegir-lista { margin: 0; }
   .filtro { display: flex; align-items: center; gap: var(--e8); font-weight: 700; }
-  .filtro select { min-height: 48px; min-width: 15rem; padding: 0 var(--e12); border: 2px solid; background: var(--claro); font-weight: 600; }
+  .filtro select { min-height: 48px; min-width: 15rem; padding: 0 44px 0 var(--e12); border: 2px solid; border-radius: 0; color: inherit; font-weight: 600; -webkit-appearance: none; appearance: none;
+    background: var(--claro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14'%3E%3Cpath d='M2 2l9 9 9-9' fill='none' stroke='%2317110e' stroke-width='3'/%3E%3C/svg%3E") right 14px center / 18px no-repeat; }
   /* Un rumor no lleva el papel ni los colores de la entrada: solo un borde cortado sobre el fondo. */
   .rumores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e16); }
-  .rumor { display: flex; flex-direction: column; gap: var(--e8); padding: var(--e16); border: 2px dashed var(--tinta); }
+  .rumor { display: flex; flex-direction: column; gap: var(--e8); padding: var(--e16) var(--e16) var(--e16) calc(var(--e16) + 10px); border: 2px dashed var(--tinta); }
   .rumor h4 { font: 900 var(--t24)/1.2 var(--texto); } .rumor .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e12); }
   .rumor .cambio { margin-top: auto; }
   .camino-a { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e4) var(--e8); font-weight: 700; } .camino-a svg { width: 22px; height: 15px; fill: none; stroke: currentColor; stroke-width: 3; }
@@ -377,12 +393,12 @@
   .ficha .texto { max-width: 65ch; }
   .escala { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 2px solid; }
   .escala li { display: grid; place-items: center; min-height: 40px; padding: 2px var(--e4); font: 400 var(--t20)/1.05 var(--afiche); text-transform: uppercase; text-align: center; } .escala li + li { border-left: 2px solid; }
-  .escala [aria-current] { background: var(--tinta); color: var(--claro); }
+  .escala [aria-current] { background: var(--nivel); color: var(--sobre-nivel); }
   .jugo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e16); } .jugo > div { border-top: 2px solid; padding-top: var(--e4); }
   .jugo dt { font-size: var(--t14); font-weight: 600; line-height: 1.3; } .jugo dd { font: 400 var(--t44)/1.15 var(--afiche); } .jugo dd.sin { padding-top: var(--e8); } .jugo + p { margin-top: var(--e4) !important; font-size: var(--t14); }
   .ficha h3 { font: 800 var(--t20)/1.3 var(--texto); } #ficha-cuerpo > .jugo, #ficha-cuerpo > .historia { margin-top: var(--e8); }
   .historia li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0 var(--e16); padding: var(--e8) 0; border-top: 1px solid var(--linea); line-height: 1.4; } .historia li > div { min-width: 0; }
-  .historia .dato { padding-top: 3px; }
+  .historia .dato { padding-top: 3px; } .historia .estado { margin-right: var(--e4); }
   .ficha .acciones { border-top: 2px solid; padding-top: var(--e16); } .ficha .acciones .boton { justify-self: start; } .ficha .acciones input { min-height: 48px; padding: 0 var(--e12); border: 2px solid; border-radius: 0; background: #fff; color: inherit; font: 400 var(--t16)/1 var(--maquina); } .ficha .acciones p:empty { display: none; }
   #ficha-dicho { padding: var(--e12) var(--e16); border: 2px solid; font-weight: 700; } #ficha-dicho.listo { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
 
@@ -401,8 +417,10 @@
   .plantel .quien { padding-block: 6px !important; } .plantel td { font-size: var(--t24); }
   .plantel .leer, .sin { font: 500 var(--t16)/1.25 var(--texto) !important; } .plantel .sin, .numeros .sin { font-size: var(--t14) !important; white-space: normal !important; }
   .plantel .quien .estado { margin: 2px 4px 2px 0; white-space: normal; } .estado.nuevo { background: var(--tinta); color: var(--papel); }
-  .angosto { display: none; }
+  .angosto, .ver-mas, .toca, .solo-plegado { display: none; }
   .numeros thead th { white-space: normal; min-width: 104px; } .numeros thead th:not(.izq) { padding-left: var(--e24); }
+  .doble th[colspan] { height: 28px; border-bottom: 0; text-align: center; font-weight: 800; } .doble tr + tr th { top: calc(var(--barra) + 28px); }
+  .doble th[colspan]:last-child, .doble tr + tr th:nth-child(3), .numeros tbody td:nth-of-type(3) { border-left: 1px solid var(--linea); }
   .numeros.fija-ancho { table-layout: fixed; } .fija-ancho .izq { width: 40%; } .fija-ancho + .fija-ancho { margin-top: var(--e24); }
   .elegir-lista.medidas { flex-wrap: wrap; gap: var(--e8); } .elegir-lista.medidas button { padding: 0 var(--e16); border-left: 2px solid; }
 
@@ -497,7 +515,8 @@
   @media (min-width: 43.75em) and (max-width: 68.69em) { .puntos .gana-a { display: none; } }
 
   @media (max-width: 43.69em) {
-    :root { --lado: 12px; --t44: min(1.625rem, 7.3vw); --t60: 2.125rem; --t88: 3.25rem; --elegido: min(1.625rem, 7.3vw); --e80: 56px; --barra: 92px; }
+    :root { --lado: 12px; --t44: min(1.625rem, 7.3vw); --t60: 2.125rem; --t88: 3.25rem; --elegido: min(1.625rem, 7.3vw); --e80: 28px; --barra: 92px; }
+    footer { margin-top: var(--e48); }
     body { padding-top: max(var(--e8), env(safe-area-inset-top)); }
     .bajo-titulo p { text-align: center; font-size: clamp(.875rem, 3.75vw, 1rem); letter-spacing: -.012em; padding: var(--e4) 0; }
     /* Dos líneas, con todas las secciones a la vista. Si no caben, ajustar() achica la letra. */
@@ -536,7 +555,7 @@
     .hoja .muestra { grid-row: auto; order: 1; height: max(200px, min(100dvh - 25rem, 30rem)); } .hoja .formatos { order: 2; } .hoja .acciones { order: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .acciones > :is(p, input, #enviar) { grid-column: 1 / -1; }
     .dorso { grid-template-columns: minmax(0, 1fr); gap: var(--e24); padding-top: var(--e24); }
-    .tit { font-size: min(var(--t60), 8.6vw); gap: var(--e12); white-space: nowrap; margin-bottom: var(--e16); }
+    .tit { font-size: min(1.8rem, 7.3vw); gap: var(--e12); white-space: nowrap; margin-bottom: var(--e16); }
     .partido { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); min-height: 64px; }
     .eq { gap: var(--e8); padding-right: var(--e8); } .eq.v { padding: 0 0 0 var(--e8); } .eq .tela { width: 12px; }
     .eq .n { line-height: .98; } .eq .p small { font-size: .62em; }
@@ -567,13 +586,19 @@
     .corners { grid-template-columns: minmax(0, 1fr); margin-top: var(--e24); } .corners .rango { font-size: 2.5rem; } .cuenta-corners li { font-size: min(var(--t20), 5vw); }
     .historial { grid-template-columns: minmax(0, 1fr); margin-top: var(--e24); } .balance b { font-size: var(--t44); }
     .ultimos li { grid-template-columns: 5.8rem minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
-    .pase { grid-template-columns: minmax(0, 1fr); } .pase .cuerpo { padding-right: var(--e12); }
-    .ruta { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 6px; } .ruta > svg { width: 20px; }
-    .pase .talon { display: grid; grid-template-columns: fit-content(48%) minmax(0, 1fr); align-items: center; padding: var(--e12); } .pase .talon > .visto { grid-area: 1 / 2; text-align: right; } .pase .talon > .dato { grid-area: 2 / 1; } .pase .talon > .fuentes { grid-area: 2 / 2; margin: 0; text-align: right; }
+    /* Tarjeta corta: quién, de dónde a dónde, cómo y si es oficial. El resto está en su ficha. */
+    .pases, .rumores { gap: var(--e12); }
+    .pase { grid-template-columns: minmax(0, 1fr); } .pase h4 { font-size: var(--t20); } .pase .cuerpo { padding: var(--e8) var(--e12) var(--e12); } .pase.con-nivel > * { padding-left: calc(var(--e12) + 10px) !important; box-shadow: inset 8px 0 var(--nivel), inset 10px 0 var(--tinta); }
+    .ruta { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 6px; } .ruta > svg { width: 20px; } .pase .ruta .eq { min-height: 44px; }
+    .pase .talon { flex-flow: row wrap; align-items: center; gap: 2px var(--e12); padding: var(--e8) var(--e12); } .pase .talon > b { font-size: var(--t24); } .pase .talon > .visto { margin-left: auto; }
+    .fuentes .junto { padding: 0; } .historia .junto { display: block; } :is(#ficha-cuerpo, .banca) .fuentes a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+    .toca { display: block; font-size: var(--t14); font-weight: 600; line-height: 1.3; text-align: center; } .elige + .toca { margin: -6px 0 var(--e8); } .bajada + .toca { margin: calc(-1 * var(--e12)) 0 0; }
+    /* Planteles, Copas y Camino: a la vista, lo principal. */
+    .ver-mas, .solo-plegado { display: block; } .plegable:not(.abierto) .resto, .abierto .solo-plegado { display: none; }
     .mercado > li > details > summary { grid-template-columns: minmax(0, 1fr) 4.8rem 3.9rem 3.4rem 24px; } .cuenta { flex-direction: column; align-items: center; gap: 0; } .cuenta b { text-align: center; } .mercado .eq .n { font-size: var(--t24); }
     .lados { grid-template-columns: minmax(0, 1fr); gap: var(--e24); }
     .filtros { flex-direction: column; align-items: stretch; margin-bottom: var(--e16); } .filtro select { flex: 1; min-width: 0; font-size: 16px; }
-    .rumor { padding: var(--e12); }
+    .rumor { padding: var(--e12) var(--e12) var(--e12) calc(var(--e12) + 10px); gap: var(--e4); } .rumor h4 { font-size: var(--t20); }
     .hoja.ficha { width: 100%; } .ficha .cab-hoja h2 { font-size: var(--t24); padding-top: 10px; } .ficha .acciones { grid-template-columns: minmax(0, 1fr); } .ficha .acciones .boton { justify-self: stretch; }
     .escala li { font-size: 1.125rem; } .jugo { gap: var(--e12); } .historia li { grid-template-columns: minmax(0, 1fr); }
     .portada { grid-template-columns: 12px minmax(0, 1fr) auto; min-height: 96px; padding-block: var(--e8); } .portada .nombre { grid-area: 2 / 2; font-size: min(2.75rem, 11vw); } .portada svg { justify-self: end; } .portada p { grid-area: 3 / 2 / 4 / -1; padding: var(--e4) var(--e8) 0 0; text-align: left; font-size: var(--t14); line-height: 1.3; } .portada p span, .portada .coma { display: inline; }
@@ -590,8 +615,8 @@
     .casillas { grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr)); } .casillas li { padding: var(--e8); }
     .casillas .pie { flex-direction: column; align-items: flex-start; } .casillas strong { font-size: var(--t32); }
     .casillas.extra { grid-template-columns: minmax(0, 1fr); } .casillas.extra .pie { flex-direction: row; align-items: center; }
-    .tit.media { font-size: min(1.9rem, 7.8vw); }
-    .tit.larga { white-space: normal; } .tit.larga::before, .tit.larga::after { flex: 0 0 20px; } .tit.larga span { flex: 1; font-size: 1.875rem; text-wrap: balance; }
+    .tit.media { font-size: min(1.6rem, 6.6vw); }
+    .tit.larga { white-space: normal; } .tit.larga::before, .tit.larga::after { flex: 0 0 20px; } .tit.larga span { flex: 1; font-size: 1.6rem; text-wrap: balance; }
     .informe { padding: var(--e16) var(--e12); } .informe dl { grid-template-columns: minmax(0, 1fr); gap: var(--e16); }
   }
 
@@ -634,6 +659,7 @@
         <select id="sel-visita"></select>
       </div>
     </div>
+    <p class="toca">Toca un equipo para cambiarlo</p>
     <p class="oculto" role="status" id="dicho"></p>
     <div id="resultado"></div>
   </section>
@@ -1473,7 +1499,7 @@
     const plano = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     function empezar(datos) {
       J = datos;
-      lista = J.jugadores.map((f) => { const j = Object.fromEntries(J.columnas.map((c, i) => [c, f[i]])); j.busca = " " + plano(j.jugador + " " + j.equipo + (/^U[.]/.test(j.equipo) ? " universidad" : "")); return j; });
+      lista = J.jugadores.map((f) => { const j = Object.fromEntries(J.columnas.map((c, i) => [c, f[i]])); j.busca = " " + plano(j.jugador + " " + ((J.otros || {})[j.id] || "") + " " + j.equipo + (/^U[.]/.test(j.equipo) ? " universidad" : "")); return j; });
       $("comparar-que").textContent = "Goles por cada 90 minutos si juega en Primera en " + J.temporada + ". No considera lesiones ni cuánto va a jugar.";
       // El link se compara con la lista: solo se usan jugadores que están en ella.
       const suyos = pedidos.map((id) => lista.find((j) => j.id === id)), sirve = suyos[0] && suyos[1] && suyos[0] !== suyos[1];
@@ -1633,10 +1659,12 @@
   let fichajesDe = null;   // (equipo) => { refuerzos, vuelven, salen, detalle }: lo usa también Planteles, sin mirar los rumores
   function pintarFichajes() {
     const SIN = "sin dato", enPrimera = (e) => equipos.includes(e);
-    const estado = (m) => '<span class="estado' + (m.estado === "oficial" ? "" : " falta") + '">' + esc(m.estado) + "</span>";
+    const tono = (n) => "n-" + clave(n);   // su color está en el CSS
+    const etiqueta = (n, texto = n, tag = "span") => "<" + tag + ' class="estado nivel ' + tono(n) + (n === "Oficial" ? "" : " falta") + '">' + esc(texto) + "</" + tag + ">";
+    const estado = (m) => m.estado === "oficial" ? etiqueta("Oficial", m.estado) : '<span class="estado falta">' + esc(m.estado) + "</span>";
     const MEDIOS = Object.assign({}, F.medios, RU && RU.medios);
     const sitio = (u) => { const s = u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]; return MEDIOS[s] || s; };
-    const links = (m) => '<p class="fuentes">' + (m.links.length > 1 ? "Fuentes: " : "Fuente: ") + m.links.map((u, i) => '<span class="junto"><a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>" + (i < m.links.length - 1 ? "," : "") + "</span>").join(" ") + "</p>";
+    const links = (m) => '<p class="fuentes ancho">' + (m.links.length > 1 ? "Fuentes: " : "Fuente: ") + m.links.map((u, i) => '<span class="junto"><a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>" + (i < m.links.length - 1 ? "," : "") + "</span>").join(" ") + "</p>";
     // Si no lo anunció un club, la fecha es la de la noticia, no la del movimiento.
     const fecha = (m) => (m.fecha ? (m.anuncia === "club" ? "" : "Informado el ") + '<time datetime="' + m.fecha + '">' + diaMesAnio(m.fecha) + "</time>" : "Fecha " + SIN);
     const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
@@ -1659,7 +1687,7 @@
       // El link de alguien sin club sigue sirviendo cuando se le anota uno.
       [llave(m), m.de && clave(m.j) + "-deja-" + clave(m.de)].forEach((k) => { if (k && !fichas.has(k)) fichas.set(k, f); });
     });
-    const conFicha = (x) => { const f = fichas.get(llave(x)); return '<a class="ver" href="?ficha=' + f.llave + '" data-ficha="' + f.llave + '" aria-haspopup="dialog">' + esc(x.j) + "</a>"; };
+    const conFicha = (x) => { const f = fichas.get(llave(x)); return '<a class="ver' + (x.nivel === "Se cayó" ? " caido" : "") + '" href="?ficha=' + f.llave + '" data-ficha="' + f.llave + '" aria-haspopup="dialog">' + esc(x.j) + "</a>"; };
     // Un "por confirmar" que tiene su rumor se muestra una sola vez, en Rumores. En Planteles y Quién marca nada cambia.
     const enRumores = (m) => { const r = m.estado === "oficial" ? null : rumorDe(m); return !!r && abierto(r); };
 
@@ -1667,7 +1695,7 @@
     const internos = F.movimientos.filter((m) => enPrimera(m.de) && enPrimera(m.a) && !enRumores(m));
     const boleto = (m) => {
       const [cd, ca] = colores(m.de, m.a), eq = (e, color, dice) => '<span class="eq" style="' + color + '"><i class="tela"></i><span class="n"><span class="oculto">' + dice + "</span>" + esc(corto(e)) + "</span></span>";
-      return '<li class="boleto pase"><div class="cuerpo"><h4>' + conFicha(m) + "</h4><p>" + esc(m.puesto || "Puesto " + SIN) + (m.g ? ". " + numeros(m) : "") + "</p>" + (m.nota ? '<p class="nota">' + esc(m.nota) + "</p>" : "") + '<div class="ruta">' + eq(m.de, cd, "Sale de ") +
+      return '<li class="boleto pase' + (m.estado === "oficial" ? " con-nivel " + tono("Oficial") : "") + '"><div class="cuerpo"><h4>' + conFicha(m) + "</h4><p>" + esc(m.puesto || "Puesto " + SIN) + (m.g ? '<span class="ancho">. ' + numeros(m) + "</span>" : "") + "</p>" + (m.nota ? '<p class="nota ancho">' + esc(m.nota) + "</p>" : "") + '<div class="ruta">' + eq(m.de, cd, "Sale de ") +
         '<svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1 10h26M19 2l8 8-8 8"/></svg>' + eq(m.a, ca, "Llega a ") + "</div></div>" +
         '<div class="talon"><b>' + TIPO[m.tipo] + '</b><p class="dato">' + fecha(m) + "</p>" + '<p class="visto">' + estado(m) + "</p>" + links(m) + "</div></li>";
     };
@@ -1688,7 +1716,7 @@
         const otro = entra ? m.de : m.a, via = m.tipo === "retorno" ? (entra ? "Vuelve de " : "Vuelve a ") + esc(otro || SIN)
           : m.tipo === "retiro" ? "Se retira" : (entra ? "Desde " + esc(otro || SIN) : otro ? "A " + esc(otro) : "Nuevo club: " + SIN) + ", " + (m.tipo ? (m.tipo === "préstamo" ? "a préstamo" : m.tipo) : "tipo " + SIN);
         return '<li><div class="cab"><p><b>' + conFicha(m) + "</b>, " + esc(m.puesto ? m.puesto.toLowerCase() : "puesto " + SIN) + "<br>" + via + "</p>" + estado(m) + "</div>" +
-          (m.g ? "<p>" + numeros(m) + "</p>" : "") + (m.nota ? '<p class="nota">' + esc(m.nota) + "</p>" : "") + '<div class="fuentes"><span class="dato">' + fecha(m) + "</span> " + links(m).replace(/^<p[^>]*>|<\/p>$/g, "") + "</div></li>";
+          (m.g ? "<p>" + numeros(m) + "</p>" : "") + (m.nota ? '<p class="nota ancho">' + esc(m.nota) + "</p>" : "") + '<div class="fuentes ancho"><span class="dato">' + fecha(m) + "</span> " + links(m).replace(/^<p[^>]*>|<\/p>$/g, "") + "</div></li>";
       };
       const lista = (ms, entra) => '<ul class="movs">' + ms.map((m) => fila(m, entra)).join("") + "</ul>";
       // Goles del grupo; lo que está por confirmar se dice aparte.
@@ -1721,7 +1749,7 @@
       }
       const suyos = internos.filter((m) => !equipo || m.de === equipo || m.a === equipo), nuevos = suyos.filter((m) => m.tipo !== "retorno"), vuelven = suyos.filter((m) => m.tipo === "retorno");
       const textoVuelven = vuelven.length === 1 ? "Ver al que vuelve de un préstamo en otro equipo de Primera" : "Ver a los " + vuelven.length + " que vuelven de un préstamo en otro equipo de Primera";
-      $("fichajes-cuerpo").innerHTML = '<p class="bajada"><b>El modelo todavía no considera los fichajes.</b> Revisados el ' + fmtLargo.format(fechaLocal(F.revisado)) + ": " + oficiales + " oficiales y " + pendientes + " por confirmar.</p>" +
+      $("fichajes-cuerpo").innerHTML = '<p class="bajada"><b>El modelo todavía no considera los fichajes.</b> Revisados el ' + fmtLargo.format(fechaLocal(F.revisado)) + ": " + oficiales + " oficiales y " + pendientes + " por confirmar.</p>" + '<p class="toca">Toca un fichaje para ver la noticia</p>' +
         (suyos.length ? '<h3 class="sub">Entre equipos de Primera</h3>' : "") + (nuevos.length ? '<ul class="pases">' + nuevos.map(boleto).join("") + "</ul>" : "") +
         (vuelven.length ? '<ul class="pases" id="vuelven" hidden>' + vuelven.map(boleto).join("") + '</ul><button type="button" class="mas" id="ver-vuelven" aria-expanded="false" aria-controls="vuelven">' + textoVuelven + "</button>" : "") +
         '<h3 class="sub">' + (equipo ? "Quién llega y quién se va" : "Equipo por equipo") + '</h3><ul class="mercado">' + (equipo ? [equipo] : equipos).map(club16).join("") + "</ul>" +
@@ -1741,8 +1769,8 @@
     const REGLA = { "Casi listo": "Dos fuentes distintas informan acuerdo o exámenes médicos. Falta el anuncio.", Negocian: "Dos fuentes distintas informan conversaciones o una oferta.", Suena: "Lo informa una sola fuente." };
     const FLECHA = '<svg viewBox="0 0 30 20" role="img" aria-label="a"><path d="M1 10h26M19 2l8 8-8 8"/></svg>';
     const ultimo = (r) => r.historia[r.historia.length - 1];
-    const tarjeta = (r) => '<li class="rumor"><div class="cab"><h4>' + conFicha(r) + '</h4><span class="estado falta">' + (r.nivel === "Se cayó" ? "Se cayó" : "Rumor") + "</span></div>" +
-      '<p class="camino-a"><span>' + esc(r.de || "Club " + SIN) + "</span>" + FLECHA + "<span>" + esc(r.a) + "</span></p><p>" + esc(r.resumen) + '</p><p class="dato cambio">' + esc(r.nivel) + ' desde el <time datetime="' + ultimo(r).fecha + '">' + diaMesAnio(ultimo(r).fecha) + "</time></p></li>";
+    const tarjeta = (r) => '<li class="rumor con-nivel ' + tono(r.nivel) + '"><div class="cab"><h4>' + conFicha(r) + "</h4>" + etiqueta(r.nivel) + "</div>" +
+      '<p class="camino-a"><span>' + esc(r.de || "Club " + SIN) + "</span>" + FLECHA + "<span>" + esc(r.a) + "</span></p><p>" + esc(r.resumen) + '</p><p class="dato cambio">' + (r.nivel === "Se cayó" ? "Se cayó el" : esc(r.nivel) + " desde el") + ' <time datetime="' + ultimo(r).fecha + '">' + diaMesAnio(ultimo(r).fecha) + "</time></p></li>";
     function cumplidos() {
       const c = RU.cumplidos, con = ABIERTOS.filter((n) => c[n]);
       return '<div class="cumplidos"><h3>Cuántos rumores terminan en oficial</h3>' + (con.length ? "<ul>" + ABIERTOS.map((n) => "<li>" + n + ": " + (c[n]
@@ -1751,7 +1779,7 @@
     }
     function pintarRumores() {
       const suyos = rumores.filter((r) => !equipo || r.de === equipo || r.a === equipo), vivos = suyos.filter(abierto), caidos = suyos.filter((r) => r.nivel === "Se cayó");
-      $("rumores-cuerpo").innerHTML = '<p class="bajada"><b>Son rumores: ningún club los ha anunciado.</b> ' + (RU.revisado ? "Revisados el " + fmtLargo.format(fechaLocal(RU.revisado)) + ". " : "") + "El modelo no los considera.</p>" +
+      $("rumores-cuerpo").innerHTML = '<ul class="guia" aria-label="Niveles, del menos al más avanzado">' + [...ABIERTOS, "Oficial", "Se cayó"].map((n) => "<li>" + etiqueta(n) + "</li>").join("") + "</ul>" + '<p class="bajada"><b>Son rumores: ningún club los ha anunciado.</b> ' + (RU.revisado ? "Revisados el " + fmtLargo.format(fechaLocal(RU.revisado)) + ". " : "") + "El modelo no los considera.</p>" +
         (vivos.length ? [...ABIERTOS].reverse().map((n) => {
           const estos = vivos.filter((r) => r.nivel === n);
           return estos.length ? '<h3 class="sub">' + n + '</h3><p class="regla-nivel">' + REGLA[n] + '</p><ul class="rumores">' + estos.map(tarjeta).join("") + "</ul>" : "";
@@ -1809,14 +1837,14 @@
         d: (m.a ? "" : "Su salida de " + m.de + ". ") + (m.anuncia === "club" ? "Lo anunció un club." : m.estado === "oficial" ? "Lo confirman dos fuentes." : "Lo informa la prensa."), f: m.links.map((u) => [u, ""]) });
       pasos.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
       const fuente = ([u, origen]) => '<span class="junto"><a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>" + (origen && origen !== sitio(u) ? " (cita a " + esc(origen) + ")" : "") + "</span>";
-      $("ficha-titulo").textContent = x.j;
-      $("ficha-cuerpo").innerHTML = '<p class="que"><span>' + esc(x.puesto || "Puesto " + SIN) + (x.tipo && x.tipo !== "retorno" && x.tipo !== "retiro" ? ", " + TIPO[x.tipo].toLowerCase() : "") + "</span>" + '<span class="estado' + (oficial ? " nuevo" : " falta") + '">' + (vivo ? "Rumor: " : "") + esc(nivel) + "</span></p>" +
+      $("ficha-titulo").textContent = x.j; $("ficha-titulo").classList.toggle("caido", nivel === "Se cayó");
+      $("ficha-cuerpo").innerHTML = '<p class="que"><span>' + esc(x.puesto || "Puesto " + SIN) + (x.tipo && x.tipo !== "retorno" && x.tipo !== "retiro" ? ", " + TIPO[x.tipo].toLowerCase() : "") + "</span>" + (nivel === "Por confirmar" ? '<span class="estado falta">' + nivel + "</span>" : etiqueta(nivel, (vivo ? "Rumor: " : "") + nivel)) + "</p>" +
         '<div class="ruta">' + eq(x.de, cd, "Sale de ", "Sin dato") + FLECHA.replace('role="img" aria-label="a"', 'aria-hidden="true"') + eq(x.a, ca, "Va a ", x.tipo === "retiro" ? "Se retira" : "Sin dato") + "</div>" +
-        (r && nivel !== "Se cayó" ? '<ol class="escala" aria-label="Niveles">' + [...ABIERTOS, "Oficial"].map((n) => "<li" + (n === nivel ? ' aria-current="step"' : "") + ">" + n + "</li>").join("") + "</ol>" : "") +
+        (r && nivel !== "Se cayó" ? '<ol class="escala" aria-label="Niveles">' + [...ABIERTOS, "Oficial"].map((n) => "<li" + (n === nivel ? ' class="' + tono(n) + '" aria-current="step"' : "") + ">" + n + "</li>").join("") + "</ol>" : "") +
         '<p class="texto">' + esc(r && !oficial ? r.resumen : resumenDe(m)) + "</p>" +
         (r && !oficial && r.link ? '<p class="fuentes">Fuente del resumen: ' + fuente([r.link, ""]) + "</p>" : "") +
         (!g ? "" : "<h3>En Primera " + F.anio + "</h3>" + (g === "duda" ? "<p>Partidos, minutos y goles: " + SIN + "</p>" : '<dl class="jugo">' + cifra("Partidos", g.pj) + cifra("Minutos", g.min) + cifra("Goles", g.goles) + "</dl><p>" + (g.en.length > 1 ? g.en.map((y) => esc(y.e) + ": " + plural(y.pj, "partido", "partidos") + " y " + plural(y.goles, "gol", "goles")).join(". ") : "Con " + esc(g.en[0].e)) + ".</p>")) +
-        '<h3>Historia</h3><ol class="historia">' + pasos.map((p) => '<li><span class="dato">' + (p.fecha ? '<time datetime="' + p.fecha + '">' + diaMesAnio(p.fecha) + "</time>" : "Fecha " + SIN) + "</span><div><b>" + esc(p.t) + ".</b> " + esc(p.d) + '<p class="fuentes">' + p.f.map(fuente).join(" · ") + "</p></div></li>").join("") + "</ol>";
+        '<h3>Historia</h3><ol class="historia">' + pasos.map((p) => '<li><span class="dato">' + (p.fecha ? '<time datetime="' + p.fecha + '">' + diaMesAnio(p.fecha) + "</time>" : "Fecha " + SIN) + "</span><div>" + (p.t === "Por confirmar" ? '<b class="estado falta">' + p.t + "</b>" : etiqueta(p.t, p.t, "b")) + " " + esc(p.d) + '<p class="fuentes">' + p.f.map(fuente).join('<span class="ancho"> · </span>') + "</p></div></li>").join("") + "</ol>";
       $("ficha-dicho").textContent = ""; $("link-ficha").hidden = true;
       abierta = k;
     }
@@ -1875,11 +1903,23 @@
   const partidosDos = (m) => '<small class="ancho">' + partidosDe(m) + '</small><small class="angosto">' + "PJ: " + m[0] + " y " + m[3] + "</small>";
   // Qué es cada par de columnas: [medidas, la suya, la otra, explicación, orden de la tabla]
   const PARES = [
-    [["amarillas", "rojas"], "recibidas", "del rival", "Recibidas son las que le mostraron al equipo; del rival, las que le mostraron al otro. ESPN cuenta a un expulsado solo como roja, sin la amarilla que ya tenía.", "Van del que más recibe al que menos."],
-    [["tapadas"], "propias", "del rival", "Propias son las de su arquero; del rival, las del otro arquero.", "Van del que más tiene al que menos."],
-    [["corners", "tiros", "tiros_arco"], "a favor", "en contra", "A favor es lo que hizo el equipo; en contra, lo que hizo su rival.", "Van del que más tiene a favor al que menos."],
+    [["amarillas", "rojas"], "Al equipo", "Al rival", "Al equipo son las que le mostraron a sus jugadores; al rival, las que le mostraron al otro. ESPN cuenta a un expulsado solo como roja, sin la amarilla que ya tenía.", "Van del que más recibe al que menos."],
+    [["tapadas"], "Su arquero", "El rival", "Tapadas de su arquero y del arquero rival.", "Van del que más tiene al que menos."],
+    [["corners", "tiros", "tiros_arco"], "A favor", "En contra", "A favor es lo que hizo el equipo; en contra, lo que hizo su rival.", "Van del que más tiene a favor al que menos."],
   ];
-  const cuatroTitulos = ([, suya, otra]) => ["Local, ", "Visita, "].map((l) => th(l + suya) + th(l + otra)).join("");
+  // Encabezado en dos pisos: "De local" y "De visita" y, bajo cada uno, sus dos columnas.
+  const cabezaDoble = (titulo, [, suya, otra]) => '<thead class="doble"><tr><th scope="col" rowspan="2" class="izq">' + titulo + '</th><th scope="colgroup" colspan="2">De local</th><th scope="colgroup" colspan="2">De visita</th></tr><tr>' + (th(suya) + th(otra)).repeat(2) + "</tr></thead>";
+  /* En el celular, Planteles, Copas y Camino muestran lo principal; lo demás lleva la clase "resto" y aparece con este botón.
+     En pantallas anchas todo está a la vista y el botón no existe. */
+  const verMas = (id, ver, ocultar) => '<button type="button" class="mas ver-mas" aria-expanded="false" aria-controls="' + id + '" data-ver="' + esc(ver) + '" data-ocultar="' + esc(ocultar) + '">' + esc(ver) + "</button>";
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest(".ver-mas");
+    if (!b) return;
+    const caja = $(b.getAttribute("aria-controls")), abre = caja.classList.toggle("abierto");
+    b.setAttribute("aria-expanded", abre);
+    b.textContent = abre ? b.dataset.ocultar : b.dataset.ver;
+    caja.scrollIntoView();
+  });
   const FUENTE_ESTADISTICAS = () => "Fuente: ESPN. Actualizado el " + fmtLargo.format(fechaLocal(E.actualizado)) + ".";
   function pintarEstadisticas() {
     let medida = "amarillas";
@@ -1889,7 +1929,7 @@
       const total = (m) => (m[1] * m[0] + m[4] * m[3]) / (m[0] + m[3] || 1), nombre = MEDIDAS.find((x) => x[0] === medida)[1], par = PARES.find((x) => x[0].includes(medida));
       const filas = Object.keys(E.equipos).map((e) => [e, E.equipos[e][medida]]).sort((a, b) => total(b[1]) - total(a[1]) || a[0].localeCompare(b[0], "es"));
       cuerpo.innerHTML = '<div class="elegir-lista medidas">' + MEDIDAS.map(([k, t]) => '<button type="button" data-medida="' + k + '" aria-pressed="' + (k === medida) + '">' + t + "</button>").join("") + "</div>" +
-        '<table class="tabla numeros"><caption class="oculto">' + nombre + " por partido, " + E.temporada + "</caption><thead><tr>" + th(nombre + " por partido", "izq") + cuatroTitulos(par) + "</tr></thead><tbody>" +
+        '<table class="tabla numeros"><caption class="oculto">' + nombre + " por partido, " + E.temporada + "</caption>" + cabezaDoble(nombre + " por partido", par) + "<tbody>" +
         filas.map(([e, m]) => '<tr><th scope="row" class="quien"><div>' + camiseta(e) + "<span><b>" + esc(e) + "</b> " + partidosDos(m) + "</span></div></th>" + cuatro(m) + "</tr>").join("") + "</tbody></table>" +
         '<p class="nota" style="margin-top:16px">Junto a cada club, los partidos (PJ) que usa cada promedio: de local y de visita. ' + par[4] + " " + par[3] + "</p>" +
         '<p class="nota">No cuentan los partidos resueltos por secretaría ni los que ESPN dejó sin estadísticas. ' + FUENTE_ESTADISTICAS() + "</p>";
@@ -1943,23 +1983,24 @@
     const edadDe = (iso) => { const n = fechaLocal(iso), h = new Date(); return h.getFullYear() - n.getFullYear() - (h.getMonth() < n.getMonth() || (h.getMonth() === n.getMonth() && h.getDate() < n.getDate()) ? 1 : 0); };
     const celda = (x, clase = "") => (x == null ? '<td class="sin ' + clase + '">' + SIN + "</td>" : '<td class="' + clase + '">' + x + "</td>");
 
-    function fila(f, T) {
+    function fila(f, T, resto) {
       // `edad` es la fecha de nacimiento de un adulto, la edad de un menor o null. De los dos últimos no viene nada más.
       const [nombre, , numero, nac, estatura, pais, pj, goles, marcas] = f, adulto = typeof nac === "string", es = (c) => marcas.includes(c);
       const sello = (t, clase = "") => '<span class="estado ' + clase + '">' + t + "</span>";
       const sellos = (es("n") ? sello("nuevo", "nuevo") : "") + (es("c") ? sello("por confirmar", "falta") : "") + (es("s") ? sello("salida por confirmar", "falta") : "");
       const detalles = adulto ? [pais, diaMesAnio(nac), T.estatura && (estatura ? num(estatura, 2) + "\u00a0m" : "estatura " + SIN)].filter(Boolean).join(", ") : "";
       const vacia = (clase) => '<td class="ancho ' + clase + '"></td>';
-      return "<tr>" + (numero == null ? (es("n") || es("v") ? '<td class="pos"></td>' : '<td class="pos sin">' + SIN + "</td>") : '<td class="pos">' + numero + "</td>") +
+      return "<tr" + (resto ? ' class="resto"' : "") + ">" + (numero == null ? (es("n") || es("v") ? '<td class="pos"></td>' : '<td class="pos sin">' + SIN + "</td>") : '<td class="pos">' + numero + "</td>") +
         '<th scope="row" class="quien"><span class="jugador">' + esc(nombre) + "</span>" + (detalles ? '<small class="angosto">' + esc(detalles) + "</small>" : "") + sellos + "</th>" +
         celda(nac == null ? null : adulto ? edadDe(nac) : nac) +
         (adulto ? '<td class="ancho leer">' + diaMesAnio(nac) + "</td>" + (T.estatura ? celda(estatura && num(estatura, 2) + " m", "ancho") : "") + (pais ? '<td class="ancho leer">' + esc(pais) + "</td>" : celda(null, "ancho")) : vacia("") + (T.estatura ? vacia("") : "") + vacia("")) +
         (es("d") ? celda(null) + celda(null) : "<td>" + (pj == null ? "—" : pj) + "</td><td>" + (goles == null ? "—" : goles) + "</td>") + "</tr>";
     }
-    function tabla(lista, T, titulo) {
+    function tabla(lista, T, titulo, vistos) {   // `vistos`: los que se ven en el celular sin tocar "Ver más"
+      const guarda = (f) => !!vistos && !vistos.has(f);
       const n = T.estatura ? 8 : 7, cab = [["N.º", "pos"], ["Jugador", "izq"], ["Edad"], ["Nacimiento", "ancho"], ...(T.estatura ? [["Estatura", "ancho"]] : []), ["Nacionalidad", "ancho"], ['<abbr title="Partidos jugados">PJ</abbr>'], ["Goles"]];
       return '<table class="tabla plantel"><caption class="oculto">' + esc(titulo) + "</caption><thead><tr>" + cab.map(([t, c]) => th(t, c)).join("") + "</tr></thead>" +
-        PUESTOS.map(([p, varios]) => { const ellos = lista.filter((f) => f[1] === p); return ellos.length ? '<tbody><tr><th scope="rowgroup" colspan="' + n + '">' + varios + "</th></tr>" + ellos.map((f) => fila(f, T)).join("") + "</tbody>" : ""; }).join("") + "</table>";
+        PUESTOS.map(([p, varios]) => { const ellos = lista.filter((f) => f[1] === p); return ellos.length ? "<tbody" + (ellos.every(guarda) ? ' class="resto"' : "") + '><tr><th scope="rowgroup" colspan="' + n + '">' + varios + "</th></tr>" + ellos.map((f) => fila(f, T, guarda(f))).join("") + "</tbody>" : ""; }).join("") + "</table>";
     }
     function resumen(e, T) {
       const f = (P || D).tabla.find((x) => x.equipo === e), camino = C && C.camino.find((c) => c.equipo === e), pos = posicion[e], d = !P && pos ? decidido(pos) : {};
@@ -1973,7 +2014,7 @@
       if (!E) return "";
       if (!m) return '<h3 class="sub">Sus números en ' + E.temporada + "</h3><p>" + (E.temporada === PL.anio && !PL.equipos[e].primera ? "Jugó en Primera B: de ese torneo no hay estadísticas." : "Todavía no hay partidos con estadísticas.") + "</p>";
       const juntos = MEDIDAS.every(([k]) => m[k][0] === m.amarillas[0] && m[k][3] === m.amarillas[3]);
-      return '<h3 class="sub">Sus números en ' + E.temporada + '</h3>' + PARES.map((par) => '<table class="tabla numeros fija-ancho"><caption class="oculto">Promedios por partido de ' + esc(e) + "</caption><thead><tr>" + th("Por partido", "izq") + cuatroTitulos(par) + "</tr></thead><tbody>" +
+      return '<h3 class="sub">Sus números en ' + E.temporada + '</h3>' + PARES.map((par) => '<table class="tabla numeros fija-ancho"><caption class="oculto">Promedios por partido de ' + esc(e) + "</caption>" + cabezaDoble("Por partido", par) + "<tbody>" +
         MEDIDAS.filter(([k]) => par[0].includes(k)).map(([k, t]) => '<tr><th scope="row" class="quien"><span class="jugador">' + t + "</span>" + (juntos ? "" : partidosDos(m[k])) + "</th>" + cuatro(m[k]) + "</tr>").join("") + "</tbody></table>").join("") +
         '<p class="nota" style="margin-top:16px">' + (juntos ? "Promedios de " + partidosDe(m.amarillas) + ". " : "") + PARES.map((par) => par[3]).join(" ") + "</p>" +
         (pub ? '<p class="nota">Público de local: ' + num(pub[1]) + " personas en promedio, en " + pub[0] + " partidos." + (sinHinchas ? " No cuenta" + (sinHinchas === 1 ? " uno que se jugó" : "n " + sinHinchas + " que se jugaron") + " sin hinchas." : "") + "</p>" : "");
@@ -1982,6 +2023,9 @@
       const T = PL.equipos[e], cuantos = (n, uno, varios) => n + " " + (n === 1 ? uno : varios), pos = posicion[e];
       const vuelven = T.jugadores.filter((f) => f[8].includes("v")), estan = T.jugadores.filter((f) => !f[8].includes("v"));
       const primero = estan.filter((f) => f[8].includes("p")), resto = estan.filter((f) => !f[8].includes("p")), x = fichajesDe && fichajesDe(e);
+      // En el celular se ven once: el arquero y los diez de campo que más jugaron.
+      const ONCE = 11, masJugaron = [...primero].sort((a, b) => (b[6] || 0) - (a[6] || 0)), arquero = masJugaron.find((f) => f[1] === "Arquero");
+      const vistos = new Set([arquero, ...masJugaron.filter((f) => f[1] !== "Arquero")].filter(Boolean).slice(0, ONCE));
       const campo = $("campo-plantel");
       sel.value = e;
       campo.style.cssText = estilo(club(e));
@@ -1991,14 +2035,14 @@
       $("plantel-dato").innerHTML = (lugar && "<span>" + lugar + '<i class="coma">, </i></span>') + cuantos(estan.length, "jugador", "jugadores") + (vuelven.length ? " y " + vuelven.length + " que " + (vuelven.length === 1 ? "vuelve" : "vuelven") : "");
       $("planteles-cuerpo").innerHTML = resumen(e, T) +
         (x && x.refuerzos + x.vuelven + x.salen ? '<details class="grupo"><summary>Sus fichajes: ' + [x.refuerzos && cuantos(x.refuerzos, "refuerzo", "refuerzos"), x.vuelven && cuantos(x.vuelven, "vuelve", "vuelven"), x.salen && cuantos(x.salen, "se va", "se van")].filter(Boolean).join(", ") + "</summary>" + x.detalle + "</details>" : x ? '<p class="nota">Sin fichajes informados.</p>' : "") +
-        '<h3 class="sub">' + (T.primera ? "Jugaron en Primera en " + PL.anio + " o son refuerzos" : "Primer equipo y refuerzos") + "</h3>" + tabla(primero, T, "Plantel de " + e) +
+        '<h3 class="sub">' + (T.primera ? "Jugaron en Primera en " + PL.anio + " o son refuerzos" : "Primer equipo y refuerzos") + "</h3>" + (primero.length > ONCE + 3 ? '<div class="plegable" id="plantel-primero">' + tabla(primero, T, "Plantel de " + e, vistos) + '<p class="nota solo-plegado" style="margin-top:8px">' + (T.primera ? "El arquero y los 10 jugadores de campo con más partidos." : ONCE + " de " + primero.length + ".") + "</p></div>" + verMas("plantel-primero", "Ver a los " + primero.length + " jugadores", "Ver menos") : tabla(primero, T, "Plantel de " + e)) +
         (resto.length ? '<details class="todos"><summary>' + (resto.length === 1 ? "Ver al otro jugador del plantel" : "Ver a los otros " + resto.length + " del plantel") + "</summary>" + tabla(resto, T, "Resto del plantel de " + e) + "</details>" : "") +
         (vuelven.length ? '<details class="todos"><summary>Vuelven de préstamo: ' + vuelven.length + "</summary>" + tabla(vuelven, T, "Vuelven de préstamo a " + e) + "</details>" : "") +
         '<div style="margin-top:16px">' + (T.estatura ? "" : '<p class="nota"><b>Estatura:</b> falta la de más de la mitad del plantel, así que no se muestra.</p>') +
         '<p class="nota">PJ y goles son de Primera ' + PL.anio + ", en cualquier equipo; — significa que no jugó en Primera ese año. " + (T.primera ? "" : "De la Primera B no hay partidos por jugador: primero van los que están en su plantilla de Wikipedia. ") + "</p>" +
         (T.jugadores.some((f) => f[2] == null && /[nv]/.test(f[8])) ? '<p class="nota">Los números de ' + PL.temporada + " aún no se conocen.</p>" : "") +
         '<p class="nota">De los menores de 18 años y de quienes no se sabe la edad no se muestran nacimiento, estatura ni nacionalidad. Si dos jugadores figuran con el mismo número y no se pudo confirmar de quién es, los dos quedan sin dato.</p>' +
-        '<p class="nota">Fuentes: ESPN' + (T.wiki ? ', la <a href="' + esc(T.wiki) + '">plantilla de ' + esc(e) + "</a> en Wikipedia en español (" + LICENCIA + ")" : "") + " y los fichajes de esta página.</p></div>" + numeros(e);
+        '<p class="nota">Fuentes: ESPN' + (T.wiki ? ', la <a href="' + esc(T.wiki) + '">plantilla de ' + esc(e) + "</a> en Wikipedia en español (" + LICENCIA + ")" : "") + " y los fichajes de esta página.</p></div>" + (E && E.equipos[e] ? '<div class="plegable" id="plantel-numeros"><div class="resto">' + numeros(e) + "</div></div>" + verMas("plantel-numeros", "Ver sus números en " + E.temporada, "Ocultar sus números") : numeros(e));
     }
     $("planteles-titulo").textContent = "Plantel " + PL.anio + " con los fichajes de " + PL.temporada;
     sel.addEventListener("change", () => pintar(sel.value));
@@ -2027,16 +2071,16 @@
     const ultima = (l) => l[l.length - 1];
     $("copas-cuerpo").innerHTML = '<p class="bajada">' + SOLO_INFO + '</p><div class="finales">' +
       [["Final de la Copa Chile", ultima(C.copa_chile), "campeón"], ["Final de la Supercopa", ultima(C.supercopa), "campeón"], ["Cupo a la Libertadores", ultima(C.libertadores), "a la Libertadores " + (C.temporada + 1)]].map(entrada).join("") + "</div>" +
-      '<div class="cuadro">' + RONDAS.map((r, i) => "<div><h3>" + r + "</h3><ol>" + cuadro[i].map((l) => "<li>" + l.equipos.map((e, k) => "<p" + (l.pasa === e ? ' class="pasa"' : "") + ">" + camiseta(e) + "<span>" + esc(e) + (l.pasa === e ? '<span class="oculto"> (pasa)</span>' : "") + "</span><small>" + (l.penales ? "(" + l.penales[k] + ")" : "") + "</small><b>" + l.global[k] + "</b></p>").join("") + "</li>").join("") + "</ol></div>").join("") + "</div>" +
-      '<p class="nota">Copa Chile desde octavos: suma de ida y vuelta y, entre paréntesis, los penales. En negro, el que pasó.</p><p class="nota">' + fuentes(/Copa Chile|Supercopa|Libertadores/) + "</p>";
+      '<div class="plegable" id="copa-cuadro"><div class="resto"><div class="cuadro">' + RONDAS.map((r, i) => "<div><h3>" + r + "</h3><ol>" + cuadro[i].map((l) => "<li>" + l.equipos.map((e, k) => "<p" + (l.pasa === e ? ' class="pasa"' : "") + ">" + camiseta(e) + "<span>" + esc(e) + (l.pasa === e ? '<span class="oculto"> (pasa)</span>' : "") + "</span><small>" + (l.penales ? "(" + l.penales[k] + ")" : "") + "</small><b>" + l.global[k] + "</b></p>").join("") + "</li>").join("") + "</ol></div>").join("") + "</div>" +
+      '<p class="nota">Copa Chile desde octavos: suma de ida y vuelta y, entre paréntesis, los penales. En negro, el que pasó.</p></div></div>' + verMas("copa-cuadro", "Ver la Copa Chile desde octavos", "Ocultar la Copa Chile desde octavos") + '<p class="nota" style="margin-top:16px">' + fuentes(/Copa Chile|Supercopa|Libertadores/) + "</p>";
   }
 
   function pintarCamino() {
-    const SELLO = { G: "Ganó", E: "Empató", P: "Perdió" };
-    function casilla(p, i, equipo, extra) {
+    const ULTIMAS = 6, SELLO = { G: "Ganó", E: "Empató", P: "Perdió" };
+    function casilla(p, i, equipo, extra, resto) {
       const casa = p.local === equipo, dar = (a) => (casa ? a : [a[1], a[0]]).join("–");
       const titulo = extra && /título/.test(p.etapa), r = titulo && p.ganador ? (p.ganador === equipo ? "G" : "P") : p.resultado;
-      return "<li>" + (extra ? '<p class="etapa">' + esc(p.etapa.replace(" · ", ", ").replace(/, (.)/, (x) => x.toLowerCase())) + "</p>" : "") + '<time class="dato" datetime="' + p.fecha + '">' + diaMes(p.fecha) + "</time>" +
+      return "<li" + (resto ? ' class="resto"' : "") + ">" + (extra ? '<p class="etapa">' + esc(p.etapa.replace(" · ", ", ").replace(/, (.)/, (x) => x.toLowerCase())) + "</p>" : "") + '<time class="dato" datetime="' + p.fecha + '">' + diaMes(p.fecha) + "</time>" +
         "<p>" + (extra && titulo ? "contra " : casa ? "recibió a " : "visitó a ") + "<b>" + esc(corto(casa ? p.visita : p.local)) + "</b></p>" +
         '<div class="pie"><strong>' + dar([p.gl, p.gv]) + '</strong><em class="sello ' + r + '" style="--g:' + (((i * 37) % 9) - 4) + 'deg">' + (titulo && r === "G" ? "Campeón" : SELLO[r]) + "</em></div>" +
         (p.penales ? "<p>" + dar(p.penales) + " en penales</p>" : "") + "</li>";
@@ -2044,8 +2088,8 @@
     function pintar(k) {
       const c = C.camino[k], r = c.resumen, regular = c.partidos.filter((p) => p.etapa === "Fase regular"), extra = c.partidos.filter((p) => p.etapa !== "Fase regular");
       const campeon = extra.some((p) => /título/.test(p.etapa) && p.ganador === c.equipo);
-      $("camino-detalle").innerHTML = '<div class="portadilla" style="' + estilo(club(c.equipo)) + '"><i class="tela"></i><h3>' + esc(c.equipo) + "</h3><p>" + (campeon ? "Sube como campeón de Primera B" : "Sube por la liguilla") + "<br>" + r.pts + " puntos en " + r.pj + " fechas<br>" + r.g + " ganados, " + r.e + " empatados, " + r.p + " perdidos</p></div>" +
-        '<ol class="casillas">' + regular.map((p, i) => casilla(p, i, c.equipo)).join("") + "</ol>" +
+      $("camino-detalle").innerHTML = '<div class="plegable" id="camino-fechas"><div class="portadilla" style="' + estilo(club(c.equipo)) + '"><i class="tela"></i><h3>' + esc(c.equipo) + "</h3><p>" + (campeon ? "Sube como campeón de Primera B" : "Sube por la liguilla") + "<br>" + r.pts + " puntos en " + r.pj + " fechas<br>" + r.g + " ganados, " + r.e + " empatados, " + r.p + " perdidos</p></div>" +
+        '<ol class="casillas">' + regular.map((p, i) => casilla(p, i, c.equipo, false, i < regular.length - ULTIMAS)).join("") + '</ol><p class="nota solo-plegado" style="margin-top:8px">Las últimas ' + ULTIMAS + " fechas.</p></div>" + verMas("camino-fechas", "Ver las " + regular.length + " fechas", "Ver menos") +
         (extra.length ? '<h3 class="sub">Después de las ' + r.pj + ' fechas</h3><ol class="casillas extra' + (extra.length === 1 ? " uno" : "") + '">' + extra.map((p, i) => casilla(p, i, c.equipo, true)).join("") + "</ol>" : "");
       document.querySelectorAll("[data-camino]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.camino === k));
     }

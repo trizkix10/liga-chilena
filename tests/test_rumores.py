@@ -202,6 +202,24 @@ class NoCambiaNadaMas(unittest.TestCase):
         self.assertEqual(len(re.findall(r"\bRU\b", fuera)), 1)              # donde se lee window.RUMORES
         self.assertEqual(re.findall(r"fichajesDe\(([^)]*)\)", fuera), ["e"])   # Planteles pide la lista completa, sin apartar los rumores
 
+    def test_cada_nivel_tiene_su_color_y_se_lee(self):
+        pagina = (RAIZ / "web" / "index.html").read_text(encoding="utf-8")
+
+        def luz(hexa):
+            hexa = "".join(x * 2 for x in hexa) if len(hexa) == 3 else hexa
+            partes = [int(hexa[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+            return sum(k * (x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4) for k, x in zip((.2126, .7152, .0722), partes))
+        colores = {}
+        for nivel in ("suena", "negocian", "casi-listo", "oficial", "se-cayo"):
+            reglas = re.findall(r"\.n-%s \{ --nivel: #(\w+); --sobre-nivel: #(\w+); \}" % nivel, pagina)
+            self.assertEqual(len(reglas), 1, nivel)      # se define una sola vez
+            fondo, letra = reglas[0]
+            claro, oscuro = sorted((luz(fondo), luz(letra)), reverse=True)
+            self.assertGreaterEqual((claro + .05) / (oscuro + .05), 4.5, nivel)
+            self.assertEqual(pagina[:pagina.index("</style>")].count("#" + fondo), 1, nivel)
+            colores[nivel] = fondo
+        self.assertEqual(len(set(colores.values())), 5)
+
     def test_exportar_solo_escribe_su_archivo(self):
         def huellas():
             return {p: hashlib.sha256(p.read_bytes()).hexdigest() for d in ("web", "data") for p in (RAIZ / d).iterdir() if p.is_file()}

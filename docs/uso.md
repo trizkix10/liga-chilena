@@ -82,6 +82,8 @@ Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `da
 - Los partidos, minutos y goles se unen solos, por nombre completo y club anterior. Si hay dudas no se unen y el comando lo avisa; los casos comprobados a mano van en `OTRO_NOMBRE` (`src/fichajes.py`).
 - En la página, el nombre de cada jugador abre su ficha, con un link propio (`?ficha=luis-pavez-u-catolica`). Su resumen sale de los datos de la fila y de la `nota`.
 
+- En el celular la tarjeta muestra quién, de dónde a dónde, el tipo, la fecha y el estado. Las fuentes, la nota y los números están en la ficha.
+
 ### Agregar un rumor a mano
 
 Los rumores van en `data/rumores.csv` y `data/rumores_historial.csv`, aparte de los fichajes. Solo se ven en Fichajes, en su propia lista: no cambian los planteles, Quién marca, Comparar jugadores ni el modelo.
@@ -98,6 +100,8 @@ Los rumores van en `data/rumores.csv` y `data/rumores_historial.csv`, aparte de 
 | `Casi listo` | Dos medios distintos informan acuerdo o exámenes médicos, sin anuncio. |
 | `Oficial` | Cumple las reglas de siempre y ya tiene su fila oficial en `data/fichajes.csv`. |
 | `Se cayó` | Lo desmintieron, firmó en otro club o cerró el mercado sin que llegara. |
+
+Cada nivel tiene su color en la página: amarillo, naranjo, azul, verde y gris, en el orden de la tabla. Se definen en un solo lugar, las clases `.n-…` de `web/index.html`, y el nombre del nivel siempre va escrito. `por confirmar` no es un nivel y no lleva color.
 
 - **Dos medios que citan la misma fuente cuentan como uno.** `origen` es quien dio la información: si RedGol y La Tercera citan al mismo periodista, los dos llevan su nombre y no alcanzan para `Negocian`. Si el medio informa por su cuenta, va el nombre del medio.
 - **Una fuente que no dice de dónde lo sabe y solo lo menciona al pasar no alcanza para subir de nivel.** El comando no puede detectarlo: hay que leer la noticia.
