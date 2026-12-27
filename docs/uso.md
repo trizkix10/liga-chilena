@@ -49,12 +49,12 @@ Si la conexión falla, los scripts muestran un mensaje que explica qué revisar.
 
 Cada push a `main` corre todas las pruebas en GitHub Actions, también si solo cambia código. Si pasan, publica la carpeta `web/`, y nada más del repo, en https://trizkix10.github.io/liga-chilena/ (`.github/workflows/pagina.yml`). Si una falla, la página queda como estaba. `./actualizar.sh --push` la actualiza así con los datos nuevos.
 
-Se puede correr desde cualquier carpeta. El script:
+Se puede correr desde cualquier carpeta. Solo corre una actualización a la vez: si hay otra, espera a que termine. El script:
 
 1. Activa `venv/`.
 2. Abre Docker Desktop si está cerrado y espera hasta 90 segundos a que responda.
 3. Corre `docker compose up -d` y espera a que `liga-db` esté *healthy*.
-4. Descarga los partidos y los goles del torneo en curso. Usa el año del torneo, no el de hoy: es el más antiguo con partidos por jugar y, si ya no le queda ninguno, pide también el siguiente. Los goles solo se piden para los partidos que todavía no están en la base.
+4. Descarga los partidos y los goles del torneo en curso. Si ESPN trae menos del 90 % de los partidos guardados de un torneo, no guarda nada y se detiene. Usa el año del torneo, no el de hoy: es el más antiguo con partidos por jugar y, si ya no le queda ninguno, pide también el siguiente. Los goles solo se piden para los partidos que todavía no están en la base.
 5. Guarda las predicciones nuevas y actualiza `data/predicciones.csv`.
 6. Descarga de ESPN las estadísticas de los partidos que falten y, si tienen más de un día, los planteles. Si algo de esto falla, avisa y sigue: lo que falte se pide la próxima vez. Entre medio guarda las predicciones de córners y amarillas en `data/predicciones_conteos.csv`; si falla, también avisa y sigue.
 7. Corre `src/exportar.py`, `src/fichajes.py exportar` y `src/rumores.py exportar`. Si `data/fichajes.csv` o los archivos de rumores tienen un error, lo muestra y sigue: la página conserva los anteriores.
@@ -62,6 +62,39 @@ Se puede correr desde cualquier carpeta. El script:
 9. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
 
 Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv`, `data/avisos.csv` y `web/fichajes.js`, y `data/rumores.csv`, `data/rumores_historial.csv` y `web/rumores.js`; también de `web/estadisticas.js`, `web/planteles.js`, `web/jugadores.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+
+### Actualización automática
+
+`automatico.sh` corre `./actualizar.sh --push` con launchd, todos los días a las 10:00 y 23:30. Se instala una vez, desde `main`:
+
+```bash
+./automatico.sh instalar   # lo programa; también lo reanuda después de pausar
+./automatico.sh estado     # la última corrida, si salió bien y cuándo es la próxima
+./automatico.sh probar     # una corrida completa con launchd, sin publicar
+./automatico.sh pausar     # deja de correr; conserva los registros
+./automatico.sh quitar     # lo saca y borra los registros
+```
+
+**Cuándo corre.** Si el Mac estaba dormido a esa hora, corre al despertar, una sola vez aunque se haya saltado varias. Al iniciar sesión corre solo si la última actualización buena tiene más de 12 horas; para eso instala un segundo agente, `cl.lacabapio.actualizar.inicio`. La hora es la del Mac: `instalar` avisa si no es la de Chile.
+
+**Lo que NO hace:**
+
+- **No busca fichajes, rumores ni avisos, ni los publica.** Esos los revisas tú. Tampoco toca `web/fichajes.js` ni `web/rumores.js`.
+- **No corre con el Mac apagado** ni con la sesión cerrada.
+- **No guarda la predicción de un partido si no corrió antes de que empezara.** Esa predicción se pierde: no se puede agregar después.
+- No reintenta en el momento si algo falla: espera a la hora siguiente. Solo insiste unos dos minutos con la conexión, que al despertar demora en volver.
+
+**Se detiene sin tocar nada** si la carpeta no está en `main`, si hay cambios sin guardar en `data/`, `web/`, `src/`, `tests/` o los scripts (que solo haya cambiado la fecha no cuenta), si `main` no es igual a `origin/main` o si hay otra actualización corriendo. El candado es del sistema: se suelta solo aunque el Mac se apague a la mitad.
+
+**No publica** si ESPN falla, responde vacío o trae muchos menos partidos, si una prueba falla o si alguien editó los fichajes mientras corría. En todos esos casos los archivos vuelven a como estaban. Si se corta de golpe, la corrida siguiente los ordena. Si solo falla Wikipedia, que es un apoyo para los planteles, publica igual.
+
+**Con `fichajes`.** Pueden correr a la vez. Si la automática está corriendo, `fichajes` espera su turno. Mientras tengas fichajes sin publicar, la automática no corre y lo avisa: publícalos o descártalos.
+
+**Avisos.** Solo si falla, con el motivo. Si pasan más de 48 horas sin una actualización buena, lo agrega al aviso una vez al día. Una corrida que encuentra otra en curso no avisa. macOS los muestra a nombre de Editor de Scripts: si no aparecen, actívalos en Ajustes › Notificaciones.
+
+**Registros.** Cada corrida deja el suyo en `registros/`, que git ignora. Se borran a los 30 días. No llevan claves.
+
+**Docker y memoria.** Si Docker estaba cerrado, lo abre sin ventanas y lo cierra al terminar, también si algo falla. Si ya estaba abierto, no lo toca. Tampoco lo cierra si hay otros contenedores además de `liga-db` o si otro programa usa la base. Ojo: los contenedores de otros proyectos con `restart: unless-stopped` arrancan junto con Docker, así que mientras existan Docker va a quedar abierto. Corre con prioridad baja. Medido el 27 de diciembre de 2026 en un Mac de 16 GB: una corrida completa demora unos 4 minutos y medio (2 y medio son las pruebas, que solo corren si hay algo que publicar), Python llega a 482 MB y Docker a 5,3 GB, con contenedores de otros proyectos abiertos. `liga-db` sola usa unos 80 MB; casi todo lo demás es la máquina virtual de Docker.
 
 ### Agregar un fichaje a mano
 

@@ -40,6 +40,7 @@ liga-chilena/
 │   ├── goleadores.py         # tabla de goleadores, rachas y probabilidad de marcar
 │   ├── jugadores.py          # minutos, goles y tiros por jugador y partido (ESPN)
 │   ├── proyeccion.py         # proyección de cada jugador para la temporada siguiente
+│   ├── candado.py            # una sola actualización a la vez
 │   ├── migrar.py             # copia SQLite → PostgreSQL
 │   ├── nombres.py            # unificación de nombres de equipos
 │   ├── modelo.py             # modelo Dixon-Coles + ridge y evaluación
@@ -71,6 +72,8 @@ liga-chilena/
 │   ├── test_noticias.py      # recolector: homónimos, cuentas falsas, links repetidos, robots.txt y que no cambie nada; sin red
 │   ├── test_webkit.py        # copiar el link de una ficha, en WebKit; se salta si no está Playwright
 │   ├── test_documentos.py    # los enlaces entre el README y docs/ llevan a algo que existe
+│   ├── test_automatico.py    # cuándo se detiene la actualización automática, cortes, candado, Docker y avisos; en clones temporales
+│   ├── test_espn.py          # una respuesta vacía o a medias de ESPN no reemplaza lo guardado
 │   ├── test_historica.py     # prueba del importador de 2017–2021
 │   ├── test_nombres.py       # nombres de jugadores e identidad por número de ESPN
 │   ├── test_jugadores.py     # minutos, goles y datos que faltan de cada jugador en un partido
@@ -90,6 +93,8 @@ liga-chilena/
 │   └── datos.js              # generado por src/exportar.py (no editar a mano)
 ├── .github/workflows/        # pruebas y publicación de la página en cada push a main
 ├── actualizar.sh             # actualiza base, datos de ESPN y los de la página
+├── automatico.sh             # corre actualizar.sh --push dos veces al día con launchd
+├── registros/                # lo que dejó cada corrida automática (no se sube a git)
 ├── docker-compose.yml        # PostgreSQL en 127.0.0.1:5433
 ├── .env.example              # plantilla de .env (sin valores reales)
 └── requirements.txt
