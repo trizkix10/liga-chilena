@@ -138,7 +138,7 @@ python src/exportar.py || fallar "src/exportar.py falló (detalle arriba)."
 paso "Generando web/fichajes.js"
 FICHAJES="al día"
 if ! python src/fichajes.py exportar; then
-  FICHAJES="NO se actualizaron: corrige data/fichajes.csv o data/tecnicos.csv (detalle arriba)"
+  FICHAJES="NO se actualizaron: corrige data/fichajes.csv, data/tecnicos.csv o data/avisos.csv (detalle arriba)"
   echo "⚠️  Sigo con los fichajes que ya estaban en la página."
 fi
 
@@ -202,7 +202,7 @@ if (( PUSH )); then
   [[ -z "$(git status --porcelain -- data/predicciones.csv)" ]] || SUBIR+=(data/predicciones.csv)
   [[ "$CONTEOS" != "al día" || -z "$(git status --porcelain -- data/predicciones_conteos.csv)" ]] || SUBIR+=(data/predicciones_conteos.csv)
   if [[ "$FICHAJES" == "al día" ]]; then
-    for archivo in data/fichajes.csv data/tecnicos.csv web/fichajes.js; do
+    for archivo in data/fichajes.csv data/tecnicos.csv data/avisos.csv web/fichajes.js; do
       [[ -z "$(git status --porcelain -- "$archivo")" ]] || SUBIR+=("$archivo")
     done
   fi

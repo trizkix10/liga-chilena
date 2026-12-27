@@ -39,7 +39,7 @@ import rumores
 from fichajes import ABRE_MERCADO, MEDIOS, RAIZ, error_club
 from fuentes import con_cuenta, cuenta, duenio, errores, identidad, leer, prohibido, red, sitio
 from nombres import NOMBRES, OTROS_NOMBRES, clave, clave_jugador
-from torneo import equipos_torneo
+from torneo import ANTERIOR, equipos_en_base, equipos_torneo
 
 GUARDADAS = RAIZ / "data" / "noticias.csv"
 COLUMNAS = ["link", "cuenta", "fecha", "jugador", "clubes", "dice"]
@@ -533,6 +533,17 @@ def guardar(filas: list[dict]) -> None:
     nuevo.replace(GUARDADAS)
 
 
+def equipos_primera() -> list[str]:
+    """Los equipos del torneo, que salen de la base. Sin ella, termina con una frase que dice qué hacer."""
+    try:
+        hay = bool(equipos_en_base(ANTERIOR))
+    except SystemExit:   # la base no responde
+        hay = False
+    if not hay:
+        sys.exit("❌ Este comando saca los equipos del torneo de la base de partidos y no la encuentro: préndela con docker compose up -d o créala como dice docs/uso.md.")
+    return equipos_torneo()
+
+
 # ---------------------------------------------------------------- novedades
 GRUPOS = ("Posibles anuncios oficiales", "Rumores nuevos", "Cambios de lo ya anotado", "Contradicciones")
 
@@ -658,7 +669,7 @@ def sin_novedades(filas: list[dict], equipos: list[str]) -> list[str]:
 
 
 def novedades(dias: int = DIAS) -> list[dict]:
-    empieza, fuentes, equipos = time.monotonic(), leer(), equipos_torneo()
+    empieza, fuentes, equipos = time.monotonic(), leer(), equipos_primera()
     if malos := errores(fuentes):
         sys.exit("\n".join(f"❌ {m}" for m in malos))
     desde = max(ABRE_MERCADO, datetime.now(CHILE).date() - timedelta(days=dias))
@@ -687,6 +698,7 @@ def novedades(dias: int = DIAS) -> list[dict]:
         print(f"\nClubes sin cobertura, ninguna noticia de fichajes: {', '.join(faltan)}. Míralos con: python src/noticias.py revisar")
     propios = {f["nombre"] for f in leibles if f["tipo"] == "club"}
     print(f"Clubes cuyo sitio no se lee, solo por la prensa: {', '.join(e for e in equipos if e not in propios)}.")
+    fichajes.cargar_avisos(equipos)
     print("A mano: las redes sociales y " + ", ".join(f["nombre"] for f in fuentes if f["red"] == "sitio" and f["lectura"] == "a mano" and f["tipo"] != "club") + ".")
     return casos
 
@@ -709,7 +721,7 @@ def parecida(c: str, r: str, filas) -> str | None:
 
 
 def agregar(link: str) -> dict:
-    filas, guardadas, equipos = leer(), leer_guardadas(), equipos_torneo()
+    filas, guardadas, equipos = leer(), leer_guardadas(), equipos_primera()
     link = link.strip()
     if not re.fullmatch(r"https?://[^\s/]+\.[^\s/]+/\S+", link) or any(ord(c) < 33 for c in link):
         sys.exit("❌ Eso no es el link de una publicación o noticia.")
@@ -777,8 +789,9 @@ def agregar(link: str) -> dict:
 # ---------------------------------------------------------------- revisar a mano
 def revisar(dias: int = DIAS, de_a: int = 3) -> None:
     """Abre las cuentas comprobadas en el navegador de siempre. No lee nada de esas páginas."""
-    filas = leer()
-    faltan = sin_novedades([f for f in recientes(dias) if f["jugador"]], equipos_torneo())
+    filas, equipos = leer(), equipos_primera()
+    fichajes.cargar_avisos(equipos)   # recuerda los vencidos: la lista de la FIFA se abre aquí
+    faltan = sin_novedades([f for f in recientes(dias) if f["jugador"]], equipos)
     paginas = [(f"{f['nombre']}, {f['red']}", f["direccion"]) for e in faltan for f in filas
                if f["tipo"] == "club" and f["nombre"] == e and f["comprobada"] == "sí" and not (f["red"] == "sitio" and f["lectura"] != "a mano")]
     paginas.append(("FIFA, clubes que no pueden inscribir", next(f["direccion"] for f in filas if f["nombre"] == "FIFA")))

@@ -61,7 +61,7 @@ Se puede correr desde cualquier carpeta. El script:
 8. Corre `src/estadisticas.py exportar`, `src/planteles.py exportar` y `src/proyeccion.py exportar`. Si uno falla, avisa y sigue con lo que ya estaba en la página.
 9. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
 
-Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`, y `data/rumores.csv`, `data/rumores_historial.csv` y `web/rumores.js`; también de `web/estadisticas.js`, `web/planteles.js`, `web/jugadores.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv`, `data/avisos.csv` y `web/fichajes.js`, y `data/rumores.csv`, `data/rumores_historial.csv` y `web/rumores.js`; también de `web/estadisticas.js`, `web/planteles.js`, `web/jugadores.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
 
 ### Agregar un fichaje a mano
 
@@ -83,6 +83,13 @@ Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `da
 - En la página, el nombre de cada jugador abre su ficha, con un link propio (`?ficha=luis-pavez-u-catolica`). Su resumen sale de los datos de la fila y de la `nota`.
 
 - En el celular la tarjeta muestra quién, de dónde a dónde, el tipo, la fecha y el estado. Las fuentes, la nota y los números están en la ficha.
+
+### Avisos sobre un equipo
+
+`data/avisos.csv` lleva los avisos que van arriba en Fichajes, como que un club no puede inscribir jugadores: `equipo,titulo,detalle,link,link_2,revisado`. El título va sin punto final.
+
+- **Vencen solos.** Si pasan más de 7 días desde `revisado`, la página deja de mostrarlo, aunque nadie la vuelva a publicar. `fichajes.py validar`, `fichajes.py exportar` (y con él `./actualizar.sh`) y `noticias.py` lo recuerdan.
+- Para renovarlo, mira sus links, cambia `revisado` y corre `python src/fichajes.py exportar`. Si ya no corre, borra la fila.
 
 ### Agregar un rumor a mano
 
@@ -122,7 +129,7 @@ Cada nivel tiene su color en la página: amarillo, naranjo, azul, verde y gris, 
 
 ### Buscar novedades de fichajes
 
-`src/noticias.py` lee los RSS e índices permitidos y propone qué anotar. **Nunca publica ni cambia `data/fichajes.csv`, los rumores, su historial ni el modelo**: lo que sirva lo copias tú, después de leer la noticia, con los pasos de arriba. No está en `actualizar.sh` y no cuesta nada: usa solo sitios públicos, sin claves ni cuentas.
+`src/noticias.py` lee los RSS e índices permitidos y propone qué anotar. **Nunca publica ni cambia `data/fichajes.csv`, los rumores, su historial ni el modelo**: lo que sirva lo copias tú, después de leer la noticia, con los pasos de arriba. No está en `actualizar.sh` y no cuesta nada: usa solo sitios públicos, sin claves ni cuentas. Necesita la base, de donde saca los equipos del torneo; si no la encuentra, lo dice.
 
 ```bash
 python src/noticias.py novedades            # lee lo de los últimos 3 días y propone
@@ -149,6 +156,10 @@ Cómo decide:
 Lee títulos con reglas simples y **se equivoca**: puede entender mal el destino, tomar por fichaje a alguien nombrado al pasar o no ver una salida que solo aparece en un resumen. Los resúmenes del mercado, con muchos jugadores, los deja como links para leer a mano. En la prueba del 20 al 27 de diciembre de 2026 encontró 8 de los 21 movimientos anotados esos días, sin contar vueltas de préstamo; el detalle está en [fuentes.md](fuentes.md#noticias-de-fichajes).
 
 Para agregar una fuente, súmala a `data/fuentes.csv` y corre `python src/noticias.py fuentes`. Una cuenta es `sí` en `comprobada` solo si la enlaza el sitio del club o la muestra una noticia que cita a esa persona, y `comprobada_en` lleva ese link. Un sitio se lee con el programa solo si su `robots.txt` y sus condiciones lo permiten; si no está claro, va `a mano`. Las redes sociales, siempre a mano.
+
+### Antes de publicar un cambio
+
+Las pruebas tienen que pasar en tu Mac **y en un clon limpio** (los dos comandos están en [Paso a paso](#paso-a-paso)). GitHub Actions corre sin `.env`, sin `data/liga.db` y sin PostgreSQL: una prueba que lee tu base pasa aquí y falla allá, y la página no se publica. Una prueba nueva importa `base_temporal` antes que nada de `src/` y usa equipos de ejemplo.
 
 ### Paso a paso
 
@@ -210,6 +221,9 @@ python src/prediccion_2027.py        # proyección, con los equipos de src/torne
 
 # Todas las pruebas juntas, cada clase en su propia base temporal (o python -m pytest tests, si instalas pytest)
 python -m unittest discover tests
+
+# Lo mismo en un clon limpio, como en GitHub Actions: sin .env ni base. Haz commit antes: el clon solo trae lo guardado
+carpeta=$(mktemp -d) && git clone -q . "$carpeta/liga" && (cd "$carpeta/liga" && env -u DATABASE_URL "$OLDPWD/venv/bin/python" -m unittest discover tests); rm -rf "$carpeta"
 
 # Registro de predicciones
 python src/predicciones.py registrar

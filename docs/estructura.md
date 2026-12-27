@@ -9,6 +9,7 @@ liga-chilena/
 │   ├── partidos.csv          # datos de ejemplo (solo lo usa tabla.py)
 │   ├── fichajes.csv          # mercado de pases, se llena a mano
 │   ├── tecnicos.csv          # cambios de técnico, se llena a mano
+│   ├── avisos.csv            # avisos sobre un equipo en Fichajes; se ocultan solos a los 7 días sin revisar
 │   ├── rumores.csv           # rumores del mercado, se llena a mano
 │   ├── rumores_historial.csv # cada cambio de nivel de un rumor; solo se agregan filas al final
 │   ├── fuentes.csv           # sitios y cuentas de clubes, periodistas y medios, con su permiso de lectura; a mano

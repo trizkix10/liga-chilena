@@ -70,6 +70,25 @@ class Validar(unittest.TestCase):
         self.assertEqual([len(x) for x in todo], [len(pagina["movimientos"]), len(pagina["tecnicos"])])
 
 
+class Avisos(unittest.TestCase):
+    AVISO = {"equipo": "Ñublense", "titulo": "Ñublense no puede inscribir", "detalle": "Está en la lista.", "link": "https://knowledge.fifa.com/registration-bans", "link_2": "", "revisado": "2026-12-27", "linea": 2}
+
+    def test_a_los_7_dias_se_muestra_y_al_octavo_lo_recuerda(self):
+        self.assertEqual(f.revisar_avisos([self.AVISO], EQUIPOS, date(2027, 1, 3)), ([], []))
+        errores, vencidos = f.revisar_avisos([self.AVISO], EQUIPOS, date(2027, 1, 4))
+        self.assertEqual((errores, len(vencidos)), ([], 1))
+        self.assertIn("8 días sin revisar", vencidos[0])
+
+    def test_errores(self):
+        for cambio, dice in (({"revisado": ""}, "falta revisado"), ({"revisado": "27-12-2026"}, "AAAA-MM-DD"), ({"revisado": "2027-02-01"}, "todavía no llega"), ({"link": "fifa"}, "no es una dirección web"),
+                             ({"equipo": "Nublense"}, 'escribe "Ñublense"'), ({"link_2": "https://x.com/nublense_falso/status/1"}, "cuenta comprobada")):
+            self.assertIn(dice, " ".join(f.revisar_avisos([self.AVISO | cambio], EQUIPOS, date(2027, 1, 3))[0]), cambio)
+
+    def test_llega_a_la_pagina_con_el_nombre_de_sus_links(self):
+        d = f.armar([], [], EQUIPOS, Goles.TEMPORADA, [self.AVISO])
+        self.assertEqual((d["avisos"][0]["revisado"], d["avisos_dias"], d["medios"]), ("2026-12-27", 7, {"knowledge.fifa.com": "FIFA"}))
+
+
 class SinFichajes(unittest.TestCase):
     """Al empezar el mercado los dos archivos están vacíos: con el encabezado solo o sin nada."""
     def exportar(self, fichajes: str, tecnicos: str) -> tuple[dict, str]:
@@ -77,7 +96,7 @@ class SinFichajes(unittest.TestCase):
             rutas = [Path(carpeta) / n for n in (f.FICHAJES.name, f.TECNICOS.name, "fichajes.js")]
             for ruta, texto in zip(rutas, (fichajes, tecnicos)):
                 ruta.write_text(texto, encoding="utf-8")
-            with mock.patch.multiple(f, FICHAJES=rutas[0], TECNICOS=rutas[1], SALIDA=rutas[2], equipos_torneo=lambda: EQUIPOS,
+            with mock.patch.multiple(f, FICHAJES=rutas[0], TECNICOS=rutas[1], SALIDA=rutas[2], cargar_avisos=lambda equipos: [], equipos_torneo=lambda: EQUIPOS,
                                      por_temporada=lambda anio: Goles.TEMPORADA, con_minutos=lambda t, anio: t), contextlib.redirect_stdout(io.StringIO()) as dicho:
                 f.exportar()
             return json.loads(rutas[2].read_text(encoding="utf-8").split("window.FICHAJES = ")[1].rstrip(";\n")), dicho.getvalue()

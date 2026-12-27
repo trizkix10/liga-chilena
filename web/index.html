@@ -729,6 +729,7 @@
       <label class="filtro" for="sel-mercado"><span>Equipo</span><select id="sel-mercado"><option value="">Todos</option></select></label>
     </div>
     <p class="oculto" role="status" id="mercado-dicho"></p>
+    <div id="fichajes-avisos"></div>
     <div id="fichajes-cuerpo"></div>
     <div id="rumores-cuerpo" hidden></div>
   </section>
@@ -1742,6 +1743,14 @@
     let equipo = "", vista = "fichajes";   // lo elegido en el filtro y en los botones
     $("fichajes-titulo").textContent = "Fichajes " + F.temporada;
     const hay = F.movimientos.length || F.tecnicos.length;
+    // Avisos sobre un equipo (data/avisos.csv). El que lleva muchos días sin revisar no se muestra: puede haber cambiado.
+    const sinRevisar = (a) => Math.round((new Date().setHours(0, 0, 0, 0) - fechaLocal(a.revisado).setHours(0, 0, 0, 0)) / 864e5);
+    const avisos = (F.avisos || []).filter((a) => sinRevisar(a) <= F.avisos_dias);
+    function pintarAvisos() {
+      $("fichajes-avisos").innerHTML = avisos.filter((a) => !equipo || a.equipo === equipo).map((a) => '<p class="aviso"><b>' + esc(a.titulo) + ".</b> " + esc(a.detalle) + ' Revisado el <time datetime="' + a.revisado + '">' + fmtLargo.format(fechaLocal(a.revisado)) + "</time>. " +
+        (a.links.length > 1 ? "Fuentes: " : "Fuente: ") + a.links.map((u) => '<a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>").join(" y ") + ".</p>").join("");
+    }
+    pintarAvisos();
     function pintarOficiales() {
       if (!hay) {   // empieza el mercado: los archivos están vacíos
         $("fichajes-cuerpo").innerHTML = '<p class="bajada"><b>Todavía no hay fichajes anotados.</b></p>' + fuentes;
@@ -1797,6 +1806,7 @@
     }
     function filtrar(e) {
       equipo = selM.value = e;
+      pintarAvisos();
       pintarOficiales();
       return RU ? pintarRumores() : 0;
     }

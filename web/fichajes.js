@@ -1,4 +1,4 @@
-// Se genera con: python src/fichajes.py exportar. Los datos se editan en data/fichajes.csv y data/tecnicos.csv.
+// Se genera con: python src/fichajes.py exportar. Los datos se editan en data/fichajes.csv, data/tecnicos.csv y data/avisos.csv.
 window.FICHAJES = {
  "temporada": 2027,
  "anio": 2026,
@@ -175,6 +175,7 @@ window.FICHAJES = {
   "espn.cl": "ESPN",
   "huachipatofc.cl": "Huachipato",
   "intermiamicf.com": "Inter Miami",
+  "knowledge.fifa.com": "FIFA",
   "latercera.com": "La Tercera",
   "miradiols.cl": "Mi Radio LS",
   "palestino.cl": "Palestino",
@@ -190,6 +191,19 @@ window.FICHAJES = {
   "tvn.cl": "TVN",
   "udechile.cl": "U. de Chile"
  },
+ "avisos_dias": 7,
+ "avisos": [
+  {
+   "equipo": "Ñublense",
+   "titulo": "Ñublense no puede inscribir jugadores",
+   "detalle": "Está en la lista de la FIFA desde el 30 de noviembre de 2026. El club lo reconoció y dijo que es un trámite por los derechos de formación de un jugador.",
+   "revisado": "2026-12-27",
+   "links": [
+    "https://knowledge.fifa.com/registration-bans",
+    "https://www.biobiochile.cl/noticias/deportes/futbol/futbol-nacional/2026/12/21/nublense-reconocio-prohibicion-temporal-de-registro-de-jugadores-explico-motivo-y-pasos-a-seguir.shtml"
+   ]
+  }
+ ],
  "movimientos": [
   {
    "j": "Sebastián Pino",

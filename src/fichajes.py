@@ -8,6 +8,8 @@ data/fichajes.csv, una fila por jugador (un traspaso entre dos equipos de Primer
     fecha (si anuncia un club, la del anuncio; si no, la de la nota, y la página dice "Informado el"), estado (oficial, por confirmar),
     anuncia (club, si lo dijo un club; prensa, si no), link, link_2 (otra fuente), revisado, nota
 data/tecnicos.csv: tecnico, movimiento (llega, sale), equipo, y desde fecha las mismas columnas.
+data/avisos.csv: equipo, titulo, detalle, link, link_2, revisado. Avisos sobre un equipo que van arriba en Fichajes. La página
+    los oculta sola a los AVISO_DIAS días de su última revisión, y el comando lo recuerda.
 
 "oficial" exige que lo anuncie un club o que lo confirmen dos sitios distintos.
 Un link de X, Instagram o YouTube tiene que ser de una cuenta comprobada de data/fuentes.csv, y no se abre con el programa.
@@ -35,10 +37,13 @@ from torneo import ANTERIOR, TEMPORADA, equipos_torneo
 
 RAIZ = Path(__file__).resolve().parent.parent
 FICHAJES, TECNICOS = RAIZ / "data" / "fichajes.csv", RAIZ / "data" / "tecnicos.csv"
+AVISOS = RAIZ / "data" / "avisos.csv"
 SALIDA = RAIZ / "web" / "fichajes.js"
+AVISO_DIAS = 7       # sin revisar en más días que estos, un aviso deja de mostrarse
 COMUNES = ["fecha", "estado", "anuncia", "link", "link_2", "revisado", "nota"]
 COLUMNAS = {FICHAJES.name: ["jugador", "puesto", "sale_de", "llega_a", "tipo", *COMUNES],
-            TECNICOS.name: ["tecnico", "movimiento", "equipo", *COMUNES]}
+            TECNICOS.name: ["tecnico", "movimiento", "equipo", *COMUNES],
+            AVISOS.name: ["equipo", "titulo", "detalle", "link", "link_2", "revisado"]}
 VALORES = {"puesto": ("Arquero", "Defensa", "Medio", "Delantero"), "tipo": ("compra", "libre", "préstamo", "retorno", "retiro"),
            "estado": ("oficial", "por confirmar"), "anuncia": ("club", "prensa"), "movimiento": ("llega", "sale")}
 OBLIGATORIAS = ("jugador", "tecnico", "movimiento", "equipo", "estado", "anuncia", "link", "revisado")
@@ -55,7 +60,7 @@ MEDIOS = {
 }
 OTROS_SITIOS = {
     "cdcobresal.cl": "Cobresal", "cruzados.cl": "U. Católica", "elconce.cl": "Deportes Concepción", "es.wikipedia.org": "Wikipedia", "huachipatofc.cl": "Huachipato",
-    "intermiamicf.com": "Inter Miami", "palestino.cl": "Palestino", "udechile.cl": "U. de Chile",
+    "intermiamicf.com": "Inter Miami", "knowledge.fifa.com": "FIFA", "palestino.cl": "Palestino", "udechile.cl": "U. de Chile",
 }
 
 # Jugadores que ESPN llama de otra forma: (club, nombre en el CSV) -> id de ESPN. Solo con la identidad comprobada.
@@ -171,6 +176,46 @@ def revisar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], hoy:
     return errores
 
 
+def revisar_avisos(avisos: list[dict], equipos: list[str], hoy: date | None = None) -> tuple[list[str], list[str]]:
+    """(errores, recordatorios). Un aviso vencido no es un error: la página ya no lo muestra y hay que revisarlo o borrarlo."""
+    hoy, errores, vencidos = hoy or date.today(), [], []
+    for a in avisos:
+        malos = [f"falta {c}" for c in ("equipo", "titulo", "detalle", "link", "revisado") if not a[c]]
+        if a["equipo"] and a["equipo"] not in equipos:
+            malos.append(error_club(a["equipo"]) or f'"{a["equipo"]}" no juega el torneo {TEMPORADA}')
+        for c in ("link", "link_2"):
+            u = urlsplit(a[c])
+            if a[c] and (u.scheme not in ("http", "https") or "." not in u.netloc or " " in a[c]):
+                malos.append(f'{c}: "{a[c]}" no es una dirección web')
+            elif e := error_red(a[c]):
+                malos.append(f"{c}: {e}")
+        try:
+            dias = (hoy - date.fromisoformat(a["revisado"])).days
+            if dias < 0:
+                malos.append(f"revisado: {a['revisado']} todavía no llega")
+            elif dias > AVISO_DIAS:
+                vencidos.append(f'"{a["titulo"]}" lleva {dias} días sin revisar y la página ya no lo muestra. Mira {a["link"]} y cambia su fecha en data/{AVISOS.name}, o borra la fila')
+        except ValueError:
+            if a["revisado"]:
+                malos.append(f'revisado: "{a["revisado"]}" debe ir como AAAA-MM-DD')
+        errores += [f"{AVISOS.name}, línea {a['linea']} ({a['equipo'] or 'sin equipo'}): {m}" for m in malos]
+    return errores, vencidos
+
+
+def cargar_avisos(equipos: list[str]) -> list[dict]:
+    """Los avisos, revisados. Recuerda los vencidos y termina con la lista de errores si hay alguno."""
+    try:
+        avisos = leer_csv(AVISOS)
+    except (ValueError, OSError) as e:
+        sys.exit(f"❌ {e}")
+    errores, vencidos = revisar_avisos(avisos, equipos)
+    if errores:
+        sys.exit("\n".join(f"❌ {e}" for e in errores))
+    for v in vencidos:
+        print(f"⚠️  Aviso vencido: {v}.")
+    return avisos
+
+
 def abrir_links(filas: list[dict]) -> tuple[list[str], list[str]]:
     """(rotos, sin comprobar). Roto: el sitio dice que la página no existe. Un sitio que bloquea o no responde no es
     un error del archivo: se avisa para abrirlo a mano. Las redes sociales no se abren nunca."""
@@ -264,7 +309,7 @@ def lo_jugado(f: dict, temporada: pd.DataFrame) -> dict | str | None:
 
 
 # ---------------------------------------------------------------- página
-def armar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], temporada: pd.DataFrame) -> dict:
+def armar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], temporada: pd.DataFrame, avisos: list[dict] | tuple = ()) -> dict:
     """Lo que lee la página. `g`: lo que jugó en Primera el año anterior (ver lo_jugado). `goles`: por equipo, los de los refuerzos, los de quienes vuelven de un
     préstamo y los que se van; `confirmar` es la parte de `n` que está por confirmar (None: sin dato)."""
     movimientos = []
@@ -289,7 +334,9 @@ def armar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], tempor
         "temporada": TEMPORADA, "anio": ANTERIOR,
         "revisado": max((f["revisado"] for f in fichajes + tecnicos), default=None),   # None: no hay nada anotado
         "goles": goles,
-        "medios": nombres_medios(x for f in fichajes + tecnicos for x in (f["link"], f["link_2"])),
+        "medios": nombres_medios(x for f in [*fichajes, *tecnicos, *avisos] for x in (f["link"], f["link_2"])),
+        "avisos_dias": AVISO_DIAS,
+        "avisos": [{"equipo": a["equipo"], "titulo": a["titulo"], "detalle": a["detalle"], "revisado": a["revisado"], "links": [x for x in (a["link"], a["link_2"]) if x]} for a in avisos],
         "movimientos": movimientos,
         "tecnicos": [{"t": t["tecnico"], "mov": t["movimiento"], "equipo": t["equipo"], "fecha": t["fecha"], "anuncia": t["anuncia"], "estado": t["estado"],
                       "links": [x for x in (t["link"], t["link_2"]) if x], "nota": t["nota"]} for t in tecnicos],
@@ -318,8 +365,8 @@ def cargar(con_red: bool) -> tuple[list[dict], list[dict], list[str]]:
 
 def exportar() -> None:
     fichajes, tecnicos, equipos = cargar(con_red=False)
-    datos = armar(fichajes, tecnicos, equipos, con_minutos(por_temporada(ANTERIOR), ANTERIOR))
-    SALIDA.write_text("// Se genera con: python src/fichajes.py exportar. Los datos se editan en data/fichajes.csv y data/tecnicos.csv.\n"
+    datos = armar(fichajes, tecnicos, equipos, con_minutos(por_temporada(ANTERIOR), ANTERIOR), cargar_avisos(equipos))
+    SALIDA.write_text("// Se genera con: python src/fichajes.py exportar. Los datos se editan en data/fichajes.csv, data/tecnicos.csv y data/avisos.csv.\n"
                       f"window.FICHAJES = {json.dumps(datos, ensure_ascii=False, indent=1)};\n", encoding="utf-8")
     if not fichajes and not tecnicos:
         print(f"Listo: {SALIDA}. Todavía no hay fichajes anotados.")
@@ -333,9 +380,9 @@ def exportar() -> None:
 if __name__ == "__main__":
     match sys.argv[1:]:
         case ["validar"]:
-            cargar(con_red=True)
+            cargar_avisos(cargar(con_red=True)[2])
         case ["validar", "--sin-red"]:
-            cargar(con_red=False)
+            cargar_avisos(cargar(con_red=False)[2])
         case ["exportar"]:
             exportar()
         case _:

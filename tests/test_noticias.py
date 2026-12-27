@@ -2,21 +2,23 @@
 import contextlib
 import hashlib
 import io
-import sys
 import tempfile
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
 
-RAIZ = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ / "src"))
+import base_temporal   # antes que nada de src/: estas pruebas no pueden llegar a la base de .env
 import fichajes
 import fuentes
 import noticias as n
 import rumores
+from base_temporal import RAIZ, BaseTemporal
 
-FILAS, EQUIPOS = fuentes.leer(), n.equipos_torneo()
+FILAS = fuentes.leer()
+# De ejemplo: los del torneo salen de la base, que aquí no está.
+EQUIPOS = ["Audax Italiano", "Cobreloa", "Cobresal", "Colo-Colo", "Coquimbo Unido", "Deportes Concepción", "Everton", "Huachipato", "La Serena", "Limache", "O'Higgins", "Palestino", "San Luis",
+           "U. Católica", "U. de Chile", "Ñublense"]
 MERLO = "https://x.com/CLMerlo/status/1871234567890"
 INTOCABLES = [fichajes.FICHAJES, fichajes.TECNICOS, rumores.RUMORES, rumores.HISTORIAL, *sorted((RAIZ / "web").glob("*.js"))]
 
@@ -40,7 +42,7 @@ class SinRed(unittest.TestCase):
         self.addCleanup(carpeta.cleanup)
         self.guardadas = Path(carpeta.name) / "noticias.csv"
         prohibido = AssertionError("esta prueba no puede usar internet ni el navegador")
-        for objeto, nombre, valor in ((n, "GUARDADAS", self.guardadas), (n, "PAUSA", 0.0)):
+        for objeto, nombre, valor in ((n, "GUARDADAS", self.guardadas), (n, "PAUSA", 0.0), (n, "equipos_primera", lambda: EQUIPOS)):
             p = mock.patch.object(objeto, nombre, valor)
             p.start()
             self.addCleanup(p.stop)
@@ -371,6 +373,17 @@ class Agregar(SinRed):
         self.assertEqual(f["cuenta"], "César Luis Merlo")
         _, f = self.agregar("https://redgol.cl/b", "Hincha Uno", *self.DATOS)
         self.assertEqual(f["cuenta"], "Hincha Uno (sin anotar)")
+
+
+class SinBase(BaseTemporal):
+    def test_lo_explica_en_una_frase(self):
+        """Con la base vacía o sin respuesta, antes de pedir nada a internet."""
+        apagada = mock.patch.object(n, "equipos_en_base", side_effect=SystemExit("No pude conectarme\nlargo"))
+        for caso in (contextlib.nullcontext(), apagada):
+            for comando in (n.novedades, n.revisar, lambda: n.agregar(MERLO)):
+                with caso, mock.patch("requests.Session.get", side_effect=AssertionError("usó internet")), self.assertRaises(SystemExit) as e:
+                    comando()
+                self.assertRegex(str(e.exception), r"^❌ [^\n]*base[^\n]*$")
 
 
 class Revisar(SinRed):

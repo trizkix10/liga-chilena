@@ -84,6 +84,23 @@ class CopiarLaFicha(unittest.TestCase):
                 self.assertTrue(pagina.locator("#link-ficha").is_visible())
                 self.assertTrue(pagina.locator("#link-ficha").input_value().endswith("?ficha=" + clave))
 
+    def test_un_aviso_sin_revisar_se_oculta_solo(self):
+        aviso = """FICHAJES.avisos_dias = 7; FICHAJES.avisos = [{ equipo: "Ñublense", titulo: "Aviso de prueba", detalle: "Detalle.", revisado: "2026-12-27", links: ["https://knowledge.fifa.com/registration-bans"] }];"""
+        datos = (WEB / "fichajes.js").read_text(encoding="utf-8") + aviso
+        for dia, visibles in (("2026-12-27", 1), ("2027-01-03", 1), ("2027-01-04", 0)):
+            for ancho, alto in TAMANOS:
+                with self.subTest(dia=dia, ancho=ancho):
+                    pagina = self.navegador.new_page(viewport={"width": ancho, "height": alto})
+                    self.addCleanup(pagina.close)
+                    pagina.clock.set_fixed_time(dia + "T23:30:00-03:00")
+                    pagina.route("**/fichajes.js*", lambda r: r.fulfill(body=datos, content_type="text/javascript; charset=utf-8"))
+                    pagina.goto(self.base)
+                    self.assertEqual(pagina.locator("#fichajes-avisos .aviso").count(), visibles)
+                    if visibles:
+                        self.assertIn("Revisado el 27 de diciembre de 2026. Fuente: FIFA.", pagina.locator("#fichajes-avisos").inner_text())
+                        pagina.locator("#sel-mercado").select_option("Everton")
+                        self.assertEqual(pagina.locator("#fichajes-avisos .aviso").count(), 0)   # es de otro equipo
+
     def test_ver_mas_solo_en_el_celular(self):
         for ancho, alto in TAMANOS:
             with self.subTest(ancho=ancho):
