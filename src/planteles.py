@@ -263,7 +263,9 @@ def armar_plantel(equipo: str, espn_: dict[str, list[dict]], wiki: list[dict], m
             j = next((j for j in jugadores if j["jugador_id"] == id), None)
             if j is None:
                 jugadores.append(j := {"jugador": arreglo["jugador"], "jugador_id": id, "numero": None, "puesto": arreglo["valor"]} | NUEVA_FILA)
-            j.update(nacimiento=None, estatura=None, nacionalidad=None, jugador_id=persona(id, equipo))
+            propio = persona(id, equipo)   # si sus partidos siguen con el id de ESPN, se busca con ese
+            j.update(nacimiento=None, estatura=None, nacionalidad=None, puesto=arreglo["valor"] or j["puesto"],
+                     jugador_id=propio if (temporada["jugador_id"] == propio).any() else id)
 
     for w in wiki:
         j = _uno(w["jugador"], jugadores)

@@ -2,7 +2,7 @@
 window.FICHAJES = {
  "temporada": 2027,
  "anio": 2026,
- "revisado": "2026-12-22",
+ "revisado": "2026-12-27",
  "goles": {
   "Audax Italiano": {
    "refuerzos": null,
@@ -13,7 +13,10 @@ window.FICHAJES = {
    }
   },
   "Cobreloa": {
-   "refuerzos": null,
+   "refuerzos": {
+    "n": 3,
+    "confirmar": 0
+   },
    "vuelven": null,
    "salen": null
   },
@@ -28,22 +31,22 @@ window.FICHAJES = {
   "Colo-Colo": {
    "refuerzos": {
     "n": 12,
-    "confirmar": 12
+    "confirmar": 0
    },
    "vuelven": {
     "n": 8,
     "confirmar": 2
    },
    "salen": {
-    "n": 6,
-    "confirmar": 4
+    "n": 13,
+    "confirmar": 0
    }
   },
   "Coquimbo Unido": {
    "refuerzos": null,
    "vuelven": null,
    "salen": {
-    "n": 15,
+    "n": 21,
     "confirmar": 2
    }
   },
@@ -78,16 +81,16 @@ window.FICHAJES = {
    "refuerzos": null,
    "vuelven": null,
    "salen": {
-    "n": 9,
-    "confirmar": 1
+    "n": 15,
+    "confirmar": 0
    }
   },
   "Limache": {
    "refuerzos": null,
    "vuelven": null,
    "salen": {
-    "n": 1,
-    "confirmar": 0
+    "n": 8,
+    "confirmar": 7
    }
   },
   "O'Higgins": {
@@ -95,7 +98,7 @@ window.FICHAJES = {
    "vuelven": null,
    "salen": {
     "n": 21,
-    "confirmar": 16
+    "confirmar": 0
    }
   },
   "Palestino": {
@@ -117,15 +120,15 @@ window.FICHAJES = {
   "U. Católica": {
    "refuerzos": {
     "n": 2,
-    "confirmar": 2
+    "confirmar": 0
    },
    "vuelven": {
     "n": 0,
     "confirmar": 0
    },
    "salen": {
-    "n": 7,
-    "confirmar": 0
+    "n": 8,
+    "confirmar": 1
    }
   },
   "U. de Chile": {
@@ -152,6 +155,303 @@ window.FICHAJES = {
   }
  },
  "movimientos": [
+  {
+   "j": "Sebastián Pino",
+   "puesto": "Defensa",
+   "de": "Huachipato",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-26",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://www.latercera.com/el-deportivo/noticia/revisa-las-movidas-de-los-clubes-de-la-liga-de-primera-para-el-2027/"
+   ],
+   "nota": "",
+   "g": null
+  },
+  {
+   "j": "Rafael Delgado",
+   "puesto": "Defensa",
+   "de": "La Serena",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-26",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://www.diarioeldia.cl/articulo/deportes-la-serena-jeisson-vargas-y-matias-marin-definen-su-futuro-ch-6f3d5a74fcb39ae9",
+    "https://miradiols.cl/2026/12/26/sin-marin-ni-vargas-confirmados-deportes-la-serena-sigue-armandose-para-su-primer-desafio-internacional"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 27,
+    "goles": 1,
+    "en": [
+     "La Serena"
+    ]
+   }
+  },
+  {
+   "j": "Maximiliano Falcón",
+   "puesto": "Defensa",
+   "de": "Inter Miami",
+   "a": "Everton",
+   "tipo": "préstamo",
+   "fecha": "2026-12-26",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.cooperativa.cl/noticias/deportes/futbol/everton/con-ia-y-un-gesto-albo-everton-oficializo-a-maximiliano-falcon/2026-12-26/200144.html"
+   ],
+   "nota": "",
+   "g": null
+  },
+  {
+   "j": "Martín Valdés",
+   "puesto": "",
+   "de": "Audax Italiano",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-26",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://www.latercera.com/el-deportivo/noticia/revisa-las-movidas-de-los-clubes-de-la-liga-de-primera-para-el-2027/"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 1,
+    "goles": 0,
+    "en": [
+     "Audax Italiano"
+    ]
+   }
+  },
+  {
+   "j": "Jean Meneses",
+   "puesto": "Medio",
+   "de": "Limache",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-26",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://www.latercera.com/el-deportivo/noticia/revisa-las-movidas-de-los-clubes-de-la-liga-de-primera-para-el-2027/"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 30,
+    "goles": 6,
+    "en": [
+     "Limache"
+    ]
+   }
+  },
+  {
+   "j": "Diego Rubio",
+   "puesto": "Delantero",
+   "de": "La Serena",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-26",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://www.diarioeldia.cl/articulo/deportes-la-serena-jeisson-vargas-y-matias-marin-definen-su-futuro-ch-6f3d5a74fcb39ae9",
+    "https://miradiols.cl/2026/12/26/sin-marin-ni-vargas-confirmados-deportes-la-serena-sigue-armandose-para-su-primer-desafio-internacional"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 26,
+    "goles": 5,
+    "en": [
+     "La Serena"
+    ]
+   }
+  },
+  {
+   "j": "Cristián Cuevas",
+   "puesto": "Medio",
+   "de": "U. Católica",
+   "a": "Liga de Quito",
+   "tipo": "libre",
+   "fecha": "2026-12-26",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://puntoseguido.cl/2026/12/no-sigue-en-la-uc-cristian-cuevas-tiene-todo-listo-para-partir-al-extranjero/",
+    "https://studiofutbol.com.ec/2026/12/26/trato-hecho-cristian-cimbi-cuevas-es-nuevo-refuerzo-de-liga-de-quito/"
+   ],
+   "nota": "Faltan los exámenes médicos, la firma y el anuncio.",
+   "g": {
+    "pj": 26,
+    "goles": 1,
+    "en": [
+     "U. Católica"
+    ]
+   }
+  },
+  {
+   "j": "Bryan González",
+   "puesto": "Medio",
+   "de": "U. Católica",
+   "a": "Trasandino",
+   "tipo": "",
+   "fecha": "2026-12-26",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://primerabchile.cl/trasandino-estaria-interesado-en-el-ex-san-luis-de-quillota-gonzalo-bustos/",
+    "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
+   ],
+   "nota": "",
+   "g": null
+  },
+  {
+   "j": "Maximiliano Romero",
+   "puesto": "Delantero",
+   "de": "Colo-Colo",
+   "a": "León",
+   "tipo": "",
+   "fecha": "2026-12-24",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.latercera.com/el-deportivo/noticia/el-campeon-no-logra-retener-a-uno-de-sus-goleadores-maximiliano-romero-se-va-de-colo-colo-rumbo-a-mexico/",
+    "https://www.alairelibre.cl/futbol/campeonato-nacional/mercado-de-fichajes-hoy-viernes-25-diciembre/"
+   ],
+   "nota": "Estaba a préstamo desde Argentinos Juniors.",
+   "g": {
+    "pj": 25,
+    "goles": 11,
+    "en": [
+     "Colo-Colo"
+    ]
+   }
+  },
+  {
+   "j": "Marcos Camarda",
+   "puesto": "Delantero",
+   "de": "Santiago Wanderers",
+   "a": "Coquimbo Unido",
+   "tipo": "libre",
+   "fecha": "2026-12-24",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://cooperativa.cl/noticias/deportes/futbol/coquimbo/coquimbo-unido-oficializo-el-fichaje-del-delantero-uruguayo-marcos-camarda/2026-12-25/102224.html"
+   ],
+   "nota": "",
+   "g": null
+  },
+  {
+   "j": "Luis Pavez",
+   "puesto": "Defensa",
+   "de": "O'Higgins",
+   "a": "U. Católica",
+   "tipo": "libre",
+   "fecha": "2026-12-24",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://cooperativa.cl/noticias/deportes/futbol/universidad-catolica/universidad-catolica-informo-la-contratacion-de-luis-pavez/2026-12-24/142544.html"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 24,
+    "goles": 2,
+    "en": [
+     "O'Higgins"
+    ]
+   }
+  },
+  {
+   "j": "Erick Wiemberg",
+   "puesto": "Defensa",
+   "de": "Colo-Colo",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-23",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://latercera.com/el-deportivo/noticia/esta-siempre-sera-tu-casa-colo-colo-oficializa-la-salida-de-una-de-sus-figuras-despues-de-cuatro-temporadas-en-el-club"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 19,
+    "goles": 0,
+    "en": [
+     "Colo-Colo"
+    ]
+   }
+  },
+  {
+   "j": "Bayron Oyarzo",
+   "puesto": "Delantero",
+   "de": "U. La Calera",
+   "a": "Cobreloa",
+   "tipo": "",
+   "fecha": "2026-12-23",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.cooperativa.cl/noticias/deportes/futbol/cobreloa/cobreloa-anuncio-a-bayron-oyarzo-como-su-primer-refuerzo-para-2027/2026-12-23/161810.html"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 26,
+    "goles": 3,
+    "en": [
+     "U. La Calera"
+    ]
+   }
+  },
+  {
+   "j": "Darío Melo",
+   "puesto": "Arquero",
+   "de": "U. Católica",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-22",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://redgol.cl/ucatolica/universidad-catolica-la-llegada-de-pellerano-marca-un-nuevo-adios",
+    "https://puntoseguido.cl/2026/12/la-uc-cerro-un-nuevo-refuerzo-chileno-a-prestamo-por-todo-2027/"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 9,
+    "goles": 0,
+    "en": [
+     "U. Católica"
+    ]
+   }
+  },
+  {
+   "j": "Arnaldo Castillo",
+   "puesto": "Delantero",
+   "de": "O'Higgins",
+   "a": "Colo-Colo",
+   "tipo": "libre",
+   "fecha": "2026-12-22",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.biobiochile.cl/noticias/deportes/futbol/colo-colo/2026/12/22/colo-colo-potencia-su-ofensiva-oficializo-el-fichaje-de-arnaldo-castillo-mejor-jugador-de-ohiggins.shtml"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 27,
+    "goles": 12,
+    "en": [
+     "O'Higgins"
+    ]
+   }
+  },
   {
    "j": "Víctor Campos",
    "puesto": "Defensa",
@@ -185,9 +485,9 @@ window.FICHAJES = {
    "estado": "por confirmar",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
-    "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html"
+    "https://redgol.cl/colocolo/tras-la-salida-de-maximiliano-romero-colo-colo-define-postura-por-salomon-rodriguez"
    ],
-   "nota": "Montevideo City Torque puede comprarlo.",
+   "nota": "Terminó su préstamo, pero puede salir cedido a otro club.",
    "g": null
   },
   {
@@ -301,28 +601,6 @@ window.FICHAJES = {
     "goles": 3,
     "en": [
      "Everton"
-    ]
-   }
-  },
-  {
-   "j": "Lautaro Pastrán",
-   "puesto": "Medio",
-   "de": "Colo-Colo",
-   "a": "Belgrano",
-   "tipo": "retorno",
-   "fecha": "2026-12-21",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://eleconomista.com.ar/deportes/mercado-pases-2027-altas-bajas-30-equipos-primera-division-futbol-argentino-n100485",
-    "https://canalshowsport.com.ar/los-jugadores-que-deberan-retornar-a-belgrano-en-2027/"
-   ],
-   "nota": "Termina su préstamo, pero Colo-Colo negocia que siga.",
-   "g": {
-    "pj": 23,
-    "goles": 4,
-    "en": [
-     "Colo-Colo"
     ]
    }
   },
@@ -459,7 +737,7 @@ window.FICHAJES = {
     "https://redgol.cl/ucatolica/trato-hecho-universidad-catolica-sorprende-con-fichaje-de-francisco-salinas",
     "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
    ],
-   "nota": "Hay acuerdo de palabra, según la prensa. Falta el anuncio.",
+   "nota": "Hay acuerdo, según la prensa. Falta el anuncio.",
    "g": {
     "pj": 25,
     "goles": 0,
@@ -554,9 +832,9 @@ window.FICHAJES = {
    "estado": "por confirmar",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
-    "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html"
+    "https://www.diarioeldia.cl/articulo/coquimbo-unido-ficha-a-marcos-camarda-y-define-el-futuro-de-cristian-zavala-ch-a2a3c0629f367fab"
    ],
-   "nota": "Coquimbo Unido puede comprarlo.",
+   "nota": "Termina su préstamo, pero puede seguir en Coquimbo Unido o ir a otro club.",
    "g": {
     "pj": 21,
     "goles": 2,
@@ -611,21 +889,6 @@ window.FICHAJES = {
    }
   },
   {
-   "j": "Bryan González",
-   "puesto": "Medio",
-   "de": "U. Católica",
-   "a": "Trasandino",
-   "tipo": "",
-   "fecha": "2026-12-21",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
-   ],
-   "nota": "",
-   "g": null
-  },
-  {
    "j": "Bruno Gutiérrez",
    "puesto": "Defensa",
    "de": "La Serena",
@@ -658,9 +921,9 @@ window.FICHAJES = {
    "estado": "por confirmar",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
-    "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html"
+    "https://redgol.cl/colocolo/mercado-de-fichajes-el-exigente-entrenamiento-de-brayan-cortes-ante-posible-retorno-a-colo-colo"
    ],
-   "nota": "Argentinos Juniors puede comprarlo.",
+   "nota": "Argentinos Juniors puede comprarlo; la negociación se complicó.",
    "g": null
   },
   {
@@ -671,12 +934,12 @@ window.FICHAJES = {
    "tipo": "libre",
    "fecha": "2026-12-20",
    "anuncia": "prensa",
-   "estado": "por confirmar",
+   "estado": "oficial",
    "links": [
     "https://primerabchile.cl/sebastian-diaz-quinto-refuerzo-union-espanola-primera-b-2027/",
-    "https://www.diarioeldia.cl/noticias/2026/12/09/159249-deportes-la-serena-festeja-sus-71-anos-con-el-sueno-continental-hecho-realidad"
+    "https://www.diarioeldia.cl/articulo/deportes-la-serena-jeisson-vargas-y-matias-marin-definen-su-futuro-ch-6f3d5a74fcb39ae9"
    ],
-   "nota": "Su salida de La Serena está confirmada. Su nuevo club lo informa un solo medio.",
+   "nota": "",
    "g": {
     "pj": 23,
     "goles": 1,
@@ -693,12 +956,12 @@ window.FICHAJES = {
    "tipo": "libre",
    "fecha": "2026-12-20",
    "anuncia": "prensa",
-   "estado": "por confirmar",
+   "estado": "oficial",
    "links": [
     "https://primerabchile.cl/sebastian-diaz-quinto-refuerzo-union-espanola-primera-b-2027/",
-    "https://www.enlalinea.cl/zaguero-se-despide-de-cobreloa-me-voy-muy-feliz-y-agradecido-de-haber-vestido-una-camiseta-tan-importante/"
+    "https://www.latercera.com/el-deportivo/noticia/revisa-las-movidas-de-los-clubes-de-la-liga-de-primera-para-el-2027/"
    ],
-   "nota": "El jugador confirmó que deja Cobreloa. Su nuevo club lo informa un solo medio.",
+   "nota": "",
    "g": null
   },
   {
@@ -709,12 +972,12 @@ window.FICHAJES = {
    "tipo": "libre",
    "fecha": "2026-12-20",
    "anuncia": "prensa",
-   "estado": "por confirmar",
+   "estado": "oficial",
    "links": [
     "https://primerabchile.cl/sebastian-diaz-quinto-refuerzo-union-espanola-primera-b-2027/",
-    "https://www.encancha.cl/futbol-chileno/primera/2026/12/14/sigue-la-poda-en-huachipato-confirman-nueva-salida-para-2027-329181.html"
+    "https://www.latercera.com/el-deportivo/noticia/revisa-las-movidas-de-los-clubes-de-la-liga-de-primera-para-el-2027/"
    ],
-   "nota": "Su salida de Huachipato está confirmada. Su nuevo club lo informa un solo medio.",
+   "nota": "",
    "g": {
     "pj": 13,
     "goles": 0,
@@ -735,7 +998,7 @@ window.FICHAJES = {
    "links": [
     "https://www.biobiochile.cl/noticias/deportes/futbol/universidad-de-chile/2026/12/19/universidad-de-chile-confirma-adios-a-cristopher-toselli.shtml"
    ],
-   "nota": "",
+   "nota": "La prensa lo da en San Luis. Falta el anuncio.",
    "g": {
     "pj": 1,
     "goles": 0,
@@ -771,9 +1034,9 @@ window.FICHAJES = {
    "estado": "por confirmar",
    "links": [
     "https://redgol.cl/chile/mercado-de-fichajes-2027-concepcion-se-lleva-a-jugador-de-wanderers-axel-herrera",
-    "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
+    "https://www.latercera.com/el-deportivo/noticia/revisa-las-movidas-de-los-clubes-de-la-liga-de-primera-para-el-2027/"
    ],
-   "nota": "Le faltaban los exámenes médicos y la firma.",
+   "nota": "Falta el anuncio de Deportes Concepción.",
    "g": null
   },
   {
@@ -850,44 +1113,6 @@ window.FICHAJES = {
    }
   },
   {
-   "j": "Marcos Camarda",
-   "puesto": "Delantero",
-   "de": "Santiago Wanderers",
-   "a": "Coquimbo Unido",
-   "tipo": "libre",
-   "fecha": "2026-12-17",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://redgol.cl/mercado-de-fichajes/mercado-de-fichajes-coquimbo-unido-se-queda-con-los-cotizados-goles-de-marcos-camarda-para-2027",
-    "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
-   ],
-   "nota": "Falta el anuncio de Coquimbo Unido.",
-   "g": null
-  },
-  {
-   "j": "Luis Pavez",
-   "puesto": "Defensa",
-   "de": "O'Higgins",
-   "a": "U. Católica",
-   "tipo": "libre",
-   "fecha": "2026-12-17",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://www.latercera.com/el-deportivo/noticia/volvi-a-disfrutar-del-futbol-luis-pavez-se-despide-de-ohiggins-y-emprende-rumbo-a-la-uc/",
-    "https://www.alairelibre.cl/futbol/campeonato-nacional/ohiggins-despide-bryan-rabello-salida/"
-   ],
-   "nota": "El jugador se despidió de O'Higgins. Falta el anuncio de U. Católica.",
-   "g": {
-    "pj": 24,
-    "goles": 2,
-    "en": [
-     "O'Higgins"
-    ]
-   }
-  },
-  {
    "j": "Lionel Altamirano",
    "puesto": "Delantero",
    "de": "Huachipato",
@@ -900,7 +1125,7 @@ window.FICHAJES = {
     "https://redgol.cl/chile/lionel-altamirano-deja-huachipato-y-jugara-copa-sudamericana-en-nublense",
     "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
    ],
-   "nota": "Falta el anuncio de Ñublense.",
+   "nota": "El jugador ya se despidió de Huachipato. Falta el anuncio de Ñublense.",
    "g": {
     "pj": 29,
     "goles": 10,
@@ -1018,9 +1243,10 @@ window.FICHAJES = {
    "tipo": "retorno",
    "fecha": "2026-12-16",
    "anuncia": "prensa",
-   "estado": "por confirmar",
+   "estado": "oficial",
    "links": [
-    "https://www.elrancaguino.cl/2026/12/16/toto-aviles-se-despidio-del-capo/"
+    "https://www.elrancaguino.cl/2026/12/16/toto-aviles-se-despidio-del-capo/",
+    "https://www.intermiamicf.com/news/inter-miami-cf-loans-defender-tomas-aviles-to-o-higgins-fc"
    ],
    "nota": "",
    "g": {
@@ -1032,24 +1258,24 @@ window.FICHAJES = {
    }
   },
   {
-   "j": "Arnaldo Castillo",
-   "puesto": "Delantero",
-   "de": "O'Higgins",
-   "a": "Colo-Colo",
+   "j": "Augusto Aguirre",
+   "puesto": "Defensa",
+   "de": "Limache",
+   "a": "Atlante",
    "tipo": "libre",
    "fecha": "2026-12-16",
    "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
-    "https://www.cooperativa.cl/noticias/deportes/futbol/ohiggins/todo-listo-para-llegar-al-monumental-o-higgins-se-despidio-de-arnaldo/2026-12-16/192545.html",
-    "https://www.latercera.com/el-deportivo/noticia/el-cacique-cierra-su-primer-refuerzo-colo-colo-le-gana-la-pulseada-a-la-uc-y-se-queda-con-arnaldo-castillo/"
+    "https://redgol.cl/mercado-de-fichajes/el-mercado-de-fichajes-en-chile-se-remece-con-otro-traspaso-al-atlante-de-mexico-llega-libre",
+    "https://www.am.com.mx/superdeportivo/2026/12/16/augusto-aguirre-es-nuevo-jugador-de-atlante-1878119.html"
    ],
-   "nota": "O'Higgins ya anunció su salida. Falta el anuncio de Colo-Colo.",
+   "nota": "Hay acuerdo de palabra, según la prensa. Falta el anuncio.",
    "g": {
-    "pj": 27,
-    "goles": 12,
+    "pj": 30,
+    "goles": 1,
     "en": [
-     "O'Higgins"
+     "Limache"
     ]
    }
   },
@@ -1061,9 +1287,10 @@ window.FICHAJES = {
    "tipo": "libre",
    "fecha": "2026-12-15",
    "anuncia": "prensa",
-   "estado": "por confirmar",
+   "estado": "oficial",
    "links": [
-    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html"
+    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html",
+    "https://www.latercera.com/el-deportivo/noticia/revisa-las-movidas-de-los-clubes-de-la-liga-de-primera-para-el-2027/"
    ],
    "nota": "",
    "g": {
@@ -1082,9 +1309,10 @@ window.FICHAJES = {
    "tipo": "retorno",
    "fecha": "2026-12-15",
    "anuncia": "prensa",
-   "estado": "por confirmar",
+   "estado": "oficial",
    "links": [
-    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html"
+    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html",
+    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
    ],
    "nota": "",
    "g": {
@@ -1126,9 +1354,10 @@ window.FICHAJES = {
    "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
-    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html"
+    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html",
+    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
    ],
-   "nota": "",
+   "nota": "La prensa cita a un periodista. Falta que Everton lo confirme.",
    "g": {
     "pj": 6,
     "goles": 0,
@@ -1147,9 +1376,10 @@ window.FICHAJES = {
    "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
-    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html"
+    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html",
+    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
    ],
-   "nota": "",
+   "nota": "La prensa cita a un periodista. Falta que Everton lo confirme.",
    "g": {
     "pj": 24,
     "goles": 2,
@@ -1294,9 +1524,10 @@ window.FICHAJES = {
    "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
-    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html"
+    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html",
+    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
    ],
-   "nota": "",
+   "nota": "La prensa cita a un periodista. Falta que Everton lo confirme.",
    "g": {
     "pj": 20,
     "goles": 4,
@@ -1714,6 +1945,50 @@ window.FICHAJES = {
    "g": {
     "pj": 22,
     "goles": 4,
+    "en": [
+     "Coquimbo Unido"
+    ]
+   }
+  },
+  {
+   "j": "Jorge Peña",
+   "puesto": "Arquero",
+   "de": "O'Higgins",
+   "a": "U. La Calera",
+   "tipo": "retorno",
+   "fecha": "2026-12-11",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://pasiondehincha.cl/ohiggins-comienza-a-definir-su-plantel-para-2027-renovaciones-posibles-salidas-y-futuros-inciertos/",
+    "https://www.elrancaguino.cl/2026/12/26/ohiggins-asegura-renovaciones-clave-que-garantizan-variantes-para-sus-proximos-desafios/"
+   ],
+   "nota": "Termina su préstamo. Falta confirmar si sigue en O'Higgins.",
+   "g": {
+    "pj": 2,
+    "goles": 0,
+    "en": [
+     "O'Higgins"
+    ]
+   }
+  },
+  {
+   "j": "Guido Vadalá",
+   "puesto": "Medio",
+   "de": "Coquimbo Unido",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-11",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://redgol.cl/mercado-de-fichajes/mercado-de-fichajes-coquimbo-unido-pierde-a-guido-vadala-para-la-temporada-2027",
+    "https://puranoticia.pnt.cl/deportes/guido-vadala-no-renueva-con-coquimbo-unido-y-queda-como-agente-libre"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 24,
+    "goles": 6,
     "en": [
      "Coquimbo Unido"
     ]
@@ -2453,6 +2728,51 @@ window.FICHAJES = {
    "g": null
   },
   {
+   "j": "Vicente Conelli",
+   "puesto": "Delantero",
+   "de": "Cobreloa",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-01",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://redgol.cl/mercado-de-fichajes/cobreloa-pasa-la-podadora-y-confirma-ocho-bajas-en-el-inicio-del-mercado-de-fichajes-mario-salas-me-notifico"
+   ],
+   "nota": "La prensa cita a un periodista. Falta que Cobreloa lo confirme.",
+   "g": null
+  },
+  {
+   "j": "Felipe Saavedra",
+   "puesto": "Defensa",
+   "de": "Cobreloa",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-01",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://redgol.cl/mercado-de-fichajes/cobreloa-pasa-la-podadora-y-confirma-ocho-bajas-en-el-inicio-del-mercado-de-fichajes-mario-salas-me-notifico"
+   ],
+   "nota": "La prensa cita a un periodista. Falta que Cobreloa lo confirme.",
+   "g": null
+  },
+  {
+   "j": "Felipe Fritz",
+   "puesto": "Defensa",
+   "de": "Cobreloa",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-01",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://redgol.cl/mercado-de-fichajes/cobreloa-pasa-la-podadora-y-confirma-ocho-bajas-en-el-inicio-del-mercado-de-fichajes-mario-salas-me-notifico"
+   ],
+   "nota": "La prensa cita a un periodista. Falta que Cobreloa lo confirme.",
+   "g": null
+  },
+  {
    "j": "Diego Tapia",
    "puesto": "Arquero",
    "de": "Cobreloa",
@@ -2550,14 +2870,13 @@ window.FICHAJES = {
    "t": "Ezequiel Medrán",
    "mov": "llega",
    "equipo": "Audax Italiano",
-   "fecha": "2026-12-17",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
+   "fecha": "2026-12-23",
+   "anuncia": "club",
+   "estado": "oficial",
    "links": [
-    "https://redgol.cl/mercado-de-fichajes/jugo-en-boca-juniors-fue-multicampeon-y-ahora-es-nuevo-entrenador-de-audax-italiano",
-    "https://studiofutbol.com.ec/2026/12/17/hay-acuerdo-ezequiel-medran-sera-el-nuevo-dt-de-audax-italiano/"
+    "https://www.cooperativa.cl/noticias/deportes/futbol/audax-italiano/audax-italiano-anuncio-al-argentino-ezequiel-medran-como-su-nuevo/2026-12-23/133653.html"
    ],
-   "nota": "Hay acuerdo, según la prensa. Falta el anuncio de Audax Italiano."
+   "nota": ""
   },
   {
    "t": "Gustavo Huerta",
@@ -2597,6 +2916,18 @@ window.FICHAJES = {
    "nota": "Dirigirá a Santiago Wanderers."
   },
   {
+   "t": "Germán Lanaro",
+   "mov": "llega",
+   "equipo": "Ñublense",
+   "fecha": "2026-12-26",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.cooperativa.cl/noticias/deportes/futbol/nublense/german-lanaro-se-convirtio-en-nuevo-director-tecnico-de-nublense/2026-12-26/175412.html"
+   ],
+   "nota": ""
+  },
+  {
    "t": "Francisco Meneghini",
    "mov": "llega",
    "equipo": "Palestino",
@@ -2618,7 +2949,7 @@ window.FICHAJES = {
    "links": [
     "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
    ],
-   "nota": "Dirigía como interino."
+   "nota": "Dirigía como interino y vuelve al fútbol joven."
   },
   {
    "t": "Daniel Garnero",

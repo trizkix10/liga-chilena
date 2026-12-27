@@ -45,6 +45,9 @@ ABRE_MERCADO = date(ANTERIOR, 10, 1)   # antes de esta fecha, un movimiento es d
 # Jugadores que ESPN llama de otra forma: (club, nombre en el CSV) -> id de ESPN. Solo con la identidad comprobada.
 OTRO_NOMBRE = {
     ("Huachipato", "ezequiel canete"): "301984",   # "Martín Cañete": Martín Ezequiel, mismo nacimiento (17-06-1999) y número 10
+    ("Colo-Colo", "maximiliano romero"): "184453",   # "Maxi Romero": único Romero del plantel, delantero argentino, 11 goles en la Liga 2026
+    ("Limache", "augusto aguirre"): "252099",        # "Augosto Aguirre": mismo nacimiento (02-08-1999), defensa argentino
+    ("U. Católica", "juan ignacio diaz"): "246715",  # ESPN lo pasó a "Juan David Díaz", un homónimo; sus partidos de 2026 son de Juan Ignacio
 }
 
 

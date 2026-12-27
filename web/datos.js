@@ -1,5 +1,5 @@
 const DATOS = {
- "generado": "2026-12-22",
+ "generado": "2026-12-27",
  "temporada": 2027,
  "temporada_tabla": 2026,
  "descensos": 2,
@@ -856,31 +856,26 @@ const DATOS = {
      "t": 0.15476
     },
     {
-     "j": "Maxi Romero",
-     "t": 0.13055
-    },
-    {
      "j": "Marco Bolados",
      "t": 0.1005
     },
     {
      "j": "Lautaro Pastrán",
-     "t": 0.0848,
-     "s": 1
+     "t": 0.0848
     },
     {
      "j": "Leandro Hernández",
      "t": 0.07038
+    },
+    {
+     "j": "Álvaro Madrid",
+     "t": 0.06222
     }
    ],
    "Coquimbo Unido": [
     {
      "j": "Luis Riveros",
      "t": 0.13442
-    },
-    {
-     "j": "Guido Vadalá",
-     "t": 0.09487
     },
     {
      "j": "Facundo Pons",
@@ -893,6 +888,11 @@ const DATOS = {
     {
      "j": "Benjamín Chandía",
      "t": 0.05082
+    },
+    {
+     "j": "Cristián Zavala",
+     "t": 0.03794,
+     "s": 1
     }
    ],
    "Deportes Concepción": [
@@ -969,10 +969,6 @@ const DATOS = {
      "t": 0.16264
     },
     {
-     "j": "Diego Rubio",
-     "t": 0.12564
-    },
-    {
      "j": "Gonzalo Figueroa",
      "t": 0.11677
     },
@@ -983,6 +979,10 @@ const DATOS = {
     {
      "j": "Felipe Chamorro",
      "t": 0.10118
+    },
+    {
+     "j": "Gonzalo Escalante",
+     "t": 0.04002
     }
    ],
    "Limache": [
@@ -996,7 +996,8 @@ const DATOS = {
     },
     {
      "j": "Jean Meneses",
-     "t": 0.0744
+     "t": 0.0744,
+     "s": 1
     },
     {
      "j": "Vicente Álvarez",
@@ -1009,27 +1010,24 @@ const DATOS = {
    ],
    "O'Higgins": [
     {
-     "j": "Arnaldo Castillo",
-     "t": 0.19052,
-     "s": 1
-    },
-    {
      "j": "Esteban Moreira",
      "t": 0.11273
-    },
-    {
-     "j": "Tomás Avilés",
-     "t": 0.082,
-     "s": 1
     },
     {
      "j": "Bastián Yáñez",
      "t": 0.05307
     },
     {
-     "j": "Luis Pavez",
-     "t": 0.04483,
-     "s": 1
+     "j": "Ignacio Schor",
+     "t": 0.03193
+    },
+    {
+     "j": "Benjamín Pérez",
+     "t": 0.03026
+    },
+    {
+     "j": "Santiago Toloza",
+     "t": 0.02896
     }
    ],
    "Palestino": [

@@ -267,6 +267,7 @@ class PlantelDeLaPagina(unittest.TestCase):
         t, _ = self.armar([de_espn(1, "Uno Pérez"), de_espn(2, "Dos Díaz"), de_espn(3, "Tres Lara")], correcciones=c)
         self.assertEqual(set(t), {"Uno Pérez", "Tres Lara"})
         self.assertEqual([t["Tres Lara"][x] for x in ("nacimiento", "estatura", "nacionalidad")], [None] * 3)
+        self.assertEqual(t["Tres Lara"]["puesto"], "Defensa")   # el del arreglo, no el que trae ESPN
 
     def test_menores_y_sin_edad_no_llevan_datos_personales(self):
         publica = lambda nacimiento: planteles.fila_publica(self.armar([de_espn(1, "Uno Pérez", 7, nacimiento)])[0]["Uno Pérez"], HOY)[3:6]

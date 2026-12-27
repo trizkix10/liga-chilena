@@ -1,7 +1,7 @@
 // Se genera con: python src/estadisticas.py exportar. Fuentes: ESPN y chile-primera-historica (CC BY-SA 4.0).
 window.ESTADISTICAS = {
  "temporada": 2026,
- "actualizado": "2026-12-22",
+ "actualizado": "2026-12-27",
  "min_arquero": 10,
  "min_arbitro": 15,
  "desde": 2017,
