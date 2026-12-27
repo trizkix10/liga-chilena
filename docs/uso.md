@@ -222,8 +222,9 @@ python src/prediccion_2027.py        # proyección, con los equipos de src/torne
 # Todas las pruebas juntas, cada clase en su propia base temporal (o python -m pytest tests, si instalas pytest)
 python -m unittest discover tests
 
-# Lo mismo en un clon limpio, como en GitHub Actions: sin .env ni base. Haz commit antes: el clon solo trae lo guardado
-carpeta=$(mktemp -d) && git clone -q . "$carpeta/liga" && (cd "$carpeta/liga" && env -u DATABASE_URL "$OLDPWD/venv/bin/python" -m unittest discover tests); rm -rf "$carpeta"
+# Lo mismo en un clon limpio, como en GitHub Actions: sin .env ni base. Haz commit antes: el clon solo trae lo guardado.
+# Queda en la carpeta temporal del sistema, que se limpia sola
+carpeta=$(mktemp -d) && git clone -q . "$carpeta/liga" && (cd "$carpeta/liga" && env -u DATABASE_URL "$OLDPWD/venv/bin/python" -m unittest discover tests)
 
 # Registro de predicciones
 python src/predicciones.py registrar

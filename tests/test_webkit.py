@@ -98,6 +98,7 @@ class CopiarLaFicha(unittest.TestCase):
                     self.assertEqual(pagina.locator("#fichajes-avisos .aviso").count(), visibles)
                     if visibles:
                         self.assertIn("Revisado el 27 de diciembre de 2026. Fuente: FIFA.", pagina.locator("#fichajes-avisos").inner_text())
+                        self.assertTrue(pagina.evaluate("document.querySelector('#fichajes-avisos .aviso').getBoundingClientRect().bottom < document.querySelector('#fichajes-cuerpo .bajada').getBoundingClientRect().top"))   # no pisa el texto de abajo
                         pagina.locator("#sel-mercado").select_option("Everton")
                         self.assertEqual(pagina.locator("#fichajes-avisos .aviso").count(), 0)   # es de otro equipo
 
