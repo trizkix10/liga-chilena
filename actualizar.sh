@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Actualiza los datos de la liga: levanta PostgreSQL (Docker), descarga de ESPN los partidos y los
-# goles del torneo en curso, guarda las predicciones nuevas (partidos, córners y amarillas) y regenera web/datos.js y web/fichajes.js.
+# goles del torneo en curso, guarda las predicciones nuevas (partidos, córners y amarillas) y regenera web/datos.js, web/fichajes.js y web/rumores.js.
 # También trae las estadísticas y los planteles y regenera web/estadisticas.js, web/planteles.js y web/jugadores.js; si eso falla, sigue.
 #
 # Uso:
 #   ./actualizar.sh          # actualiza y muestra un resumen
-#   ./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones, fichajes o planteles), commit de esos archivos y git push
+#   ./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones, fichajes, rumores o planteles), commit de esos archivos y git push
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -142,6 +142,14 @@ if ! python src/fichajes.py exportar; then
   echo "⚠️  Sigo con los fichajes que ya estaban en la página."
 fi
 
+# También a mano, y aparte: los rumores no cambian ningún otro archivo de la página.
+paso "Generando web/rumores.js"
+RUMORES="al día"
+if ! python src/rumores.py exportar; then
+  RUMORES="NO se actualizaron: corrige data/rumores.csv o data/rumores_historial.csv (detalle arriba)"
+  echo "⚠️  Sigo con los rumores que ya estaban en la página."
+fi
+
 # Si una de estas dos falla, la página conserva la versión anterior. Los planteles llevan los fichajes aplicados:
 # con un error en los fichajes tampoco se generan.
 paso "Generando web/estadisticas.js"
@@ -178,6 +186,7 @@ echo "Último partido guardado:  $ULTIMO"
 echo "Partidos nuevos ($TORNEOS):   $NUEVOS (jugados en total: $JUGADOS_DESPUES)"
 echo "web/datos.js cambió:      $CAMBIO"
 echo "Fichajes:                 $FICHAJES"
+echo "Rumores:                  $RUMORES"
 echo "Estadísticas:             $ESTADISTICAS"
 echo "Registro de córners:      $CONTEOS"
 echo "Planteles:                $PLANTELES"
@@ -197,6 +206,11 @@ if (( PUSH )); then
       [[ -z "$(git status --porcelain -- "$archivo")" ]] || SUBIR+=("$archivo")
     done
   fi
+  if [[ "$RUMORES" == "al día" ]]; then
+    for archivo in data/rumores.csv data/rumores_historial.csv web/rumores.js; do
+      [[ -z "$(git status --porcelain -- "$archivo")" ]] || SUBIR+=("$archivo")
+    done
+  fi
   # Igual que datos.js: si solo cambió la fecha, no hay nada nuevo que publicar.
   if [[ "$PAGINA_ESTADISTICAS" == "al día" ]]; then
     git diff --quiet -I'"actualizado"' HEAD -- web/estadisticas.js || SUBIR+=(web/estadisticas.js)
@@ -209,7 +223,7 @@ if (( PUSH )); then
     [[ -n "$(git ls-files -- web/jugadores.js)" ]] && git diff --quiet -I'"actualizado"' HEAD -- web/jugadores.js || SUBIR+=(web/jugadores.js)
   fi
   if (( ${#SUBIR[@]} == 0 )); then
-    echo "Ni la página (aparte de la fecha), ni las predicciones, ni los fichajes, ni los planteles cambiaron desde el último commit. No hay nada que subir."
+    echo "Ni la página (aparte de la fecha), ni las predicciones, ni los fichajes, ni los rumores, ni los planteles cambiaron desde el último commit. No hay nada que subir."
   else
     FECHA="$(date +%Y-%m-%d)"
     git add -- "${SUBIR[@]}"

@@ -59,7 +59,9 @@ Tarjetas, córners, tapadas, tiros, faltas y posesión salen de la API pública 
 
 ### Fichajes
 
-`data/fichajes.csv` y `data/tecnicos.csv` se llenan a mano con anuncios de los clubes, notas de prensa y el [anexo de transferencias 2027](https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027) de Wikipedia en español (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)). Cada fila lleva el link de su fuente. De la prensa se toman solo los hechos: no se copian textos. Los partidos y goles de cada jugador son de ESPN.
+`data/fichajes.csv` y `data/tecnicos.csv` se llenan a mano con anuncios de los clubes, notas de prensa y el [anexo de transferencias 2027](https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027) de Wikipedia en español (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)). Cada fila lleva el link de su fuente. De la prensa se toman solo los hechos: no se copian textos. Los partidos, minutos y goles de cada jugador son de ESPN.
+
+Los rumores van aparte, en `data/rumores.csv` y `data/rumores_historial.csv`. Cada cambio de nivel lleva los links de las notas y quién dio la información. Las reglas están en [uso.md](uso.md#agregar-un-rumor-a-mano).
 
 ### Fechas corregidas
 

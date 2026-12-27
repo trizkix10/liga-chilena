@@ -44,7 +44,7 @@ Si la conexión falla, los scripts muestran un mensaje que explica qué revisar.
 
 ```bash
 ./actualizar.sh          # Docker + partidos y goles de ESPN del torneo en curso + predicciones + los datos de la página (web/)
-./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones, fichajes o planteles), commit de esos archivos y git push
+./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones, fichajes, rumores o planteles), commit de esos archivos y git push
 ```
 
 Cada push a `main` corre todas las pruebas en GitHub Actions, también si solo cambia código. Si pasan, publica la carpeta `web/`, y nada más del repo, en https://trizkix10.github.io/liga-chilena/ (`.github/workflows/pagina.yml`). Si una falla, la página queda como estaba. `./actualizar.sh --push` la actualiza así con los datos nuevos.
@@ -57,11 +57,11 @@ Se puede correr desde cualquier carpeta. El script:
 4. Descarga los partidos y los goles del torneo en curso. Usa el año del torneo, no el de hoy: es el más antiguo con partidos por jugar y, si ya no le queda ninguno, pide también el siguiente. Los goles solo se piden para los partidos que todavía no están en la base.
 5. Guarda las predicciones nuevas y actualiza `data/predicciones.csv`.
 6. Descarga de ESPN las estadísticas de los partidos que falten y, si tienen más de un día, los planteles. Si algo de esto falla, avisa y sigue: lo que falte se pide la próxima vez. Entre medio guarda las predicciones de córners y amarillas en `data/predicciones_conteos.csv`; si falla, también avisa y sigue.
-7. Corre `src/exportar.py` y `src/fichajes.py exportar`. Si `data/fichajes.csv` tiene un error, lo muestra y sigue: la página conserva los fichajes anteriores.
+7. Corre `src/exportar.py`, `src/fichajes.py exportar` y `src/rumores.py exportar`. Si `data/fichajes.csv` o los archivos de rumores tienen un error, lo muestra y sigue: la página conserva los anteriores.
 8. Corre `src/estadisticas.py exportar`, `src/planteles.py exportar` y `src/proyeccion.py exportar`. Si uno falla, avisa y sigue con lo que ya estaba en la página.
 9. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
 
-Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`; también de `web/estadisticas.js`, `web/planteles.js`, `web/jugadores.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv` y `web/fichajes.js`, y `data/rumores.csv`, `data/rumores_historial.csv` y `web/rumores.js`; también de `web/estadisticas.js`, `web/planteles.js`, `web/jugadores.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
 
 ### Agregar un fichaje a mano
 
@@ -75,11 +75,46 @@ Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `da
 3. Corre `python src/fichajes.py exportar` y abre `web/index.html`.
 
 - `tipo`: compra, libre, préstamo, retorno (vuelve de un préstamo) o retiro (deja el fútbol).
-- `estado`: es `oficial` solo si lo anunció un club (`anuncia` = club) o si lo confirman dos sitios distintos (`link` y `link_2`). Si no, `por confirmar`. No van rumores.
+- `estado`: es `oficial` solo si lo anunció un club (`anuncia` = club) o si lo confirman dos sitios distintos (`link` y `link_2`). Si no, `por confirmar`. Los rumores van aparte (abajo).
 - `fecha`: si lo anunció un club, la del anuncio. Si no, la de la nota: la página la muestra como "Informado el…".
 - Un traspaso entre dos equipos de Primera es una sola fila: la página lo muestra en los dos.
 - Si se confirma algo que ya estaba, edita su fila en vez de agregar otra. Los técnicos van en `data/tecnicos.csv`.
-- Los partidos y goles se unen solos, por nombre completo y club anterior. Si hay dudas no se unen y el comando lo avisa; los casos comprobados a mano van en `OTRO_NOMBRE` (`src/fichajes.py`).
+- Los partidos, minutos y goles se unen solos, por nombre completo y club anterior. Si hay dudas no se unen y el comando lo avisa; los casos comprobados a mano van en `OTRO_NOMBRE` (`src/fichajes.py`).
+- En la página, el nombre de cada jugador abre su ficha, con un link propio (`?ficha=luis-pavez-u-catolica`). Su resumen sale de los datos de la fila y de la `nota`.
+
+### Agregar un rumor a mano
+
+Los rumores van en `data/rumores.csv` y `data/rumores_historial.csv`, aparte de los fichajes. Solo se ven en Fichajes, en su propia lista: no cambian los planteles, Quién marca, Comparar jugadores ni el modelo.
+
+1. Abre la noticia y mira quién dio la información: el medio que publica o alguien a quien cita.
+2. Agrega el rumor a `data/rumores.csv`: `jugador,puesto,sale_de,llega_a,tipo,resumen,link_resumen,revisado`. Es una fila por jugador y club al que iría. `link_resumen` es opcional: la noticia de un dato del resumen que no está en el historial. No cuenta para el nivel.
+3. Agrega su nivel **al final** de `data/rumores_historial.csv`: `jugador,llega_a,nivel,fecha,detalle,link,origen,link_2,origen_2`. El nivel que se muestra es el de la última fila.
+4. Corre `python src/rumores.py validar` y después `python src/rumores.py exportar`.
+
+| Nivel | Cuándo |
+|---|---|
+| `Suena` | Un medio conocido informa interés. También va aquí todo lo que informe una sola fuente, aunque diga que está cerrado. |
+| `Negocian` | Dos medios distintos informan conversaciones o una oferta. |
+| `Casi listo` | Dos medios distintos informan acuerdo o exámenes médicos, sin anuncio. |
+| `Oficial` | Cumple las reglas de siempre y ya tiene su fila oficial en `data/fichajes.csv`. |
+| `Se cayó` | Lo desmintieron, firmó en otro club o cerró el mercado sin que llegara. |
+
+- **Dos medios que citan la misma fuente cuentan como uno.** `origen` es quien dio la información: si RedGol y La Tercera citan al mismo periodista, los dos llevan su nombre y no alcanzan para `Negocian`. Si el medio informa por su cuenta, va el nombre del medio.
+- **Una fuente que no dice de dónde lo sabe y solo lo menciona al pasar no alcanza para subir de nivel.** El comando no puede detectarlo: hay que leer la noticia.
+- Un medio conocido es uno de la lista `MEDIOS` (`src/fichajes.py`). Agrega ahí los que falten.
+- `resumen` y `detalle` van con palabras propias, sin copiar la noticia. El resumen lleva 1 o 2 frases. Solo temas deportivos: nada de vida privada, salud ni sueldos. Tampoco fotos ni escudos.
+- `fecha` es la de la noticia que cambia el nivel. Se agrega una fila solo cuando el nivel cambia, para arriba o para abajo.
+- **El historial no se reescribe.** Se compara con todas sus versiones guardadas en git: si una fila guardada cambia, se borra o se mueve, el comando y las pruebas fallan. Un error ya guardado se corrige con otra fila. Los que se cayeron no se borran.
+- Un rumor se anota antes de saber cómo termina. Si ya es oficial, va directo a `data/fichajes.csv`: agregarlo después inflaría los que se cumplen.
+
+**Cómo calzan con los "por confirmar" de `data/fichajes.csv`:**
+
+- Una llegada nueva sin anuncio va solo en `data/rumores.csv`. `por confirmar` queda para lo que no es un rumor: salidas sin confirmar, vueltas de préstamo y opciones de compra.
+- Si alguien está en los dos archivos con el mismo destino, la página lo muestra una sola vez, en Rumores. Su fila en `data/fichajes.csv` sigue marcándolo "por confirmar" en Planteles y Quién marca, igual que antes.
+- Si un club anunció la salida y el destino es un rumor, la salida está en Fichajes y el destino en Rumores. Los dos abren la misma ficha.
+- Cuando se hace oficial: edita su fila en `data/fichajes.csv` (o agrégala) y agrega `Oficial` al historial. Si se cae: agrega `Se cayó` y quita su fila `por confirmar`. El comando avisa si falta uno de los dos pasos.
+
+**Cuántos se cumplen.** `python src/rumores.py validar` cuenta, para cada nivel, los rumores cerrados que pasaron por él y cuántos terminaron en oficial. La página muestra el porcentaje de un nivel desde 30 casos cerrados, con su intervalo del 95 % (Wilson) y la cantidad de casos. Un rumor que se cae y vuelve a sonar son dos casos.
 
 ### Paso a paso
 
@@ -90,6 +125,8 @@ python src/primera_b.py importar      # opcional: Primera B y Copa Chile, solo p
 python src/copas.py importar          # opcional: rehace web/copas.js (copas 2026 y camino a Primera)
 python src/fichajes.py validar        # revisa data/fichajes.csv y data/tecnicos.csv, y abre sus links
 python src/fichajes.py exportar       # genera web/fichajes.js
+python src/rumores.py validar         # revisa los rumores y su historial, y abre sus links
+python src/rumores.py exportar        # genera web/rumores.js
 python src/datos.py descargar 265 2022 2023 2024
 python src/espn.py descargar 2025 2026
 python src/espn.py goles 2025 2026
@@ -151,6 +188,8 @@ python tests/test_porcentajes.py     # los tres porcentajes de cada cruce suman 
 python tests/test_documentos.py      # los enlaces entre el README y docs/
 python tests/test_copas.py           # copas 2026 y camino a Primera, sin red ni base
 python tests/test_fichajes.py        # fichajes e historial entre equipos, sin red ni base
+python tests/test_webkit.py          # copiar el link de una ficha en WebKit; se salta sin Playwright (ver el archivo)
+python tests/test_rumores.py         # niveles, historial de solo agregar y que los rumores no cambien nada más
 python tests/test_estadisticas.py    # estadísticas por partido y planteles, sin red y en una base temporal
 
 # Goleadores
@@ -221,7 +260,7 @@ En orden, cuando ya se jugó todo el torneo anterior. El ejemplo pasa de 2027 a 
    python src/torneo.py
    ```
 
-5. **Empieza los fichajes de cero.** En `data/fichajes.csv` y `data/tecnicos.csv` deja solo la primera línea (los anteriores quedan en el historial de git) y anota los nuevos. Mientras estén vacíos, la página dice "Todavía no hay fichajes anotados".
+5. **Empieza los fichajes de cero.** En `data/fichajes.csv` y `data/tecnicos.csv` deja solo la primera línea (los anteriores quedan en el historial de git) y anota los nuevos. Mientras estén vacíos, la página dice "Todavía no hay fichajes anotados". Los rumores no se borran: a los que sigan abiertos agrégales `Se cayó` en `data/rumores_historial.csv`. La página muestra solo los del mercado nuevo y la cuenta de cumplidos los usa todos.
 
    ```bash
    python src/fichajes.py validar

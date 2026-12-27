@@ -350,6 +350,42 @@
   .movs li { padding: var(--e8) 0; border-bottom: 1px solid var(--linea); line-height: 1.4; }
   .movs .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e8); } .movs .cab b { font-weight: 800; } .movs p + p { font-size: var(--t14); }
 
+  /* El nombre abre la ficha y toda la tarjeta sirve para tocarlo; los links a las noticias quedan encima. */
+  .boleto.pase, .movs li, .rumor { position: relative; }
+  .ver { color: inherit; font-weight: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .ver::after { content: ""; position: absolute; inset: 0; }
+  .ver:focus-visible { outline: 0; } .ver:focus-visible::after { outline: 4px solid var(--tinta); outline-offset: -4px; }
+  .pase .fuentes a, .movs .fuentes a { position: relative; z-index: 1; }
+  .filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--e12) var(--e32); margin-bottom: var(--e24); } .filtros .elegir-lista { margin: 0; }
+  .filtro { display: flex; align-items: center; gap: var(--e8); font-weight: 700; }
+  .filtro select { min-height: 48px; min-width: 15rem; padding: 0 var(--e12); border: 2px solid; background: var(--claro); font-weight: 600; }
+  /* Un rumor no lleva el papel ni los colores de la entrada: solo un borde cortado sobre el fondo. */
+  .rumores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e16); }
+  .rumor { display: flex; flex-direction: column; gap: var(--e8); padding: var(--e16); border: 2px dashed var(--tinta); }
+  .rumor h4 { font: 900 var(--t24)/1.2 var(--texto); } .rumor .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e12); }
+  .rumor .cambio { margin-top: auto; }
+  .camino-a { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e4) var(--e8); font-weight: 700; } .camino-a svg { width: 22px; height: 15px; fill: none; stroke: currentColor; stroke-width: 3; }
+  .regla-nivel { margin: calc(-1 * var(--e8)) 0 var(--e12); }
+  .cumplidos { margin-top: var(--e32); padding-top: var(--e12); border-top: 2px solid; } .cumplidos h3 { font: 800 var(--t20)/1.3 var(--texto); } .cumplidos p, .cumplidos li { max-width: 72ch; }
+
+  /* ---------- Ficha ---------- */
+  .hoja.ficha { width: min(680px, 100% - 2 * var(--lado)); }
+  .ficha > div { display: flex; flex-direction: column; gap: var(--e16); }
+  .ficha .cab-hoja { align-items: flex-start; } .ficha .cab-hoja h2 { font-size: var(--t32); padding-top: var(--e4); overflow-wrap: anywhere; }
+  #ficha-cuerpo > * + * { margin-top: var(--e16); }
+  .ficha .que { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e8) var(--e12); font-weight: 600; }
+  .ficha .texto { max-width: 65ch; }
+  .escala { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 2px solid; }
+  .escala li { display: grid; place-items: center; min-height: 40px; padding: 2px var(--e4); font: 400 var(--t20)/1.05 var(--afiche); text-transform: uppercase; text-align: center; } .escala li + li { border-left: 2px solid; }
+  .escala [aria-current] { background: var(--tinta); color: var(--claro); }
+  .jugo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e16); } .jugo > div { border-top: 2px solid; padding-top: var(--e4); }
+  .jugo dt { font-size: var(--t14); font-weight: 600; line-height: 1.3; } .jugo dd { font: 400 var(--t44)/1.15 var(--afiche); } .jugo dd.sin { padding-top: var(--e8); } .jugo + p { margin-top: var(--e4) !important; font-size: var(--t14); }
+  .ficha h3 { font: 800 var(--t20)/1.3 var(--texto); } #ficha-cuerpo > .jugo, #ficha-cuerpo > .historia { margin-top: var(--e8); }
+  .historia li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0 var(--e16); padding: var(--e8) 0; border-top: 1px solid var(--linea); line-height: 1.4; } .historia li > div { min-width: 0; }
+  .historia .dato { padding-top: 3px; }
+  .ficha .acciones { border-top: 2px solid; padding-top: var(--e16); } .ficha .acciones .boton { justify-self: start; } .ficha .acciones input { min-height: 48px; padding: 0 var(--e12); border: 2px solid; border-radius: 0; background: #fff; color: inherit; font: 400 var(--t16)/1 var(--maquina); } .ficha .acciones p:empty { display: none; }
+  #ficha-dicho { padding: var(--e12) var(--e16); border: 2px solid; font-weight: 700; } #ficha-dicho.listo { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+
   /* ---------- Planteles ---------- */
   /* El selector es la portada del club: su nombre sobre su color. */
   .portada { background: var(--c1); color: var(--ct); grid-template-columns: 24px minmax(0, 1fr) auto auto; min-height: 112px; padding-right: var(--e24); border-color: var(--tinta); }
@@ -434,6 +470,7 @@
   footer p { max-width: 96ch; }
 
   @media (hover: hover) and (pointer: fine) {
+    .ver:hover { text-decoration-thickness: 3px; }
     .cambia:hover, .mas:hover, .boton:not(.lleno):hover, .cab-hoja button:hover { background: var(--tinta); color: var(--papel); }
     /* En el menú y en los botones de opción, lo negro es lo elegido: al pasar el mouse solo se subraya. */
     .bajo-titulo nav a:hover, .elegir-lista button:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
@@ -449,7 +486,7 @@
     .franja { height: 156px; }
     .cartel { --max: 84px; }
     .casillas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .pases { grid-template-columns: minmax(0, 1fr); }
+    .pases, .rumores { grid-template-columns: minmax(0, 1fr); }
     .finales .boleto, .finales .boleto:first-child { grid-template-columns: minmax(0, 1fr) 220px; } .finales .boleto { grid-column: 1 / -1; }
     .cuadro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .partido { grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr); }
@@ -535,6 +572,10 @@
     .pase .talon { display: grid; grid-template-columns: fit-content(48%) minmax(0, 1fr); align-items: center; padding: var(--e12); } .pase .talon > .visto { grid-area: 1 / 2; text-align: right; } .pase .talon > .dato { grid-area: 2 / 1; } .pase .talon > .fuentes { grid-area: 2 / 2; margin: 0; text-align: right; }
     .mercado > li > details > summary { grid-template-columns: minmax(0, 1fr) 4.8rem 3.9rem 3.4rem 24px; } .cuenta { flex-direction: column; align-items: center; gap: 0; } .cuenta b { text-align: center; } .mercado .eq .n { font-size: var(--t24); }
     .lados { grid-template-columns: minmax(0, 1fr); gap: var(--e24); }
+    .filtros { flex-direction: column; align-items: stretch; margin-bottom: var(--e16); } .filtro select { flex: 1; min-width: 0; font-size: 16px; }
+    .rumor { padding: var(--e12); }
+    .hoja.ficha { width: 100%; } .ficha .cab-hoja h2 { font-size: var(--t24); padding-top: 10px; } .ficha .acciones { grid-template-columns: minmax(0, 1fr); } .ficha .acciones .boton { justify-self: stretch; }
+    .escala li { font-size: 1.125rem; } .jugo { gap: var(--e12); } .historia li { grid-template-columns: minmax(0, 1fr); }
     .portada { grid-template-columns: 12px minmax(0, 1fr) auto; min-height: 96px; padding-block: var(--e8); } .portada .nombre { grid-area: 2 / 2; font-size: min(2.75rem, 11vw); } .portada svg { justify-self: end; } .portada p { grid-area: 3 / 2 / 4 / -1; padding: var(--e4) var(--e8) 0 0; text-align: left; font-size: var(--t14); line-height: 1.3; } .portada p span, .portada .coma { display: inline; }
     .angosto { display: block; } .resumen { grid-template-columns: repeat(4, auto); gap: var(--e12); } .resumen > div:first-child { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; } .resumen dd { font-size: min(var(--t24), 6.8vw); } .resumen .forma i { width: 30px; height: 30px; font-size: var(--t20); }
     .plantel td { font-size: min(var(--t20), 5.7vw); } .plantel td.pos { width: 40px; font-size: min(var(--t20), 5.7vw); } .numeros thead th { min-width: 0; } .fija-ancho .izq { width: 27%; } .numeros thead th:not(.izq) { padding-left: 4px; font: 400 min(var(--t20), 4.3vw)/1.1 var(--afiche); } .numeros :is(th, td) { padding-right: 4px; } .numeros .quien b { font-size: min(var(--t24), 5.4vw); } .numeros td { font-size: min(var(--t24), 6.2vw); } .numeros .jugador { font-size: min(var(--t16), 5vw); } .numeros th { font-size: min(var(--t14), 4.4vw); }
@@ -654,7 +695,16 @@
 
   <section id="fichajes" data-nav="Fichajes">
     <h2 class="tit"><span id="fichajes-titulo">Fichajes</span></h2>
+    <div class="filtros" id="filtros" hidden>
+      <div class="elegir-lista" id="elegir-mercado" role="group" aria-label="Qué mostrar">
+        <button type="button" data-mercado="fichajes" aria-pressed="true">Fichajes</button>
+        <button type="button" data-mercado="rumores" aria-pressed="false">Rumores</button>
+      </div>
+      <label class="filtro" for="sel-mercado"><span>Equipo</span><select id="sel-mercado"><option value="">Todos</option></select></label>
+    </div>
+    <p class="oculto" role="status" id="mercado-dicho"></p>
     <div id="fichajes-cuerpo"></div>
+    <div id="rumores-cuerpo" hidden></div>
   </section>
 
   <section id="planteles" data-nav="Planteles">
@@ -709,9 +759,25 @@
   </div>
 </dialog>
 
+<dialog class="hoja ficha" id="ficha" aria-labelledby="ficha-titulo">
+  <div>
+    <div class="cab-hoja">
+      <h2 id="ficha-titulo" tabindex="-1" autofocus></h2>
+      <button type="button" id="cerrar-ficha" aria-label="Cerrar la ficha"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 3l16 16M19 3L3 19"/></svg></button>
+    </div>
+    <div id="ficha-cuerpo"></div>
+    <div class="acciones">
+      <button type="button" class="boton" id="copiar-ficha">Copiar link de la ficha</button>
+      <input type="text" id="link-ficha" aria-label="Link de esta ficha" readonly hidden>
+      <p class="nota" role="status" id="ficha-dicho"></p>
+    </div>
+  </div>
+</dialog>
+
 <script src="datos.js"></script>
 <script src="copas.js"></script>
 <script src="fichajes.js"></script>
+<script src="rumores.js"></script>
 <script src="estadisticas.js"></script>
 <script src="planteles.js"></script>
 <script>
@@ -736,7 +802,7 @@
     document.querySelectorAll(".elige, main > section:not(#cruce)").forEach((el) => (el.hidden = true));
     return;
   }
-  const D = DATOS, C = window.COPAS || null, F = window.FICHAJES || null, E = window.ESTADISTICAS || null, PL = window.PLANTELES || null;
+  const D = DATOS, C = window.COPAS || null, F = window.FICHAJES || null, RU = window.RUMORES || null, E = window.ESTADISTICAS || null, PL = window.PLANTELES || null;
   // Sin fixture del torneo, exportar.py manda la proyección, y la tabla, los resultados y los goleadores son los del
   // torneo anterior, ya terminado. Con fixture no hay proyección y todo es del torneo D.temporada.
   const P = D.proyeccion, final = !!P, anio = D.temporada_tabla;
@@ -1563,37 +1629,65 @@
   }
 
   /* ---------- Fichajes: se anotan a mano en data/fichajes.csv y llegan en web/fichajes.js ---------- */
-  let fichajesDe = null;   // (equipo) => { refuerzos, vuelven, salen, detalle }: lo usa también Planteles
+  // Los rumores se anotan aparte (data/rumores.csv, web/rumores.js) y solo se ven aquí: en su lista y en las fichas.
+  let fichajesDe = null;   // (equipo) => { refuerzos, vuelven, salen, detalle }: lo usa también Planteles, sin mirar los rumores
   function pintarFichajes() {
     const SIN = "sin dato", enPrimera = (e) => equipos.includes(e);
     const estado = (m) => '<span class="estado' + (m.estado === "oficial" ? "" : " falta") + '">' + esc(m.estado) + "</span>";
-    const sitio = (u) => u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+    const MEDIOS = Object.assign({}, F.medios, RU && RU.medios);
+    const sitio = (u) => { const s = u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]; return MEDIOS[s] || s; };
     const links = (m) => '<p class="fuentes">' + (m.links.length > 1 ? "Fuentes: " : "Fuente: ") + m.links.map((u, i) => '<span class="junto"><a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>" + (i < m.links.length - 1 ? "," : "") + "</span>").join(" ") + "</p>";
     // Si no lo anunció un club, la fecha es la de la noticia, no la del movimiento.
     const fecha = (m) => (m.fecha ? (m.anuncia === "club" ? "" : "Informado el ") + '<time datetime="' + m.fecha + '">' + diaMesAnio(m.fecha) + "</time>" : "Fecha " + SIN);
     const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
     // Partidos y goles en Primera el año anterior. Sin nada: no jugó en Primera ese año.
     const numeros = (m) => (!m.g ? "" : m.g === "duda" ? "Partidos y goles en " + F.anio + ": " + SIN
-      : plural(m.g.pj, "partido", "partidos") + " y " + plural(m.g.goles, "gol", "goles") + " en Primera " + F.anio + (m.g.en.length > 1 ? ", con " + m.g.en.map((e) => esc(corto(e))).join(" y ") : ""));
+      : plural(m.g.pj, "partido", "partidos") + " y " + plural(m.g.goles, "gol", "goles") + " en Primera " + F.anio + (m.g.en.length > 1 ? ", con " + m.g.en.map((x) => esc(corto(x.e))).join(" y ") : ""));
     const TIPO = { compra: "Compra", libre: "Libre", "préstamo": "Préstamo", retorno: "Vuelve de préstamo", retiro: "Se retira", "": "Tipo sin dato" };
 
+    /* Fichas: una por operación. Si un rumor y un fichaje son lo mismo, comparten la ficha. */
+    const ABIERTOS = ["Suena", "Negocian", "Casi listo"], rumores = RU ? RU.rumores : [];
+    const abierto = (r) => ABIERTOS.includes(r.nivel) && !F.movimientos.some((m) => m.estado === "oficial" && clave(m.j) === clave(r.j) && m.a === r.a);
+    // El rumor de un movimiento: el del mismo jugador al mismo club o, si todavía no se conoce su club nuevo, el que sale del mismo.
+    const rumorDe = (m) => rumores.find((r) => clave(r.j) === clave(m.j) && r.a === m.a) || (m.a ? null : rumores.find((r) => abierto(r) && clave(r.j) === clave(m.j) && r.de === m.de)) || null;
+    const llave = (x) => clave(x.j) + "-" + (x.a ? clave(x.a) : "deja-" + clave(x.de));
+    const fichas = new Map();
+    rumores.forEach((r) => fichas.set(llave(r), { llave: llave(r), r, m: null }));
+    F.movimientos.forEach((m) => {
+      const r = rumorDe(m), f = r ? fichas.get(llave(r)) : { llave: llave(m), r: null, m };
+      f.m = m;
+      // El link de alguien sin club sigue sirviendo cuando se le anota uno.
+      [llave(m), m.de && clave(m.j) + "-deja-" + clave(m.de)].forEach((k) => { if (k && !fichas.has(k)) fichas.set(k, f); });
+    });
+    const conFicha = (x) => { const f = fichas.get(llave(x)); return '<a class="ver" href="?ficha=' + f.llave + '" data-ficha="' + f.llave + '" aria-haspopup="dialog">' + esc(x.j) + "</a>"; };
+    // Un "por confirmar" que tiene su rumor se muestra una sola vez, en Rumores. En Planteles y Quién marca nada cambia.
+    const enRumores = (m) => { const r = m.estado === "oficial" ? null : rumorDe(m); return !!r && abierto(r); };
+
     // Traspasos entre dos equipos de Primera: un boleto con los colores de los dos clubes.
-    const internos = F.movimientos.filter((m) => enPrimera(m.de) && enPrimera(m.a));
+    const internos = F.movimientos.filter((m) => enPrimera(m.de) && enPrimera(m.a) && !enRumores(m));
     const boleto = (m) => {
       const [cd, ca] = colores(m.de, m.a), eq = (e, color, dice) => '<span class="eq" style="' + color + '"><i class="tela"></i><span class="n"><span class="oculto">' + dice + "</span>" + esc(corto(e)) + "</span></span>";
-      return '<li class="boleto pase"><div class="cuerpo"><h4>' + esc(m.j) + "</h4><p>" + esc(m.puesto || "Puesto " + SIN) + (m.g ? ". " + numeros(m) : "") + "</p>" + (m.nota ? '<p class="nota">' + esc(m.nota) + "</p>" : "") + '<div class="ruta">' + eq(m.de, cd, "Sale de ") +
+      return '<li class="boleto pase"><div class="cuerpo"><h4>' + conFicha(m) + "</h4><p>" + esc(m.puesto || "Puesto " + SIN) + (m.g ? ". " + numeros(m) : "") + "</p>" + (m.nota ? '<p class="nota">' + esc(m.nota) + "</p>" : "") + '<div class="ruta">' + eq(m.de, cd, "Sale de ") +
         '<svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1 10h26M19 2l8 8-8 8"/></svg>' + eq(m.a, ca, "Llega a ") + "</div></div>" +
         '<div class="talon"><b>' + TIPO[m.tipo] + '</b><p class="dato">' + fecha(m) + "</p>" + '<p class="visto">' + estado(m) + "</p>" + links(m) + "</div></li>";
     };
-    const nuevos = internos.filter((m) => m.tipo !== "retorno"), vuelven = internos.filter((m) => m.tipo === "retorno");
-    const textoVuelven = "Ver a los " + vuelven.length + " que vuelven de un préstamo en otro equipo de Primera";
 
-    fichajesDe = (e) => {
-      const llegan = F.movimientos.filter((m) => m.a === e), salen = F.movimientos.filter((m) => m.de === e), banca = F.tecnicos.filter((t) => t.equipo === e), goles = F.goles[e] || {};
+    // `aparte`: deja fuera a los que están en Rumores, también de la suma de goles.
+    fichajesDe = (e, aparte = false) => {
+      const van = F.movimientos.filter((m) => !aparte || !enRumores(m)), llegan = van.filter((m) => m.a === e), salen = van.filter((m) => m.de === e), banca = F.tecnicos.filter((t) => t.equipo === e);
+      const goles = Object.assign({}, F.goles[e]);
+      if (aparte) F.movimientos.filter((m) => enRumores(m) && m.g && m.g.en).forEach((m) => {
+        const aqui = m.g.en.find((x) => x.e === e);
+        for (const [grupo, n] of [[m.a === e && (m.tipo === "retorno" ? "vuelven" : "refuerzos"), m.g.goles], [m.de === e && aqui && "salen", aqui && aqui.goles]]) {
+          if (!grupo) continue;
+          const quedan = (grupo === "salen" ? salen : llegan.filter((x) => (x.tipo === "retorno") === (grupo === "vuelven"))).some((x) => x.g && x.g.en && (grupo !== "salen" || x.g.en.some((y) => y.e === e)));
+          goles[grupo] = quedan ? { n: goles[grupo].n - n, confirmar: goles[grupo].confirmar - n } : null;
+        }
+      });
       const fila = (m, entra) => {
         const otro = entra ? m.de : m.a, via = m.tipo === "retorno" ? (entra ? "Vuelve de " : "Vuelve a ") + esc(otro || SIN)
           : m.tipo === "retiro" ? "Se retira" : (entra ? "Desde " + esc(otro || SIN) : otro ? "A " + esc(otro) : "Nuevo club: " + SIN) + ", " + (m.tipo ? (m.tipo === "préstamo" ? "a préstamo" : m.tipo) : "tipo " + SIN);
-        return '<li><div class="cab"><p><b>' + esc(m.j) + "</b>, " + esc(m.puesto ? m.puesto.toLowerCase() : "puesto " + SIN) + "<br>" + via + "</p>" + estado(m) + "</div>" +
+        return '<li><div class="cab"><p><b>' + conFicha(m) + "</b>, " + esc(m.puesto ? m.puesto.toLowerCase() : "puesto " + SIN) + "<br>" + via + "</p>" + estado(m) + "</div>" +
           (m.g ? "<p>" + numeros(m) + "</p>" : "") + (m.nota ? '<p class="nota">' + esc(m.nota) + "</p>" : "") + '<div class="fuentes"><span class="dato">' + fecha(m) + "</span> " + links(m).replace(/^<p[^>]*>|<\/p>$/g, "") + "</div></li>";
       };
       const lista = (ms, entra) => '<ul class="movs">' + ms.map((m) => fila(m, entra)).join("") + "</ul>";
@@ -1611,31 +1705,165 @@
           (terminan.length ? "<h5>Terminan su préstamo y vuelven a su club</h5>" + grupo(terminan, false) : "") : nada("Sin salidas informadas.")) + "</div></div></div>" };
     };
     function club16(e) {
-      const c = fichajesDe(e), cuenta = (n, uno, varios) => '<span class="cuenta"><b>' + n + "</b> " + (n === 1 ? uno : varios) + "</span>";
-      return '<li><details><summary><span class="eq" style="' + estilo(club(e)) + '"><i class="tela"></i><span class="n">' + esc(e) + "</span></span>" +
+      const c = fichajesDe(e, true), cuenta = (n, uno, varios) => '<span class="cuenta"><b>' + n + "</b> " + (n === 1 ? uno : varios) + "</span>";
+      return "<li><details" + (equipo ? " open" : "") + '><summary><span class="eq" style="' + estilo(club(e)) + '"><i class="tela"></i><span class="n">' + esc(e) + "</span></span>" +
         cuenta(c.refuerzos, "refuerzo", "refuerzos") + cuenta(c.vuelven, "vuelve", "vuelven") + cuenta(c.salen, "se va", "se van") + "</summary>" + c.detalle + "</details></li>";
     }
-    const oficiales = F.movimientos.filter((m) => m.estado === "oficial").length;
-    const fuentes = '<p class="nota">Fuentes: anuncios de los clubes y prensa, con el link en cada fichaje, y el <a href="https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_' + F.temporada + '">anexo de transferencias</a> de Wikipedia en español (' + LICENCIA + "). De la prensa se toman solo los hechos. Partidos y goles: ESPN.</p>";
+    const oficiales = F.movimientos.filter((m) => m.estado === "oficial").length, pendientes = F.movimientos.filter((m) => m.estado !== "oficial" && !enRumores(m)).length;
+    const fuentes = '<p class="nota">Fuentes: anuncios de los clubes y prensa, con el link en cada fichaje, y el <a href="https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_' + F.temporada + '">anexo de transferencias</a> de Wikipedia en español (' + LICENCIA + "). De la prensa se toman solo los hechos. Partidos, minutos y goles: ESPN.</p>";
+    let equipo = "", vista = "fichajes";   // lo elegido en el filtro y en los botones
     $("fichajes-titulo").textContent = "Fichajes " + F.temporada;
-    if (!F.movimientos.length && !F.tecnicos.length) {   // empieza el mercado: los archivos están vacíos
-      $("fichajes-cuerpo").innerHTML = '<p class="bajada"><b>Todavía no hay fichajes anotados.</b></p>' + fuentes;
-      return;
+    const hay = F.movimientos.length || F.tecnicos.length;
+    function pintarOficiales() {
+      if (!hay) {   // empieza el mercado: los archivos están vacíos
+        $("fichajes-cuerpo").innerHTML = '<p class="bajada"><b>Todavía no hay fichajes anotados.</b></p>' + fuentes;
+        return;
+      }
+      const suyos = internos.filter((m) => !equipo || m.de === equipo || m.a === equipo), nuevos = suyos.filter((m) => m.tipo !== "retorno"), vuelven = suyos.filter((m) => m.tipo === "retorno");
+      const textoVuelven = vuelven.length === 1 ? "Ver al que vuelve de un préstamo en otro equipo de Primera" : "Ver a los " + vuelven.length + " que vuelven de un préstamo en otro equipo de Primera";
+      $("fichajes-cuerpo").innerHTML = '<p class="bajada"><b>El modelo todavía no considera los fichajes.</b> Revisados el ' + fmtLargo.format(fechaLocal(F.revisado)) + ": " + oficiales + " oficiales y " + pendientes + " por confirmar.</p>" +
+        (suyos.length ? '<h3 class="sub">Entre equipos de Primera</h3>' : "") + (nuevos.length ? '<ul class="pases">' + nuevos.map(boleto).join("") + "</ul>" : "") +
+        (vuelven.length ? '<ul class="pases" id="vuelven" hidden>' + vuelven.map(boleto).join("") + '</ul><button type="button" class="mas" id="ver-vuelven" aria-expanded="false" aria-controls="vuelven">' + textoVuelven + "</button>" : "") +
+        '<h3 class="sub">' + (equipo ? "Quién llega y quién se va" : "Equipo por equipo") + '</h3><ul class="mercado">' + (equipo ? [equipo] : equipos).map(club16).join("") + "</ul>" +
+        '<p class="nota" style="margin-top:16px">Oficial: lo anunció un club o lo confirman dos fuentes. Por confirmar: falta saber si se va, si vuelve de su préstamo o si otro club lo compra.' + (RU ? " Las llegadas que nadie ha anunciado están en Rumores." : " No se incluyen rumores.") + "</p>" +
+        '<p class="nota">Goles en Primera ' + F.anio + ". Los refuerzos y los que vuelven suman lo que hicieron en cualquier equipo de Primera; los que se van, lo que hicieron en ese equipo. Quien no jugó en Primera ese año no suma; si no jugó ninguno, dice sin dato.</p>" + fuentes;
+      const ver = $("ver-vuelven");
+      if (ver) ver.addEventListener("click", () => {
+        const visible = ver.getAttribute("aria-expanded") === "true";
+        $("vuelven").hidden = visible;
+        ver.setAttribute("aria-expanded", !visible);
+        ver.textContent = visible ? textoVuelven : "Ocultar a los que vuelven de préstamo";
+        if (visible) $("fichajes").scrollIntoView();
+      });
     }
-    $("fichajes-cuerpo").innerHTML = '<p class="bajada"><b>El modelo todavía no considera los fichajes.</b> Revisados el ' + fmtLargo.format(fechaLocal(F.revisado)) + ": " + oficiales + " oficiales y " + (F.movimientos.length - oficiales) + " por confirmar.</p>" +
-      (nuevos.length ? '<h3 class="sub">Entre equipos de Primera</h3><ul class="pases">' + nuevos.map(boleto).join("") + "</ul>" : "") +
-      (vuelven.length ? '<ul class="pases" id="vuelven" hidden>' + vuelven.map(boleto).join("") + '</ul><button type="button" class="mas" id="ver-vuelven" aria-expanded="false" aria-controls="vuelven">' + textoVuelven + "</button>" : "") +
-      '<h3 class="sub">Equipo por equipo</h3><ul class="mercado">' + equipos.map(club16).join("") + "</ul>" +
-      '<p class="nota" style="margin-top:16px">Oficial: lo anunció un club o lo confirman dos fuentes. Por confirmar: lo informa una sola fuente, o falta la firma, el anuncio o que otro club decida si lo compra. No se incluyen rumores.</p>' +
-      '<p class="nota">Goles en Primera ' + F.anio + ". Los refuerzos y los que vuelven suman lo que hicieron en cualquier equipo de Primera; los que se van, lo que hicieron en ese equipo. Quien no jugó en Primera ese año no suma; si no jugó ninguno, dice sin dato.</p>" + fuentes;
-    const ver = $("ver-vuelven");
-    if (ver) ver.addEventListener("click", () => {
-      const abierto = ver.getAttribute("aria-expanded") === "true";
-      $("vuelven").hidden = abierto;
-      ver.setAttribute("aria-expanded", !abierto);
-      ver.textContent = abierto ? textoVuelven : "Ocultar a los que vuelven de préstamo";
-      if (abierto) $("fichajes").scrollIntoView();
+
+    /* Rumores: por nivel, del más avanzado al menos. Sin porcentajes hasta tener casos suficientes. */
+    const REGLA = { "Casi listo": "Dos fuentes distintas informan acuerdo o exámenes médicos. Falta el anuncio.", Negocian: "Dos fuentes distintas informan conversaciones o una oferta.", Suena: "Lo informa una sola fuente." };
+    const FLECHA = '<svg viewBox="0 0 30 20" role="img" aria-label="a"><path d="M1 10h26M19 2l8 8-8 8"/></svg>';
+    const ultimo = (r) => r.historia[r.historia.length - 1];
+    const tarjeta = (r) => '<li class="rumor"><div class="cab"><h4>' + conFicha(r) + '</h4><span class="estado falta">' + (r.nivel === "Se cayó" ? "Se cayó" : "Rumor") + "</span></div>" +
+      '<p class="camino-a"><span>' + esc(r.de || "Club " + SIN) + "</span>" + FLECHA + "<span>" + esc(r.a) + "</span></p><p>" + esc(r.resumen) + '</p><p class="dato cambio">' + esc(r.nivel) + ' desde el <time datetime="' + ultimo(r).fecha + '">' + diaMesAnio(ultimo(r).fecha) + "</time></p></li>";
+    function cumplidos() {
+      const c = RU.cumplidos, con = ABIERTOS.filter((n) => c[n]);
+      return '<div class="cumplidos"><h3>Cuántos rumores terminan en oficial</h3>' + (con.length ? "<ul>" + ABIERTOS.map((n) => "<li>" + n + ": " + (c[n]
+        ? "<b>" + pct(c[n].p) + "</b> de los que pasaron por ese nivel. Intervalo del 95 %: " + pct(c[n].ic[0]) + " a " + pct(c[n].ic[1]) + ", con " + num(c[n].casos) + " casos cerrados."
+        : "todavía no hay casos suficientes para dar un porcentaje.") + "</li>").join("") + "</ul>" : "<p>Todavía no hay casos suficientes para dar un porcentaje.</p>") + "</div>";
+    }
+    function pintarRumores() {
+      const suyos = rumores.filter((r) => !equipo || r.de === equipo || r.a === equipo), vivos = suyos.filter(abierto), caidos = suyos.filter((r) => r.nivel === "Se cayó");
+      $("rumores-cuerpo").innerHTML = '<p class="bajada"><b>Son rumores: ningún club los ha anunciado.</b> ' + (RU.revisado ? "Revisados el " + fmtLargo.format(fechaLocal(RU.revisado)) + ". " : "") + "El modelo no los considera.</p>" +
+        (vivos.length ? [...ABIERTOS].reverse().map((n) => {
+          const estos = vivos.filter((r) => r.nivel === n);
+          return estos.length ? '<h3 class="sub">' + n + '</h3><p class="regla-nivel">' + REGLA[n] + '</p><ul class="rumores">' + estos.map(tarjeta).join("") + "</ul>" : "";
+        }).join("") : "<p>" + (equipo ? "Sin rumores de " + esc(equipo) + "." : "Todavía no hay rumores anotados.") + "</p>") +
+        (caidos.length ? '<details class="todos"><summary>' + (caidos.length === 1 ? "Ver el que se cayó" : "Ver los " + caidos.length + " que se cayeron") + '</summary><ul class="rumores">' + caidos.map(tarjeta).join("") + "</ul></details>" : "") +
+        cumplidos() + '<p class="nota" style="margin-top:16px">Dos medios que citan la misma fuente cuentan como uno. La lista se hace a mano y puede faltar alguno.</p>';
+      return vivos.length;
+    }
+    const selM = $("sel-mercado"), pestanas = [...document.querySelectorAll("[data-mercado]")];
+    function mostrar(cual) {
+      vista = cual;
+      pestanas.forEach((b) => b.setAttribute("aria-pressed", b.dataset.mercado === cual));
+      $("fichajes-cuerpo").hidden = cual !== "fichajes";
+      $("rumores-cuerpo").hidden = cual !== "rumores";
+    }
+    function filtrar(e) {
+      equipo = selM.value = e;
+      pintarOficiales();
+      return RU ? pintarRumores() : 0;
+    }
+    if (hay || rumores.length) {
+      equipos.forEach((e) => selM.add(new Option(e, e)));
+      $("filtros").hidden = false;
+      $("elegir-mercado").hidden = !RU;
+      const n = filtrar("");
+      if (RU) pestanas[1].textContent = "Rumores (" + n + ")";
+      pestanas.forEach((b) => b.addEventListener("click", () => mostrar(b.dataset.mercado)));
+      selM.addEventListener("change", () => {
+        const vivos = filtrar(selM.value), c = equipo && fichajesDe(equipo, true);
+        $("mercado-dicho").textContent = !equipo ? "Todos los equipos." : equipo + ": " + (vista === "rumores" ? plural(vivos, "rumor", "rumores") : plural(c.refuerzos + c.vuelven, "llegada", "llegadas") + " y " + plural(c.salen, "salida", "salidas")) + ".";
+      });
+    } else pintarOficiales();
+
+    /* La ficha de un fichaje o de un rumor. Su link es ?ficha=…; al cerrarla, la dirección vuelve a la de antes. */
+    const caja = $("ficha");
+    let abierta = "";
+    function resumenDe(m) {   // de un fichaje, con sus datos; la nota va después si cabe en dos frases
+      const si = m.estado === "oficial", de = m.de ? " desde " + m.de : "";
+      const frase = m.tipo === "retiro" ? "Deja el fútbol" + (m.de ? " después de jugar en " + m.de : "") + "."
+        : !m.a ? (si ? "Deja " : "Dejaría ") + m.de + ". Su nuevo club no se conoce."
+        : m.tipo === "retorno" ? (si ? "Vuelve a " : "Volvería a ") + m.a + " al terminar su préstamo" + (m.de ? " en " + m.de : "") + "."
+        : m.tipo === "compra" ? m.a + (si ? " compra" : " compraría") + " su pase" + (m.de ? " a " + m.de : "") + "."
+        : (si ? "Llega" : "Llegaría") + (m.tipo === "préstamo" ? " a préstamo" : m.tipo === "libre" ? " libre" : "") + " a " + m.a + de + ".";
+      const frases = (t) => t.replace(/U\. /g, "U.\u00a0").split(". ").filter(Boolean).map((x) => x.replace(/[.]?$/, ".")), nota = frases(m.nota), base = frases(frase);
+      return (nota.length > 1 ? nota.slice(0, 2) : nota.length ? [base[0], nota[0]] : base).join(" ");
+    }
+    function pintarFicha({ llave: k, r, m }) {
+      const x = r || m, vivo = r && abierto(r), oficial = !vivo && m && m.estado === "oficial", [cd, ca] = colores(x.de, x.a);
+      const eq = (e, color, dice, nada) => e ? '<span class="eq" style="' + color + '"><i class="tela"></i><span class="n"><span class="oculto">' + dice + "</span>" + esc(corto(e)) + "</span></span>" : '<span class="eq vacio"><span class="n">' + nada + "</span></span>";
+      const nivel = vivo ? r.nivel : oficial ? "Oficial" : r ? r.nivel : "Por confirmar", g = x.g;
+      const cifra = (t, n) => "<div><dt>" + t + "</dt>" + (n == null ? '<dd class="sin">' + SIN + "</dd>" : "<dd>" + num(n) + "</dd>") + "</div>";
+      // Historia: los cambios de nivel del rumor y lo anotado en Fichajes, de lo último a lo primero.
+      const pasos = (r ? r.historia.map((h) => ({ fecha: h.fecha, t: h.nivel, d: h.detalle, f: h.fuentes })) : []);
+      if (m && !(r && m.estado !== "oficial")) pasos.push({ fecha: m.fecha, t: m.estado === "oficial" ? "Oficial" : "Por confirmar",
+        d: (m.a ? "" : "Su salida de " + m.de + ". ") + (m.anuncia === "club" ? "Lo anunció un club." : m.estado === "oficial" ? "Lo confirman dos fuentes." : "Lo informa la prensa."), f: m.links.map((u) => [u, ""]) });
+      pasos.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
+      const fuente = ([u, origen]) => '<span class="junto"><a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>" + (origen && origen !== sitio(u) ? " (cita a " + esc(origen) + ")" : "") + "</span>";
+      $("ficha-titulo").textContent = x.j;
+      $("ficha-cuerpo").innerHTML = '<p class="que"><span>' + esc(x.puesto || "Puesto " + SIN) + (x.tipo && x.tipo !== "retorno" && x.tipo !== "retiro" ? ", " + TIPO[x.tipo].toLowerCase() : "") + "</span>" + '<span class="estado' + (oficial ? " nuevo" : " falta") + '">' + (vivo ? "Rumor: " : "") + esc(nivel) + "</span></p>" +
+        '<div class="ruta">' + eq(x.de, cd, "Sale de ", "Sin dato") + FLECHA.replace('role="img" aria-label="a"', 'aria-hidden="true"') + eq(x.a, ca, "Va a ", x.tipo === "retiro" ? "Se retira" : "Sin dato") + "</div>" +
+        (r && nivel !== "Se cayó" ? '<ol class="escala" aria-label="Niveles">' + [...ABIERTOS, "Oficial"].map((n) => "<li" + (n === nivel ? ' aria-current="step"' : "") + ">" + n + "</li>").join("") + "</ol>" : "") +
+        '<p class="texto">' + esc(r && !oficial ? r.resumen : resumenDe(m)) + "</p>" +
+        (r && !oficial && r.link ? '<p class="fuentes">Fuente del resumen: ' + fuente([r.link, ""]) + "</p>" : "") +
+        (!g ? "" : "<h3>En Primera " + F.anio + "</h3>" + (g === "duda" ? "<p>Partidos, minutos y goles: " + SIN + "</p>" : '<dl class="jugo">' + cifra("Partidos", g.pj) + cifra("Minutos", g.min) + cifra("Goles", g.goles) + "</dl><p>" + (g.en.length > 1 ? g.en.map((y) => esc(y.e) + ": " + plural(y.pj, "partido", "partidos") + " y " + plural(y.goles, "gol", "goles")).join(". ") : "Con " + esc(g.en[0].e)) + ".</p>")) +
+        '<h3>Historia</h3><ol class="historia">' + pasos.map((p) => '<li><span class="dato">' + (p.fecha ? '<time datetime="' + p.fecha + '">' + diaMesAnio(p.fecha) + "</time>" : "Fecha " + SIN) + "</span><div><b>" + esc(p.t) + ".</b> " + esc(p.d) + '<p class="fuentes">' + p.f.map(fuente).join(" · ") + "</p></div></li>").join("") + "</ol>";
+      $("ficha-dicho").textContent = ""; $("link-ficha").hidden = true;
+      abierta = k;
+    }
+    const laDelLink = () => fichas.get(new URLSearchParams(location.search).get("ficha") || "") || null;
+    const direccion = (k) => { const q = new URLSearchParams(location.search); if (k) q.set("ficha", k); else q.delete("ficha"); const t = q.toString(); return location.pathname + (t ? "?" + t : "") + location.hash; };
+    function abrirFicha(f) {
+      pintarFicha(f);
+      if (!caja.open) { if (caja.showModal) caja.showModal(); else caja.setAttribute("open", ""); }
+      caja.scrollTop = 0;
+      if (!conTeclado && caja.animate) caja.animate(quieto.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.23,1,.32,1)" });
+    }
+    const cerrarFicha = () => { if (caja.close) caja.close(); else caja.removeAttribute("open"); };
+    document.addEventListener("click", (ev) => {
+      const a = ev.target.closest("a[data-ficha]");
+      if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;   // en otra pestaña, como cualquier link
+      ev.preventDefault();
+      try { history.pushState({ ficha: true }, "", direccion(a.dataset.ficha)); } catch (e) { /* abierta como archivo: la ficha se ve igual */ }
+      abrirFicha(fichas.get(a.dataset.ficha));
     });
+    $("cerrar-ficha").addEventListener("click", cerrarFicha);
+    caja.addEventListener("click", (ev) => { if (ev.target === caja) cerrarFicha(); });
+    caja.addEventListener("close", () => {   // con el botón, con Escape o tocando afuera
+      if (!new URLSearchParams(location.search).has("ficha")) return;
+      if (history.state && history.state.ficha) history.back();
+      else try { history.replaceState(null, "", direccion("")); } catch (e) { /* la página sigue igual */ }
+    });
+    addEventListener("popstate", () => { const f = laDelLink(); if (f) abrirFicha(f); else if (caja.open) cerrarFicha(); });
+    $("copiar-ficha").addEventListener("click", async () => {
+      const link = PAGINA + "?ficha=" + abierta, campo = $("link-ficha");
+      let listo = false;
+      try { await navigator.clipboard.writeText(link); listo = true; } catch (e) { /* sin permiso o abierta como archivo */ }
+      if (!listo) {
+        campo.value = link; campo.hidden = false; campo.focus(); campo.select();
+        try { listo = document.execCommand("copy"); } catch (e) { /* queda a la vista para copiarlo a mano */ }
+      }
+      if (listo) { campo.hidden = true; $("copiar-ficha").focus(); }
+      const dicho = $("ficha-dicho");
+      dicho.classList.toggle("listo", listo);
+      dicho.textContent = listo ? "✓ Link copiado" : "No se pudo copiar solo. Copia el link desde el recuadro.";
+      dicho.scrollIntoView({ block: "nearest" });   // en el celular puede quedar bajo el borde de la ficha
+    });
+    const pedida = laDelLink();
+    if (pedida) {
+      if (pedida.r && abierto(pedida.r)) mostrar("rumores");
+      $("fichajes").scrollIntoView();
+      abrirFicha(pedida);
+    }
   }
 
   /* ---------- Estadísticas por equipo, arqueros y árbitros: desde web/estadisticas.js ---------- */

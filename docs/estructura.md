@@ -9,6 +9,8 @@ liga-chilena/
 │   ├── partidos.csv          # datos de ejemplo (solo lo usa tabla.py)
 │   ├── fichajes.csv          # mercado de pases, se llena a mano
 │   ├── tecnicos.csv          # cambios de técnico, se llena a mano
+│   ├── rumores.csv           # rumores del mercado, se llena a mano
+│   ├── rumores_historial.csv # cada cambio de nivel de un rumor; solo se agregan filas al final
 │   ├── planteles.csv         # números confirmados y errores de ESPN en los planteles, a mano
 │   ├── correcciones.csv      # fechas de partidos corregidas, con sus fuentes
 │   ├── predicciones_conteos.csv # registro de córners y amarillas (ídem)
@@ -24,6 +26,7 @@ liga-chilena/
 │   ├── primera_b.py          # importa Primera B y Copa Chile (tabla otros_partidos)
 │   ├── copas.py              # genera web/copas.js: copas 2026 y camino a Primera (solo informativo)
 │   ├── fichajes.py           # revisa los fichajes y genera web/fichajes.js
+│   ├── rumores.py            # revisa los rumores y genera web/rumores.js; ningún otro archivo los lee
 │   ├── conteos.py            # modelo de córners, amarillas y tapadas, con su validación
 │   ├── registro_conteos.py   # córners y amarillas predichos antes de cada partido, y su evaluación
 │   ├── estadisticas.py       # tarjetas, córners, tapadas, tiros, árbitro y público; genera web/estadisticas.js
@@ -59,6 +62,8 @@ liga-chilena/
 │   ├── test_registro_conteos.py # registro de córners y amarillas, en una base temporal
 │   ├── test_estadisticas.py  # enlace con ESPN, datos que faltan, descarga y planteles
 │   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
+│   ├── test_rumores.py       # niveles, historial de solo agregar y que los rumores no cambien nada más
+│   ├── test_webkit.py        # copiar el link de una ficha, en WebKit; se salta si no está Playwright
 │   ├── test_documentos.py    # los enlaces entre el README y docs/ llevan a algo que existe
 │   ├── test_historica.py     # prueba del importador de 2017–2021
 │   ├── test_nombres.py       # nombres de jugadores e identidad por número de ESPN
@@ -72,6 +77,7 @@ liga-chilena/
 │   ├── icono.svg, icono.png  # ícono de la página y de Streamlit
 │   ├── compartir.png         # imagen que se ve al compartir el link
 │   ├── fichajes.js           # generado por src/fichajes.py (no editar a mano)
+│   ├── rumores.js            # generado por src/rumores.py (no editar a mano)
 │   ├── estadisticas.js       # generado por src/estadisticas.py (no editar a mano)
 │   ├── planteles.js          # generado por src/planteles.py (no editar a mano)
 │   ├── jugadores.js          # generado por src/proyeccion.py (no editar a mano); se carga al llegar a Goleadores
