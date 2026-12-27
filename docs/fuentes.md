@@ -73,7 +73,7 @@ Los rumores van aparte, en `data/rumores.csv` y `data/rumores_historial.csv`. Ca
 - **Las redes sociales no se leen nunca con un programa.** Tampoco los RSS de YouTube: su `robots.txt` prohíbe `/feeds/videos.xml`. Lo mismo vale para Transfermarkt, AiScore y Google News.
 - Antes de leer un sitio mira su `robots.txt` del momento. Se presenta con su nombre (`cabapio-lector`), espera 1,5 segundos entre dos peticiones al mismo sitio, no sale de su dominio y no repite lo ya leído.
 - Lo encontrado queda en `data/noticias.csv`, que no se sube a git: link, quién lo informa, fecha, jugador, clubes y una palabra sobre qué dice (interés, negocian, acuerdo, anuncia, se cae, se va), que hace falta para calcular el nivel. No guarda títulos, textos, fotos, comentarios ni datos de seguidores.
-- **Cuentas:** 37 comprobadas. Las de los clubes, porque las enlaza su sitio oficial; las de los 4 periodistas, porque una noticia muestra su publicación. Hay 24 sin comprobar, que no se usan.
+- **Cuentas:** 37 comprobadas. Las de los clubes, porque las enlaza su sitio oficial; las de los 4 periodistas, porque una noticia muestra su publicación. Hay 22 cuentas y 2 sitios de clubes (Everton y San Luis, que no responden) sin comprobar: no se usan.
 
 **Prueba del 20 al 27 de diciembre de 2026.** Leyó 1.565 links con 174 peticiones en 66 segundos; la segunda vez, 52 peticiones y 8 segundos. Entendió 73 noticias como fichajes y dejó 19 propuestas.
 

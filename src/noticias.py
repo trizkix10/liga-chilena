@@ -797,7 +797,7 @@ def ver_fuentes() -> None:
         sys.exit("\n".join(f"❌ {m}" for m in malos))
     print(f"✅ {len(filas)} fuentes, sin errores.")
     for titulo, cuales in (("Se leen con el programa", [f for f in filas if f["lectura"] != "a mano"]), ("Sitios a mano", [f for f in filas if f["lectura"] == "a mano" and f["red"] == "sitio"]),
-                           ("Cuentas comprobadas", [f for f in filas if f["red"] != "sitio" and f["comprobada"] == "sí"]), ("Cuentas sin comprobar, no se usan", [f for f in filas if f["comprobada"] != "sí"])):
+                           ("Cuentas comprobadas", [f for f in filas if f["red"] != "sitio" and f["comprobada"] == "sí"]), ("Sin comprobar, no se usan", [f for f in filas if f["comprobada"] != "sí"])):
         print(f"\n{titulo}: {len(cuales)}\n  " + "\n  ".join(f"{f['nombre']}, {f['red']}: {f['direccion'] or 'sin dirección'}" + (f". {f['nota']}" if f["nota"] else "") for f in cuales))
 
 
