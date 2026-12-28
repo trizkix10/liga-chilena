@@ -192,11 +192,19 @@ def construir() -> dict:
     }
 
 
-if __name__ == "__main__":
+def por_revisar() -> list[str]:
+    """Lo que calza mal entre la base y src/torneo.py. No impide exportar, pero hay que mirarlo."""
+    malos = avisos()
     if (torneo := torneo_en_curso()) not in (ANTERIOR, TEMPORADA) or (torneo == ANTERIOR and len(partidos_futuros())):
-        print(f"⚠️  El torneo en curso es {torneo}, pero la página está en {TEMPORADA}. "
-              "Mira en docs/uso.md la sección «Cuando empiece un torneo nuevo».")
-    for a in avisos():
+        malos.insert(0, f"El torneo en curso es {torneo}, pero la página está en {TEMPORADA}. "
+                        "Mira en docs/uso.md la sección «Cuando empiece un torneo nuevo».")
+    return malos
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["avisos"]:   # actualizar.sh lo usa para avisar en la automática
+        sys.exit("\n".join(por_revisar()) or None)
+    for a in por_revisar():
         print(f"⚠️  {a}")
     try:
         datos = construir()

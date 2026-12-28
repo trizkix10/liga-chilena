@@ -134,7 +134,12 @@ paso "Registro de predicciones (solo partidos que no han empezado)"
 python src/predicciones.py registrar || fallar "src/predicciones.py falló (detalle arriba)."
 
 paso "Goles $TORNEOS desde ESPN (solo los partidos que faltan)"
-python src/espn.py goles $TORNEOS || fallar "Falló la descarga de goles desde ESPN (detalle arriba)."
+GOLES="al día"
+python src/espn.py goles $TORNEOS || {
+  [[ $? == 5 ]] || fallar "Falló la descarga de goles desde ESPN (detalle arriba)."
+  parte_fallo "goles"
+  GOLES="hay partidos cuyos goles no suman el marcador (detalle arriba)"
+}
 
 # Lo que sigue es extra: si ESPN no lo trae o falla, avisa y continúa. Lo que falte se pide la próxima vez.
 paso "Estadísticas $TORNEOS desde ESPN (solo los partidos que faltan)"
@@ -164,6 +169,7 @@ fi
 
 paso "Generando web/datos.js"
 python src/exportar.py || fallar "src/exportar.py falló (detalle arriba)."
+python src/exportar.py avisos 2>/dev/null || parte_fallo "equipos"   # el detalle ya salió arriba
 
 # Los fichajes se anotan a mano: un error en data/fichajes.csv no detiene lo demás y deja la versión anterior en la página.
 paso "Generando web/fichajes.js"
@@ -228,6 +234,7 @@ echo "──────── Resumen ────────"
 echo "Último partido guardado:  $ULTIMO"
 echo "Partidos nuevos ($TORNEOS):   $NUEVOS (jugados en total: $JUGADOS_DESPUES)"
 echo "web/datos.js cambió:      $CAMBIO"
+echo "Goles:                    $GOLES"
 echo "Fichajes:                 $FICHAJES"
 echo "Rumores:                  $RUMORES"
 echo "Estadísticas:             $ESTADISTICAS"

@@ -28,6 +28,7 @@ URL_DETALLE = "https://site.api.espn.com/apis/site/v2/sports/soccer/chi.1/summar
 LIGA = 265
 SESION = requests.Session()
 ESPERA_GOLES = timedelta(days=14)   # hasta cuándo se vuelve a pedir un partido cuyos goles no suman el marcador
+GOLES_NORMAL = timedelta(days=2)   # recién jugado, es normal que falten goles: hasta aquí no se avisa
 MINIMO_DE_ANTES = 0.9   # con menos de esta parte de los partidos que ya había, la respuesta de ESPN no se guarda
 
 # Partidos que ESPN muestra como terminados (FT) pero cuyo resultado lo fijó el Tribunal de Disciplina.
@@ -194,21 +195,23 @@ def detalle_a_filas(partido_id: int, datos: dict) -> tuple[list[dict], list[dict
     return goles, apariciones, por_equipo
 
 
-def descargar_goles(temporada: int, reintentar: bool = False) -> None:
+def descargar_goles(temporada: int, reintentar: bool = False) -> list[str]:
     """Pide el detalle de los partidos terminados de ESPN que aún no están en detalle_partidos y, por unos días, el de los que no
-    cuadraron: recién terminado un partido, ESPN puede traer el marcador y todavía no todos los goles."""
+    cuadraron: recién terminado un partido, ESPN puede traer el marcador y todavía no todos los goles. Devuelve los que siguen
+    sin cuadrar pasados unos días: a ESPN le faltan goles o el resultado lo fijó el Tribunal (ver SECRETARIA)."""
     condicion = "d.partido_id IS NULL OR d.cuadra = 0" if reintentar else "d.partido_id IS NULL OR (d.cuadra = 0 AND p.fecha > :desde)"
     faltan = leer(
-        "SELECT p.id, p.local, p.visita, p.gl, p.gv FROM partidos p "
+        "SELECT p.id, p.fecha, p.local, p.visita, p.gl, p.gv FROM partidos p "
         "LEFT JOIN detalle_partidos d ON d.partido_id = p.id "
         f"WHERE p.temporada = :t AND p.estado = 'FT' AND p.id < 0 AND ({condicion}) ORDER BY p.fecha",
         t=temporada, **({} if reintentar else {"desde": (datetime.now(timezone.utc) - ESPERA_GOLES).strftime("%Y-%m-%d")}),
     )
     if faltan.empty:
         print(f"Goles {temporada}: nada nuevo que descargar")
-        return
+        return []
 
-    no_cuadran = []
+    no_cuadran, por_revisar = [], []
+    limite = (datetime.now(timezone.utc) - GOLES_NORMAL).strftime("%Y-%m-%d")
     for k, p in enumerate(faltan.itertuples(), 1):
         r = SESION.get(URL_DETALLE, params={"event": -p.id}, timeout=30)
         r.raise_for_status()
@@ -216,6 +219,8 @@ def descargar_goles(temporada: int, reintentar: bool = False) -> None:
         cuadra = (por_equipo.get(p.local) == p.gl and por_equipo.get(p.visita) == p.gv)
         if not cuadra:
             no_cuadran.append(f"{p.local} {p.gl}-{p.gv} {p.visita} (ESPN: {por_equipo})")
+            if p.fecha < limite:
+                por_revisar.append(no_cuadran[-1])
         guardar_detalle(p.id, goles, apariciones, cuadra, datetime.now(timezone.utc).isoformat(timespec="seconds"))
         if k % 20 == 0:
             print(f"  {temporada}: {k}/{len(faltan)} partidos")
@@ -224,6 +229,7 @@ def descargar_goles(temporada: int, reintentar: bool = False) -> None:
     print(f"Goles {temporada}: {len(faltan)} partidos descargados, {len(no_cuadran)} no cuadran con el marcador")
     for linea in no_cuadran:
         print(f"  ⚠️  {linea}")
+    return por_revisar
 
 
 def error_conexion(e: requests.RequestException) -> None:
@@ -242,8 +248,10 @@ if __name__ == "__main__":
             for t in args[1:]:
                 descargar(int(t))
         elif len(args) >= 2 and args[0] == "goles":
-            for t in args[1:]:
-                descargar_goles(int(t), reintentar)
+            if [x for t in args[1:] for x in descargar_goles(int(t), reintentar)]:
+                print("Van más de dos días y esos goles no suman el marcador: si el resultado lo fijó el Tribunal, agrégalo a "
+                      "SECRETARIA, en src/espn.py.", file=sys.stderr)
+                sys.exit(5)   # actualizar.sh sigue, pero avisa
         elif args == ["torneos"]:
             print(*torneos_por_descargar())
         else:

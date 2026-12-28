@@ -30,6 +30,8 @@ case "$*" in
   *candado.py*) exec "{sys.executable}" "$@" ;;
   "src/espn.py torneos") echo 2026 ;;
   "src/espn.py descargar"*) if caso espn_vacio; then echo "ESPN trajo 0 partidos" >&2; exit 3; fi; if caso espn_error; then exit 1; fi ;;
+  "src/espn.py goles"*) if caso goles_a_medias; then exit 5; fi; if caso goles_error; then exit 1; fi ;;
+  "src/exportar.py avisos") if caso equipos_distintos; then exit 1; fi ;;
   "src/estadisticas.py actualizar"*) if caso estadisticas_error; then exit 1; fi ;;
   "src/registro_conteos.py registrar") if caso corners_error; then echo roto >> data/predicciones_conteos.csv; exit 1; fi ;;
   "src/proyeccion.py exportar") if caso jugadores_error; then echo roto > web/jugadores.js; exit 1; fi ;;
@@ -332,6 +334,15 @@ class Automatica(unittest.TestCase):
         self.assertEqual((self.git("status", "--porcelain"), self.avisos()),
                          ("", ["Resultados y predicciones al día, pero falló: estadísticas, córners, planteles, jugadores."]))
         self.assertTrue(self.estado("ultima_buena").exists())
+
+    def test_avisa_lo_que_publica_a_medias(self):
+        """Goles que no suman el marcador, o un fixture con otros equipos: la página sale igual, pero hay que mirarlo."""
+        self.con("novedades", "goles_error")
+        self.se_detiene("goles desde ESPN")
+        (self.juego / "goles_error").unlink()
+        self.con("goles_a_medias", "equipos_distintos")
+        self.assertEqual(self.correr(), 0, self.registro())
+        self.assertEqual(self.avisos()[1:], ["Resultados y predicciones al día, pero falló: goles, equipos."])
 
     def test_dice_cuando_una_parte_falla_tres_corridas_seguidas(self):
         aviso = "Resultados y predicciones al día, pero falló: planteles"

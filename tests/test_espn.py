@@ -66,15 +66,19 @@ class GolesAMedias(BaseTemporal):
             return mock.Mock(json=lambda: datos)
         ahora = mock.Mock(wraps=datetime, now=lambda tz=None: datetime.fromisoformat(hoy).replace(tzinfo=timezone.utc))
         with mock.patch.object(espn.SESION, "get", get), mock.patch.object(espn, "datetime", ahora), mock.patch.object(espn.time, "sleep"), mock.patch("builtins.print"):
-            espn.descargar_goles(2031)
+            self.a_medias = espn.descargar_goles(2031)
         return pedidos
 
     def test_se_piden_de_nuevo_por_unos_dias(self):
         db.guardar([(-50, 265, 2031, "2031-05-01T20:00Z", None, "FT", "Colo Colo", "Everton CD", 2, 0)])
         self.assertEqual(self.pedidos("2031-05-01T22:10:00", 1), [50])
-        self.assertEqual(self.pedidos("2031-05-02T13:00:00", 2), [50])   # la corrida siguiente lo completa
+        self.assertEqual(self.a_medias, [])   # recién jugado: es normal
+        self.assertEqual(self.pedidos("2031-05-04T13:00:00", 1), [50])
+        self.assertEqual(len(self.a_medias), 1)   # van tres días: hay que mirarlo
+        self.assertEqual(self.pedidos("2031-05-05T13:00:00", 2), [50])   # la corrida siguiente lo completa
+        self.assertEqual(self.a_medias, [])
         self.assertEqual(len(db.leer("SELECT * FROM goles WHERE partido_id = -50")), 2)
-        self.assertEqual(self.pedidos("2031-05-03T13:00:00", 2), [])     # ya cuadra: no se pide más
+        self.assertEqual(self.pedidos("2031-05-06T13:00:00", 2), [])     # ya cuadra: no se pide más
 
     def test_despues_de_dos_semanas_queda_como_esta(self):
         db.guardar([(-60, 265, 2032, "2032-05-01T20:00Z", None, "FT", "Colo Colo", "Everton CD", 2, 0)])

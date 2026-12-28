@@ -188,6 +188,7 @@ class ConFixture(ConHistoria):
         with mock.patch.object(torneo, "DESCIENDEN", ["Cobresal", "U. de Concepción"]):   # el fixture trae a Cobresal
             self.assertIn("Cobresal", torneo.equipos_torneo())
             self.assertIn("Solo en el fixture: Cobresal", torneo.avisos()[0])
+            self.assertIn("Solo en el fixture: Cobresal", "".join(exportar.por_revisar()))
 
     def test_5_goles_descargados_pero_ninguno_del_torneo(self):
         db.guardar(fixture())
