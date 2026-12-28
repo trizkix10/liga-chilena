@@ -28,6 +28,18 @@ def _funcion(nombre: str) -> str:
     return re.search(rf"^  function {nombre}\(.*?^  }}$", PAGINA, re.M | re.S).group(0)
 
 
+def correr_js(codigo: str):
+    """Corre `codigo`, que termina devolviendo un JSON, y entrega lo que devolvió."""
+    codigo = "(function () {" + codigo + "})()"
+    if shutil.which("node"):
+        orden = ["node", "-e", "process.stdout.write(eval(require('fs').readFileSync(0, 'utf8')))"]
+    elif shutil.which("osascript"):
+        orden = ["osascript", "-l", "JavaScript", "-"]
+    else:
+        raise unittest.SkipTest("falta Node para correr el código de la página")
+    return json.loads(subprocess.run(orden, input=codigo, capture_output=True, encoding="utf-8", check=True, timeout=60).stdout)
+
+
 def _cruces_de_la_pagina() -> list[dict]:
     codigo = DATOS + "\nconst D = DATOS;\n" + "\n".join(_funcion(f) for f in ("poisson", "tau", "predecir", "enteros")) + """
     const equipos = Object.keys(D.fuerzas), filas = [];
@@ -36,14 +48,7 @@ def _cruces_de_la_pagina() -> list[dict]:
       filas.push({ local: L, visita: V, p, cien: enteros(p) });
     }
     return JSON.stringify(filas);"""
-    codigo = "(function () {" + codigo + "})()"
-    if shutil.which("node"):
-        orden = ["node", "-e", "process.stdout.write(eval(require('fs').readFileSync(0, 'utf8')))"]
-    elif shutil.which("osascript"):
-        orden = ["osascript", "-l", "JavaScript", "-"]
-    else:
-        raise unittest.SkipTest("falta Node para correr el código de la página")
-    return json.loads(subprocess.run(orden, input=codigo, capture_output=True, text=True, check=True, timeout=60).stdout)
+    return correr_js(codigo)
 
 
 class Suman100(unittest.TestCase):

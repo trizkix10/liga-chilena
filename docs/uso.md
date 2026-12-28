@@ -279,6 +279,8 @@ python tests/test_divisiones.py      # pruebas de Primera B y Copa Chile, en una
 python tests/test_torneo.py          # paso de un torneo a otro, en una base temporal
 python tests/test_correcciones.py    # fechas corregidas, en una base temporal
 python tests/test_porcentajes.py     # los tres porcentajes de cada cruce suman 100, sin red ni base
+python tests/test_calculos.py        # las cuentas de base, con partidos ficticios
+python tests/test_pagina.py          # la página calcula lo mismo que Python, sin red ni base
 python tests/test_documentos.py      # los enlaces entre el README y docs/
 python tests/test_copas.py           # copas 2026 y camino a Primera, sin red ni base
 python tests/test_fichajes.py        # fichajes e historial entre equipos, sin red ni base

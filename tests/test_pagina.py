@@ -1,0 +1,87 @@
+"""Las cuentas que la página repite en JavaScript dan lo mismo que las de Python, y el texto de los datos no puede meter código.
+
+Se corre el código de web/index.html con Node o, en un Mac sin Node, con osascript.
+
+Uso:
+    python tests/test_pagina.py
+"""
+import json
+import re
+import unittest
+from itertools import combinations, permutations
+
+from test_porcentajes import DATOS, PAGINA, RAIZ, _funcion, correr_js   # agrega src/ a la ruta
+
+import numpy as np
+from scipy.stats import nbinom
+
+from modelo import matriz_marcadores, resultado_1x2
+from proyeccion import prob_mejor
+
+D = json.loads(re.search(r"\{.*\}", DATOS, re.S).group(0))
+JUGADORES = (RAIZ / "web" / "jugadores.js").read_text(encoding="utf-8")
+
+
+def linea(nombre: str) -> str:
+    """Una función de una sola línea de la página, como `esc`."""
+    return re.search(rf"^  const {nombre} = .*$", PAGINA, re.M).group(0)
+
+
+class IgualQuePython(unittest.TestCase):
+    def test_los_partidos(self):
+        """1X2, goles esperados y los 121 marcadores de cada cruce."""
+        js = correr_js(DATOS + "\nconst D = DATOS;\n" + "\n".join(_funcion(f) for f in ("poisson", "tau", "predecir")) + """
+            const e = Object.keys(D.fuerzas), r = [];
+            for (const L of e) for (const V of e) if (L !== V) r.push([L, V, predecir(L, V)]);
+            return JSON.stringify(r);""")
+        self.assertEqual(len(js), len(list(permutations(D["fuerzas"], 2))))
+        for local, visita, r in js:
+            fl, fv = D["fuerzas"][local], D["fuerzas"][visita]
+            m = matriz_marcadores(np.exp(D["base"] + D["local"] + fl["a"] + fv["d"]), np.exp(D["base"] + fv["a"] + fl["d"]), D["rho"])
+            np.testing.assert_allclose([r["pL"], r["pE"], r["pV"]], resultado_1x2(m), atol=1e-12, err_msg=f"{local} - {visita}")
+            for x in r["marcadores"]:
+                self.assertAlmostEqual(x["p"], m[x["i"], x["j"]], places=12)
+
+    def test_los_partidos_de_control(self):
+        """Los que `src/exportar.py` calculó con las fuerzas sin redondear."""
+        js = correr_js(DATOS + "\nconst D = DATOS;\n" + "\n".join(_funcion(f) for f in ("poisson", "tau", "predecir")) + """
+            return JSON.stringify(D.control.map((c) => predecir(c.local, c.visita)).map((r) => [r.pL, r.pE, r.pV]));""")
+        self.assertTrue(js)
+        np.testing.assert_allclose(js, [c["p"] for c in D["control"]], atol=0.002)   # la misma tolerancia que avisa la página
+
+    def test_los_corners(self):
+        K = D["corners"]
+        js = correr_js(DATOS + "\nconst D = DATOS;\n" + _funcion("cornersDe") + """
+            const e = Object.keys(D.corners.equipos), r = [];
+            for (const L of e) for (const V of e) if (L !== V) for (const lado of [0.5, -0.5]) r.push([L, V, lado, cornersDe(L, V, lado)]);
+            return JSON.stringify(r);""")
+        for equipo, rival, lado, r in js:
+            mu = np.exp(K["base"] + K["local"] * lado + K["equipos"][equipo][0] + K["equipos"][rival][1])
+            n = 1 / K["dispersion"]
+            self.assertAlmostEqual(r["mu"], mu, places=9)
+            self.assertEqual([r["min"], r["max"]], list(nbinom.ppf([0.1, 0.9], n, n / (n + mu))), (equipo, rival))
+
+    def test_quien_tiene_mejor_tasa(self):
+        """Todos los pares de una muestra de jugadores, incluidos los más distintos."""
+        js = correr_js("const window = {};\n" + JUGADORES.replace("const JUGADORES", "window.JUGADORES") + "\n" + "\n".join(_funcion(f) for f in ("lnGamma", "beta"))
+                       + "\n" + linea("probMejor") + """
+            const J = window.JUGADORES, col = (c) => J.columnas.indexOf(c), t = J.jugadores.filter((x) => x[col("tasa")] !== null)
+              .sort((a, b) => a[col("tasa")] - b[col("tasa")]).filter((x, i) => i % 5 === 0).map((x) => ({ tasa: x[col("tasa")], forma: x[col("forma")] }));
+            return JSON.stringify([t, t.map((a) => t.map((b) => probMejor(a, b)))]);""")
+        jugadores, p = js
+        self.assertGreater(len(jugadores), 20)
+        for i, k in combinations(range(len(jugadores)), 2):
+            a, b = jugadores[i], jugadores[k]
+            self.assertAlmostEqual(p[i][k], float(prob_mejor(a["tasa"], a["forma"], b["tasa"], b["forma"])), places=8)
+            self.assertAlmostEqual(p[i][k] + p[k][i], 1, places=9)
+
+
+class Texto(unittest.TestCase):
+    def test_esc_no_deja_pasar_nada_que_abra_una_etiqueta_o_un_atributo(self):
+        malo = """<img src=x onerror="alert(1)">'&"""
+        self.assertEqual(correr_js(linea("esc") + f"\nreturn JSON.stringify(esc({json.dumps(malo)}));"),
+                         "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&#39;&amp;")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -60,6 +60,8 @@ liga-chilena/
 │   └── tabla.py              # tabla de posiciones (ejercicio inicial)
 ├── tests/
 │   ├── base_temporal.py      # una base temporal nueva para cada clase de pruebas
+│   ├── test_calculos.py      # Dixon-Coles, peso temporal, tabla de puntos, desempates, secretaría y autogoles
+│   ├── test_pagina.py        # las cuentas de la página en JavaScript dan lo mismo que las de Python
 │   ├── test_correcciones.py  # fechas corregidas: volver a descargar no devuelve la mala
 │   ├── test_divisiones.py    # pruebas de Primera B, Copa Chile y el modelo de dos divisiones
 │   ├── test_arranque.py      # el experimento de las fuerzas al empezar hace lo que dice su regla
