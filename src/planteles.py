@@ -51,6 +51,7 @@ PAISES = {
     "USA": "Estados Unidos", "Uruguay": "Uruguay", "Venezuela": "Venezuela",
 }
 VIGENCIA = timedelta(days=1)
+MINIMO = 11   # con menos jugadores la respuesta llegó cortada: ni siquiera alcanza para un equipo
 # Página de Wikipedia de los equipos que suben. Al cambiar de torneo hay que agregar los nuevos.
 PAGINAS = {"Cobreloa": "Club de Deportes Cobreloa", "San Luis": "San Luis de Quillota"}
 PUESTOS_WIKI = {"POR": "Arquero", "DEF": "Defensa", "MED": "Medio", "DEL": "Delantero"}
@@ -93,7 +94,7 @@ def a_filas(equipo: str, datos: dict, competencia: str, descargado: str) -> list
 
 
 def descargar() -> int:
-    """Reemplaza el plantel de cada equipo. Si ESPN no responde o lo trae vacío, deja el anterior. Devuelve los que faltaron."""
+    """Reemplaza el plantel de cada equipo. Si ESPN no responde o lo trae vacío o cortado, deja el anterior. Devuelve los que faltaron."""
     ahora = datetime.now(timezone.utc)
     ultima = leer("SELECT equipo, MAX(descargado) AS d FROM planteles GROUP BY equipo").set_index("equipo")["d"]
     equipos = [e for e in equipos_torneo() if e not in ultima or ahora - datetime.fromisoformat(ultima[e]) > VIGENCIA]
@@ -113,8 +114,11 @@ def descargar() -> int:
                 except (requests.RequestException, KeyError, TypeError, ValueError) as error:
                     print(f"  ⚠️  {e}: {type(error).__name__}")
                 time.sleep(0.3)
-            if filas:
+            if len(filas) >= MINIMO:
                 break
+            if filas:
+                print(f"  ⚠️  {e}: ESPN trajo solo {len(filas)} jugadores")
+            filas = []
         if filas:
             reemplazar("planteles", filas, equipo=e)
         else:

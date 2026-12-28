@@ -197,6 +197,13 @@ class Planteles(base_temporal.BaseTemporal):
                 mock.patch.object(planteles.time, "sleep"):
             self.assertEqual(planteles.descargar(), 1)
         self.assertEqual(list(db.leer("SELECT jugador FROM planteles")["jugador"]), ["Juan Pérez"])
+        # Con menos de 11 jugadores no es un plantel: la respuesta llegó cortada.
+        cortado = {"athletes": [self.ATLETA | {"id": str(k), "displayName": f"Otro {k}"} for k in range(10)]}
+        cortada = lambda liga, resto="": cortado if resto else {"sports": [{"leagues": [{"teams": [{"team": {"id": "1", "displayName": "Everton CD"}}]}]}]}
+        with mock.patch.object(planteles, "equipos_torneo", lambda: ["Everton"]), mock.patch.object(planteles, "pedir", cortada), \
+                mock.patch.object(planteles.time, "sleep"):
+            self.assertEqual(planteles.descargar(), 1)
+        self.assertEqual(list(db.leer("SELECT jugador FROM planteles")["jugador"]), ["Juan Pérez"])
 
 
 HOY = datetime(2026, 12, 22)
