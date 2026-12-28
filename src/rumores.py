@@ -79,8 +79,13 @@ def leer_fecha(texto: str) -> date | None:
     return d if d.isoformat() == texto else None
 
 
+LINK = r"https://[^\s/]+\.[^\s/]+(/\S*)?"
+
+
 def error_medio(link: str) -> str | None:
     """Un rumor se apoya en un medio conocido o en una cuenta comprobada."""
+    if not re.fullmatch(LINK, link):
+        return f'"{link}" no es una dirección web (https://…)'
     return None if sitio(link) in MEDIOS or nombre_link(link) else fichajes.error_red(link) or f"{sitio(link)} no está en los medios conocidos (MEDIOS, en src/fichajes.py)"
 
 
@@ -101,7 +106,7 @@ def errores_paso(h: dict, antes: dict | None, hoy: date) -> list[str]:
     if antes and antes["nivel"] == h["nivel"]:
         malos.append(f'ya estaba en "{h["nivel"]}": el historial solo lleva cambios de nivel')
     links = [(h[c], h[o]) for c, o in (("link", "origen"), ("link_2", "origen_2")) if h[c]]
-    malos += [f'"{x}" no es una dirección web' for x, _ in links if not re.fullmatch(r"https?://[^\s/]+\.[^\s/]+(/\S*)?", x)]
+    malos += [f'"{x}" no es una dirección web (https://…)' for x, _ in links if h["nivel"] not in ABIERTOS and not re.fullmatch(LINK, x)]
     if bool(h["link_2"]) != bool(h["origen_2"]):
         malos.append("link_2 y origen_2 van juntos")
     if h["nivel"] in ABIERTOS:

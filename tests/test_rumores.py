@@ -90,6 +90,8 @@ class Niveles(unittest.TestCase):
         self.assertIn("1 o 2 frases", errores(paso(), rumores=[rumor(resumen="Una. Dos. Tres.")]))
         self.assertEqual(errores(paso(), rumores=[rumor(resumen="Deja la U. de Chile. Falta que firme.")]), "")
         self.assertEqual(errores(paso(), rumores=[rumor(link_resumen=OTRO)]), "")
+        self.assertIn("no es una dirección web", errores(paso(link="http://redgol.cl/nota")))
+        self.assertIn("no es una dirección web", errores(paso(), rumores=[rumor(link_resumen="http://redgol.cl/nota")]))
         self.assertIn("link_resumen: blog-de-nadie.cl", errores(paso(), rumores=[rumor(link_resumen="https://blog-de-nadie.cl/nota")]))
         self.assertIn("revisado es anterior", errores(paso(fecha="2026-12-21")))
 

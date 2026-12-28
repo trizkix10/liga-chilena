@@ -135,8 +135,8 @@ def errores_comunes(f: dict, hoy: date) -> list[str]:
         malos.append("revisado es anterior a la fecha del movimiento")
     for c in ("link", "link_2"):
         u = urlsplit(f[c])
-        if f[c] and (u.scheme not in ("http", "https") or "." not in u.netloc or " " in f[c]):
-            malos.append(f'{c}: "{f[c]}" no es una dirección web')
+        if f[c] and (u.scheme != "https" or "." not in u.netloc or " " in f[c]):
+            malos.append(f'{c}: "{f[c]}" no es una dirección web (https://…)')
         elif e := error_red(f[c]):
             malos.append(f"{c}: {e}")
         elif f["anuncia"] == "club" and red(f[c]) and duenio(f[c])["nombre"] not in (f.get("sale_de"), f.get("llega_a"), f.get("equipo")):
@@ -185,8 +185,8 @@ def revisar_avisos(avisos: list[dict], equipos: list[str], hoy: date | None = No
             malos.append(error_club(a["equipo"]) or f'"{a["equipo"]}" no juega el torneo {TEMPORADA}')
         for c in ("link", "link_2"):
             u = urlsplit(a[c])
-            if a[c] and (u.scheme not in ("http", "https") or "." not in u.netloc or " " in a[c]):
-                malos.append(f'{c}: "{a[c]}" no es una dirección web')
+            if a[c] and (u.scheme != "https" or "." not in u.netloc or " " in a[c]):
+                malos.append(f'{c}: "{a[c]}" no es una dirección web (https://…)')
             elif e := error_red(a[c]):
                 malos.append(f"{c}: {e}")
         try:

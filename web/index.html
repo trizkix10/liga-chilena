@@ -813,6 +813,8 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Links que vienen de los datos: solo https. esc() no detiene uno como "javascript:…".
+  const enlace = (u) => 'href="' + esc(/^https:\/\//.test(u) ? u : "#") + '" rel="noopener"';
   // Formato chileno: coma decimal ("2,46") y punto de miles ("1.176"), igual en toda la página.
   const num = (x, dec = 0) => x.toLocaleString("es-CL", { minimumFractionDigits: dec, maximumFractionDigits: dec });
   const pct = (p, dec = 0) => num(p * 100, dec) + "\u00a0%";
@@ -1666,7 +1668,7 @@
     const estado = (m) => m.estado === "oficial" ? etiqueta("Oficial", m.estado) : '<span class="estado falta">' + esc(m.estado) + "</span>";
     const MEDIOS = Object.assign({}, F.medios, RU && RU.medios);
     const sitio = (u) => { if (MEDIOS[u]) return MEDIOS[u]; const s = u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]; return MEDIOS[s] || s; };
-    const links = (m) => '<p class="fuentes ancho">' + (m.links.length > 1 ? "Fuentes: " : "Fuente: ") + m.links.map((u, i) => '<span class="junto"><a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>" + (i < m.links.length - 1 ? "," : "") + "</span>").join(" ") + "</p>";
+    const links = (m) => '<p class="fuentes ancho">' + (m.links.length > 1 ? "Fuentes: " : "Fuente: ") + m.links.map((u, i) => '<span class="junto"><a ' + enlace(u) + ">" + esc(sitio(u)) + "</a>" + (i < m.links.length - 1 ? "," : "") + "</span>").join(" ") + "</p>";
     // Si no lo anunció un club, la fecha es la de la noticia, no la del movimiento.
     const fecha = (m) => (m.fecha ? (m.anuncia === "club" ? "" : "Informado el ") + '<time datetime="' + m.fecha + '">' + diaMesAnio(m.fecha) + "</time>" : "Fecha " + SIN);
     const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
@@ -1749,7 +1751,7 @@
     const avisos = (F.avisos || []).filter((a) => sinRevisar(a) <= F.avisos_dias);
     function pintarAvisos() {
       $("fichajes-avisos").innerHTML = avisos.filter((a) => !equipo || a.equipo === equipo).map((a) => '<p class="aviso"><b>' + esc(a.titulo) + ".</b> " + esc(a.detalle) + ' Revisado el <time datetime="' + a.revisado + '">' + fmtLargo.format(fechaLocal(a.revisado)) + "</time>. " +
-        (a.links.length > 1 ? "Fuentes: " : "Fuente: ") + a.links.map((u) => '<a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>").join(" y ") + ".</p>").join("");
+        (a.links.length > 1 ? "Fuentes: " : "Fuente: ") + a.links.map((u) => '<a ' + enlace(u) + ">" + esc(sitio(u)) + "</a>").join(" y ") + ".</p>").join("");
     }
     pintarAvisos();
     function pintarOficiales() {
@@ -1847,7 +1849,7 @@
       if (m && !(r && m.estado !== "oficial")) pasos.push({ fecha: m.fecha, t: m.estado === "oficial" ? "Oficial" : "Por confirmar",
         d: (m.a ? "" : "Su salida de " + m.de + ". ") + (m.anuncia === "club" ? "Lo anunció un club." : m.estado === "oficial" ? "Lo confirman dos fuentes." : "Lo informa la prensa."), f: m.links.map((u) => [u, ""]) });
       pasos.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
-      const fuente = ([u, origen]) => '<span class="junto"><a href="' + esc(u) + '" rel="noopener">' + esc(sitio(u)) + "</a>" + (origen && origen !== sitio(u) && !sitio(u).endsWith(" de " + origen) ? " (cita a " + esc(origen) + ")" : "") + "</span>";
+      const fuente = ([u, origen]) => '<span class="junto"><a ' + enlace(u) + ">" + esc(sitio(u)) + "</a>" + (origen && origen !== sitio(u) && !sitio(u).endsWith(" de " + origen) ? " (cita a " + esc(origen) + ")" : "") + "</span>";
       $("ficha-titulo").textContent = x.j; $("ficha-titulo").classList.toggle("caido", nivel === "Se cayó");
       $("ficha-cuerpo").innerHTML = '<p class="que"><span>' + esc(x.puesto || "Puesto " + SIN) + (x.tipo && x.tipo !== "retorno" && x.tipo !== "retiro" ? ", " + TIPO[x.tipo].toLowerCase() : "") + "</span>" + (nivel === "Por confirmar" ? '<span class="estado falta">' + nivel + "</span>" : etiqueta(nivel, (vivo ? "Rumor: " : "") + nivel)) + "</p>" +
         '<div class="ruta">' + eq(x.de, cd, "Sale de ", "Sin dato") + FLECHA.replace('role="img" aria-label="a"', 'aria-hidden="true"') + eq(x.a, ca, "Va a ", x.tipo === "retiro" ? "Se retira" : "Sin dato") + "</div>" +
@@ -2053,7 +2055,7 @@
         '<p class="nota">PJ y goles son de Primera ' + PL.anio + ", en cualquier equipo; — significa que no jugó en Primera ese año. " + (T.primera ? "" : "De la Primera B no hay partidos por jugador: primero van los que están en su plantilla de Wikipedia. ") + "</p>" +
         (T.jugadores.some((f) => f[2] == null && /[nv]/.test(f[8])) ? '<p class="nota">Los números de ' + PL.temporada + " aún no se conocen.</p>" : "") +
         '<p class="nota">De los menores de 18 años y de quienes no se sabe la edad no se muestran nacimiento, estatura ni nacionalidad. Si dos jugadores figuran con el mismo número y no se pudo confirmar de quién es, los dos quedan sin dato.</p>' +
-        '<p class="nota">Fuentes: ESPN' + (T.wiki ? ', la <a href="' + esc(T.wiki) + '">plantilla de ' + esc(e) + "</a> en Wikipedia en español (" + LICENCIA + ")" : "") + " y los fichajes de esta página.</p></div>" + (E && E.equipos[e] ? '<div class="plegable" id="plantel-numeros"><div class="resto">' + numeros(e) + "</div></div>" + verMas("plantel-numeros", "Ver sus números en " + E.temporada, "Ocultar sus números") : numeros(e));
+        '<p class="nota">Fuentes: ESPN' + (T.wiki ? ', la <a ' + enlace(T.wiki) + '>plantilla de ' + esc(e) + "</a> en Wikipedia en español (" + LICENCIA + ")" : "") + " y los fichajes de esta página.</p></div>" + (E && E.equipos[e] ? '<div class="plegable" id="plantel-numeros"><div class="resto">' + numeros(e) + "</div></div>" + verMas("plantel-numeros", "Ver sus números en " + E.temporada, "Ocultar sus números") : numeros(e));
     }
     $("planteles-titulo").textContent = "Plantel " + PL.anio + " con los fichajes de " + PL.temporada;
     sel.addEventListener("change", () => pintar(sel.value));
@@ -2062,7 +2064,7 @@
 
   /* ---------- Copas y camino a Primera: solo informativo, desde web/copas.js ---------- */
   const SOLO_INFO = "Solo informativo: estos partidos no cuentan para la tabla, la simulación, los goleadores ni el modelo.";
-  const fuentes = (filtro) => "Fuente: Wikipedia en español, " + LICENCIA + ": " + C.fuentes.filter((f) => filtro.test(f.pagina)).map((f) => '<a href="' + esc(f.url) + '">' + esc(f.pagina.replace(/^Anexo:/, "")) + "</a>").join(", ") + ".";
+  const fuentes = (filtro) => "Fuente: Wikipedia en español, " + LICENCIA + ": " + C.fuentes.filter((f) => filtro.test(f.pagina)).map((f) => '<a ' + enlace(f.url) + ">" + esc(f.pagina.replace(/^Anexo:/, "")) + "</a>").join(", ") + ".";
   const diaMes = (iso, largo) => new Intl.DateTimeFormat("es-CL", largo ? { day: "numeric", month: "long", year: "numeric" } : { day: "numeric", month: "short" }).format(fechaLocal(iso)).replace(".", "");
 
   function pintarCopas() {
@@ -2104,7 +2106,7 @@
         (extra.length ? '<h3 class="sub">Después de las ' + r.pj + ' fechas</h3><ol class="casillas extra' + (extra.length === 1 ? " uno" : "") + '">' + extra.map((p, i) => casilla(p, i, c.equipo, true)).join("") + "</ol>" : "");
       document.querySelectorAll("[data-camino]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.camino === k));
     }
-    $("camino-cuerpo").innerHTML = '<p class="bajada">Cómo subieron ' + C.camino.map((c) => c.equipo).join(" y ") + ", partido a partido. " + SOLO_INFO + "</p>" +
+    $("camino-cuerpo").innerHTML = '<p class="bajada">Cómo subieron ' + C.camino.map((c) => esc(c.equipo)).join(" y ") + ", partido a partido. " + SOLO_INFO + "</p>" +
       '<div class="elegir-lista">' + C.camino.map((c, k) => '<button type="button" data-camino="' + k + '">' + esc(c.equipo) + "</button>").join("") + '</div><div id="camino-detalle"></div>' +
       '<p class="nota" style="margin-top:16px">En cada marcador, el primer número son los goles del club que subió.</p><p class="nota">' + fuentes(/Ascenso/) + "</p>";
     document.querySelectorAll("[data-camino]").forEach((b) => b.addEventListener("click", () => pintar(+b.dataset.camino)));

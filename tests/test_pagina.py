@@ -82,6 +82,14 @@ class Texto(unittest.TestCase):
         self.assertEqual(correr_js(linea("esc") + f"\nreturn JSON.stringify(esc({json.dumps(malo)}));"),
                          "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&#39;&amp;")
 
+    def test_los_links_de_los_datos_pasan_por_enlace(self):
+        """`esc` no basta en un link: "javascript:..." no lleva ningún signo que escapar."""
+        js = correr_js(linea("esc") + "\n" + linea("enlace") + """
+            return JSON.stringify(["https://anfp.cl/a?b=1&c=\\"2\\"", "javascript:alert(1)", "http://anfp.cl", " https://anfp.cl", "data:text/html,x", ""].map(enlace));""")
+        self.assertEqual(js, ['href="https://anfp.cl/a?b=1&amp;c=&quot;2&quot;" rel="noopener"'] + ['href="#" rel="noopener"'] * 5)
+        codigo = PAGINA[PAGINA.index("<script>"):]
+        self.assertEqual(re.findall(r"""href="' \+ (?!s\.id\b)[^+]*""", codigo), ["""href="' + esc(/^https:\\/\\//.test(u) ? u : "#") """.replace("\\\\", "\\")])
+
 
 if __name__ == "__main__":
     unittest.main()

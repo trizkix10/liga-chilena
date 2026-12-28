@@ -55,6 +55,7 @@ class Validar(unittest.TestCase):
         self.assertIn("anterior a este mercado", errores(fila(fecha="2025-12-10")))
         self.assertIn("revisado es anterior", errores(fila(revisado="2026-12-01")))
         self.assertIn("no es una dirección web", errores(fila(link="club.cl/nota")))
+        self.assertIn("no es una dirección web", errores(fila(link="http://club.cl/nota")))
 
     def test_oficial_exige_club_o_dos_sitios(self):
         una = fila(anuncia="prensa")
