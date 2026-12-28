@@ -203,7 +203,7 @@ class NoCambiaNadaMas(unittest.TestCase):
         pagina = (RAIZ / "web" / "index.html").read_text(encoding="utf-8")
         inicio, fin = pagina.index("/* ---------- Fichajes: se anotan"), pagina.index("/* ---------- Estadísticas por equipo, arqueros")
         fuera = pagina[:inicio] + pagina[fin:]
-        self.assertEqual(len(re.findall(r"\bRU\b", fuera)), 1)              # donde se lee window.RUMORES
+        self.assertEqual(len(re.findall(r"\bRU\b", fuera)), 2)              # donde se declara y donde se lee window.RUMORES
         self.assertEqual(re.findall(r"fichajesDe\(([^)]*)\)", fuera), ["e"])   # Planteles pide la lista completa, sin apartar los rumores
 
     def test_cada_nivel_tiene_su_color_y_se_lee(self):

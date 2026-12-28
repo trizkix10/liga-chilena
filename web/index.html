@@ -56,6 +56,7 @@
   html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--papel); scroll-padding-top: calc(var(--barra) + var(--e16)); }
   body { background: var(--papel); color: var(--tinta); font: 500 var(--t16)/1.5 var(--texto); padding: var(--e24) max(var(--lado), env(safe-area-inset-right)) calc(var(--e48) + env(safe-area-inset-bottom)) max(var(--lado), env(safe-area-inset-left)); }
   body > * { max-width: 1240px; margin-inline: auto; }
+  .cargando main, .cargando footer { visibility: hidden; }   /* aparecen con su contenido: así nada se corre mientras carga */
   ol, ul { list-style: none; }
   a { color: inherit; text-underline-offset: 3px; }
   button, select { font: inherit; color: inherit; border-radius: 0; touch-action: manipulation; }
@@ -634,6 +635,7 @@
 </style>
 </head>
 <body>
+<script>document.body.className = "cargando";   // la última línea de la página lo quita, aunque algo falle</script>
 
 <header class="marca"><h1><span id="titulo">LA CABAPIO</span></h1></header>
 <div class="bajo-titulo">
@@ -805,11 +807,6 @@
 </dialog>
 
 <script src="datos.js"></script>
-<script src="copas.js"></script>
-<script src="fichajes.js"></script>
-<script src="rumores.js"></script>
-<script src="estadisticas.js"></script>
-<script src="planteles.js"></script>
 <script>
 (function () {
   "use strict";
@@ -838,7 +835,8 @@
   function porJugar(lista, dia) {
     return [...lista.filter((p) => p.fecha >= dia), ...lista.filter((p) => p.fecha < dia)];
   }
-  const D = DATOS, C = window.COPAS || null, F = window.FICHAJES || null, RU = window.RUMORES || null, E = window.ESTADISTICAS || null, PL = window.PLANTELES || null;
+  const D = DATOS;
+  let C = null, F = null, RU = null, E = null, PL = null;   // copas, fichajes, rumores, estadísticas y planteles: llegan después (ver «Lo que va más abajo»)
   // Sin fixture del torneo, exportar.py manda la proyección, y la tabla, los resultados y los goleadores son los del
   // torneo anterior, ya terminado. Con fixture no hay proyección y todo es del torneo D.temporada.
   const P = D.proyeccion, final = !!P, anio = D.temporada_tabla;
@@ -1000,7 +998,9 @@
   for (const e of equipos) { selL.add(new Option(e, e)); selV.add(new Option(e, e)); }
   // Al abrir: el próximo partido; sin fixture, los dos favoritos del torneo que viene.
   // Con un link compartido (?local=colo-colo&visita=u-de-chile), ese cruce; si los equipos no son válidos, el de siempre.
-  const clave = (e) => e.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const claves = new Map();   // se pide miles de veces con los mismos nombres: la cuenta se hace una sola vez
+  const clave = (e) => { if (!claves.has(e)) claves.set(e, sinTildes(e)); return claves.get(e); };
+  const sinTildes = (e) => e.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const consulta = (L, V) => "?local=" + clave(L) + "&visita=" + clave(V);
   function cruceDelLink() {
     const q = new URLSearchParams(location.search), [L, V] = ["local", "visita"].map((k) => equipos.find((e) => clave(e) === clave(q.get(k) || "")));
@@ -2172,6 +2172,7 @@
   }
 
   /* ---------- Menú: marca la sección que se está leyendo ---------- */
+  let alMover = null;
   function menu() {
     const secciones = [...document.querySelectorAll("main > section[data-nav]:not([hidden])")];
     $("nav").innerHTML = secciones.map((s) => '<a href="#' + s.id + '">' + s.dataset.nav + "</a>").join("");
@@ -2187,9 +2188,10 @@
       actual = i;
       enlaces.forEach((a, k) => (k === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
     }
-    const pedir = () => { pedido = pedido || requestAnimationFrame(marcar); };
-    addEventListener("scroll", pedir, { passive: true });
-    addEventListener("resize", pedir);
+    removeEventListener("scroll", alMover); removeEventListener("resize", alMover);   // se arma de nuevo cuando llega lo de más abajo
+    alMover = () => { pedido = pedido || requestAnimationFrame(marcar); };
+    addEventListener("scroll", alMover, { passive: true });
+    addEventListener("resize", alMover);
     marcar();
   }
 
@@ -2206,16 +2208,34 @@
   pintarLista(D.pendientes.length ? "proximos" : "resultados");
   pintarCruce();
   pintarCartelera(); pintarTabla(); pintarGoleadores(); pintarModelo();
-  if (E) pintarEstadisticas(); else $("estadisticas").hidden = true;
-  if (F) pintarFichajes(); else $("fichajes").hidden = true;
-  if (PL) pintarPlanteles(); else $("planteles").hidden = true;
-  if (C) { pintarCopas(); pintarCamino(); } else $("copas").hidden = $("camino").hidden = true;
   prepararComparar();
   menu();
   ajustar();
   let espera;
   addEventListener("resize", () => { cancelAnimationFrame(espera); espera = requestAnimationFrame(ajustar); });
   if (document.fonts) { document.fonts.ready.then(ajustar); if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", ajustar); }
+
+  /* ---------- Lo que va más abajo: sus archivos se piden después de mostrar el cruce ---------- */
+  const traer = (archivo) => new Promise((listo) => {
+    const s = document.createElement("script");
+    s.src = archivo + ".js"; s.onload = s.onerror = listo;   // si no llega, su sección no se muestra
+    document.head.append(s);
+  });
+  let movio = false;
+  ["wheel", "touchmove", "keydown"].forEach((x) => addEventListener(x, () => { movio = true; }, { once: true, passive: true }));
+  Promise.all(["copas", "fichajes", "rumores", "estadisticas", "planteles"].map(traer)).then(() => {
+    C = window.COPAS || null; F = window.FICHAJES || null; RU = window.RUMORES || null; E = window.ESTADISTICAS || null; PL = window.PLANTELES || null;
+    if (C && !P) pintarCartelera();   // con fixture, marca a los que subieron según las copas
+    if (E) pintarEstadisticas(); else $("estadisticas").hidden = true;
+    if (F) pintarFichajes(); else $("fichajes").hidden = true;
+    if (PL) pintarPlanteles(); else $("planteles").hidden = true;
+    if (C) { pintarCopas(); pintarCamino(); } else $("copas").hidden = $("camino").hidden = true;
+    menu();
+    ajustar();
+    const destino = location.hash && document.getElementById(location.hash.slice(1));   // un link a una sección: ya está en su lugar definitivo
+    if (destino && !movio && !document.querySelector("dialog[open]")) destino.scrollIntoView();
+    document.body.dataset.listo = "";
+  });
 
   // Control: el modelo está escrito dos veces (Python en src/modelo.py y JavaScript aquí arriba).
   // exportar.py guarda lo que calcula Python; si el cálculo de la página se aparta, se avisa en la consola.
@@ -2235,5 +2255,6 @@
   });
 })();
 </script>
+<script>document.body.classList.remove("cargando");</script>
 </body>
 </html>

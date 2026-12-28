@@ -101,6 +101,20 @@ class Archivos(unittest.TestCase):
         self.assertEqual(len(list((RAIZ / "web" / "letras").glob("OFL-*.txt"))), 3)   # la licencia viaja con cada letra
 
 
+class Carga(unittest.TestCase):
+    def test_primero_se_ve_el_cruce(self):
+        """Solo datos.js detiene la página; lo de más abajo se pide después. Mientras tanto nada se muestra a medias ni se corre."""
+        self.assertEqual(re.findall(r'<script src="([^"]+)"', PAGINA), ["datos.js"])
+        for nombre in ("copas", "fichajes", "rumores", "estadisticas", "planteles"):
+            self.assertIn(f'"{nombre}"', PAGINA[PAGINA.index("Promise.all(["):PAGINA.index(".map(traer)")])
+        self.assertTrue(PAGINA.rstrip().endswith('<script>document.body.classList.remove("cargando");</script>\n</body>\n</html>'))   # aparte: corre aunque lo anterior falle
+
+    def test_clave(self):
+        js = correr_js(linea("claves") + "\n" + linea("clave") + "\n" + linea("sinTildes") + """
+            return JSON.stringify(["Ñublense", "O'Higgins", "U. de Concepción", "Ñublense"].map(clave));""")
+        self.assertEqual(js, ["nublense", "o-higgins", "u-de-concepcion", "nublense"])
+
+
 class PorJugar(unittest.TestCase):
     def test_los_atrasados_van_al_final(self):
         """Un postergado sin fecha nueva quedaba primero por semanas: era el Cruce de entrada y la «Próxima fecha»."""
