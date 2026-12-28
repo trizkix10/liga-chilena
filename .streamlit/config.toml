@@ -1,0 +1,6 @@
+# Solo para este computador: sin esto, cualquiera en la misma red puede abrir la página de Streamlit.
+[server]
+address = "127.0.0.1"
+
+[browser]
+gatherUsageStats = false

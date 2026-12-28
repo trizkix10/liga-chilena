@@ -13,7 +13,6 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from exportar import dia_chile, pendientes_con_fecha
@@ -29,7 +28,6 @@ app = FastAPI(
     description="El fútbol chileno, partido a partido y con datos. Predicciones de la Primera División de Chile con un modelo Dixon-Coles.",
     version="1.0.0",
 )
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"])
 
 
 # ---------------------------------------------------------------- cálculos en caché
