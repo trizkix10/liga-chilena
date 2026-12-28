@@ -22,7 +22,7 @@ import pandas as pd
 
 from conteos import ELEGIDO, Vigente, bootstrap, cargar, filas_de, log_loss
 from db import COLUMNAS_CONTEO, RAIZ, guardar_predicciones, leer
-from modelo import ESTADOS_PENDIENTES
+from modelo import cargar_pendientes
 from nombres import canonico
 from predicciones import MINIMO_IC, iso, version_codigo
 from torneo import TEMPORADA
@@ -40,8 +40,7 @@ def leer_registro() -> pd.DataFrame:
 # ---------------------------------------------------------------- guardar
 def registrar() -> int:
     """Predice los partidos que no han empezado y guarda los que no tenían predicción o cuya predicción cambió."""
-    lista = ", ".join(f"'{e}'" for e in ESTADOS_PENDIENTES)
-    p = leer(f"SELECT id, temporada, fecha, local, visita FROM partidos WHERE estado IN ({lista}) ORDER BY fecha, id")
+    p = cargar_pendientes()
     if p.empty:
         return 0
     p["fecha"] = pd.to_datetime(p["fecha"], utc=True, format="mixed")
@@ -150,8 +149,7 @@ if __name__ == "__main__":
         total = exportar_csv()
         print(f"{nuevas} predicciones nuevas de córners y amarillas ({total} en total en data/{RUTA_CSV.name})")
     elif sys.argv[1:] == ["evaluar"]:
-        lista = ", ".join(f"'{e}'" for e in ESTADOS_PENDIENTES)
-        quedan = int(leer(f"SELECT COUNT(*) AS n FROM partidos WHERE temporada = :t AND estado IN ({lista})", t=TEMPORADA)["n"].iloc[0])
+        quedan = len(cargar_pendientes(TEMPORADA))
         for e in ELEGIDO:
             s = resumen(e, TEMPORADA)
             print(f"{e} {TEMPORADA}: {s['evaluados']} partidos evaluados")

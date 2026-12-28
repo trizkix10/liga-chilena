@@ -113,6 +113,7 @@ En 2026 (238 partidos) no cambia ningún valor a tres decimales, ni en modo móv
 - El plan gratis de API-Football solo da acceso a 2022–2024.
 - La API de ESPN no es oficial y puede cambiar sin aviso.
 - `src/espn.py` asigna la temporada según el año en que se juega el partido: un partido postergado que se juegue en enero del año siguiente quedaría en la temporada equivocada.
+- Si ESPN cancela un partido y lo publica con otro número, los dos quedan en la base, pero cuenta uno solo: el que se jugó o, si no, el último publicado (`cargar_pendientes` en `src/modelo.py`).
 - Si descargas la misma temporada desde API-Football y desde ESPN, los partidos quedan duplicados (cada fuente usa ids distintos). Descarga cada temporada desde una sola fuente.
 - El modelo no considera lesiones, fichajes ni cambios de DT.
 - Los equipos recién ascendidos tienen pocos datos, así que sus predicciones son menos precisas.

@@ -14,9 +14,11 @@ from scipy.stats import poisson
 
 import db
 import espn
+import exportar
 from goleadores import cargar_detalle
 from modelo import VIDA_MEDIA_DIAS, ModeloDixonColes, cargar_partidos, matriz_marcadores, pesos_temporales
-from simulacion import estadisticas, resumir
+from simulacion import estadisticas, partidos_pendientes, resumir
+from torneo import TEMPORADA
 
 
 def partido(id, fecha, local, visita, gl, gv, estado="FT", temporada=2026):
@@ -101,6 +103,27 @@ class DeLaBase(BaseTemporal):
         apariciones, por_equipo = cargar_detalle()
         self.assertEqual(apariciones.set_index("jugador")["goles"].to_dict(), {"Ana Uno": 1, "Beto Dos": 0})
         self.assertEqual(por_equipo.set_index("equipo")["gt"].to_dict(), {"Cobresal": 2, "Palestino": 0})
+
+
+class PartidoRepetido(BaseTemporal):
+    """ESPN a veces cancela un partido y lo publica de nuevo con otro número. En Primera un cruce se juega una vez de local y una de
+    visita, así que el mismo cruce dos veces es el mismo partido."""
+    T = TEMPORADA
+
+    def guardar(self, *filas):
+        db.guardar([(id, 265, self.T, fecha, None, estado, local, visita, gl, gv) for id, fecha, estado, local, visita, gl, gv in filas])
+
+    def test_cuenta_una_vez(self):
+        viejo, nuevo = "2099-03-01T20:00Z", "2099-04-01T20:00Z"
+        self.guardar((-1, viejo, "NS", "Colo Colo", "Everton CD", None, None),
+                     (-2, viejo, "NS", "Everton CD", "Colo Colo", None, None))
+        self.assertEqual(len(partidos_pendientes(self.T)), 2)
+        self.guardar((-9, nuevo, "NS", "Colo Colo", "Everton CD", None, None))   # el -1, con otro número
+        self.assertEqual(sorted(zip(*(partidos_pendientes(self.T)[c] for c in ("local", "visita")))), [("Colo-Colo", "Everton"), ("Everton", "Colo-Colo")])
+        p = exportar.pendientes_con_fecha(self.T)
+        self.assertEqual(p[p["local"] == "Colo-Colo"]["fecha"].tolist(), ["2099-04-01"])   # manda el más nuevo
+        self.guardar((-9, "2026-01-05T20:00Z", "FT", "Colo Colo", "Everton CD", 2, 0))
+        self.assertEqual(list(partidos_pendientes(self.T)["local"]), ["Everton"])           # ya se jugó: el cancelado no queda por jugar
 
 
 if __name__ == "__main__":

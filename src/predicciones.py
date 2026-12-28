@@ -19,7 +19,7 @@ import pandas as pd
 
 from comparar import ic_bootstrap, metricas, por_partido, resultado
 from db import COLUMNAS_PREDICCION, RAIZ, guardar_predicciones, leer
-from modelo import ESTADOS_JUGADOS, ESTADOS_PENDIENTES, VERSION, modelo_vigente
+from modelo import ESTADOS_JUGADOS, VERSION, cargar_pendientes, modelo_vigente
 from nombres import canonico
 
 RUTA_CSV = RAIZ / "data" / "predicciones.csv"
@@ -56,8 +56,7 @@ def leer_registro() -> pd.DataFrame:
 # ---------------------------------------------------------------- guardar
 def registrar() -> int:
     """Predice los partidos que no han empezado y guarda los que no tenían predicción o cuya predicción cambió."""
-    lista = ", ".join(f"'{e}'" for e in ESTADOS_PENDIENTES)
-    p = leer(f"SELECT id, temporada, fecha, local, visita FROM partidos WHERE estado IN ({lista}) ORDER BY fecha, id")
+    p = cargar_pendientes()
     if p.empty:
         return 0
     p["fecha"] = pd.to_datetime(p["fecha"], utc=True, format="mixed")

@@ -57,6 +57,18 @@ def cargar_partidos(con_secretaria: bool = False) -> pd.DataFrame:
     return df.sort_values(["fecha", "id"]).reset_index(drop=True)
 
 
+def cargar_pendientes(temporada: int | None = None) -> pd.DataFrame:
+    """id, temporada, fecha, local y visita de los partidos por jugar (NS, TBD o PST), por fecha e id.
+    En Primera un cruce se juega una vez de local y una de visita. Si ESPN cancela un partido y lo publica con otro número, el
+    cancelado queda en la base como no jugado: aquí cuenta uno solo, el que ya se jugó o, si no, el último publicado."""
+    p = leer("SELECT id, temporada, fecha, estado, local, visita FROM partidos" + ("" if temporada is None else " WHERE temporada = :t"),
+             **({} if temporada is None else {"t": temporada}))
+    p["local"], p["visita"] = p["local"].map(canonico), p["visita"].map(canonico)
+    p["falta"], p["numero"] = p["estado"].isin(ESTADOS_PENDIENTES), p["id"].abs()
+    p = p.sort_values(["falta", "numero"], ascending=[True, False], kind="stable").drop_duplicates(["temporada", "local", "visita"])
+    return p[p["falta"]].sort_values(["fecha", "id"])[["id", "temporada", "fecha", "local", "visita"]].reset_index(drop=True)
+
+
 # ---------------------------------------------------------------- piezas comunes
 def temporadas_por_equipo(df: pd.DataFrame) -> dict[int, set[str]]:
     return {int(t): set(g["local"]) | set(g["visita"]) for t, g in df.groupby("temporada")}

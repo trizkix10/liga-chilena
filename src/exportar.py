@@ -20,8 +20,7 @@ import registro_conteos
 from conteos import PRUEBA, PRUEBA_CSV, Vigente, cargar
 from db import leer, partidos_futuros, torneo_en_curso
 from goleadores import MOSTRAR, NOTA, modelo_actual, tabla_goleadores
-from modelo import ESTADOS_PENDIENTES, cargar_partidos, modelo_vigente
-from nombres import canonico
+from modelo import cargar_partidos, cargar_pendientes, modelo_vigente
 from prediccion_2027 import proyectar_2027
 from predicciones import resumen
 from simulacion import sin_programar, tabla_torneo
@@ -39,13 +38,7 @@ def dia_chile(fechas: pd.Series) -> pd.Series:
 
 
 def pendientes_con_fecha(temporada: int) -> pd.DataFrame:
-    lista = ", ".join(f"'{e}'" for e in ESTADOS_PENDIENTES)
-    df = leer(
-        f"SELECT fecha, local, visita FROM partidos WHERE temporada = :t AND estado IN ({lista}) ORDER BY fecha, id",
-        t=temporada,
-    )
-    df["local"] = df["local"].map(canonico)
-    df["visita"] = df["visita"].map(canonico)
+    df = cargar_pendientes(temporada)[["fecha", "local", "visita"]]
     df["fecha"] = dia_chile(df["fecha"])
     return df
 

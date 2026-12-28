@@ -11,18 +11,14 @@ import numpy as np
 import pandas as pd
 
 from db import leer
-from modelo import ESTADOS_PENDIENTES, cargar_partidos, modelo_vigente, sortear_marcadores
+from modelo import cargar_partidos, cargar_pendientes, modelo_vigente, sortear_marcadores
 from nombres import canonico
 from torneo import ANTERIOR, DESCENSOS, TEMPORADA, descendidos, equipos_en_base, equipos_torneo
 
 
 def partidos_pendientes(temporada: int) -> pd.DataFrame:
     """Partidos por jugar: no empezados (NS), sin fecha definida (TBD) o postergados (PST)."""
-    lista = ", ".join(f"'{e}'" for e in ESTADOS_PENDIENTES)
-    df = leer(f"SELECT local, visita FROM partidos WHERE temporada = :t AND estado IN ({lista}) ORDER BY fecha, id", t=temporada)
-    df["local"] = df["local"].map(canonico)
-    df["visita"] = df["visita"].map(canonico)
-    return df
+    return cargar_pendientes(temporada)[["local", "visita"]]
 
 
 def equipos_de(temporada: int) -> list[str]:
