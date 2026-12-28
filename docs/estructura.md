@@ -55,6 +55,7 @@ liga-chilena/
 │   ├── simulacion.py         # Monte Carlo del torneo en curso
 │   ├── prediccion_2027.py    # proyección del torneo siguiente
 │   ├── exportar.py           # genera web/datos.js
+│   ├── politica.py           # política de seguridad de la página: córrelo si cambias un <script> de web/index.html
 │   ├── porcentajes.py        # local, empate y visita en enteros que suman 100 (solo para mostrarlos)
 │   ├── api.py                # API con FastAPI
 │   ├── app.py                # página con Streamlit
@@ -81,6 +82,7 @@ liga-chilena/
 │   ├── test_nombres.py       # nombres de jugadores e identidad por número de ESPN
 │   ├── test_jugadores.py     # minutos, goles y datos que faltan de cada jugador en un partido
 │   ├── test_proyeccion.py    # la proyección de jugadores no usa datos futuros
+│   ├── test_politica.py      # la política de seguridad calza con los scripts de la página
 │   ├── test_porcentajes.py   # los tres porcentajes de los 240 cruces suman 100
 │   ├── test_predicciones.py  # pruebas del registro en una base temporal
 │   └── test_torneo.py        # sin fixture, sin jugar, primera fecha a medias y en curso

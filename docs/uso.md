@@ -240,6 +240,8 @@ Para agregar una fuente, súmala a `data/fuentes.csv` y corre `python src/notici
 
 ### Antes de publicar un cambio
 
+Si cambiaste un `<script>` de `web/index.html`, corre `python src/politica.py`: actualiza la política de seguridad (CSP) de la página. Sin eso el navegador no ejecuta el script. Si se te olvida, `tests/test_politica.py` falla y no se publica.
+
 Las pruebas tienen que pasar en tu Mac **y en un clon limpio** (los dos comandos están en [Paso a paso](#paso-a-paso)). GitHub Actions corre sin `.env`, sin `data/liga.db` y sin PostgreSQL: una prueba que lee tu base pasa aquí y falla allá, y la página no se publica. Una prueba nueva importa `base_temporal` antes que nada de `src/` y usa equipos de ejemplo.
 
 ### Paso a paso
