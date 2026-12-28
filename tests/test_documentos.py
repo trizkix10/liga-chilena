@@ -33,10 +33,10 @@ class Enlaces(unittest.TestCase):
                     if ancla:
                         self.assertIn(ancla, anclas(ruta))
 
-    def test_todo_docs_se_alcanza_desde_el_readme(self):
+    def test_todo_se_alcanza_desde_el_readme(self):
         readme = sin_codigo(PAGINAS[0])
         for pagina in PAGINAS[1:]:
-            self.assertIn(f"(docs/{pagina.name})", readme)
+            self.assertIn(f"({pagina.relative_to(RAIZ)})", readme)
 
 
 if __name__ == "__main__":
