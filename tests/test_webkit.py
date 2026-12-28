@@ -120,6 +120,17 @@ class CopiarLaFicha(unittest.TestCase):
                 self.assertEqual(pagina.evaluate(guardado), 0)
                 self.assertLessEqual(pagina.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
 
+    def test_con_la_letra_al_doble_nada_se_sale(self):
+        pagina = self.navegador.new_page(viewport={"width": 390, "height": 844})
+        self.addCleanup(pagina.close)
+        pagina.goto(self.base, wait_until="networkidle")
+        pagina.add_style_tag(content="html { font-size: 200% !important; }")
+        fuera = """() => [...document.querySelectorAll("main *")].filter((e) => e.offsetParent && !e.closest(".oculto") && e.getBoundingClientRect().right > innerWidth + 1).length"""
+        for i in range(2):   # la tabla de goleadores y Comparar jugadores
+            pagina.locator("[data-gol]").nth(i).click(timeout=5000)
+            with self.subTest(vista=i):
+                self.assertEqual((pagina.evaluate(fuera), pagina.evaluate("document.documentElement.scrollWidth - innerWidth")), (0, 0))
+
     def test_busca_por_el_nombre_de_la_prensa_y_el_de_espn(self):
         pagina = self.navegador.new_page(viewport={"width": 390, "height": 844})
         self.addCleanup(pagina.close)

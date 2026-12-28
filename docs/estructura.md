@@ -73,7 +73,7 @@ liga-chilena/
 │   ├── test_fichajes.py      # validador de fichajes, unión con los goles e historial entre equipos
 │   ├── test_rumores.py       # niveles, historial de solo agregar y que los rumores no cambien nada más
 │   ├── test_noticias.py      # recolector: homónimos, cuentas falsas, links repetidos, robots.txt y que no cambie nada; sin red
-│   ├── test_webkit.py        # copiar el link de una ficha, en WebKit; se salta si no está Playwright
+│   ├── test_webkit.py        # fichas, "Ver más", buscador y letra al doble, en WebKit; se salta si no está Playwright
 │   ├── test_documentos.py    # los enlaces entre el README y docs/ llevan a algo que existe
 │   ├── test_automatico.py    # cuándo se detiene la actualización automática, cortes, candado, Docker y avisos; en clones temporales
 │   ├── test_espn.py          # una respuesta vacía, a medias o cambiada de ESPN no reemplaza lo guardado o se avisa

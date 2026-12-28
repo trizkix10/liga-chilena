@@ -353,6 +353,7 @@
   .estado.falta { border-style: dashed; }
   .fuentes { font-size: var(--t14); line-height: 1.4; overflow-wrap: anywhere; }
   .fuentes .junto { display: inline-block; max-width: 100%; padding-block: 3px; white-space: normal; } .pase .fuentes { margin-top: auto; }
+  .mercado { container: mercado / inline-size; }
   .mercado { border-top: 2px solid; }
   .mercado > li { border-bottom: 2px solid; }
   .mercado > li > details > summary { display: grid; grid-template-columns: minmax(0, 1fr) 8.25rem 7.25rem 6.75rem 44px; align-items: stretch; min-height: 64px; cursor: pointer; list-style: none; background: var(--claro); }
@@ -368,7 +369,7 @@
   .suma { padding-top: var(--e8); font-weight: 600; } .suma b { font: 400 var(--t24)/1 var(--afiche); }
   .lados h5 { margin-top: var(--e16); font: 700 var(--t16)/1.4 var(--texto); }
   .movs li { padding: var(--e8) 0; border-bottom: 1px solid var(--linea); line-height: 1.4; }
-  .movs .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e8); } .movs .cab b { font-weight: 800; } .movs p + p { font-size: var(--t14); }
+  .movs .cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--e8); } .cab > :first-child { flex: 1 1 0; min-width: min-content; } .movs .cab b { font-weight: 800; } .movs p + p { font-size: var(--t14); }
 
   /* El nombre abre la ficha y toda la tarjeta sirve para tocarlo; los links a las noticias quedan encima. */
   .boleto.pase, .movs li, .rumor { position: relative; }
@@ -383,7 +384,7 @@
   /* Un rumor no lleva el papel ni los colores de la entrada: solo un borde cortado sobre el fondo. */
   .rumores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e16); }
   .rumor { display: flex; flex-direction: column; gap: var(--e8); padding: var(--e16) var(--e16) var(--e16) calc(var(--e16) + 10px); border: 2px dashed var(--tinta); }
-  .rumor h4 { font: 900 var(--t24)/1.2 var(--texto); } .rumor .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e12); }
+  .rumor h4 { font: 900 var(--t24)/1.2 var(--texto); } .rumor .cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--e12); }
   .rumor .cambio { margin-top: auto; }
   .camino-a { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e4) var(--e8); font-weight: 700; } .camino-a svg { width: 22px; height: 15px; fill: none; stroke: currentColor; stroke-width: 3; }
   .regla-nivel { margin: calc(-1 * var(--e8)) 0 var(--e12); }
@@ -585,6 +586,7 @@
     .tabla th, .tabla td, .tabla .quien { padding-inline: 5px; } .tabla .pos { padding-right: 3px; } .tabla .izq { padding-left: 5px; } .posiciones small { display: block; margin-left: 0; }
     .tabla tbody :is(th, td) { height: 48px; font-size: min(var(--t20), 5.7vw); }
     .tabla thead th { font-size: min(var(--t14), max(14px, 4vw)); }
+    .quien .jugador { font-size: min(var(--t16), 6.6vw); overflow-wrap: anywhere; } .quien small { font-size: min(var(--t14), 5.8vw); }
     .quien > div { gap: var(--e8); } .quien .tela { width: 12px; height: 30px; }
     .quien b { font-size: min(1.375rem, 6.2vw); } .tabla tbody .fuerte { font-size: min(var(--t24), 6.8vw); }
     .cartel { --min: 22px; --max: 44px; } .cartel .quien > div::after { min-width: 0; } .cartel tbody :is(th, td) { height: auto; } .cartel .titulo { font-size: min(var(--t24), 6.8vw); }
@@ -594,7 +596,7 @@
     /* Tarjeta corta: quién, de dónde a dónde, cómo y si es oficial. El resto está en su ficha. */
     .pases, .rumores { gap: var(--e12); }
     .pase { grid-template-columns: minmax(0, 1fr); } .pase h4 { font-size: var(--t20); } .pase .cuerpo { padding: var(--e8) var(--e12) var(--e12); } .pase.con-nivel > * { padding-left: calc(var(--e12) + 10px) !important; box-shadow: inset 8px 0 var(--nivel), inset 10px 0 var(--tinta); }
-    .ruta { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 6px; } .ruta > svg { width: 20px; } .pase .ruta .eq { min-height: 44px; }
+    .ruta { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 6px; } .ruta > svg { width: 20px; } .pase .ruta .eq { min-height: 44px; } .ruta .eq .n { font-size: min(var(--t24), 8vw); overflow-wrap: anywhere; }
     .pase .talon { flex-flow: row wrap; align-items: center; gap: 2px var(--e12); padding: var(--e8) var(--e12); } .pase .talon > b { font-size: var(--t24); } .pase .talon > .visto { margin-left: auto; }
     .fuentes .junto { padding: 0; } .historia .junto { display: block; } :is(#ficha-cuerpo, .banca) .fuentes a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
     .toca { display: block; font-size: var(--t14); font-weight: 600; line-height: 1.3; text-align: center; } .elige + .toca { margin: -6px 0 var(--e8); } .bajada + .toca { margin: calc(-1 * var(--e12)) 0 0; }
@@ -607,7 +609,7 @@
     .hoja.ficha { width: 100%; } .ficha .cab-hoja h2 { font-size: var(--t24); padding-top: 10px; } .ficha .acciones { grid-template-columns: minmax(0, 1fr); } .ficha .acciones .boton { justify-self: stretch; }
     .escala li { font-size: 1.125rem; } .jugo { gap: var(--e12); } .historia li { grid-template-columns: minmax(0, 1fr); }
     .portada { grid-template-columns: 12px minmax(0, 1fr) auto; min-height: 96px; padding-block: var(--e8); } .portada .nombre { grid-area: 2 / 2; font-size: min(2.75rem, 11vw); } .portada svg { justify-self: end; } .portada p { grid-area: 3 / 2 / 4 / -1; padding: var(--e4) var(--e8) 0 0; text-align: left; font-size: var(--t14); line-height: 1.3; } .portada p span, .portada .coma { display: inline; }
-    .angosto { display: block; } .resumen { grid-template-columns: repeat(4, auto); gap: var(--e12); } .resumen > div:first-child { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; } .resumen dd { font-size: min(var(--t24), 6.8vw); } .resumen .forma i { width: 30px; height: 30px; font-size: var(--t20); }
+    .angosto { display: block; } .resumen { display: flex; flex-wrap: wrap; gap: var(--e12); } .resumen > div { flex: 1 1 auto; } .resumen > div:first-child { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; } .resumen dd { font-size: min(var(--t24), 6.8vw); } .resumen .forma i { width: 30px; height: 30px; font-size: var(--t20); }
     .plantel td { font-size: min(var(--t20), 5.7vw); } .plantel td.pos { width: 40px; font-size: min(var(--t20), 5.7vw); } .numeros thead th { min-width: 0; } .fija-ancho .izq { width: 27%; } .numeros thead th:not(.izq) { padding-left: 4px; font: 400 min(var(--t20), 4.3vw)/1.1 var(--afiche); } .numeros :is(th, td) { padding-right: 4px; } .numeros .quien b { font-size: min(var(--t24), 5.4vw); } .numeros td { font-size: min(var(--t24), 6.2vw); } .numeros .jugador { font-size: min(var(--t16), 5vw); } .numeros th { font-size: min(var(--t14), 4.4vw); }
     .elegir-lista.medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.6rem, 1fr)); } .elegir-lista button { padding: 0 var(--e8); font-size: min(var(--t16), 5.4vw); }
     .finales { gap: var(--e16); } .finales .boleto, .finales .boleto:first-child { grid-template-columns: minmax(0, 1fr); }
@@ -628,7 +630,7 @@
   /* Letra agrandada en celular: la fecha de cada partido del historial sube a su propia línea. */
   @media (max-width: 20.5em) { .ultimos li { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: var(--e4) 0; } .ultimos time { grid-column: 1 / -1; } }
   /* Pantalla muy angosta o letra agrandada: el nombre del club usa toda la fila y las cuentas van debajo. */
-  @media (max-width: 22em) { .mercado > li > details > summary { grid-template-columns: repeat(3, minmax(0, 1fr)) 24px; } .mercado .eq { grid-column: 1 / -1; min-height: 48px; border-right: 0; border-bottom: 2px solid var(--tinta); } .cuenta { padding: var(--e4) 0; } }
+  @container mercado (max-width: 20.5rem) { .mercado > li > details > summary { grid-template-columns: repeat(3, minmax(0, 1fr)) 24px; } .mercado .eq { grid-column: 1 / -1; min-height: 48px; border-right: 0; border-bottom: 2px solid var(--tinta); } .cuenta { padding: var(--e4) 0; } }
 
   @media (prefers-reduced-motion: reduce) {
     .cambia:active svg, .mas:active, .boton:active, button.partido:active { transform: none; }
