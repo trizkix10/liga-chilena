@@ -435,6 +435,26 @@ En orden, cuando ya se jugó todo el torneo anterior. El ejemplo pasa de 2027 a 
 
 Desde ahí basta con `./actualizar.sh --push`. Córrelo antes de cada fecha: una predicción solo cuenta si se guardó antes del partido. Cuando ESPN publique el fixture, la página pasa sola de la proyección al torneo.
 
+### El día del fixture y antes de cada fecha
+
+**El día que salga el fixture:**
+
+1. `./automatico.sh estado`: la última corrida tiene que ser buena y de ese día. Si no, `./actualizar.sh --push`.
+2. Si avisa "equipos", el fixture no calza con `src/torneo.py`: corrige ahí quién sube o baja.
+3. Mira en la página que Partidos traiga las primeras fechas, y compara algunas con las que publicó la ANFP. Si no avisó que faltan partidos, están los 240.
+4. Comprueba que `data/predicciones.csv` haya cambiado en GitHub: es lo que prueba que se predijo antes.
+
+**Antes de cada fecha:**
+
+1. `./automatico.sh estado`, el mismo día y antes del primer partido. Con el Mac apagado no se guarda nada, y esa predicción se pierde.
+2. Anota los fichajes oficiales, con su fecha: quien se va deja de aparecer en Quién marca desde ese día.
+
+**Después de cada fecha,** si avisa "goles", el registro dice qué partido es:
+
+- a ESPN le faltan goles: espera, los vuelve a pedir por 14 días;
+- lo resolvió el Tribunal: agrégalo en `SECRETARIA` de `src/espn.py` (el número es el del partido en ESPN), haz commit y corre `./actualizar.sh --push`. Sigue en la tabla y deja de contar para el modelo;
+- ESPN cambió un resultado que ya estaba: búscalo en otra fuente antes de creerle.
+
 ### Cuando empiece un torneo nuevo
 
 Qué torneo se muestra, cuántos bajan, quién bajó y quién subió está solo en `src/torneo.py`. Lo usan `src/exportar.py` (y con él la página), `src/app.py`, `src/api.py`, la simulación y la proyección. `python src/torneo.py` muestra lo que quedó y si ya hay fixture.
