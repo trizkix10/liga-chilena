@@ -91,6 +91,16 @@ class Texto(unittest.TestCase):
         self.assertEqual(re.findall(r"""href="' \+ (?!s\.id\b)[^+]*""", codigo), ["""href="' + esc(/^https:\\/\\//.test(u) ? u : "#") """.replace("\\\\", "\\")])
 
 
+class Archivos(unittest.TestCase):
+    def test_no_pide_nada_a_otros_sitios_y_todo_existe(self):
+        """Las letras se pedían a Google: ahora la página se arma solo con lo que hay en web/."""
+        pide = re.findall(r"""(?:src=|<link rel="(?:preload|stylesheet|icon|apple-touch-icon)"[^>]*href=)"([^"]+)"|url\(([^)]+)\)""", PAGINA)
+        archivos = {a or b for a, b in pide if "'" not in a + b}
+        self.assertIn("letras/besley.woff2", archivos)
+        self.assertEqual([a for a in sorted(archivos) if not (RAIZ / "web" / a).is_file()], [])
+        self.assertEqual(len(list((RAIZ / "web" / "letras").glob("OFL-*.txt"))), 3)   # la licencia viaja con cada letra
+
+
 class PorJugar(unittest.TestCase):
     def test_los_atrasados_van_al_final(self):
         """Un postergado sin fecha nueva quedaba primero por semanas: era el Cruce de entrada y la «Próxima fecha»."""

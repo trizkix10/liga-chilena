@@ -23,12 +23,14 @@
 <link rel="icon" type="image/svg+xml" href="icono.svg">
 <link rel="icon" type="image/png" sizes="180x180" href="icono.png">
 <link rel="apple-touch-icon" href="icono.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Las letras no detienen la página: si Google tarda, se lee con las del equipo y ajustar() corrige al llegar. -->
-<link href="https://fonts.googleapis.com/css2?family=Besley:wght@400..900&family=Courier+Prime:wght@400;700&family=League+Gothic&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Besley:wght@400..900&family=Courier+Prime:wght@400;700&family=League+Gothic&display=swap" rel="stylesheet"></noscript>
+<!-- Las letras están en el proyecto (web/letras, licencia OFL). No detienen la página: mientras llegan se lee con las del equipo. -->
+<link rel="preload" href="letras/besley.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="letras/league-gothic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face { font-family: Besley; font-weight: 400 900; font-display: swap; src: url(letras/besley.woff2) format("woff2"); }
+  @font-face { font-family: "League Gothic"; font-weight: 400; font-display: swap; src: url(letras/league-gothic.woff2) format("woff2"); }
+  @font-face { font-family: "Courier Prime"; font-weight: 400; font-display: swap; src: url(letras/courier-prime.woff2) format("woff2"); }
+  @font-face { font-family: "Courier Prime"; font-weight: 700; font-display: swap; src: url(letras/courier-prime-negrita.woff2) format("woff2"); }
   /* Programa de partido: un solo papel de color y dos tintas. El resto del color lo ponen los clubes.
      Tres letras: Besley para leer, League Gothic (afiche) para clubes y cifras, Courier solo para fechas y datos cortos. */
   :root {
