@@ -75,7 +75,7 @@ Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `da
 ./automatico.sh quitar     # lo saca y borra los registros
 ```
 
-**Cuándo corre.** Si el Mac estaba dormido a esa hora, corre al despertar, una sola vez aunque se haya saltado varias. Al iniciar sesión corre solo si la última actualización buena tiene más de 12 horas; para eso instala un segundo agente, `cl.lacabapio.actualizar.inicio`. La hora es la del Mac: `instalar` avisa si no es la de Chile.
+**Cuándo corre.** Si el Mac estaba dormido a esa hora, corre al despertar, una sola vez aunque se haya saltado varias. Al iniciar sesión corre solo si la última actualización buena tiene más de 8 horas; para eso instala un segundo agente, `cl.lacabapio.actualizar.inicio`. La hora es la del Mac: `instalar` avisa si no es la de Chile.
 
 **Lo que NO hace:**
 
@@ -86,15 +86,26 @@ Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `da
 
 **Se detiene sin tocar nada** si la carpeta no está en `main`, si hay cambios sin guardar en `data/`, `web/`, `src/`, `tests/` o los scripts (que solo haya cambiado la fecha no cuenta), si `main` no es igual a `origin/main` o si hay otra actualización corriendo. El candado es del sistema: se suelta solo aunque el Mac se apague a la mitad.
 
-**No publica** si ESPN falla, responde vacío o trae muchos menos partidos, si una prueba falla o si alguien editó los fichajes mientras corría. En todos esos casos los archivos vuelven a como estaban. Si se corta de golpe, la corrida siguiente los ordena. Si solo falla Wikipedia, que es un apoyo para los planteles, publica igual.
+**No publica** si ESPN falla en los partidos o los goles, responde vacío o trae muchos menos partidos, si falla el registro de predicciones o `web/datos.js`, si una prueba falla o si alguien editó los fichajes mientras corría. En todos esos casos los archivos vuelven a como estaban. Si se corta de golpe, la corrida siguiente los ordena.
+
+**Una falla menor no frena lo importante.** Si falla algo de estadísticas, córners, planteles o jugadores, esa parte queda como estaba, los resultados y las predicciones se publican igual y un solo aviso al final dice qué falló. Si una parte falla 3 corridas seguidas, lo dicen el aviso y `estado`.
 
 **Con `fichajes`.** Pueden correr a la vez. Si la automática está corriendo, `fichajes` espera su turno. Mientras tengas fichajes sin publicar, la automática no corre y lo avisa: publícalos o descártalos.
 
-**Avisos.** Solo si falla, con el motivo. Si pasan más de 48 horas sin una actualización buena, lo agrega al aviso una vez al día. Una corrida que encuentra otra en curso no avisa. macOS los muestra a nombre de Editor de Scripts: si no aparecen, actívalos en Ajustes › Notificaciones.
+**Avisos.** Solo si falla algo, con el motivo. Si pasan más de 48 horas sin una actualización buena, lo agrega al aviso una vez al día. Una corrida que encuentra otra en curso no avisa. macOS los muestra a nombre de Editor de Scripts: si no aparecen, actívalos en Ajustes › Notificaciones.
 
 **Registros.** Cada corrida deja el suyo en `registros/`, que git ignora. Se borran a los 30 días. No llevan claves.
 
-**Docker y memoria.** Si Docker estaba cerrado, lo abre sin ventanas y lo cierra al terminar, también si algo falla. Si ya estaba abierto, no lo toca. Tampoco lo cierra si hay otros contenedores además de `liga-db` o si otro programa usa la base. Ojo: los contenedores de otros proyectos con `restart: unless-stopped` arrancan junto con Docker, así que mientras existan Docker va a quedar abierto. Corre con prioridad baja. Medido el 27 de diciembre de 2026 en un Mac de 16 GB: una corrida completa demora unos 4 minutos y medio (2 y medio son las pruebas, que solo corren si hay algo que publicar), Python llega a 482 MB y Docker a 5,3 GB, con contenedores de otros proyectos abiertos. `liga-db` sola usa unos 80 MB; casi todo lo demás es la máquina virtual de Docker.
+**Docker y memoria.** Si Docker ya estaba abierto, no lo toca. Si estaba cerrado, lo abre sin ventanas, anota qué contenedores partieron solos (los de otros proyectos con reinicio automático) y lo cierra al terminar aunque estén ellos, también si algo falla. No lo cierra si:
+
+- hay un contenedor que no partió solo;
+- alguien está conectado a un puerto de alguno;
+- se abrió la ventana de Docker Desktop, aunque esté minimizada;
+- no puede comprobar algo de lo anterior.
+
+En esos casos deja Docker abierto con su ventana. Mientras corre, un clic en Docker no muestra nada, porque se abrió sin interfaz: para verla, `open docker-desktop://dashboard/open`. No se da cuenta de un `docker build` en curso.
+
+Corre con prioridad baja. Medido el 27 de diciembre de 2026 en un Mac de 16 GB: una corrida completa demora unos 5 minutos (casi 3 son las pruebas, que solo corren si hay algo que publicar), Python llega a 482 MB y Docker a 5,3 GB, con contenedores de otros proyectos abiertos. `liga-db` sola usa unos 80 MB; casi todo lo demás es la máquina virtual de Docker.
 
 ### Agregar un fichaje a mano
 

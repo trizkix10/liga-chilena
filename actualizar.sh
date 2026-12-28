@@ -8,7 +8,7 @@
 #   ./actualizar.sh --push   # además, si cambiaron los datos (página, predicciones, fichajes, rumores o planteles), commit de esos archivos y git push
 #
 # Solo corre una a la vez: si hay otra, espera a que termine. automatico.sh la corre con LIGA_AUTOMATICA=1, que es más estricta:
-# no toca fichajes, rumores ni avisos, se detiene ante cualquier falla de ESPN y corre las pruebas antes de publicar.
+# no toca fichajes, rumores ni avisos, corre las pruebas antes de publicar y anota qué partes menores fallaron, para avisarlo.
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,7 +30,12 @@ fallar() {   # con LIGA_MOTIVO, deja además la primera línea en ese archivo: e
   if [[ -n "${LIGA_MOTIVO:-}" ]]; then printf '%s\n' "$*" | head -1 | sed 's/ (detalle arriba)//' > "$LIGA_MOTIVO"; fi
   exit 1
 }
-fallar_si_automatica() { if (( AUTOMATICA )); then fallar "$@"; fi; }
+parte_fallo() {   # parte_fallo PARTE [archivo...]: en la automática lo anota y deja el archivo como estaba. No detiene nada.
+  if (( AUTOMATICA )); then
+    grep -qxs -- "$1" "$LIGA_ESTADO/partes.nuevo" || echo "$1" >> "$LIGA_ESTADO/partes.nuevo"
+    if (( $# > 1 )); then git checkout --quiet HEAD -- "${@:2}"; fi
+  fi
+}
 paso() { echo; echo "▶ $*"; }
 trap 'echo "❌ Falló inesperadamente en la línea $LINENO: $BASH_COMMAND" >&2' ERR
 
@@ -132,7 +137,7 @@ python src/espn.py goles $TORNEOS || fallar "Falló la descarga de goles desde E
 paso "Estadísticas $TORNEOS desde ESPN (solo los partidos que faltan)"
 ESTADISTICAS="al día"
 if ! python src/estadisticas.py actualizar $TORNEOS; then
-  fallar_si_automatica "Falló la descarga de estadísticas desde ESPN (detalle arriba)."
+  parte_fallo "estadísticas"
   ESTADISTICAS="incompletas: se piden de nuevo la próxima vez (detalle arriba)"
   echo "⚠️  Sigo sin las estadísticas que faltan."
 fi
@@ -141,18 +146,18 @@ fi
 paso "Registro de córners y amarillas (solo partidos que no han empezado)"
 CONTEOS="al día"
 if ! python src/registro_conteos.py registrar; then
-  fallar_si_automatica "No se pudieron registrar los córners y amarillas (detalle arriba)."
+  parte_fallo "córners" data/predicciones_conteos.csv
   CONTEOS="NO se registraron (detalle arriba)"
   echo "⚠️  Sigo sin registrar córners ni amarillas."
 fi
 
 paso "Planteles desde ESPN (si tienen más de un día)"
 PLANTELES="al día"
-python src/planteles.py descargar || {
-  if [[ $? != 4 ]]; then fallar_si_automatica "Falló la descarga de planteles desde ESPN (detalle arriba)."; fi   # 4: solo faltó Wikipedia, que es un apoyo
+if ! python src/planteles.py descargar; then
+  parte_fallo "planteles"
   PLANTELES="incompletos: queda el último de cada equipo (detalle arriba)"
   echo "⚠️  Sigo con los planteles que ya estaban."
-}
+fi
 
 paso "Generando web/datos.js"
 python src/exportar.py || fallar "src/exportar.py falló (detalle arriba)."
@@ -184,7 +189,7 @@ fi
 paso "Generando web/estadisticas.js"
 PAGINA_ESTADISTICAS="al día"
 if ! python src/estadisticas.py exportar; then
-  fallar_si_automatica "No se pudo generar web/estadisticas.js (detalle arriba)."
+  parte_fallo "estadísticas" web/estadisticas.js
   PAGINA_ESTADISTICAS="NO se actualizó (detalle arriba)"
   echo "⚠️  Sigo con las estadísticas que ya estaban en la página."
 fi
@@ -192,7 +197,7 @@ fi
 paso "Generando web/planteles.js"
 PAGINA_PLANTELES="al día"
 if ! python src/planteles.py exportar; then
-  fallar_si_automatica "No se pudo generar web/planteles.js (detalle arriba)."
+  parte_fallo "planteles" web/planteles.js
   PAGINA_PLANTELES="NO se actualizó (detalle arriba)"
   echo "⚠️  Sigo con los planteles que ya estaban en la página."
 fi
@@ -201,10 +206,13 @@ fi
 paso "Generando web/jugadores.js"
 PAGINA_JUGADORES="al día"
 if ! python src/proyeccion.py exportar; then
-  fallar_si_automatica "No se pudo generar web/jugadores.js (detalle arriba)."
+  parte_fallo "jugadores" web/jugadores.js
   PAGINA_JUGADORES="NO se actualizó (detalle arriba)"
   echo "⚠️  Sigo con los jugadores que ya estaban en la página."
 fi
+
+# Llegó hasta aquí: ya se sabe qué partes fallaron (ninguna: archivo vacío). automatico.sh lleva la cuenta y avisa.
+if (( AUTOMATICA )); then touch "$LIGA_ESTADO/partes.nuevo"; mv "$LIGA_ESTADO/partes.nuevo" "$LIGA_ESTADO/partes"; fi
 
 # ---------------------------------------------------------------- resumen
 JUGADOS_DESPUES="$(consultar jugados)" || fallar "No pude leer la base de datos (detalle arriba)."

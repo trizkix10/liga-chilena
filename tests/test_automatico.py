@@ -7,6 +7,7 @@ Uso:
     python tests/test_automatico.py
 """
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -30,9 +31,11 @@ case "$*" in
   "src/espn.py torneos") echo 2026 ;;
   "src/espn.py descargar"*) if caso espn_vacio; then echo "ESPN trajo 0 partidos" >&2; exit 3; fi; if caso espn_error; then exit 1; fi ;;
   "src/estadisticas.py actualizar"*) if caso estadisticas_error; then exit 1; fi ;;
-  "src/planteles.py descargar") if caso planteles_error; then exit 1; fi; if caso sin_wikipedia; then exit 4; fi ;;
-  "src/predicciones.py registrar") if caso novedades; then echo 2 >> data/predicciones.csv; fi ;;
-  "src/exportar.py") if caso novedades; then n=2; else n=1; fi
+  "src/registro_conteos.py registrar") if caso corners_error; then echo roto >> data/predicciones_conteos.csv; exit 1; fi ;;
+  "src/proyeccion.py exportar") if caso jugadores_error; then echo roto > web/jugadores.js; exit 1; fi ;;
+  "src/planteles.py descargar") if caso planteles_error; then exit 1; fi ;;
+  "src/predicciones.py registrar") if caso predicciones_error; then exit 1; fi; if caso novedades; then echo 2 >> data/predicciones.csv; fi ;;
+  "src/exportar.py") if caso datos_error; then echo roto > web/datos.js; exit 1; fi; if caso novedades; then n=2; else n=1; fi
     printf '{{\\n "generado": "2026-02-02",\\n "datos": %s\\n}}\\n' $n > web/datos.js
     if caso edita_fichajes; then echo "Alguien,Defensa" >> data/fichajes.csv; fi
     if caso lento; then touch "$JUEGO/a_la_mitad"; for i in $(seq 100); do [ -e "$JUEGO/seguir" ] && break; sleep 0.1; done; fi ;;
@@ -46,14 +49,32 @@ esac
 DOCKER = """#!/bin/bash
 case "$1 $2" in
   "info ") [ ! -e "$JUEGO/docker_cerrado" ] ;;
-  "ps --format") echo liga-db; if [ -e "$JUEGO/otro_contenedor" ]; then echo otro-db; fi ;;
-  "inspect -f") echo healthy ;;
+  "ps "*) if [ -e "$JUEGO/ps_error" ] && [ "$2" = --no-trunc ]; then exit 1; fi   # falla solo al terminar
+    for c in liga-db propio $(cat "$JUEGO/contenedores" 2>/dev/null); do if [ "$2" = --quiet ]; then echo "id-$c"; else echo "id-$c $c"; fi; done ;;
+  "inspect -f") case "$3" in
+      *Health*) echo healthy ;;
+      *RestartPolicy*) for c in "${@:4}"; do case $c in *manual) echo "$c no" ;; *) echo "$c unless-stopped" ;; esac; done ;;
+      *Ports*) echo "5433/5432/tcp 8025/8025/tcp "; if [ -e "$JUEGO/udp" ]; then echo "53/53/udp "; fi ;;
+    esac ;;
   "desktop stop") touch "$JUEGO/docker_cerrado" "$JUEGO/cerro_docker" ;;
-  "exec liga-db") if [ -e "$JUEGO/base_en_uso" ]; then echo 1; else echo 0; fi ;;
 esac
 """
 ABRIR = """#!/bin/bash
 echo "$*" >> "$JUEGO/abrio"; rm -f "$JUEGO/docker_cerrado"
+"""
+PROCESOS = f"""#!/bin/bash
+case "$*" in
+  *"Docker Desktop"*) if [ -e "$JUEGO/pgrep_error" ]; then exit 3; fi; [ -e "$JUEGO/ventana" ] ;;
+  *docker*) cat "$JUEGO/pid_docker" 2>/dev/null || echo 4321 ;;
+  *) exec "{shutil.which('pgrep')}" "$@" ;;
+esac
+"""
+CONEXIONES = """#!/bin/bash
+if [ -e "$JUEGO/netstat_error" ]; then exit 1; fi
+echo "Proto Recv-Q Send-Q  Local Address          Foreign Address        (state)"
+echo "tcp4       0      0  127.0.0.1.8025         *.*                    LISTEN"
+echo "tcp4       0      0  192.168.1.5.50123      1.2.3.4.8025           ESTABLISHED"
+if [ -e "$JUEGO/conectado" ]; then echo "tcp4       0      0  127.0.0.1.8025         127.0.0.1.50200        ESTABLISHED"; fi
 """
 AVISO = """#!/bin/bash
 echo "${@: -1}" >> "$JUEGO/avisos"
@@ -74,10 +95,10 @@ class Automatica(unittest.TestCase):
             (modelo / nombre).write_text(texto, encoding="utf-8")
         cls.programas = cls.base / "bin"   # una sola vez: macOS revisa cada programa nuevo la primera vez que corre
         cls.programas.mkdir()
-        for nombre, texto in {"python": PYTHON, "docker": DOCKER, "open": ABRIR, "osascript": AVISO}.items():
+        for nombre, texto in {"python": PYTHON, "docker": DOCKER, "open": ABRIR, "osascript": AVISO, "pgrep": PROCESOS, "netstat": CONEXIONES}.items():
             (cls.programas / nombre).write_text(texto, encoding="utf-8")
             (cls.programas / nombre).chmod(0o755)
-        cls.env = {"HOME": str(cls.base), "PATH": os.environ["PATH"], "GIT_CONFIG_NOSYSTEM": "1", "LIGA_PAUSA_RED": "0"}
+        cls.env = {"HOME": str(cls.base), "PATH": os.environ["PATH"], "GIT_CONFIG_NOSYSTEM": "1", "LIGA_PAUSA_RED": "0", "LIGA_PAUSA_DOCKER": "0"}
         for orden in (["init", "-q", "-b", "main"], ["config", "user.name", "Prueba"], ["config", "user.email", "prueba@example.com"], ["add", "."],
                       ["commit", "-q", "-m", "inicio"]):
             subprocess.run(["git", *orden], cwd=modelo, env=cls.env, check=True)
@@ -295,19 +316,39 @@ class Automatica(unittest.TestCase):
         self.nada_cambio()
         self.assertEqual(self.avisos(), ["No pude conectarme a GitHub. ¿Hay internet?"])
 
-    def test_espn(self):
+    def test_lo_importante_frena_todo(self):
         for caso, motivo in (("espn_vacio", "vacío o con muchos menos partidos"), ("espn_error", "partidos desde ESPN"),
-                             ("estadisticas_error", "estadísticas desde ESPN"), ("planteles_error", "planteles desde ESPN")):
+                             ("predicciones_error", "predicciones.py falló"), ("datos_error", "exportar.py falló")):
             with self.subTest(caso=caso):
                 (self.juego / "avisos").unlink(missing_ok=True)
                 self.con("novedades", caso)
                 self.se_detiene(motivo)
                 (self.juego / caso).unlink()
 
-    def test_sin_wikipedia_publica_igual(self):
-        self.con("novedades", "sin_wikipedia")
+    def test_una_falla_menor_no_frena_lo_importante(self):
+        self.con("novedades", "estadisticas_error", "corners_error", "planteles_error", "jugadores_error")
         self.assertEqual(self.correr(), 0, self.registro())
-        self.assertNotEqual(self.publicado(), self.inicio)
+        self.assertEqual(self.git("diff", "--name-only", self.inicio, "main", en=self.remoto).split(), ["data/predicciones.csv", "web/datos.js"])
+        self.assertEqual((self.git("status", "--porcelain"), self.avisos()),
+                         ("", ["Resultados y predicciones al día, pero falló: estadísticas, córners, planteles, jugadores."]))
+        self.assertTrue(self.estado("ultima_buena").exists())
+
+    def test_dice_cuando_una_parte_falla_tres_corridas_seguidas(self):
+        aviso = "Resultados y predicciones al día, pero falló: planteles"
+        self.con("planteles_error")
+        self.correr()
+        self.correr()
+        self.assertNotIn("seguidas", self.lanzar("automatico.sh", "estado").communicate(timeout=60)[0])
+        self.con("espn_error")   # se detiene antes de llegar a los planteles: no suma ni reinicia la cuenta
+        self.correr()
+        (self.juego / "espn_error").unlink()
+        self.correr()
+        self.assertEqual([self.avisos()[i] for i in (0, 1, 3)], [f"{aviso}.", f"{aviso}.", f"{aviso} (3 corridas seguidas)."])
+        self.assertIn("planteles falla hace 3 corridas seguidas", self.lanzar("automatico.sh", "estado").communicate(timeout=60)[0])
+        (self.juego / "planteles_error").unlink()
+        self.correr()
+        self.assertEqual(len(self.avisos()), 4)
+        self.assertNotIn("planteles", self.lanzar("automatico.sh", "estado").communicate(timeout=60)[0])
 
     def test_si_una_prueba_falla_no_publica(self):
         self.con("novedades", "prueba_mala")
@@ -332,23 +373,71 @@ class Automatica(unittest.TestCase):
             with self.subTest(casos=casos):
                 self.con("docker_cerrado", *casos)
                 self.assertEqual(self.correr(), codigo, self.registro())
-                self.assertEqual((self.juego / "abrio").read_text(encoding="utf-8"), "-g -j -a Docker\n")
+                self.assertEqual((self.juego / "abrio").read_text(encoding="utf-8"), "-g -j -a Docker --args --with-frontend=false\n")
                 self.assertTrue((self.juego / "cerro_docker").exists())
                 for f in ("abrio", "cerro_docker"):
                     (self.juego / f).unlink()
 
-    def test_no_cierra_docker_si_ya_estaba_abierto_o_alguien_lo_usa(self):
-        for casos in ((), ("docker_cerrado", "otro_contenedor"), ("docker_cerrado", "base_en_uso")):
-            with self.subTest(casos=casos):
-                self.con(*casos)
+    def test_no_cierra_docker_si_ya_estaba_abierto(self):
+        self.assertEqual(self.correr(), 0, self.registro())
+        self.assertFalse((self.juego / "cerro_docker").exists() or (self.juego / "abrio").exists())
+
+    def test_cierra_docker_aunque_otros_hayan_partido_solos(self):
+        self.con("docker_cerrado")
+        (self.juego / "contenedores").write_text("otro-db otra-cola", encoding="utf-8")
+        self.assertEqual(self.correr(), 0, self.registro())
+        self.assertIn("Contenedores que partieron solos: 4.", self.registro())
+        self.assertTrue((self.juego / "cerro_docker").exists())
+
+    def test_no_cierra_docker_si_alguien_lo_usa_o_no_puede_comprobarlo(self):
+        for caso, motivo in (("conectado", "conectado al puerto 8025"), ("ventana", "ventana de Docker Desktop está abierta"),
+                             ("udp", "puerto UDP"), ("netstat_error", "no pude revisar las conexiones"), ("pgrep_error", "no pude revisar si su ventana"),
+                             ("ps_error", "no sé qué contenedores hay")):
+            with self.subTest(caso=caso):
+                self.con("docker_cerrado", caso)
                 self.assertEqual(self.correr(), 0, self.registro())
                 self.assertFalse((self.juego / "cerro_docker").exists())
-                (self.juego / "otro_contenedor").unlink(missing_ok=True)
+                self.assertIn(motivo, self.registro())
+                self.assertIn("docker-desktop://dashboard/open", (self.juego / "abrio").read_text(encoding="utf-8"))   # y queda con su interfaz
+                (self.juego / caso).unlink()
+
+    def test_despues_de_un_corte_cierra_solo_el_docker_que_abrio(self):
+        for pid, cierra in (("4321", True), ("999", False)):   # 999: después del corte alguien lo cerró y abrió otro
+            with self.subTest(pid=pid):
+                (self.juego / "cerro_docker").unlink(missing_ok=True)
+                (self.juego / "pid_docker").write_text(pid, encoding="utf-8")
+                self.estado("docker_abierto").write_text("4321\n", encoding="utf-8")
+                self.estado("docker_solos").write_text("id-propio\n", encoding="utf-8")
+                self.assertEqual(self.correr(), 0, self.registro())
+                self.assertEqual((self.juego / "cerro_docker").exists(), cierra)
+                (self.juego / "docker_cerrado").unlink(missing_ok=True)
+
+    def test_reconoce_el_proceso_de_docker(self):
+        patron = re.search(r"pid_docker\(\) \{ pgrep -f '([^']+)'", (RAIZ / "automatico.sh").read_text(encoding="utf-8"))[1]
+        programa = "/Applications/Docker.app/Contents/MacOS/com.docker.backend"
+        self.assertEqual([bool(re.search(patron, programa + resto)) for resto in ("", " --with-frontend=false", " services", " services --with-frontend=false", " fork")],
+                         [True, True, False, False, False])
+
+    def test_no_cierra_docker_si_hay_un_contenedor_nuevo(self):
+        self.con("docker_cerrado")   # uno que no parte solo ya estaba al anotar: lo abrió alguien
+        (self.juego / "contenedores").write_text("web-manual", encoding="utf-8")
+        self.assertEqual(self.correr(), 0, self.registro())
+        self.assertIn("hay contenedores nuevos: web-manual.", self.registro())
+        self.con("docker_cerrado", "lento")   # y uno que apareció mientras corría
+        (self.juego / "contenedores").unlink()
+        (self.juego / "a_la_mitad").unlink(missing_ok=True)
+        p = self.lanzar("automatico.sh", "correr")
+        self.esperar("a_la_mitad")
+        (self.juego / "contenedores").write_text("recien-llegado", encoding="utf-8")
+        self.con("seguir")
+        p.communicate(timeout=60)
+        self.assertIn("hay contenedores nuevos: recien-llegado.", self.registro())
+        self.assertFalse((self.juego / "cerro_docker").exists())
 
     # ---- cuándo corre y cuándo avisa
-    def test_al_iniciar_sesion_solo_si_pasaron_12_horas(self):
+    def test_al_iniciar_sesion_solo_si_pasaron_8_horas(self):
         self.estado("instalado").unlink()
-        for horas, corre in ((11, False), (13, True)):
+        for horas, corre in ((7, False), (9, True)):
             self.estado("ultima_buena").write_text(str(int(time.time()) - horas * 3600), encoding="utf-8")
             self.assertEqual(self.correr("--inicio"), 0)
             self.assertEqual(bool(self.registro()), corre)

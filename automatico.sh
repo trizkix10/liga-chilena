@@ -20,12 +20,14 @@ AGENTES="${LIGA_AGENTES:-$HOME/Library/LaunchAgents}"
 LIMITE="${LIGA_LIMITE:-1800}"            # segundos: una corrida que demora más se corta
 PAUSA_RED="${LIGA_PAUSA_RED:-20}"        # segundos entre intentos: al despertar, la red demora en volver
 INTENTOS_RED=6
+PAUSA_DOCKER="${LIGA_PAUSA_DOCKER:-2}"   # segundos entre una lista de contenedores y la siguiente, recién abierto Docker
 RUTA="${LIGA_PATH:-/opt/homebrew/bin:/usr/local/bin:$HOME/.docker/bin:/usr/bin:/bin:/usr/sbin:/sbin}"   # launchd solo trae /usr/bin:/bin:/usr/sbin:/sbin
 
 REGISTROS="$RAIZ/registros"
 ESTADO="$REGISTROS/estado"
 PYTHON="$RAIZ/venv/bin/python"
 HORA=3600
+SEGUIDAS=3   # si una parte menor falla estas corridas seguidas, se dice en el aviso y en estado
 # Lo único que cambia la actualización automática. Todo se puede volver a generar desde la base.
 GENERADOS=(web/datos.js web/estadisticas.js web/planteles.js web/jugadores.js data/predicciones.csv data/predicciones_conteos.csv)
 
@@ -88,41 +90,80 @@ traer() {
 }
 
 # ---------------------------------------------------------------- Docker
-pid_docker() { pgrep -f '/com\.docker\.backend$' 2>/dev/null | head -1 || true; }   # sin el || true, no encontrarlo parecería que Docker no abrió
+pid_docker() { pgrep -f '/com\.docker\.backend( --.*)?$' 2>/dev/null | head -1 || true; }   # sin el || true, no encontrarlo parecería que Docker no abrió
 docker_responde() { con_limite 20 docker info >/dev/null 2>&1 9>&-; }
 abrir_docker() {
   if docker_responde; then echo "Docker ya estaba abierto: no lo toco."; return 0; fi
   echo "Docker estaba cerrado: lo abro sin mostrar ventanas."
+  olvidar docker_solos
   echo "abriendo" > "$ESTADO/docker_abierto"
-  open -g -j -a Docker 9>&- || return 1
-  local limite=$((SECONDS + 180))
+  open -g -j -a Docker --args --with-frontend=false 9>&- || return 1   # sin eso, Docker muestra su ventana aunque se abra con -g -j
+  local limite=$((SECONDS + 180)) pid
   until docker_responde; do
     (( SECONDS < limite )) || return 1
     sleep 3
   done
-  pid_docker > "$ESTADO/docker_abierto"
+  pid="$(pid_docker)"
+  if [[ -n "$pid" ]]; then echo "$pid" > "$ESTADO/docker_abierto"; fi
+  anotar_solos || echo "⚠️  No pude anotar qué contenedores partieron solos: al terminar no voy a cerrar Docker."
+}
+anotar_solos() {   # los que partieron junto con Docker. Uno sin reinicio automático no parte solo: si está, lo abrió alguien.
+  local antes="-" ahora i
+  for (( i = 0; i < 8; i++ )); do   # hasta que la lista no cambie
+    ahora="$(con_limite 20 docker ps --quiet --no-trunc 9>&-)" || return 1
+    [[ "$ahora" != "$antes" ]] || break
+    antes="$ahora"; sleep "$PAUSA_DOCKER"
+  done
+  : > "$ESTADO/docker_solos.nuevo"
+  if [[ -n "$ahora" ]]; then   # shellcheck disable=SC2086
+    con_limite 20 docker inspect -f '{{.Id}} {{.HostConfig.RestartPolicy.Name}}' $ahora 9>&- > "$ESTADO/docker_solos.todos" || return 1
+    awk '$2 != "" && $2 != "no" { print $1 }' "$ESTADO/docker_solos.todos" > "$ESTADO/docker_solos.nuevo"
+  fi
+  mv "$ESTADO/docker_solos.nuevo" "$ESTADO/docker_solos"
+  olvidar docker_solos.todos
+  echo "Contenedores que partieron solos: $(wc -l < "$ESTADO/docker_solos" | tr -d ' ')."
+}
+docker_en_uso() {   # escribe "libre" o por qué no hay que cerrar Docker. Lo que no se puede comprobar cuenta como en uso.
+  local codigo contenedores id nombre nuevos="" puertos conexiones usados
+  [[ -f "$ESTADO/docker_solos" ]] || { echo "no sé qué contenedores partieron solos"; return; }
+  # Se abrió sin interfaz: si ahora está, alguien abrió la ventana. Minimizada o en otro escritorio también cuenta.
+  pgrep -f 'Docker Desktop\.app/Contents/MacOS/Docker Desktop' >/dev/null 2>&1; codigo=$?
+  if (( codigo == 0 )); then echo "la ventana de Docker Desktop está abierta"; return; fi
+  if (( codigo != 1 )); then echo "no pude revisar si su ventana está abierta"; return; fi
+  contenedores="$(con_limite 30 docker ps --no-trunc --format '{{.ID}} {{.Names}}' 2>/dev/null 9>&-)" || { echo "no responde y no sé qué contenedores hay"; return; }
+  [[ -n "$contenedores" ]] || { echo libre; return; }
+  while read -r id nombre; do
+    [[ "$nombre" == liga-db ]] || grep -qx -- "$id" "$ESTADO/docker_solos" || nuevos="$nuevos $nombre"
+  done <<<"$contenedores"
+  if [[ -n "$nuevos" ]]; then echo "hay contenedores nuevos:$nuevos"; return; fi
+  # shellcheck disable=SC2046
+  puertos="$(con_limite 30 docker inspect -f '{{range $p, $b := .NetworkSettings.Ports}}{{range $b}}{{.HostPort}}/{{$p}} {{end}}{{end}}' $(cut -d' ' -f1 <<<"$contenedores") 2>/dev/null 9>&-)" ||
+    { echo "no pude revisar los puertos de los contenedores"; return; }
+  if grep -q '/udp' <<<"$puertos"; then echo "hay un puerto UDP, y no se puede saber si alguien lo usa"; return; fi
+  conexiones="$(con_limite 20 netstat -anp tcp 2>/dev/null 9>&-)" && [[ -n "$conexiones" ]] || { echo "no pude revisar las conexiones"; return; }
+  # El lado de Docker de cada conexión: la dirección local termina en el puerto publicado.
+  usados="$(awk -v puertos="$(tr ' ' '\n' <<<"$puertos" | cut -d/ -f1 | una_linea)" '
+    BEGIN { n = split(puertos, lista, " "); for (i = 1; i <= n; i++) publicado[lista[i]] = 1 }
+    $6 == "ESTABLISHED" { p = $4; sub(/.*[.:]/, "", p); if (p in publicado && !(p in visto)) { visto[p] = 1; print p } }' <<<"$conexiones" | una_linea)"
+  if [[ -n "$usados" ]]; then echo "hay alguien conectado al puerto $usados"; else echo libre; fi
 }
 cerrar_docker() {   # solo si lo abrió esta actualización (o una anterior que se cortó) y nadie más lo usa
   [[ -f "$ESTADO/docker_abierto" ]] || return 0
-  local suyo otros conexiones
+  local suyo uso
   suyo="$(leer_dato docker_abierto)"
   olvidar docker_abierto
   if [[ "$suyo" != "abriendo" && "$suyo" != "$(pid_docker)" ]]; then return 0; fi   # ya es otro Docker
-  if ! otros="$(con_limite 30 docker ps --format '{{.Names}}' 2>/dev/null 9>&-)"; then
-    echo "⚠️  Docker no responde: no sé si hay otros contenedores, así que no lo cierro."
-    return 0
-  fi
-  otros="$(grep -vx liga-db <<<"$otros" | una_linea)"
-  conexiones="$(con_limite 20 docker exec liga-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT COUNT(*) FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid()"' 2>/dev/null 9>&- || true)"
-  if [[ -n "$otros" ]]; then
-    echo "No cierro Docker: también están corriendo $otros."
-  elif [[ -n "$conexiones" && "$conexiones" != 0 ]]; then
-    echo "No cierro Docker: otro programa está usando la base."
+  uso="$(docker_en_uso)"
+  if [[ "$uso" != libre ]]; then
+    echo "No cierro Docker: ${uso:-no pude comprobar si alguien lo usa}."
+    # Se abrió sin interfaz, y así un clic en Docker no muestra nada. Si queda abierto, tiene que poder usarse.
+    open -g -j "docker-desktop://dashboard/open" 9>&- || true
   elif con_limite 120 docker desktop stop 9>&-; then
     echo "Cerré Docker."
   else
     echo "⚠️  No pude cerrar Docker."
   fi
+  olvidar docker_solos
 }
 
 # ---------------------------------------------------------------- una corrida
@@ -133,17 +174,35 @@ anotar() {   # $1: resultado; $2: motivo
 dato() { sed -n "s/^$2=//p" "$ESTADO/$1" 2>/dev/null | head -1; }
 detener() { MOTIVO="$1"; exit 1; }
 
+contar_partes() {   # las partes menores que fallaron, para el aviso: "planteles (3 corridas seguidas), córners"
+  local parte veces texto=""
+  [[ -f "$ESTADO/partes" ]] || return 0   # se detuvo antes de saberlo: la cuenta queda igual
+  : > "$ESTADO/fallas.nuevo"
+  while read -r parte; do
+    veces="$(awk -v p="$parte" '$2 == p { print $1 }' "$ESTADO/fallas" 2>/dev/null)"; veces=$((${veces:-0} + 1))
+    echo "$veces $parte" >> "$ESTADO/fallas.nuevo"
+    texto="$texto, $parte"
+    if (( veces >= SEGUIDAS )); then texto="$texto ($veces corridas seguidas)"; fi
+  done < "$ESTADO/partes"
+  if [[ -n "$PROBAR" ]]; then olvidar fallas.nuevo; else mv "$ESTADO/fallas.nuevo" "$ESTADO/fallas"; fi
+  olvidar partes
+  echo "${texto#, }"
+}
+
 terminar() {   # pase lo que pase: deja los archivos como estaban, cierra Docker si lo abrió, anota y avisa
-  local codigo=$? ahora hoy
+  local codigo=$? ahora hoy partes
   trap - EXIT; trap '' TERM INT HUP
   if [[ -n "$HIJO" ]]; then matar_arbol "$HIJO"; wait "$HIJO" 2>/dev/null; HIJO=""; fi
   # Si publicó, ya están en el commit; si no, vuelven a lo anterior. También los que solo cambiaron de fecha.
   if (( TOCO )) && ! restaurar; then codigo=1; MOTIVO="${MOTIVO:-No pude dejar los archivos como estaban.}"; fi
   cerrar_docker
+  partes="$(contar_partes)"
   if (( codigo == 0 )); then
     echo; echo "✅ Terminó bien en $(( $(date +%s) - EMPEZO )) segundos."
-    anotar bien ""
-    if [[ -n "$PROBAR" ]]; then avisar "Prueba terminada: todo bien. Así se ve un aviso."; fi
+    if [[ -n "$partes" ]]; then echo "⚠️  Pero falló: $partes. Queda lo anterior de esa parte."; fi
+    anotar bien "$partes"
+    if [[ -n "$partes" ]]; then avisar "${PROBAR:+Prueba. }Resultados y predicciones al día, pero falló: $partes."
+    elif [[ -n "$PROBAR" ]]; then avisar "Prueba terminada: todo bien. Así se ve un aviso."; fi
     exit 0
   fi
   if [[ -s "$ESTADO/motivo" && -z "$MOTIVO" ]]; then MOTIVO="$(una_linea < "$ESTADO/motivo")"; fi
@@ -164,7 +223,7 @@ correr() {
   case "${1:-}" in --inicio) al_iniciar=1 ;; --probar) PROBAR=prueba ;; esac
   export PATH="$RUTA" GIT_TERMINAL_PROMPT=0 GIT_OPTIONAL_LOCKS=0
   EMPEZO="$(date +%s)"
-  if (( al_iniciar && EMPEZO - $(referencia) <= 12 * HORA )); then return 0; fi
+  if (( al_iniciar && EMPEZO - $(referencia) <= 8 * HORA )); then return 0; fi
 
   mkdir -p "$ESTADO"
   REGISTRO="$REGISTROS/$(date +%Y-%m-%d_%H%M%S)_$$.log"
@@ -178,7 +237,7 @@ correr() {
   if (( codigo == 75 )); then echo "Ya hay otra actualización corriendo: no hago nada."; return 0; fi
   if (( codigo )); then MOTIVO="No pude tomar el candado. Mira el registro."; echo "❌ $MOTIVO"; anotar "falló" "$MOTIVO"; avisar "$MOTIVO"; return 1; fi
 
-  olvidar motivo
+  olvidar motivo partes partes.nuevo
   trap terminar EXIT
   trap 'MOTIVO="Se cortó antes de terminar."; exit 143' TERM INT HUP
   anotar corriendo ""
@@ -320,7 +379,7 @@ estado() {
   else
     echo "Última corrida:   $(fecha "$inicio" '%Y-%m-%d %H:%M')"
     case "$resultado" in
-      bien) echo "Resultado:        ✅ bien, en $((fin - inicio)) segundos" ;;
+      bien) echo "Resultado:        ✅ bien, en $((fin - inicio)) segundos${motivo:+, pero falló: $motivo}" ;;
       corriendo) echo "Resultado:        no ha terminado (está corriendo o se cortó)" ;;
       *) echo "Resultado:        ❌ $motivo" ;;
     esac
@@ -328,6 +387,7 @@ estado() {
   fi
   buena="$(leer_dato ultima_buena)"
   echo "Última buena:     $(if [[ -n "$buena" ]]; then fecha "$buena" '%Y-%m-%d %H:%M'; else echo "todavía ninguna"; fi)"
+  awk -v n="$SEGUIDAS" '$1 >= n { print "⚠️  " $2 " falla hace " $1 " corridas seguidas" }' "$ESTADO/fallas" 2>/dev/null
   if cargado "$NOMBRE"; then
     hhmm=$((10#$(date +%H%M)))
     if (( hhmm < 1000 )); then echo "Próxima:          hoy a las 10:00"
