@@ -229,6 +229,7 @@
   .tit::before, .tit::after { content: ""; flex: 1; height: 9px; border-block: 2px solid; }
   #fichajes-avisos .aviso { max-width: 68ch; margin: var(--e16) auto var(--e24); }
   .bajada { max-width: 68ch; margin: calc(-1 * var(--e8)) auto var(--e24); text-align: center; text-wrap: balance; }
+  .lema { display: block; margin-bottom: var(--e4); font: 800 var(--t20)/1.3 var(--texto); }
   .elegir-lista { display: flex; justify-content: center; margin-bottom: var(--e24); }
   .elegir-lista button { min-height: 48px; padding: 0 var(--e24); font-weight: 700; }
   .elegir-lista button + button { border-left: 0; }
@@ -1090,9 +1091,9 @@
       filas += "</tr>";
     }
     return '<div class="dorso">' +
-      '<div><h3>Goles esperados</h3><ul class="puntos">' + linea(esc(local), num(r.lamL, 2)) + linea(esc(visita), num(r.lamV, 2)) +
+      '<div><h3>Cuántos goles haría cada uno</h3><ul class="puntos">' + linea(esc(local), num(r.lamL, 2)) + linea(esc(visita), num(r.lamV, 2)) +
         linea("Los dos hacen gol", pct(ambos)) + linea("3 goles o más", pct(tresOMas)) + "</ul></div>" +
-      '<div><h3>Otros marcadores</h3><ul class="puntos">' + r.marcadores.slice(1, 6).map((m) => linea("<strong>" + m.i + "–" + m.j + "</strong> " + (m.i === m.j ? "empate" : '<i class="gana-a">gana</i> ' + esc(corto(m.i > m.j ? local : visita))), pct(m.p, 1))).join("") + "</ul></div>" +
+      '<div><h3>Otros resultados posibles</h3><ul class="puntos">' + r.marcadores.slice(1, 6).map((m) => linea("<strong>" + m.i + "–" + m.j + "</strong> " + (m.i === m.j ? "empate" : '<i class="gana-a">gana</i> ' + esc(corto(m.i > m.j ? local : visita))), pct(m.p, 1))).join("") + "</ul></div>" +
       (G ? '<div><h3>Quién marca</h3>' + marcan(local, r.lamL) + marcan(visita, r.lamV) + "</div>" : "") + "</div>" +
       (G ? '<p class="nota" style="margin-top:12px">Quién marca: probabilidad de hacer al menos un gol en este partido. ' + esc(G.nota) + "</p>" : "") +
       bloqueCorners(local, visita) + historial(local, visita) +
@@ -1438,7 +1439,7 @@
         '</td><td class="ancho">' + textoProb(f.top3, d.top3) + "</td><td>" + textoProb(f.desciende, d.desciende) + "</td></tr>" +
         (enCurso && sube && f.pj < POCOS && d.desciende == null ? '<tr><td colspan="6" class="ojo">' + AVISO_POCOS + "</td></tr>" : "");
     }).join("");
-    $("cartelera-cuerpo").innerHTML = '<p class="bajada">Mientras más grande el nombre, más opciones de salir campeón. ' +
+    $("cartelera-cuerpo").innerHTML = '<p class="bajada"><b class="lema">Quién puede ser campeón en ' + D.temporada + '</b>Mientras más grande el nombre, más opciones de salir campeón. ' +
       (P ? "Son 10.000 torneos simulados, sin fichajes ni cambios de DT: tómalo como una referencia." : "Son 10.000 simulaciones de lo que falta del torneo.") + "</p>" +
       '<table class="tabla cartel"><caption class="oculto">Opciones de cada club en el torneo ' + D.temporada + "</caption><thead><tr>" +
       th('<span class="oculto">Lugar</span>', "pos") + th("Club", "izq") + th("Puntos", "ancho") + th("Campeón") + th("Entre los 3", "ancho") + th("Baja") + "</tr></thead><tbody>" + cuerpo + "</tbody></table>" +
@@ -1470,10 +1471,10 @@
       "</td><td>" + f.pj + "</td><td>" + cero(f.penales) + '</td><td class="fuerte">' + f.goles + "</td></tr>";
     const resto = G.tabla.slice(VISIBLES), texto = "Ver a los " + G.tabla.length + " goleadores";
     $("goleadores-cuerpo").innerHTML = '<p class="bajada">Torneo ' + anio + ", sin autogoles</p>" +
-      '<table class="tabla goleo"><caption class="oculto">Goleadores del torneo ' + anio + "</caption><thead><tr>" + th('<span class="oculto">Lugar</span>', "pos") + th("Jugador", "izq") + th("Últimos 5", "ancho") + th("Seguidos", "ancho") + th('<abbr title="Partidos jugados">PJ</abbr>') + th("Penales") + th("Goles") + "</tr></thead>" +
+      '<table class="tabla goleo"><caption class="oculto">Goleadores del torneo ' + anio + "</caption><thead><tr>" + th('<span class="oculto">Lugar</span>', "pos") + th("Jugador", "izq") + th("Últimos 5", "ancho") + th("Racha", "ancho") + th('<abbr title="Partidos jugados">PJ</abbr>') + th("Penales") + th("Goles") + "</tr></thead>" +
       "<tbody>" + G.tabla.slice(0, VISIBLES).map(fila).join("") + "</tbody>" + (resto.length ? '<tbody id="goleadores-resto" hidden>' + resto.map(fila).join("") + "</tbody>" : "") + "</table>" +
       (resto.length ? '<button type="button" class="mas" id="ver-goleadores" aria-expanded="false" aria-controls="goleadores-resto">' + texto + "</button>" : "") +
-      '<p class="nota" style="margin-top:16px">Los penales ya están incluidos en los goles. <span class="ancho">Últimos 5: goles en los últimos 5 partidos de su equipo. Seguidos: partidos seguidos marcando, hasta el último de su equipo.</span></p>';
+      '<p class="nota" style="margin-top:16px">Los penales ya están incluidos en los goles. <span class="ancho">Últimos 5: goles en los últimos 5 partidos de su equipo. Racha: partidos seguidos marcando, hasta el último de su equipo.</span></p>';
     const ver = $("ver-goleadores");
     if (ver) ver.addEventListener("click", () => {
       const abierto = ver.getAttribute("aria-expanded") === "true";
@@ -2162,7 +2163,7 @@
   // Lo que habría dicho en el torneo anterior (src/prueba.py). Se muestra solo mientras no haya predicciones evaluadas.
   function pruebaAtras(T, dato, BASE) {
     const signo = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + num(Math.abs(x), 3);
-    return '<h3 class="otro">Prueba hacia atrás: ' + T.anio + "</h3><p>No son predicciones publicadas antes de los partidos: se calcularon después. Antes de cada día, el modelo se entrenó solo con lo jugado hasta ese momento, en " + num(T.partidos) + " partidos.</p><p><strong>" +
+    return '<h3 class="otro">Cómo le habría ido en ' + T.anio + "</h3><p>No son predicciones publicadas antes de los partidos: se calcularon después. Antes de cada día, el modelo se entrenó solo con lo jugado hasta ese momento, en " + num(T.partidos) + " partidos.</p><p><strong>" +
       (T.ic[1] < 0 ? "En " + T.anio + " el modelo le ganó al pronóstico básico." : T.ic[0] > 0 ? "En " + T.anio + " el pronóstico básico le ganó al modelo." : "En " + T.anio + " la ventaja no es concluyente: el intervalo incluye el cero, así que puede ser azar.") + "</strong></p><dl>" +
       dato("Aciertos", pct(T.modelo.acierto, 1), "Pronóstico básico: " + pct(T.base.acierto, 1) + ".") +
       dato("Error", num(T.modelo.log_loss, 3), "Pronóstico básico: " + num(T.base.log_loss, 3) + ". Mientras más bajo, mejor (log loss).") +
