@@ -101,6 +101,22 @@ class Archivos(unittest.TestCase):
         self.assertEqual(len(list((RAIZ / "web" / "letras").glob("OFL-*.txt"))), 3)   # la licencia viaja con cada letra
 
 
+class ParaBuscadores(unittest.TestCase):
+    def test_404_mapa_y_descripcion(self):
+        web, sitio = RAIZ / "web", re.search(r'property="og:url" content="([^"]+)"', PAGINA)[1]
+        base = "/" + sitio.split("/", 3)[3]
+        no_existe = (web / "404.html").read_text(encoding="utf-8")
+        rutas = re.findall(r"""href="(/[^"]*)"|url\((/[^)]+)\)""", no_existe)
+        for ruta in (a or b for a, b in rutas):   # se ve en cualquier dirección: una ruta relativa fallaría
+            self.assertTrue(ruta.startswith(base) and (web / ruta[len(base):]).exists(), ruta)
+        self.assertNotRegex(no_existe, r"""(?:href|src)="(?!/)""")
+        self.assertIn(f"<loc>{sitio}</loc>", (web / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertIn(sitio + "sitemap.xml", (web / "robots.txt").read_text(encoding="utf-8"))
+        self.assertIn(f'<link rel="canonical" href="{sitio}">', PAGINA)
+        self.assertLessEqual(len(re.search(r"<title>([^<]+)", PAGINA)[1]), 60)
+        self.assertLessEqual(len(re.search(r'name="description" content="([^"]+)"', PAGINA)[1]), 165)
+
+
 class Carga(unittest.TestCase):
     def test_primero_se_ve_el_cruce(self):
         """Solo datos.js detiene la página; lo de más abajo se pide después. Mientras tanto nada se muestra a medias ni se corre."""

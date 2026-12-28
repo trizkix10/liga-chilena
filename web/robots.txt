@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://trizkix10.github.io/liga-chilena/sitemap.xml

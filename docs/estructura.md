@@ -86,6 +86,7 @@ liga-chilena/
 ├── web/
 │   ├── index.html            # página sin servidor
 │   ├── icono.svg, icono.png  # ícono de la página y de Streamlit
+│   ├── 404.html, robots.txt, sitemap.xml   # dirección que no existe y datos para los buscadores
 │   ├── compartir.png         # imagen que se ve al compartir el link
 │   ├── letras/               # las letras de la página, solo con los caracteres del español, y sus licencias (SIL OFL 1.1)
 │   ├── fichajes.js           # generado por src/fichajes.py (no editar a mano)
