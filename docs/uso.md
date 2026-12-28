@@ -129,6 +129,8 @@ Para restaurar uno, en orden. La base actual no se toca hasta el paso 4, y queda
 
 **Avisos.** Solo si falla algo, con el motivo. Si pasan más de 48 horas sin una actualización buena, lo agrega al aviso una vez al día. Una corrida que encuentra otra en curso no avisa. macOS los muestra a nombre de Editor de Scripts: si no aparecen, actívalos en Ajustes › Notificaciones.
 
+**Si el Mac está apagado,** avisa GitHub. Una vez al día, `.github/workflows/vigilar.yml` mira la página publicada; si hubo partidos y los datos no se actualizaron, falla y GitHub manda un correo. Sin partidos por jugar no avisa. Se puede correr a mano en la pestaña Actions, y GitHub lo apaga si el repositorio pasa 60 días sin actividad.
+
 **Registros.** Cada corrida deja el suyo en `registros/`, que git ignora. Se borran a los 30 días. No llevan claves.
 
 **Docker y memoria.** Si Docker ya estaba abierto, no lo toca. Si estaba cerrado, lo abre sin ventanas, anota qué contenedores partieron solos (los de otros proyectos con reinicio automático) y lo cierra al terminar aunque estén ellos, también si algo falla. No lo cierra si:

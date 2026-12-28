@@ -97,7 +97,7 @@ liga-chilena/
 │   ├── jugadores.js          # generado por src/proyeccion.py (no editar a mano); se carga al llegar a Goleadores
 │   └── datos.js              # generado por src/exportar.py (no editar a mano)
 ├── .streamlit/config.toml    # Streamlit solo en este computador y sin enviar estadísticas de uso
-├── .github/workflows/        # pruebas y publicación de la página en cada push a main
+├── .github/workflows/        # pruebas y publicación en cada push a main, y un aviso diario si la página está atrasada
 ├── actualizar.sh             # actualiza base, datos de ESPN y los de la página
 ├── automatico.sh             # corre actualizar.sh --push dos veces al día con launchd
 ├── registros/                # lo que dejó cada corrida automática (no se sube a git)

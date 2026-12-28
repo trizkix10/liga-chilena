@@ -1,0 +1,30 @@
+# Una vez al día mira la página publicada. Si había partidos y los datos no se han actualizado, falla, y GitHub le avisa por
+# correo a quien cambió por última vez el horario de este archivo. Sirve cuando el Mac estuvo apagado o la publicación falló.
+# GitHub lo desactiva si el repositorio pasa 60 días sin actividad: se reactiva en la pestaña Actions.
+name: Vigilar que la página esté al día
+
+on:
+  schedule:
+    - cron: "0 15 * * *"   # mediodía en Chile en verano; 11:00 en invierno
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          curl -fsS --retry 3 https://trizkix10.github.io/liga-chilena/datos.js -o datos.js
+          python3 - <<'FIN'
+          import json
+          from datetime import date, timedelta
+          t = open("datos.js", encoding="utf-8").read()
+          d = json.loads(t[t.index("{"):t.rindex("}") + 1])
+          limite = str(date.today() - timedelta(days=2))
+          sin_ver = [p for p in d["pendientes"] if d["generado"] <= p["fecha"] <= limite]
+          print(f"Datos del {d['generado']}. Partidos que ya debían tener resultado: {len(sin_ver)}")
+          if sin_ver:
+              raise SystemExit("La página está atrasada: corre ./automatico.sh estado en el Mac.")
+          FIN
