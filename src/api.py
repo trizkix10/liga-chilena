@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from exportar import dia_chile, pendientes_con_fecha
-from goleadores import NOTA, modelo_actual, tabla_goleadores
+from goleadores import modelo_actual, tabla_goleadores
 from modelo import ModeloDixonColes, cargar_partidos, modelo_vigente
 from nombres import clave
 from prediccion_2027 import proyectar_2027

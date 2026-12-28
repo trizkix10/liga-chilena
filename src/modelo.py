@@ -360,11 +360,6 @@ def buscar_equipo(nombre: str, equipos: list[str]) -> str:
     sys.exit(f"'{nombre}' es ambiguo: {coincidencias}")
 
 
-def resultado_real(gl: int, gv: int) -> int:
-    """0 = gana local, 1 = empate, 2 = gana visita."""
-    return 0 if gl > gv else (1 if gl == gv else 2)
-
-
 def evaluar() -> None:
     """Prueba en la última temporada completa (todos los partidos, también los de los ascendidos)."""
     from comparar import Actual, Frecuencias, Goles, Vigente, estatica, ic_bootstrap, metricas, movil, por_partido, resultado

@@ -15,7 +15,6 @@ import numpy as np
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-import conteos
 import db
 import exportar
 import registro_conteos as rc
