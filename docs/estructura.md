@@ -19,7 +19,7 @@ liga-chilena/
 │   ├── predicciones_conteos.csv # registro de córners y amarillas (ídem)
 │   ├── prueba.json           # prueba hacia atrás contra la base (la crea src/prueba.py)
 │   └── predicciones.csv      # registro de predicciones (lo crea actualizar.sh; no editar a mano)
-├── docs/                     # esta documentación y el gráfico del README (resultado.svg, de src/prueba.py)
+├── docs/                     # esta documentación y sus gráficos (resultado.svg, de src/prueba.py; calibracion.svg, de src/revision.py)
 ├── src/
 │   ├── db.py                 # conexión a PostgreSQL o SQLite
 │   ├── datos.py              # descarga desde API-Football
@@ -47,6 +47,7 @@ liga-chilena/
 │   ├── comparar.py           # comparación de modelos (estática y móvil)
 │   ├── prueba.py             # modelo contra base en los torneos terminados, para la página y el README
 │   ├── arranque.py           # experimento: acercar las fuerzas al empezar un torneo
+│   ├── revision.py           # revisión del modelo v2: solo mide, según docs/plan-revision-modelo.md
 │   ├── modelos_nuevos.py     # Elo y pi-ratings (candidatos comparados)
 │   ├── experimentos.py       # ascendidos, vida media × ridge, ratings y combinación
 │   ├── predicciones.py       # registro de predicciones y su evaluación

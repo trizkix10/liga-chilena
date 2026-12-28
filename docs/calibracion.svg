@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 524" font-family="Helvetica, Arial, sans-serif" fill="#16110d" role="img" aria-labelledby="t">
+<title id="t">Lo que dijo el modelo y lo que pasó: dijo 18 %, pasó 21 %, en 201 casos; dijo 25 %, pasó 23 %, en 1255 casos; dijo 35 %, pasó 37 %, en 617 casos; dijo 45 %, pasó 42 %, en 498 casos; dijo 54 %, pasó 62 %, en 222 casos; dijo 64 %, pasó 61 %, en 74 casos</title>
+<rect width="760" height="524" fill="#fbf6ee"/>
+<text x="24" y="34" font-size="18" font-weight="700">Cuando el modelo dice 25 %, ¿pasa 1 de cada 4 veces?</text>
+<text x="24" y="56" font-size="14">Local, empate y visita de 958 partidos, 2023–2026, con intervalo del 95 %</text>
+<path d="M92 452.0H452" stroke="#16110d"/><text x="82" y="457.0" font-size="14" text-anchor="end">0 %</text><text x="92.0" y="474" font-size="14" text-anchor="middle">0 %</text>
+<path d="M92 362.0H452" stroke="#d9cfc2"/><text x="82" y="367.0" font-size="14" text-anchor="end">20 %</text><text x="182.0" y="474" font-size="14" text-anchor="middle">20 %</text>
+<path d="M92 272.0H452" stroke="#d9cfc2"/><text x="82" y="277.0" font-size="14" text-anchor="end">40 %</text><text x="272.0" y="474" font-size="14" text-anchor="middle">40 %</text>
+<path d="M92 182.0H452" stroke="#d9cfc2"/><text x="82" y="187.0" font-size="14" text-anchor="end">60 %</text><text x="362.0" y="474" font-size="14" text-anchor="middle">60 %</text>
+<path d="M92 92.0H452" stroke="#d9cfc2"/><text x="82" y="97.0" font-size="14" text-anchor="end">80 %</text><text x="452.0" y="474" font-size="14" text-anchor="middle">80 %</text>
+<path d="M92.0 452.0L452.0 92.0" stroke="#5e5248" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="462" y="97" font-size="14" fill="#5e5248">Calibración perfecta</text>
+<text x="272" y="500" font-size="14" text-anchor="middle">Lo que dijo el modelo</text>
+<text x="24" y="272" font-size="14" text-anchor="middle" transform="rotate(-90 24 272)">Lo que pasó</text>
+<text x="500" y="152" font-size="14" font-weight="700">Dijo</text><text x="572" y="152" font-size="14" font-weight="700">Pasó</text><text x="644" y="152" font-size="14" font-weight="700">Casos</text>
+<path d="M172.0 380.7V330.3" stroke="#8a0f12" stroke-width="3" stroke-linecap="round"/><circle cx="172.0" cy="358.0" r="7" fill="#8a0f12" stroke="#fbf6ee" stroke-width="2"/><text x="500" y="178" font-size="14">18 %</text><text x="572" y="178" font-size="14">21 %</text><text x="644" y="178" font-size="14">201</text>
+<path d="M203.7 357.4V336.4" stroke="#8a0f12" stroke-width="3" stroke-linecap="round"/><circle cx="203.7" cy="347.3" r="7" fill="#8a0f12" stroke="#fbf6ee" stroke-width="2"/><text x="500" y="204" font-size="14">25 %</text><text x="572" y="204" font-size="14">23 %</text><text x="644" y="204" font-size="14">1.255</text>
+<path d="M249.6 300.3V266.0" stroke="#8a0f12" stroke-width="3" stroke-linecap="round"/><circle cx="249.6" cy="283.5" r="7" fill="#8a0f12" stroke="#fbf6ee" stroke-width="2"/><text x="500" y="230" font-size="14">35 %</text><text x="572" y="230" font-size="14">37 %</text><text x="644" y="230" font-size="14">617</text>
+<path d="M293.1 284.1V245.3" stroke="#8a0f12" stroke-width="3" stroke-linecap="round"/><circle cx="293.1" cy="265.0" r="7" fill="#8a0f12" stroke="#fbf6ee" stroke-width="2"/><text x="500" y="256" font-size="14">45 %</text><text x="572" y="256" font-size="14">42 %</text><text x="644" y="256" font-size="14">498</text>
+<path d="M336.0 203.7V146.7" stroke="#8a0f12" stroke-width="3" stroke-linecap="round"/><circle cx="336.0" cy="174.3" r="7" fill="#8a0f12" stroke="#fbf6ee" stroke-width="2"/><text x="500" y="282" font-size="14">54 %</text><text x="572" y="282" font-size="14">62 %</text><text x="644" y="282" font-size="14">222</text>
+<path d="M380.2 229.6V131.9" stroke="#8a0f12" stroke-width="3" stroke-linecap="round"/><circle cx="380.2" cy="178.4" r="7" fill="#8a0f12" stroke="#fbf6ee" stroke-width="2"/><text x="500" y="308" font-size="14">64 %</text><text x="572" y="308" font-size="14">61 %</text><text x="644" y="308" font-size="14">74</text>
+</svg>

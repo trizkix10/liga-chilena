@@ -35,6 +35,6 @@ Faltan 2022–2024, que piden una clave gratis de API-Football: [cómo descargar
 
 ## Más
 
-[Modelo y pruebas](docs/modelo.md) · [Plan para revisarlo](docs/plan-revision-modelo.md) · [Jugadores](docs/jugadores.md) · [Córners y registro](docs/registro.md) · [Instalación y uso](docs/uso.md) · [Estructura](docs/estructura.md) · [Fuentes, licencias y limitaciones](docs/fuentes.md)
+[Modelo y pruebas](docs/modelo.md) · [Revisión de diciembre de 2026](docs/revision.md) ([plan](docs/plan-revision-modelo.md)) · [Jugadores](docs/jugadores.md) · [Córners y registro](docs/registro.md) · [Instalación y uso](docs/uso.md) · [Estructura](docs/estructura.md) · [Fuentes, licencias y limitaciones](docs/fuentes.md)
 
 Datos de ESPN, API-Football y Wikipedia ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)). Proyecto de Diego Malebran — Ingeniería Civil en Computación e Informática, UCN Coquimbo.

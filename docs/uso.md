@@ -282,6 +282,7 @@ python src/experimentos.py validar   # alternativas probadas, solo 2023–2025
 python src/experimentos.py historia  # con y sin 2017–2021, solo 2023–2025
 python src/experimentos.py divisiones  # con y sin Primera B y Copa Chile, solo 2023–2025
 python src/arranque.py validar       # fuerzas acercadas al empezar un torneo; también probar (2026) y salto
+python src/revision.py medir         # revisión de diciembre de 2026 (docs/revision.md); también independiente, simular, fugas y sensibilidad
 
 # Córners, amarillas y tapadas
 python src/conteos.py validar   # 2021–2025, todas las variantes
