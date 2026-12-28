@@ -138,7 +138,7 @@ GOLES="al día"
 python src/espn.py goles $TORNEOS || {
   [[ $? == 5 ]] || fallar "Falló la descarga de goles desde ESPN (detalle arriba)."
   parte_fallo "goles"
-  GOLES="hay partidos cuyos goles no suman el marcador (detalle arriba)"
+  GOLES="hay partidos por revisar (detalle arriba)"
 }
 
 # Lo que sigue es extra: si ESPN no lo trae o falla, avisa y continúa. Lo que falte se pide la próxima vez.

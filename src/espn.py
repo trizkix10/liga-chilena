@@ -18,6 +18,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
+import pandas as pd
 import requests
 
 from db import guardar, guardar_detalle, leer, partidos_futuros, torneo_en_curso
@@ -195,22 +196,41 @@ def detalle_a_filas(partido_id: int, datos: dict) -> tuple[list[dict], list[dict
     return goles, apariciones, por_equipo
 
 
+def cambiados(temporada: int) -> pd.DataFrame:
+    """Partidos cuyos goles ya sumaban el marcador y ahora no, porque ESPN cambió el resultado después o los trae otra vez por jugar."""
+    p = leer(
+        "SELECT p.id, p.estado, p.local, p.visita, p.gl, p.gv, "
+        "SUM(CASE WHEN g.equipo = p.local THEN 1 ELSE 0 END) AS goles_l, SUM(CASE WHEN g.equipo = p.visita THEN 1 ELSE 0 END) AS goles_v "
+        "FROM partidos p JOIN detalle_partidos d ON d.partido_id = p.id LEFT JOIN goles g ON g.partido_id = p.id "
+        "WHERE p.temporada = :t AND p.id < 0 AND d.cuadra = 1 AND p.estado IN ('FT', 'NS') "
+        "GROUP BY p.id, p.estado, p.local, p.visita, p.gl, p.gv", t=temporada)
+    return p[(p["estado"] == "NS") | (p["gl"] != p["goles_l"]) | (p["gv"] != p["goles_v"])]
+
+
 def descargar_goles(temporada: int, reintentar: bool = False) -> list[str]:
     """Pide el detalle de los partidos terminados de ESPN que aún no están en detalle_partidos y, por unos días, el de los que no
-    cuadraron: recién terminado un partido, ESPN puede traer el marcador y todavía no todos los goles. Devuelve los que siguen
-    sin cuadrar pasados unos días: a ESPN le faltan goles o el resultado lo fijó el Tribunal (ver SECRETARIA)."""
+    cuadraron: recién terminado un partido, ESPN puede traer el marcador y todavía no todos los goles. También el de los que
+    cuadraban y cambiaron de marcador; si sigue sin cuadrar, conserva los goles que ya estaban. Devuelve los que hay que revisar:
+    a ESPN le faltan goles, cambió un resultado o lo fijó el Tribunal (ver SECRETARIA)."""
+    otros = cambiados(temporada)
+    por_revisar = [f"{p.local} - {p.visita}: ya se había jugado y ESPN lo trae por jugar" for p in otros[otros["estado"] == "NS"].itertuples()]
+    otros = set(otros.loc[otros["estado"] == "FT", "id"])
     condicion = "d.partido_id IS NULL OR d.cuadra = 0" if reintentar else "d.partido_id IS NULL OR (d.cuadra = 0 AND p.fecha > :desde)"
+    if otros:
+        condicion += f" OR p.id IN ({', '.join(str(int(i)) for i in otros)})"
     faltan = leer(
         "SELECT p.id, p.fecha, p.local, p.visita, p.gl, p.gv FROM partidos p "
         "LEFT JOIN detalle_partidos d ON d.partido_id = p.id "
         f"WHERE p.temporada = :t AND p.estado = 'FT' AND p.id < 0 AND ({condicion}) ORDER BY p.fecha",
         t=temporada, **({} if reintentar else {"desde": (datetime.now(timezone.utc) - ESPERA_GOLES).strftime("%Y-%m-%d")}),
     )
+    for linea in por_revisar:
+        print(f"  ⚠️  {linea}")
     if faltan.empty:
         print(f"Goles {temporada}: nada nuevo que descargar")
-        return []
+        return por_revisar
 
-    no_cuadran, por_revisar = [], []
+    no_cuadran = []
     limite = (datetime.now(timezone.utc) - GOLES_NORMAL).strftime("%Y-%m-%d")
     for k, p in enumerate(faltan.itertuples(), 1):
         r = SESION.get(URL_DETALLE, params={"event": -p.id}, timeout=30)
@@ -219,9 +239,10 @@ def descargar_goles(temporada: int, reintentar: bool = False) -> list[str]:
         cuadra = (por_equipo.get(p.local) == p.gl and por_equipo.get(p.visita) == p.gv)
         if not cuadra:
             no_cuadran.append(f"{p.local} {p.gl}-{p.gv} {p.visita} (ESPN: {por_equipo})")
-            if p.fecha < limite:
+            if p.fecha < limite or p.id in otros:
                 por_revisar.append(no_cuadran[-1])
-        guardar_detalle(p.id, goles, apariciones, cuadra, datetime.now(timezone.utc).isoformat(timespec="seconds"))
+        if cuadra or p.id not in otros:
+            guardar_detalle(p.id, goles, apariciones, cuadra, datetime.now(timezone.utc).isoformat(timespec="seconds"))
         if k % 20 == 0:
             print(f"  {temporada}: {k}/{len(faltan)} partidos")
         time.sleep(0.3)
@@ -249,8 +270,8 @@ if __name__ == "__main__":
                 descargar(int(t))
         elif len(args) >= 2 and args[0] == "goles":
             if [x for t in args[1:] for x in descargar_goles(int(t), reintentar)]:
-                print("Van más de dos días y esos goles no suman el marcador: si el resultado lo fijó el Tribunal, agrégalo a "
-                      "SECRETARIA, en src/espn.py.", file=sys.stderr)
+                print("Hay que revisar esos partidos: a ESPN le faltan goles hace más de dos días o cambió un resultado. Si lo fijó el "
+                      "Tribunal, agrégalo a SECRETARIA, en src/espn.py.", file=sys.stderr)
                 sys.exit(5)   # actualizar.sh sigue, pero avisa
         elif args == ["torneos"]:
             print(*torneos_por_descargar())

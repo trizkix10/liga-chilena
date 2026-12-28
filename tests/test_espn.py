@@ -86,6 +86,30 @@ class GolesAMedias(BaseTemporal):
             self.assertEqual(self.pedidos("2032-05-01T22:10:00", 1), [60])
             self.assertEqual(self.pedidos("2032-06-01T13:00:00", 1), [])
 
+    def test_un_resultado_que_cambia_despues_se_avisa(self):
+        """Los goles ya sumaban el marcador y semanas después ESPN trae otro: por un error suyo o porque lo cambió el Tribunal.
+        Hay que avisar en cada corrida hasta que alguien lo resuelva, y no perder los goles que ya estaban."""
+        def partido(estado, gl, gv):
+            db.guardar([(-70, 265, 2033, "2033-05-01T20:00Z", None, estado, "Colo Colo", "Everton CD", gl, gv)])
+        with mock.patch.object(espn, "leer", lambda sql, **k: db.leer(sql, **{**k, "t": 2033})):
+            partido("FT", 2, 0)
+            self.assertEqual(self.pedidos("2033-05-04T13:00:00", 2), [70])
+            self.assertEqual(self.a_medias, [])
+            for estado, gl, gv in (("FT", 0, 3), ("NS", None, None)):
+                partido(estado, gl, gv)
+                for hoy in ("2033-06-20T13:00:00", "2033-06-21T13:00:00"):
+                    with self.subTest(estado=estado, hoy=hoy):
+                        self.pedidos(hoy, 2)
+                        self.assertEqual(len(self.a_medias), 1)
+                        self.assertEqual(len(db.leer("SELECT * FROM goles WHERE partido_id = -70")), 2)
+            partido("AWD", 0, 3)   # agregado a SECRETARIA
+            self.assertEqual(self.pedidos("2033-06-22T13:00:00", 2), [])
+            self.assertEqual(self.a_medias, [])
+            partido("FT", 1, 0)    # ESPN corrigió el marcador y también los goles
+            self.assertEqual(self.pedidos("2033-06-23T13:00:00", 1), [70])
+            self.assertEqual(self.a_medias, [])
+            self.assertEqual(len(db.leer("SELECT * FROM goles WHERE partido_id = -70")), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
