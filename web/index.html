@@ -636,6 +636,7 @@
 </head>
 <body>
 <script>document.body.className = "cargando";   // la última línea de la página lo quita, aunque algo falle</script>
+<noscript><p class="aviso"><b>Esta página necesita JavaScript.</b> Actívalo en tu navegador y vuelve a cargarla.</p></noscript>
 
 <header class="marca"><h1><span id="titulo">LA CABAPIO</span></h1></header>
 <div class="bajo-titulo">
@@ -827,7 +828,7 @@
   }
 
   if (typeof DATOS === "undefined") {
-    $("aviso").innerHTML = '<div class="aviso"><b>Faltan los datos.</b> Genera el archivo con <code>python src/exportar.py</code> y recarga la página.</div>';
+    $("aviso").innerHTML = '<div class="aviso"><b>No se pudieron cargar los datos.</b> Revisa tu conexión y vuelve a cargar la página.</div>';
     document.querySelectorAll(".elige, main > section:not(#cruce)").forEach((el) => (el.hidden = true));
     return;
   }
@@ -2057,7 +2058,7 @@
       const lugar = pos && empezo ? pos.pos + "° en " + anio : T.primera ? "" : "Sube de Primera B";
       $("plantel-dato").innerHTML = (lugar && "<span>" + lugar + '<i class="coma">, </i></span>') + cuantos(estan.length, "jugador", "jugadores") + (vuelven.length ? " y " + vuelven.length + " que " + (vuelven.length === 1 ? "vuelve" : "vuelven") : "");
       $("planteles-cuerpo").innerHTML = resumen(e, T) +
-        (x && x.refuerzos + x.vuelven + x.salen ? '<details class="grupo"><summary>Sus fichajes: ' + [x.refuerzos && cuantos(x.refuerzos, "refuerzo", "refuerzos"), x.vuelven && cuantos(x.vuelven, "vuelve", "vuelven"), x.salen && cuantos(x.salen, "se va", "se van")].filter(Boolean).join(", ") + "</summary>" + x.detalle + "</details>" : x ? '<p class="nota">Sin fichajes informados.</p>' : "") +
+        (x && x.refuerzos + x.vuelven + x.salen ? '<h3 class="oculto">Fichajes</h3><details class="grupo"><summary>Sus fichajes: ' + [x.refuerzos && cuantos(x.refuerzos, "refuerzo", "refuerzos"), x.vuelven && cuantos(x.vuelven, "vuelve", "vuelven"), x.salen && cuantos(x.salen, "se va", "se van")].filter(Boolean).join(", ") + "</summary>" + x.detalle + "</details>" : x ? '<p class="nota">Sin fichajes informados.</p>' : "") +
         '<h3 class="sub">' + (T.primera ? "Jugaron en Primera en " + PL.anio + " o son refuerzos" : "Primer equipo y refuerzos") + "</h3>" + (primero.length > ONCE + 3 ? '<div class="plegable" id="plantel-primero">' + tabla(primero, T, "Plantel de " + e, vistos) + '<p class="nota solo-plegado" style="margin-top:8px">' + (T.primera ? "El arquero y los 10 jugadores de campo con más partidos." : ONCE + " de " + primero.length + ".") + "</p></div>" + verMas("plantel-primero", "Ver a los " + primero.length + " jugadores", "Ver menos") : tabla(primero, T, "Plantel de " + e)) +
         (resto.length ? '<details class="todos"><summary>' + (resto.length === 1 ? "Ver al otro jugador del plantel" : "Ver a los otros " + resto.length + " del plantel") + "</summary>" + tabla(resto, T, "Resto del plantel de " + e) + "</details>" : "") +
         (vuelven.length ? '<details class="todos"><summary>Vuelven de préstamo: ' + vuelven.length + "</summary>" + tabla(vuelven, T, "Vuelven de préstamo a " + e) + "</details>" : "") +

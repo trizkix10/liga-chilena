@@ -109,6 +109,11 @@ class Carga(unittest.TestCase):
             self.assertIn(f'"{nombre}"', PAGINA[PAGINA.index("Promise.all(["):PAGINA.index(".map(traer)")])
         self.assertTrue(PAGINA.rstrip().endswith('<script>document.body.classList.remove("cargando");</script>\n</body>\n</html>'))   # aparte: corre aunque lo anterior falle
 
+    def test_los_mensajes_son_para_un_hincha(self):
+        self.assertIn("<b>No se pudieron cargar los datos.</b>", PAGINA)
+        self.assertNotIn("python src/", PAGINA[PAGINA.index("<script>"):].replace("exportar.py", ""))
+        self.assertIn("<noscript>", PAGINA)
+
     def test_clave(self):
         js = correr_js(linea("claves") + "\n" + linea("clave") + "\n" + linea("sinTildes") + """
             return JSON.stringify(["Ñublense", "O'Higgins", "U. de Concepción", "Ñublense"].map(clave));""")
