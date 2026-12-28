@@ -49,18 +49,19 @@ def a_registros(df: pd.DataFrame) -> list[dict]:
 
 
 def salidas(apar: pd.DataFrame) -> dict[tuple[str, str], str]:
-    """{(jugador, equipo): estado} de quienes se van según data/fichajes.csv. Quien ya jugó por ese equipo en TEMPORADA sigue ahí.
+    """{(jugador, equipo): estado} de quienes se van según data/fichajes.csv. Quien jugó por ese equipo en TEMPORADA después de irse sigue ahí.
     Un error en el archivo no detiene la página: se avisa, y src/fichajes.py dice cuál es."""
+    actual = apar[apar["temporada"] == TEMPORADA]
+    ultimo = dia_chile(actual.groupby(["jugador_id", "equipo"])["fecha"].max()).to_dict() if len(actual) else {}
     try:
-        salen, dudas = fichajes.salidas(fichajes.leer_csv(fichajes.FICHAJES), fichajes.por_temporada(ANTERIOR))
+        jugaron = pd.concat([fichajes.por_temporada(ANTERIOR), fichajes.por_temporada(TEMPORADA)])
+        salen, dudas = fichajes.salidas(fichajes.leer_csv(fichajes.FICHAJES), jugaron, ultimo)
     except (ValueError, OSError) as e:
         print(f"⚠️  {e} Quién marca sale sin descontar a los que se van.")
         return {}
     if dudas:
         print(f"⚠️  Quién marca: no descuento a {', '.join(dudas)}, por dudas con el nombre.")
-    actual = apar[apar["temporada"] == TEMPORADA]
-    siguen = set(zip(actual["jugador_id"], actual["equipo"]))
-    return {k: estado for k, estado in salen.items() if k not in siguen}
+    return salen
 
 
 def probables(j: pd.DataFrame, equipos: list[str], salen: dict[tuple[str, str], str]) -> dict[str, list[dict]]:

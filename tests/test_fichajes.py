@@ -177,6 +177,20 @@ class QuienMarca(unittest.TestCase):
         for filas in ((duda, fila()), (fila(), duda)):
             self.assertNotIn("Juan Pérez", [x["j"] for x in self.lista(*filas)["Huachipato"]])
 
+    def test_salida_a_mitad_de_torneo(self):
+        """Quien ya jugó este torneo por el equipo deja su lista si se fue después; si jugó después de esa fecha, sigue."""
+        def lista(fecha, *dias, llego=False):
+            apar = pd.DataFrame([(exportar.TEMPORADA, "1", "Juan Pérez", "Huachipato", pd.Timestamp(d, tz="UTC")) for d in dias],
+                                columns=["temporada", "jugador_id", "jugador", "equipo", "fecha"])
+            plantel = {exportar.ANTERIOR: self.TEMPORADA.iloc[1:] if llego else self.TEMPORADA, exportar.TEMPORADA: self.TEMPORADA.iloc[:1]}
+            with mock.patch.multiple(f, leer_csv=lambda ruta: [fila(fecha=fecha)], por_temporada=plantel.get):
+                return [x["j"] for x in exportar.probables(self.LISTA, EQUIPOS, exportar.salidas(apar))["Huachipato"]]
+        self.assertNotIn("Juan Pérez", lista("2027-07-10", "2027-02-01 20:00", "2027-07-05 20:00"))
+        self.assertNotIn("Juan Pérez", lista("2027-07-10", "2027-07-05 20:00", llego=True))     # llegó este mismo año
+        self.assertNotIn("Juan Pérez", lista("2027-07-10", "2027-07-11 01:00"))                 # todavía era 10 en Chile
+        self.assertIn("Juan Pérez", lista("2027-01-10", "2027-02-01 20:00"))
+        self.assertIn("Juan Pérez", lista("", "2027-02-01 20:00"))                              # sin fecha no se sabe
+
     def test_dos_del_mismo_nombre_en_el_mismo_equipo(self):
         d = self.lista(fila(jugador="Pedro Soto", sale_de="Ñublense", llega_a="Colo-Colo"))
         self.assertEqual([x["j"] for x in d["Ñublense"]], ["Pedro Soto", "Pedro Soto"])

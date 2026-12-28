@@ -34,7 +34,7 @@ Predice partidos de la Primera División de Chile, simula el campeonato en curso
    - `goles esperados = λ del equipo (Dixon-Coles) × parte × p_juega` y `P(marcar) = 1 − exp(−goles esperados)`.
    - `parte = (G + α · prior) / (GT + α)`: G son sus goles para ese equipo y GT los goles del equipo en los partidos que jugó, ambos con el peso `0.5^(días / 365)` del modelo, contado desde el último partido jugado: sin partidos nuevos, la probabilidad no cambia. El prior es la parte típica de su puesto (arquero, defensa, medio, delantero o suplente) y α = 20, así que con 1 o 2 goles la parte queda cerca de la de su puesto.
    - `p_juega` depende de cuántos de los últimos 5 partidos de su equipo jugó (0,84 si jugó los 5; 0,08 si no jugó ninguno). Quien no jugó ninguno de los últimos 5 no aparece en las listas.
-   - En la página, quien tiene su salida oficial en `data/fichajes.csv` deja la lista de ese equipo y entra el siguiente; si está por confirmar, se marca. No se agregan refuerzos. Si un nombre no se puede unir con un solo jugador del equipo, no se descuenta a nadie y `src/exportar.py` lo avisa. La API y Streamlit no aplican este descuento.
+   - En la página, quien tiene su salida oficial en `data/fichajes.csv` deja la lista de ese equipo y entra el siguiente; si está por confirmar, se marca. Si jugó por ese equipo después de la fecha de salida, sigue. No se agregan refuerzos. Si un nombre no se puede unir con un solo jugador del equipo, no se descuenta a nadie y `src/exportar.py` lo avisa. La API y Streamlit no aplican este descuento.
    - Sin autogoles. Los goles de penal cuentan y se muestran aparte. No considera alineaciones, lesiones ni suspensiones.
 
 ## Evaluación (entrenado 2017–2025, probado en los 238 partidos jugados de 2026)
