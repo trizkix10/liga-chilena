@@ -491,7 +491,7 @@
   .informe dd b { display: block; font: 400 var(--t60)/1.1 var(--afiche); }
 
   footer { margin-top: var(--e80); padding-top: var(--e16); border-top: 2px solid; font-size: var(--t14); }
-  footer p { max-width: 96ch; }
+  footer p { max-width: 96ch; } footer p + p { margin-top: var(--e8); } #acerca { margin-top: var(--e8); } #acerca h2 { margin-top: var(--e16); font: 700 1rem/1.4 var(--texto); }
 
   @media (hover: hover) and (pointer: fine) {
     .ver:hover { text-decoration-thickness: 3px; }
@@ -772,7 +772,25 @@
   </section>
 </main>
 
-<footer><p id="pie"></p></footer>
+<footer>
+  <p id="pie"></p>
+  <p>No es una página oficial. No está asociada a la ANFP, a los clubes ni a los medios que cita.</p>
+  <details class="grupo" id="acerca">
+    <summary>Acerca de esta página y privacidad</summary>
+    <h2>Quién la hace</h2>
+    <p>LA CABAPIO es un proyecto personal de Diego Malebran, de Ingeniería Civil en Computación e Informática, UCN Coquimbo. <a href="https://github.com/trizkix10/liga-chilena" target="_blank" rel="noopener noreferrer">El código está en GitHub</a>.</p>
+    <h2>De dónde salen los datos</h2>
+    <p>Partidos, goles y estadísticas, de ESPN y API-Football. Los torneos de 2017 a 2021 y las copas, de Wikipedia. Los fichajes y rumores, de los clubes y la prensa: cada uno lleva su link.</p>
+    <h2>Cómo se actualiza</h2>
+    <p>Los resultados y pronósticos, casi siempre dos veces al día. Los fichajes y rumores se revisan a mano, uno por uno.</p>
+    <h2>Puede fallar</h2>
+    <p>Un pronóstico dice qué es más probable, no lo que va a pasar. Un rumor puede no cumplirse. No es un consejo para apostar.</p>
+    <h2>Privacidad</h2>
+    <p>Esta página no usa cookies, no guarda datos tuyos en el navegador y no tiene publicidad ni contador de visitas. Está alojada en GitHub Pages, que <a href="https://docs.github.com/es/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener noreferrer">registra la dirección IP de quien entra, por seguridad</a>. Si abres un link a otro sitio, valen las reglas de ese sitio.</p>
+    <h2>¿Viste un error o quieres pedir una corrección?</h2>
+    <p><a href="https://github.com/trizkix10/liga-chilena/issues/new" target="_blank" rel="noopener noreferrer">Escríbelo en GitHub</a>. Necesitas una cuenta gratis, y lo que escribas queda público: no pongas datos personales.</p>
+  </details>
+</footer>
 
 <dialog class="hoja" id="hoja" aria-labelledby="hoja-titulo">
   <div>
