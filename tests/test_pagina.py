@@ -91,5 +91,13 @@ class Texto(unittest.TestCase):
         self.assertEqual(re.findall(r"""href="' \+ (?!s\.id\b)[^+]*""", codigo), ["""href="' + esc(/^https:\\/\\//.test(u) ? u : "#") """.replace("\\\\", "\\")])
 
 
+class PorJugar(unittest.TestCase):
+    def test_los_atrasados_van_al_final(self):
+        """Un postergado sin fecha nueva quedaba primero por semanas: era el Cruce de entrada y la «Próxima fecha»."""
+        p = [{"fecha": f} for f in ("2027-01-29", "2027-02-05", "2027-02-06", "2027-02-12")]
+        orden = correr_js(_funcion("porJugar") + f"\nreturn JSON.stringify(porJugar({json.dumps(p)}, '2027-02-06').map((x) => x.fecha));")
+        self.assertEqual(orden, ["2027-02-06", "2027-02-12", "2027-01-29", "2027-02-05"])
+
+
 if __name__ == "__main__":
     unittest.main()

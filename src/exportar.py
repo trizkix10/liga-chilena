@@ -9,8 +9,9 @@ Uso:
 """
 import json
 import sys
-from datetime import date
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -166,7 +167,7 @@ def construir() -> dict:
                         "p": [round(r["p_local"], 4), round(r["p_empate"], 4), round(r["p_visita"], 4)]})
 
     return {
-        "generado": date.today().isoformat(),
+        "generado": datetime.now(ZoneInfo("America/Santiago")).date().isoformat(),
         "temporada": TEMPORADA,
         "temporada_tabla": muestra,          # la de la tabla, los resultados y los goleadores
         "descensos": DESCENSOS,

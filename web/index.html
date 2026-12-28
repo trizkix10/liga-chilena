@@ -832,10 +832,18 @@
     document.querySelectorAll(".elige, main > section:not(#cruce)").forEach((el) => (el.hidden = true));
     return;
   }
+  // Los que ya tienen fecha pasada (postergados, o falta actualizar los datos) van después de los que vienen.
+  function porJugar(lista, dia) {
+    return [...lista.filter((p) => p.fecha >= dia), ...lista.filter((p) => p.fecha < dia)];
+  }
   const D = DATOS, C = window.COPAS || null, F = window.FICHAJES || null, RU = window.RUMORES || null, E = window.ESTADISTICAS || null, PL = window.PLANTELES || null;
   // Sin fixture del torneo, exportar.py manda la proyección, y la tabla, los resultados y los goleadores son los del
   // torneo anterior, ya terminado. Con fixture no hay proyección y todo es del torneo D.temporada.
   const P = D.proyeccion, final = !!P, anio = D.temporada_tabla;
+  // Hoy en Chile según quien mira la página: si los datos llevan días sin actualizarse, se nota.
+  const enChile = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const hoy = enChile > D.generado ? enChile : D.generado;
+  D.pendientes = porJugar(D.pendientes, hoy);
   const empezo = D.tabla.some((f) => f.pj > 0);
   const equipos = Object.keys(D.fuerzas).sort((a, b) => a.localeCompare(b, "es"));
   const posicion = {};
@@ -1319,7 +1327,7 @@
     let html = "", dia = "";
     for (const p of lista) {
       if (p.fecha !== dia) {
-        html += (dia ? "</div>" : "") + '<h3 class="dia">' + esc(nombreDia(p.fecha)) + (proximos && p.fecha < D.generado ? ", sin resultado aún" : "") + '</h3><div class="partidos">';
+        html += (dia ? "</div>" : "") + '<h3 class="dia">' + esc(nombreDia(p.fecha)) + (proximos && p.fecha < hoy ? ", sin resultado aún" : "") + '</h3><div class="partidos">';
         dia = p.fecha;
       }
       const [cl, cv] = colores(p.local, p.visita), r = proximos ? pronostico(p.local, p.visita).cien : null;
@@ -2186,7 +2194,7 @@
   /* ---------- Todo junto ---------- */
   $("elegir-lista").hidden = !D.pendientes.length || !D.resultados.length;
   // Partidos con fecha pasada y sin resultado: se dice en la página en vez de mostrarlos como próximos.
-  const atrasados = D.pendientes.filter((p) => p.fecha < D.generado).length;
+  const atrasados = D.pendientes.filter((p) => p.fecha < hoy).length;
   if (atrasados) {
     $("aviso").innerHTML = '<div class="aviso" role="status"><b>' + atrasados + (atrasados === 1 ? " partido tiene" : " partidos tienen") +
       " fecha pasada y aún no tiene" + (atrasados === 1 ? "" : "n") + " resultado.</b> " + (atrasados === 1 ? "Puede estar postergado o faltar actualizar los datos. La simulación lo cuenta como partido por jugar." : "Pueden estar postergados o faltar actualizar los datos. La simulación los cuenta como partidos por jugar.") + "</div>";
