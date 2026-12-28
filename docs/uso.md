@@ -63,6 +63,41 @@ Se puede correr desde cualquier carpeta. Solo corre una actualización a la vez:
 
 Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv`, `data/avisos.csv` y `web/fichajes.js`, y `data/rumores.csv`, `data/rumores_historial.csv` y `web/rumores.js`; también de `web/estadisticas.js`, `web/planteles.js`, `web/jugadores.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
 
+### Respaldar y restaurar la base
+
+Lo que no se puede volver a descargar igual, el registro de predicciones, también está en git (`data/predicciones.csv` y `data/predicciones_conteos.csv`). Un respaldo de la base ahorra horas de descargas. Antes de un cambio grande:
+
+```bash
+mkdir -p respaldos   # git ignora esta carpeta
+docker exec liga-db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "respaldos/liga_$(date +%Y-%m-%d_%H%M).dump"
+```
+
+Para restaurar uno, en orden. La base actual no se toca hasta el paso 4, y queda guardada con otro nombre hasta el 6:
+
+1. **Detén la actualización automática:** `./automatico.sh pausar`. Cierra también la API y Streamlit, si están abiertas.
+2. **Restaura en una base aparte.** Si algo falla, borra `liga_nueva` y empieza de nuevo: la tuya sigue igual.
+
+   ```bash
+   RESPALDO=respaldos/liga_2026-12-27_1200.dump   # el que quieras restaurar
+   docker exec liga-db sh -c 'createdb -U "$POSTGRES_USER" liga_nueva'
+   docker exec -i liga-db sh -c 'pg_restore -U "$POSTGRES_USER" -d liga_nueva --exit-on-error' < "$RESPALDO"
+   ```
+
+3. **Mira que esté completa.** Cada torneo debe tener sus partidos (240 desde 2022).
+
+   ```bash
+   docker exec liga-db sh -c 'psql -U "$POSTGRES_USER" -d liga_nueva -c "SELECT temporada, COUNT(*) FROM partidos GROUP BY temporada ORDER BY temporada"'
+   ```
+
+4. **Cambia una por otra.** La actual queda como `liga_antes`.
+
+   ```bash
+   docker exec liga-db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO liga_antes" -c "ALTER DATABASE liga_nueva RENAME TO \"$POSTGRES_DB\""'
+   ```
+
+5. **Ponla al día y revisa la página:** `./actualizar.sh`. Las predicciones que estén en git y no en el respaldo se recuperan solas. Después, `./automatico.sh instalar`.
+6. **Cuando todo esté bien,** borra la anterior: `docker exec liga-db sh -c 'dropdb -U "$POSTGRES_USER" liga_antes'`.
+
 ### Actualización automática
 
 `automatico.sh` corre `./actualizar.sh --push` con launchd, todos los días a las 10:00 y 23:30. Se instala una vez, desde `main`:

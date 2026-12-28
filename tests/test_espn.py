@@ -53,6 +53,16 @@ class CantidadDePartidos(BaseTemporal):
             self.assertEqual(self.guardados(), antes)
 
 
+
+class PasadoDiciembre(BaseTemporal):
+    def test_un_postergado_a_enero_queda_en_su_torneo(self):
+        tarde = {**evento(27), "id": "9900", "date": "2032-01-15T20:00Z"}
+        with mock.patch.object(espn, "pedir_mes", lambda año, mes: {(2031, 1): [evento(1)], (2032, 1): [tarde]}.get((año, mes), [])), \
+             mock.patch.object(espn.time, "sleep"), mock.patch("builtins.print"):
+            espn.descargar(2031)
+        self.assertEqual(db.leer("SELECT temporada FROM partidos WHERE id = -9900")["temporada"].tolist(), [2031])
+
+
 class GolesAMedias(BaseTemporal):
     """A los pocos minutos de terminar, ESPN puede traer el marcador final y todavía no todos los goles."""
     def pedidos(self, hoy: str, goles: int) -> list[int]:

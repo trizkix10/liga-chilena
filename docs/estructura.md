@@ -75,7 +75,7 @@ liga-chilena/
 │   ├── test_webkit.py        # copiar el link de una ficha, en WebKit; se salta si no está Playwright
 │   ├── test_documentos.py    # los enlaces entre el README y docs/ llevan a algo que existe
 │   ├── test_automatico.py    # cuándo se detiene la actualización automática, cortes, candado, Docker y avisos; en clones temporales
-│   ├── test_espn.py          # una respuesta vacía o a medias de ESPN no reemplaza lo guardado
+│   ├── test_espn.py          # una respuesta vacía, a medias o cambiada de ESPN no reemplaza lo guardado o se avisa
 │   ├── test_historica.py     # prueba del importador de 2017–2021
 │   ├── test_nombres.py       # nombres de jugadores e identidad por número de ESPN
 │   ├── test_jugadores.py     # minutos, goles y datos que faltan de cada jugador en un partido
