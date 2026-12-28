@@ -343,7 +343,8 @@ python src/proyeccion.py rango
 python src/proyeccion.py proyectar 30
 python src/proyeccion.py exportar      # genera web/jugadores.js
 
-# Página HTML (sin servidor)
+# Página HTML (sin servidor). Safari muestra otras letras al abrir el archivo directo;
+# para verla igual que publicada: python -m http.server -d web 8080 --bind 127.0.0.1
 python src/exportar.py
 open web/index.html
 
