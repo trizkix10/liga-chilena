@@ -123,7 +123,10 @@ HUELLA_ANTES="$(huella)"
 # $TORNEOS va sin comillas a propósito: pueden ser dos años.
 paso "Partidos $TORNEOS desde ESPN"
 python src/espn.py descargar $TORNEOS || {
-  if [[ $? == 3 ]]; then fallar "ESPN respondió vacío o con muchos menos partidos que antes: conservo los guardados (detalle arriba)."; fi
+  case $? in
+    3) fallar "ESPN respondió vacío o con muchos menos partidos que antes: conservo los guardados (detalle arriba)." ;;
+    4) fallar "ESPN trajo un equipo desconocido: conservo lo guardado. Revisa src/nombres.py (detalle arriba)." ;;
+  esac
   fallar "Falló la descarga de partidos desde ESPN (detalle arriba)."
 }
 

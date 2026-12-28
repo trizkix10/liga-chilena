@@ -54,7 +54,7 @@ Se puede correr desde cualquier carpeta. Solo corre una actualización a la vez:
 1. Activa `venv/`.
 2. Abre Docker Desktop si está cerrado y espera hasta 90 segundos a que responda.
 3. Corre `docker compose up -d` y espera a que `liga-db` esté *healthy*.
-4. Descarga los partidos y los goles del torneo en curso. Si ESPN trae menos del 90 % de los partidos guardados de un torneo, no guarda nada y se detiene. Usa el año del torneo, no el de hoy: es el más antiguo con partidos por jugar y, si ya no le queda ninguno, pide también el siguiente. Los goles solo se piden para los partidos que todavía no están en la base.
+4. Descarga los partidos y los goles del torneo en curso. Si ESPN trae menos del 90 % de los partidos guardados de un torneo, o un equipo que no está en `src/nombres.py`, no guarda nada y se detiene. Usa el año del torneo, no el de hoy: es el más antiguo con partidos por jugar y, si ya no le queda ninguno, pide también el siguiente. Los goles se piden para los partidos que todavía no están en la base y, durante 14 días, para los que no suman el marcador.
 5. Guarda las predicciones nuevas y actualiza `data/predicciones.csv`.
 6. Descarga de ESPN las estadísticas de los partidos que falten y, si tienen más de un día, los planteles. Si algo de esto falla, avisa y sigue: lo que falte se pide la próxima vez. Entre medio guarda las predicciones de córners y amarillas en `data/predicciones_conteos.csv`; si falla, también avisa y sigue.
 7. Corre `src/exportar.py`, `src/fichajes.py exportar` y `src/rumores.py exportar`. Si `data/fichajes.csv` o los archivos de rumores tienen un error, lo muestra y sigue: la página conserva los anteriores.
@@ -86,7 +86,7 @@ Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `da
 
 **Se detiene sin tocar nada** si la carpeta no está en `main`, si hay cambios sin guardar en `data/`, `web/`, `src/`, `tests/` o los scripts (que solo haya cambiado la fecha no cuenta), si `main` no es igual a `origin/main` o si hay otra actualización corriendo. El candado es del sistema: se suelta solo aunque el Mac se apague a la mitad.
 
-**No publica** si ESPN falla en los partidos o los goles, responde vacío o trae muchos menos partidos, si falla el registro de predicciones o `web/datos.js`, si una prueba falla o si alguien editó los fichajes mientras corría. En todos esos casos los archivos vuelven a como estaban. Si se corta de golpe, la corrida siguiente los ordena.
+**No publica** si ESPN falla en los partidos o los goles, responde vacío, trae muchos menos partidos o un equipo desconocido, si falla el registro de predicciones o `web/datos.js`, si una prueba falla o si alguien editó los fichajes mientras corría. En todos esos casos los archivos vuelven a como estaban. Si se corta de golpe, la corrida siguiente los ordena.
 
 **Una falla menor no frena lo importante.** Si falla algo de estadísticas, córners, planteles o jugadores, esa parte queda como estaba, los resultados y las predicciones se publican igual y un solo aviso al final dice qué falló. Si una parte falla 3 corridas seguidas, lo dicen el aviso y `estado`.
 

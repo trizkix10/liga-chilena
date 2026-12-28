@@ -1,9 +1,11 @@
-"""Una respuesta vacía o a medias de ESPN no reemplaza los partidos guardados. En una base temporal y sin red.
+"""Lo que hace el proyecto cuando ESPN responde mal: vacía, a medias, con un equipo desconocido o sin todos los
+goles. En una base temporal y sin red.
 
 Uso:
     python tests/test_espn.py
 """
 import unittest
+from datetime import datetime, timezone
 from unittest import mock
 
 from base_temporal import BaseTemporal
@@ -12,11 +14,11 @@ import db
 import espn
 
 
-def evento(n: int, jugado: bool = True) -> dict:
+def evento(n: int, jugado: bool = True, local: str = "Colo Colo", visita: str = "Everton CD") -> dict:
     """Un partido como lo trae ESPN, en enero de 2031."""
     lado = lambda l, equipo, goles: {"homeAway": l, "score": goles, "team": {"displayName": equipo}}
     return {"id": str(9000 + n), "date": f"2031-01-{n + 1:02d}T20:00Z", "season": {"year": 2031},
-            "competitions": [{"competitors": [lado("home", "Equipo A", "2"), lado("away", "Equipo B", "1")], "status": {"type": {"completed": jugado}}}]}
+            "competitions": [{"competitors": [lado("home", local, "2"), lado("away", visita, "1")], "status": {"type": {"completed": jugado}}}]}
 
 
 class CantidadDePartidos(BaseTemporal):
@@ -41,6 +43,44 @@ class CantidadDePartidos(BaseTemporal):
             self.assertEqual(self.guardados(), antes)
         self.descargar([evento(n) for n in range(18)] + [evento(25, jugado=False)])   # una diferencia chica es normal
         self.assertEqual(len(self.guardados()), 21)
+
+    def test_un_equipo_desconocido_no_se_guarda(self):
+        """ESPN cambió un nombre o puso a otro equipo: con él, el torneo tendría 17 equipos y uno sin historia."""
+        antes = self.guardados()
+        for local, visita in (("Everton Viña Nuevo", "Colo Colo"), ("Colo Colo", "TBD")):
+            with self.subTest(local=local, visita=visita), self.assertRaisesRegex(espn.EquipoDesconocido, "src/nombres.py"):
+                self.descargar([evento(n) for n in range(20)] + [evento(26, jugado=False, local=local, visita=visita)])
+            self.assertEqual(self.guardados(), antes)
+
+
+class GolesAMedias(BaseTemporal):
+    """A los pocos minutos de terminar, ESPN puede traer el marcador final y todavía no todos los goles."""
+    def pedidos(self, hoy: str, goles: int) -> list[int]:
+        """Corre la descarga de goles en `hoy`; ESPN trae `goles` de los 2 de Colo-Colo. Devuelve los partidos que pidió."""
+        gol = {"scoringPlay": True, "team": {"id": "1"}, "participants": [{"athlete": {"id": "7", "displayName": "Ana Uno"}}], "clock": {"displayValue": "10'"}}
+        datos = {"header": {"competitions": [{"competitors": [{"id": "1", "team": {"displayName": "Colo Colo"}}, {"id": "2", "team": {"displayName": "Everton CD"}}],
+                                             "details": [gol] * goles}]}}
+        pedidos = []
+        def get(url, params, timeout):
+            pedidos.append(params["event"])
+            return mock.Mock(json=lambda: datos)
+        ahora = mock.Mock(wraps=datetime, now=lambda tz=None: datetime.fromisoformat(hoy).replace(tzinfo=timezone.utc))
+        with mock.patch.object(espn.SESION, "get", get), mock.patch.object(espn, "datetime", ahora), mock.patch.object(espn.time, "sleep"), mock.patch("builtins.print"):
+            espn.descargar_goles(2031)
+        return pedidos
+
+    def test_se_piden_de_nuevo_por_unos_dias(self):
+        db.guardar([(-50, 265, 2031, "2031-05-01T20:00Z", None, "FT", "Colo Colo", "Everton CD", 2, 0)])
+        self.assertEqual(self.pedidos("2031-05-01T22:10:00", 1), [50])
+        self.assertEqual(self.pedidos("2031-05-02T13:00:00", 2), [50])   # la corrida siguiente lo completa
+        self.assertEqual(len(db.leer("SELECT * FROM goles WHERE partido_id = -50")), 2)
+        self.assertEqual(self.pedidos("2031-05-03T13:00:00", 2), [])     # ya cuadra: no se pide más
+
+    def test_despues_de_dos_semanas_queda_como_esta(self):
+        db.guardar([(-60, 265, 2032, "2032-05-01T20:00Z", None, "FT", "Colo Colo", "Everton CD", 2, 0)])
+        with mock.patch.object(espn, "leer", lambda sql, **k: db.leer(sql, **{**k, "t": 2032})):
+            self.assertEqual(self.pedidos("2032-05-01T22:10:00", 1), [60])
+            self.assertEqual(self.pedidos("2032-06-01T13:00:00", 1), [])
 
 
 if __name__ == "__main__":

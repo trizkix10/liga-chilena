@@ -9,22 +9,25 @@ Uso:
 Los años son los del torneo según ESPN, no los de la fecha: el torneo 2020 terminó en febrero de 2021.
 
 `goles` pide el detalle (summary) solo de los partidos que todavía no tiene: los ya
-descargados quedan en la tabla detalle_partidos y no se vuelven a pedir.
+descargados quedan en la tabla detalle_partidos y no se vuelven a pedir, salvo por
+unos días los que no cuadran con el marcador.
 """
 import calendar
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import requests
 
 from db import guardar, guardar_detalle, leer, partidos_futuros, torneo_en_curso
+from nombres import NOMBRES, clave
 
 URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/chi.1/scoreboard"
 URL_DETALLE = "https://site.api.espn.com/apis/site/v2/sports/soccer/chi.1/summary"
 LIGA = 265
 SESION = requests.Session()
+ESPERA_GOLES = timedelta(days=14)   # hasta cuándo se vuelve a pedir un partido cuyos goles no suman el marcador
 MINIMO_DE_ANTES = 0.9   # con menos de esta parte de los partidos que ya había, la respuesta de ESPN no se guarda
 
 # Partidos que ESPN muestra como terminados (FT) pero cuyo resultado lo fijó el Tribunal de Disciplina.
@@ -94,6 +97,17 @@ def comprobar_cantidad(temporada: int, filas: list[tuple]) -> None:
                            "puede ser una falla de ESPN. Inténtalo más tarde.")
 
 
+class EquipoDesconocido(Exception):
+    """ESPN trajo un equipo que no está en src/nombres.py."""
+
+
+def comprobar_equipos(temporada: int, filas: list[tuple]) -> None:
+    """Un nombre que no se conoce sería un equipo más, sin historia: la tabla y la simulación saldrían mal. No se guarda nada."""
+    if raros := sorted({e for f in filas for e in f[6:8] if clave(e) not in NOMBRES}):
+        raise EquipoDesconocido(f"ESPN trajo equipos desconocidos en el torneo {temporada}: {', '.join(raros)}. No guardé nada. "
+                                "Si es un club con otro nombre, agrégalo a ALIAS en src/nombres.py.")
+
+
 def descargar(temporada: int) -> None:
     """Partidos del torneo `temporada`. Si sigue después de diciembre, continúa en los meses del año siguiente."""
     filas = []
@@ -107,6 +121,7 @@ def descargar(temporada: int) -> None:
         año, mes = (año, mes + 1) if mes < 12 else (año + 1, 1)
         time.sleep(0.5)
 
+    comprobar_equipos(temporada, filas)
     comprobar_cantidad(temporada, filas)
     guardar(filas)
     jugados = sum(1 for f in filas if f[5] != "NS")
@@ -180,13 +195,14 @@ def detalle_a_filas(partido_id: int, datos: dict) -> tuple[list[dict], list[dict
 
 
 def descargar_goles(temporada: int, reintentar: bool = False) -> None:
-    """Pide el detalle de los partidos terminados de ESPN que aún no están en detalle_partidos."""
-    condicion = "d.partido_id IS NULL OR d.cuadra = 0" if reintentar else "d.partido_id IS NULL"
+    """Pide el detalle de los partidos terminados de ESPN que aún no están en detalle_partidos y, por unos días, el de los que no
+    cuadraron: recién terminado un partido, ESPN puede traer el marcador y todavía no todos los goles."""
+    condicion = "d.partido_id IS NULL OR d.cuadra = 0" if reintentar else "d.partido_id IS NULL OR (d.cuadra = 0 AND p.fecha > :desde)"
     faltan = leer(
         "SELECT p.id, p.local, p.visita, p.gl, p.gv FROM partidos p "
         "LEFT JOIN detalle_partidos d ON d.partido_id = p.id "
         f"WHERE p.temporada = :t AND p.estado = 'FT' AND p.id < 0 AND ({condicion}) ORDER BY p.fecha",
-        t=temporada,
+        t=temporada, **({} if reintentar else {"desde": (datetime.now(timezone.utc) - ESPERA_GOLES).strftime("%Y-%m-%d")}),
     )
     if faltan.empty:
         print(f"Goles {temporada}: nada nuevo que descargar")
@@ -235,6 +251,9 @@ if __name__ == "__main__":
     except MuyPocos as e:
         print(e, file=sys.stderr)
         sys.exit(3)   # actualizar.sh lo distingue de los demás errores
+    except EquipoDesconocido as e:
+        print(e, file=sys.stderr)
+        sys.exit(4)   # ídem
     except requests.RequestException as e:
         error_conexion(e)
     except (KeyError, IndexError, TypeError, ValueError) as e:
