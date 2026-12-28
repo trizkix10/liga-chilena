@@ -101,6 +101,8 @@ liga-chilena/
 ├── automatico.sh             # corre actualizar.sh --push dos veces al día con launchd
 ├── registros/                # lo que dejó cada corrida automática (no se sube a git)
 ├── docker-compose.yml        # PostgreSQL en 127.0.0.1:5433
+├── LICENSE                   # MIT, para el código
+├── LICENCIA-DATOS.md         # qué datos se pueden reutilizar y cuáles no, columna por columna
 ├── .env.example              # plantilla de .env (sin valores reales)
 └── requirements.txt
 ```

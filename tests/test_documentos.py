@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-PAGINAS = [RAIZ / "README.md", *sorted((RAIZ / "docs").glob("*.md"))]
+PAGINAS = [RAIZ / "README.md", RAIZ / "LICENCIA-DATOS.md", *sorted((RAIZ / "docs").glob("*.md"))]
 
 
 def sin_codigo(ruta: Path) -> str:

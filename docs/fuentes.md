@@ -4,6 +4,20 @@
 
 ## Fuentes y licencia
 
+Qué se puede reutilizar y qué no, archivo por archivo: [licencia de los datos](../LICENCIA-DATOS.md).
+
+### Condiciones de ESPN
+
+**Las condiciones de ESPN prohíben extraer datos con programas, y este proyecto lo hace.** ESPN se rige por los [términos de uso de Disney](https://disneytermsofuse.com/english/) (última actualización: 24 de mayo de 2024; leídos el 28 de diciembre de 2026):
+
+- Prohíben «access, monitor, copy or extract the Disney Products using a robot, spider, script, or other automated means», y nombran también «data mining or web scraping» (sección 2.B, x).
+- Dan permiso solo «for your personal, noncommercial use» (sección 2.A).
+- No dan derecho a «reproduce, distribute, communicate to the public, make available to the public» lo que ofrecen (sección 2.A).
+
+`src/espn.py`, `src/estadisticas.py`, `src/jugadores.py` y `src/planteles.py` piden esos datos con un programa, dos veces al día, y la página los muestra al público. ESPN no ha dado permiso. Que la página sea gratis, sin publicidad y sin fines de lucro no cambia lo que dicen las condiciones.
+
+Seguir así es una decisión tomada conociendo el riesgo: pueden bloquear el acceso o pedir que se retiren los datos. **Si ESPN bloquea o pide parar, se para.** No se busca otra dirección, ni otra identidad del programa, ni un intermediario para saltarlo.
+
 ### Primera 2017–2021
 
 Los partidos de 2017 a 2021 provienen de [chile-primera-historica](https://github.com/miguelcarcamov/chile-primera-historica), que los extrae de las páginas de temporada de la Primera División de Chile en Wikipedia en español y sus anexos (autoría: contribuyentes de Wikipedia). Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es).
