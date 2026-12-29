@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from comparar import ic_bootstrap, metricas, por_partido, resultado
-from db import COLUMNAS_PREDICCION, RAIZ, guardar_predicciones, leer
+from db import Atrasada, COLUMNAS_PREDICCION, RAIZ, guardar_predicciones, leer, registrar_a_tiempo
 from modelo import ESTADOS_JUGADOS, VERSION, cargar_pendientes, modelo_vigente
 from nombres import canonico
 
@@ -74,7 +74,7 @@ def registrar() -> int:
                 **{c: round(float(x), 4) for c, x in zip(NUMEROS, numeros)}, "version_modelo": version}
         if f.id not in ultimas.index or any(ultimas.at[f.id, c] != fila[c] for c in SI_CAMBIA):
             filas.append(fila)
-    return guardar_predicciones(filas)
+    return guardar_predicciones(filas, nuevas=True)
 
 
 def recuperar_csv(ruta: Path = RUTA_CSV) -> int:
@@ -140,8 +140,8 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["registrar"]:
         recuperar_csv()   # antes de registrar, para comparar con lo ya predicho
         try:
-            nuevas = registrar()
-        except ValueError as e:   # src/torneo.py mal escrito
+            nuevas = registrar_a_tiempo(registrar)
+        except (ValueError, Atrasada) as e:   # src/torneo.py mal escrito
             sys.exit(str(e))
         total = exportar_csv()
         print(f"{nuevas} predicciones nuevas ({total} en total en data/{RUTA_CSV.name})")

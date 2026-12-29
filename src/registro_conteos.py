@@ -20,7 +20,7 @@ from pathlib import Path
 import pandas as pd
 
 from conteos import ELEGIDO, Vigente, bootstrap, cargar, filas_de, log_loss
-from db import COLUMNAS_CONTEO, RAIZ, guardar_predicciones, leer
+from db import Atrasada, COLUMNAS_CONTEO, RAIZ, guardar_predicciones, leer, registrar_a_tiempo
 from modelo import cargar_pendientes
 from nombres import canonico
 from predicciones import MINIMO_IC, iso, version_codigo
@@ -67,7 +67,7 @@ def registrar() -> int:
             clave = (int(f.id), e)
             if clave not in ultimas.index or any(ultimas.at[clave, c] != fila[c] for c in SI_CAMBIA):
                 filas.append(fila)
-    return guardar_predicciones(filas, TABLA, COLUMNAS_CONTEO)
+    return guardar_predicciones(filas, TABLA, COLUMNAS_CONTEO, nuevas=True)
 
 
 def recuperar_csv(ruta: Path = RUTA_CSV) -> int:
@@ -142,8 +142,8 @@ if __name__ == "__main__":
             if TEMPORADA not in por_torneo:
                 print(f"⚠️  Falta {TEMPORADA} en ELEGIDO[\"{e}\"] de src/conteos.py: uso el anterior. Corre: python src/conteos.py elegir {TEMPORADA}")
         try:
-            nuevas = registrar()
-        except ValueError as e:
+            nuevas = registrar_a_tiempo(registrar)
+        except (ValueError, Atrasada) as e:
             sys.exit(str(e))
         total = exportar_csv()
         print(f"{nuevas} predicciones nuevas de córners y amarillas ({total} en total en data/{RUTA_CSV.name})")

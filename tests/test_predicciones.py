@@ -141,5 +141,32 @@ class Registro(BaseTemporal):
         self.assertEqual(espn.torneos_por_descargar(), [2027, 2028])
 
 
+class SeDuermeAntesDeGuardar(BaseTemporal):
+    """La hora se anota al calcular. Si el Mac se duerme justo ahí, al despertar puede haber partidos empezados: esos no se guardan nunca."""
+    PRONTO, DESPUES = -9011, -9012
+
+    def test_solo_se_guarda_antes_del_inicio(self):
+        db.guardar([partido(self.PRONTO, AHORA + timedelta(hours=1), "Colo-Colo", "Everton"),
+                    partido(self.DESPUES, AHORA + timedelta(hours=9), "Cobresal", "Limache")])
+        dormido, guardar = [timedelta()], db.guardar_predicciones
+        reloj = mock.Mock(wraps=datetime, now=lambda tz=None: datetime.now(tz) + dormido[0])
+        modelo = mock.Mock(probabilidades=lambda l, v: (0.5, 0.3, 0.2), goles_esperados=lambda l, v: (1.5, 1.0))
+
+        def dormirse_y_guardar(*a, **k):
+            dormido[0] = timedelta(hours=2)   # PRONTO empezó hace una hora
+            return guardar(*a, **k)
+
+        with mock.patch.object(db, "datetime", reloj), mock.patch.object(pr, "datetime", reloj), mock.patch("builtins.print"), \
+             mock.patch.object(pr, "modelo_vigente", lambda: modelo), mock.patch.object(pr, "guardar_predicciones", dormirse_y_guardar):
+            with self.assertRaises(db.Atrasada):
+                pr.registrar()
+            self.assertEqual(len(pr.leer_registro()), 0)   # nada a medias
+            dormido[0] = timedelta()
+            self.assertEqual(db.registrar_a_tiempo(pr.registrar), 1)   # las calcula de nuevo, con la hora nueva
+        r = pr.leer_registro()
+        self.assertEqual(list(r["partido_id"]), [self.DESPUES])
+        self.assertGreater(datetime.fromisoformat(r["hecha_en"][0]), AHORA + timedelta(hours=1, minutes=59))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

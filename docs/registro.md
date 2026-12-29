@@ -30,7 +30,7 @@ Todas las variantes están en `data/conteos_validacion.csv` y `data/conteos_2026
 `src/predicciones.py` guarda en la tabla `predicciones` lo que dice el modelo antes de cada partido: 1X2, goles esperados, versión y fecha y hora en UTC.
 
 - La versión junta la del modelo de partidos y el commit, por ejemplo `v2 1a2b3c4d5e6f`, con `+cambios` si `src/` tenía cambios sin commit. `VERSION` está en `src/modelo.py` y sube cuando cambia la forma de calcular: la 1 usaba las fuerzas tal cual y la 2 las acerca al empezar el torneo. No hay predicciones guardadas con la 1.
-- Solo se guardan partidos que no han empezado. Un postergado espera a tener fecha nueva; lo ya predicho sigue valiendo.
+- Solo se guardan partidos que no han empezado. El reloj se mira al calcular y otra vez justo antes de confirmar: si el Mac se durmió entremedio, no se guarda ninguna y se calculan de nuevo sin los partidos que ya empezaron. Un postergado espera a tener fecha nueva; lo ya predicho sigue valiendo.
 - Una predicción guardada no se modifica ni se borra: la base lo rechaza. Si cambia la predicción o la fecha del partido, se agrega otra fila. Que cambie solo la versión no agrega filas.
 - Se evalúa la última predicción anterior al inicio de cada partido, contra las frecuencias históricas de local, empate y visita que se conocían en ese momento. Los partidos por secretaría no cuentan. El intervalo se muestra desde 30 partidos.
 - `data/predicciones.csv` es la copia que va en git. Sirve como prueba de la fecha solo si se sube antes del partido (`./actualizar.sh --push`). Con una base nueva, las predicciones se recuperan desde ese archivo.

@@ -5,7 +5,7 @@ Si no, se usa el archivo SQLite data/liga.db. El resto del código no cambia.
 """
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -426,8 +426,16 @@ def reemplazar(tabla: str, filas: list[dict], **donde) -> int:
     return len(filas)
 
 
-def guardar_predicciones(filas: list[dict], tabla: str = "predicciones", columnas: list[str] = COLUMNAS_PREDICCION) -> int:
-    """Agrega predicciones. Nunca reemplaza: si la fila ya existe, la deja como está."""
+DEMORA_NORMAL = timedelta(minutes=1)   # entre que se calcula una predicción y se guarda. Con más, el Mac se durmió entremedio
+
+
+class Atrasada(Exception):
+    """Entre calcular y guardar pasó demasiado, o ya empezó un partido: no se guardó nada y hay que calcular de nuevo."""
+
+
+def guardar_predicciones(filas: list[dict], tabla: str = "predicciones", columnas: list[str] = COLUMNAS_PREDICCION, nuevas: bool = False) -> int:
+    """Agrega predicciones. Nunca reemplaza: si la fila ya existe, la deja como está. Con `nuevas`, mira el reloj otra vez justo
+    antes de confirmar: `hecha_en` se anotó al calcular, y si el Mac se durmió después, el partido puede haber empezado."""
     if not filas:
         return 0
     asegurar_tabla()
@@ -436,9 +444,23 @@ def guardar_predicciones(filas: list[dict], tabla: str = "predicciones", columna
     try:
         with motor().begin() as con:
             con.execute(sql, filas)
+            ahora = datetime.now(timezone.utc)
+            if nuevas and any(ahora >= datetime.fromisoformat(f["fecha_partido"]) or ahora - datetime.fromisoformat(f["hecha_en"]) > DEMORA_NORMAL
+                              for f in filas):
+                raise Atrasada("Pasó demasiado entre calcular las predicciones y guardarlas: no guardé ninguna.")   # deshace lo insertado
     except OperationalError as e:
         sin_conexion(e)
     return len(filas)
+
+
+def registrar_a_tiempo(registrar) -> int:
+    """Corre `registrar` y, si quedó atrasada, la repite con la hora nueva: los partidos que ya empezaron quedan fuera."""
+    for _ in range(2):
+        try:
+            return registrar()
+        except Atrasada as e:
+            print(f"⚠️  {e} Las calculo de nuevo.")
+    return registrar()
 
 
 def leer(sql: str, **params) -> pd.DataFrame:
