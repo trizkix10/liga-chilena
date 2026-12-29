@@ -158,7 +158,7 @@ def pedir_equipos(evento: int, datos: dict) -> None:
             r = espn.SESION.get(URL_EQUIPO.format(evento=evento, equipo=t["team"]["id"]), timeout=30)
             if r.status_code == 404:   # tampoco están ahí
                 continue
-            r.raise_for_status()
+            espn.comprobar(r)
             t["statistics"] = [x for c in r.json().get("splits", {}).get("categories", []) for x in c["stats"]]
             time.sleep(PAUSA)
 
@@ -288,7 +288,7 @@ def completar_previas() -> int:
     for k, p in enumerate(faltan.itertuples(), 1):
         try:
             r = espn.SESION.get(espn.URL_DETALLE, params={"event": p.evento_id}, timeout=30)
-            r.raise_for_status()
+            espn.comprobar(r)
             suyas = [{c: None if pd.isna(v) else v for c, v in f.items()} for f in equipos[equipos["partido_id"] == p.partido_id].to_dict("records")]
             filas = amarillas_previas(p.partido_id, r.json(), suyas)
             reemplazar("amarillas_previas", [f | {"previas": None if f["previas"] is None else int(f["previas"])} for f in filas],
@@ -312,7 +312,7 @@ def descargar(temporada: int) -> int:
     for k, p in enumerate(faltan.itertuples(), 1):
         try:
             r = espn.SESION.get(espn.URL_DETALLE, params={"event": p.evento_id}, timeout=30)
-            r.raise_for_status()
+            espn.comprobar(r)
             datos = r.json()
             pedir_equipos(p.evento_id, datos)
             if not guardar_detalle(p.partido_id, datos):
@@ -588,5 +588,5 @@ if __name__ == "__main__":
             validar(int(resto[0]) if resto else 30)
         else:
             print(__doc__)
-    except requests.RequestException as e:
+    except (requests.RequestException, espn.Rechazo) as e:
         espn.error_conexion(e)

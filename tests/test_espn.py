@@ -10,8 +10,12 @@ from unittest import mock
 
 from base_temporal import BaseTemporal
 
+import requests
+
 import db
 import espn
+import estadisticas
+import planteles
 
 
 def evento(n: int, jugado: bool = True, local: str = "Colo Colo", visita: str = "Everton CD") -> dict:
@@ -52,6 +56,38 @@ class CantidadDePartidos(BaseTemporal):
                 self.descargar([evento(n) for n in range(20)] + [evento(26, jugado=False, local=local, visita=visita)])
             self.assertEqual(self.guardados(), antes)
 
+
+
+class Rechazo(BaseTemporal):
+    """ESPN no quiere atender (401, 403, 429): una sola petición, nada guardado y un código que la automática reconoce."""
+    def con_respuesta(self, codigo: int, orden):
+        pedidos, r = [], requests.Response()
+        r.status_code = codigo
+        with mock.patch.object(espn.SESION, "get", lambda *a, **k: pedidos.append(a) or r), mock.patch.object(espn.time, "sleep"), \
+             mock.patch.object(planteles, "equipos_torneo", lambda: ["Colo-Colo", "Everton"]), mock.patch("builtins.print"):
+            try:
+                orden()
+            except (espn.Rechazo, requests.RequestException) as e:
+                return len(pedidos), e
+        return len(pedidos), None
+
+    def test_no_insiste(self):
+        db.guardar([(-80, 265, 2031, "2031-05-01T20:00Z", None, "FT", "Colo Colo", "Everton CD", 2, 0),
+                    (-81, 265, 2031, "2031-05-02T20:00Z", None, "FT", "Everton CD", "Colo Colo", 2, 0)])
+        db.guardar_filas("enlaces_espn", [{"partido_id": i, "evento_id": -i, "fecha_espn": "2031-05-01T20:00Z"} for i in (-80, -81)])
+        for codigo in (401, 403, 429):
+            for nombre, orden in (("partidos", lambda: espn.descargar(2031)), ("goles", lambda: espn.descargar_goles(2031)),
+                                  ("estadísticas", lambda: estadisticas.descargar(2031)), ("planteles", planteles.descargar)):
+                with self.subTest(codigo=codigo, parte=nombre):
+                    pedidos, error = self.con_respuesta(codigo, orden)
+                    self.assertEqual((pedidos, type(error)), (1, espn.Rechazo))
+        self.assertEqual(self.con_respuesta(500, lambda: espn.pedir_mes(2031, 1))[0], 2)   # otro error: prueba día por día, como antes
+
+    def test_codigos_de_salida(self):
+        for error, codigo in ((espn.Rechazo("x"), 6), (requests.ConnectionError(), 7), (requests.Timeout(), 7)):
+            with self.subTest(error=error), mock.patch("builtins.print"), self.assertRaises(SystemExit) as e:
+                espn.error_conexion(error)
+            self.assertEqual(e.exception.code, codigo)
 
 
 class PasadoDiciembre(BaseTemporal):

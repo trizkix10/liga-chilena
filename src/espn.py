@@ -41,9 +41,22 @@ SECRETARIA = {
 }
 
 
+RECHAZOS = (401, 403, 429)   # ESPN no quiere atender: se deja de pedir y se avisa. No se insiste ni se prueba otro camino
+
+
+class Rechazo(Exception):
+    """ESPN rechazó la conexión. A propósito no es un RequestException: así ningún `except` que sigue con lo demás la deja pasar."""
+
+
+def comprobar(r: requests.Response) -> None:
+    if r.status_code in RECHAZOS:
+        raise Rechazo(f"ESPN rechazó la conexión (código {r.status_code}). No pedí nada más.")
+    r.raise_for_status()
+
+
 def pedir(fechas: str) -> list:
     r = SESION.get(URL, params={"dates": fechas}, timeout=30)
-    r.raise_for_status()
+    comprobar(r)
     return r.json().get("events", [])
 
 
@@ -234,7 +247,7 @@ def descargar_goles(temporada: int, reintentar: bool = False) -> list[str]:
     limite = (datetime.now(timezone.utc) - GOLES_NORMAL).strftime("%Y-%m-%d")
     for k, p in enumerate(faltan.itertuples(), 1):
         r = SESION.get(URL_DETALLE, params={"event": -p.id}, timeout=30)
-        r.raise_for_status()
+        comprobar(r)
         goles, apariciones, por_equipo = detalle_a_filas(p.id, r.json())
         cuadra = (por_equipo.get(p.local) == p.gl and por_equipo.get(p.visita) == p.gv)
         if not cuadra:
@@ -253,10 +266,14 @@ def descargar_goles(temporada: int, reintentar: bool = False) -> list[str]:
     return por_revisar
 
 
-def error_conexion(e: requests.RequestException) -> None:
-    """Termina con un mensaje claro cuando ESPN no responde o cambia su respuesta."""
+def error_conexion(e: requests.RequestException | Rechazo) -> None:
+    """Termina con un mensaje claro cuando ESPN no responde, rechaza la conexión o cambia su respuesta. actualizar.sh distingue el código."""
+    if isinstance(e, Rechazo):
+        print(e, file=sys.stderr)
+        sys.exit(6)
     if isinstance(e, (requests.ConnectionError, requests.Timeout)):
-        sys.exit("No pude conectarme a ESPN (site.api.espn.com). Revisa tu conexión a internet e inténtalo de nuevo.")
+        print("No pude conectarme a ESPN (site.api.espn.com). Revisa tu conexión a internet e inténtalo de nuevo.", file=sys.stderr)
+        sys.exit(7)
     sys.exit(f"ESPN respondió con un error: {e}. La API no es oficial y puede haber cambiado; inténtalo más tarde.")
 
 
@@ -283,7 +300,7 @@ if __name__ == "__main__":
     except EquipoDesconocido as e:
         print(e, file=sys.stderr)
         sys.exit(4)   # ídem
-    except requests.RequestException as e:
+    except (requests.RequestException, Rechazo) as e:
         error_conexion(e)
     except (KeyError, IndexError, TypeError, ValueError) as e:
         sys.exit(f"La respuesta de ESPN no tiene el formato esperado ({type(e).__name__}: {e}). "

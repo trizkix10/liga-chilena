@@ -61,7 +61,7 @@ PAISES_WIKI = {"CHI": "Chile", "CHILE": "Chile", "ARG": "Argentina", "URU": "Uru
 
 def pedir(liga: str, resto: str = "") -> dict:
     r = espn.SESION.get(URL.format(liga=liga) + resto, params={"limit": 100}, timeout=30)
-    r.raise_for_status()
+    espn.comprobar(r)
     return r.json()
 
 
@@ -400,5 +400,5 @@ if __name__ == "__main__":
             exportar()
         else:
             print(__doc__)
-    except requests.RequestException as e:
+    except (requests.RequestException, espn.Rechazo) as e:
         espn.error_conexion(e)
