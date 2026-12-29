@@ -31,6 +31,8 @@ SEGUIDAS=3   # si una parte menor falla estas corridas seguidas, se dice en el a
 # Lo único que cambia la actualización automática. Todo se puede volver a generar desde la base.
 GENERADOS=(web/datos.js web/estadisticas.js web/planteles.js web/jugadores.js data/predicciones.csv data/predicciones_conteos.csv)
 
+FECHA_SOLA='^ *"(generado|actualizado)": "[0-9]{4}-[0-9]{2}-[0-9]{2}",?$'   # la misma que en actualizar.sh
+
 leer_dato() { cat "$ESTADO/$1" 2>/dev/null || true; }
 olvidar() { local n; for n in "$@"; do rm -f "${ESTADO:?}/${n:?}"; done; }
 fecha() { date -r "$1" "+$2" 2>/dev/null || date -d "@$1" "+$2"; }
@@ -73,8 +75,7 @@ sin_guardar() {   # archivos con cambios sin guardar que la actualización modif
   { git status --porcelain --untracked-files=no -- data web tests actualizar.sh automatico.sh docker-compose.yml requirements.txt
     git status --porcelain -- src; } | cut -c4- | while read -r archivo; do
     case "$archivo" in
-      web/datos.js) git diff --quiet -I'"generado"' HEAD -- "$archivo" && continue ;;
-      web/estadisticas.js|web/planteles.js|web/jugadores.js) git diff --quiet -I'"actualizado"' HEAD -- "$archivo" && continue ;;
+      web/datos.js|web/estadisticas.js|web/planteles.js|web/jugadores.js) git diff --quiet -I"$FECHA_SOLA" HEAD -- "$archivo" && continue ;;
     esac
     echo "$archivo"
   done

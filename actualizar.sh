@@ -37,6 +37,19 @@ parte_fallo() {   # parte_fallo PARTE [archivo...]: en la automática lo anota y
   fi
 }
 paso() { echo; echo "▶ $*"; }
+
+# Los archivos de la página llevan la fecha en que se generaron, sola en su línea. Si no cambió nada más, no hay nada que publicar.
+FECHA_SOLA='^ *"(generado|actualizado)": "[0-9]{4}-[0-9]{2}-[0-9]{2}",?$'   # la misma que en automatico.sh
+CON_FECHA=(web/datos.js web/estadisticas.js web/planteles.js web/jugadores.js)
+sin_novedades() { git diff --quiet -I"$FECHA_SOLA" HEAD -- "$1"; }   # igual que en el último commit, o solo cambió la fecha
+restaurar_fechas() {   # deja como en el último commit los que solo cambiaron de fecha. Uno con cualquier otro cambio, también preparado con git add, no se toca.
+  local archivo
+  for archivo in "${CON_FECHA[@]}"; do
+    [[ -n "$(git ls-files -- "$archivo")" ]] || continue
+    git diff --quiet HEAD -- "$archivo" && git diff --quiet --cached HEAD -- "$archivo" && continue
+    if sin_novedades "$archivo" && git diff --quiet --cached -I"$FECHA_SOLA" HEAD -- "$archivo"; then git checkout --quiet HEAD -- "$archivo"; fi
+  done
+}
 trap 'echo "❌ Falló inesperadamente en la línea $LINENO: $BASH_COMMAND" >&2' ERR
 
 export PYTHONUNBUFFERED=1
@@ -287,7 +300,7 @@ REVISADOS_A_MANO=(data/fichajes.csv data/tecnicos.csv data/avisos.csv data/rumor
 if (( PUSH )); then
   paso "Git"
   SUBIR=()
-  git diff --quiet -I'"generado"' HEAD -- web/datos.js || SUBIR+=(web/datos.js)
+  sin_novedades web/datos.js || SUBIR+=(web/datos.js)
   [[ -z "$(git status --porcelain -- data/predicciones.csv)" ]] || SUBIR+=(data/predicciones.csv)
   [[ "$CONTEOS" != "al día" || -z "$(git status --porcelain -- data/predicciones_conteos.csv)" ]] || SUBIR+=(data/predicciones_conteos.csv)
   if [[ "$FICHAJES" == "al día" ]]; then
@@ -302,15 +315,16 @@ if (( PUSH )); then
   fi
   # Igual que datos.js: si solo cambió la fecha, no hay nada nuevo que publicar.
   if [[ "$PAGINA_ESTADISTICAS" == "al día" ]]; then
-    git diff --quiet -I'"actualizado"' HEAD -- web/estadisticas.js || SUBIR+=(web/estadisticas.js)
+    sin_novedades web/estadisticas.js || SUBIR+=(web/estadisticas.js)
   fi
   if [[ "$PAGINA_PLANTELES" == "al día" ]]; then
-    git diff --quiet -I'"actualizado"' HEAD -- web/planteles.js || SUBIR+=(web/planteles.js)
+    sin_novedades web/planteles.js || SUBIR+=(web/planteles.js)
     [[ -z "$(git status --porcelain -- data/planteles.csv)" ]] || SUBIR+=(data/planteles.csv)
   fi
   if [[ "$PAGINA_JUGADORES" == "al día" ]]; then
-    [[ -n "$(git ls-files -- web/jugadores.js)" ]] && git diff --quiet -I'"actualizado"' HEAD -- web/jugadores.js || SUBIR+=(web/jugadores.js)
+    [[ -n "$(git ls-files -- web/jugadores.js)" ]] && sin_novedades web/jugadores.js || SUBIR+=(web/jugadores.js)
   fi
+  restaurar_fechas
   if (( ${#SUBIR[@]} == 0 )); then
     if [[ -n "${LIGA_PROBAR:-}" ]]; then probar_todo; fi
     echo "Ni la página (aparte de la fecha), ni las predicciones, ni los fichajes, ni los rumores, ni los planteles cambiaron desde el último commit. No hay nada que subir."

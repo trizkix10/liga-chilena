@@ -34,7 +34,10 @@ case "$*" in
   "src/exportar.py avisos") if caso equipos_distintos; then exit 1; fi ;;
   "src/estadisticas.py actualizar"*) if caso estadisticas_error; then exit 1; fi ;;
   "src/registro_conteos.py registrar") if caso corners_error; then echo roto >> data/predicciones_conteos.csv; exit 1; fi ;;
-  "src/proyeccion.py exportar") if caso jugadores_error; then echo roto > web/jugadores.js; exit 1; fi ;;
+  "src/proyeccion.py exportar") if caso jugadores_error; then echo roto > web/jugadores.js; exit 1; fi
+    printf '{{\\n "actualizado": "2026-02-02",\\n "x": 1\\n}}\\n' > web/jugadores.js ;;
+  "src/estadisticas.py exportar") if caso estadisticas_nuevas; then n=2; else n=1; fi
+    printf '{{\\n "actualizado": "2026-02-02",\\n "x": %s\\n}}\\n' $n > web/estadisticas.js ;;
   "src/planteles.py descargar") if caso planteles_error; then exit 1; fi ;;
   "src/predicciones.py registrar") if caso predicciones_error; then exit 1; fi; if caso novedades; then echo 2 >> data/predicciones.csv; fi ;;
   "src/exportar.py") if caso datos_error; then echo roto > web/datos.js; exit 1; fi; if caso novedades; then n=2; else n=1; fi
@@ -222,6 +225,13 @@ class Automatica(unittest.TestCase):
     def test_si_solo_cambio_la_fecha_no_es_un_cambio(self):
         (self.liga / "web/datos.js").write_text(GENERADOS["web/datos.js"].replace("2026-01-01", "2026-01-05"), encoding="utf-8")
         self.assertEqual(self.correr(), 0, self.registro())
+
+    def test_ningun_archivo_que_solo_cambio_de_fecha_detiene_la_automatica(self):
+        for archivo in ("web/datos.js", "web/estadisticas.js", "web/planteles.js", "web/jugadores.js"):
+            (self.liga / archivo).write_text(GENERADOS[archivo].replace("2026-01-01", "2026-01-05"), encoding="utf-8")
+        self.con("novedades")
+        self.assertEqual(self.correr(), 0, self.registro())
+        self.assertEqual((self.publicado(), self.git("status", "--porcelain"), self.avisos()), (self.git("rev-parse", "HEAD"), "", []))
 
     def test_commits_sin_publicar(self):
         self.git("commit", "-q", "--allow-empty", "-m", "mío, sin aprobar")
@@ -480,6 +490,36 @@ class Automatica(unittest.TestCase):
         self.assertEqual(self.publicado(), self.git("rev-parse", "HEAD"))
         self.assertIn("data/fichajes.csv", self.git("diff", "--name-only", self.inicio, "HEAD").split())
         self.assertFalse((self.liga / "registros").exists())
+        self.assertEqual(self.git("status", "--porcelain"), "")   # lo que solo cambió de fecha no queda dando vueltas
+
+    def a_mano(self):
+        p = self.lanzar("actualizar.sh", "--push")
+        salida = p.communicate(timeout=60)[0]
+        self.assertEqual(p.returncode, 0, salida)
+
+    def test_a_mano_restaura_lo_que_solo_cambio_de_fecha(self):
+        publicados = lambda: self.git("show", "--name-only", "--format=", "main", en=self.remoto).split()
+        self.a_mano()   # la página se generó entera de nuevo y, salvo los fichajes y rumores de mentira, solo cambiaron las fechas
+        self.assertEqual((publicados(), self.git("status", "--porcelain")), (["web/fichajes.js", "web/rumores.js"], ""))
+        self.con("estadisticas_nuevas")   # una cambió de verdad: se publica, y las otras tres vuelven a como estaban
+        self.a_mano()
+        self.assertEqual((publicados(), self.git("status", "--porcelain")), (["web/estadisticas.js", "web/fichajes.js", "web/rumores.js"], ""))
+
+    def test_a_mano_nunca_restaura_un_archivo_con_otros_cambios(self):
+        self.con("jugadores_error")   # queda fuera del commit, pero no es solo la fecha
+        (self.liga / "web/planteles.js").write_text(GENERADOS["web/planteles.js"].replace('"x": 1', '"x": 9'), encoding="utf-8")
+        self.git("add", "web/planteles.js")   # tiene algo preparado con git add, aunque el archivo se genere de nuevo encima
+        self.a_mano()
+        self.assertEqual((self.liga / "web/jugadores.js").read_text(encoding="utf-8"), "roto\n")
+        self.assertIn('"x": 9', self.git("show", ":web/planteles.js"))
+        self.assertEqual(self.git("status", "--porcelain").split("\n"), ["M web/jugadores.js", "MM web/planteles.js"])
+
+    def test_una_linea_con_la_fecha_y_algo_mas_no_es_solo_la_fecha(self):
+        for nombre in ("actualizar.sh", "automatico.sh"):
+            fecha = re.search(r"^FECHA_SOLA='(.+)'", (self.liga / nombre).read_text(encoding="utf-8"), re.M)[1]
+            for linea, sola in ((' "actualizado": "2026-12-29",', True), ('  "generado": "2026-12-29"', True),
+                                (' "actualizado": "2026-12-29", "goles": 3,', False), (' "actualizado": null,', False)):
+                self.assertEqual(bool(re.search(fecha, linea)), sola, (nombre, linea))
 
 
 if __name__ == "__main__":
