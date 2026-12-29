@@ -7,6 +7,7 @@ Uso:
     python tests/test_automatico.py
 """
 import os
+import plistlib
 import re
 import shutil
 import signal
@@ -27,18 +28,18 @@ A_MANO = ["data/fichajes.csv", "data/tecnicos.csv", "data/avisos.csv", "data/rum
 PYTHON = f"""#!/bin/bash
 caso() {{ [ -e "$JUEGO/$1" ]; }}
 case "$*" in
-  *candado.py*) exec "{sys.executable}" "$@" ;;
+  *candado.py*|*.plist*) exec "{sys.executable}" "$@" ;;
   "src/espn.py torneos") echo 2026 ;;
-  "src/espn.py descargar"*) if caso espn_vacio; then echo "ESPN trajo 0 partidos" >&2; exit 3; fi; if caso espn_error; then exit 1; fi ;;
-  "src/espn.py goles"*) if caso goles_a_medias; then exit 5; fi; if caso goles_error; then exit 1; fi ;;
+  "src/espn.py descargar"*) echo pidio >> "$JUEGO/pedidos"; if caso rechazo_partidos; then exit 6; fi; if caso sin_conexion; then exit 7; fi; if caso espn_vacio; then echo "ESPN trajo 0 partidos" >&2; exit 3; fi; if caso espn_error; then exit 1; fi ;;
+  "src/espn.py goles"*) if caso rechazo_goles; then exit 6; fi; if caso goles_a_medias; then exit 5; fi; if caso goles_error; then exit 1; fi ;;
   "src/exportar.py avisos") if caso equipos_distintos; then exit 1; fi ;;
-  "src/estadisticas.py actualizar"*) if caso estadisticas_error; then exit 1; fi ;;
+  "src/estadisticas.py actualizar"*) if caso rechazo_estadisticas; then exit 6; fi; if caso extras_sin_conexion; then exit 7; fi; if caso estadisticas_error; then exit 1; fi ;;
   "src/registro_conteos.py registrar") if caso corners_error; then echo roto >> data/predicciones_conteos.csv; exit 1; fi ;;
   "src/proyeccion.py exportar") if caso jugadores_error; then echo roto > web/jugadores.js; exit 1; fi
     printf '{{\\n "actualizado": "2026-02-02",\\n "x": 1\\n}}\\n' > web/jugadores.js ;;
   "src/estadisticas.py exportar") if caso estadisticas_nuevas; then n=2; else n=1; fi
     printf '{{\\n "actualizado": "2026-02-02",\\n "x": %s\\n}}\\n' $n > web/estadisticas.js ;;
-  "src/planteles.py descargar") if caso planteles_error; then exit 1; fi ;;
+  "src/planteles.py descargar") touch "$JUEGO/pidio_planteles"; if caso rechazo_planteles; then exit 6; fi; if caso planteles_error; then exit 1; fi ;;
   "src/predicciones.py registrar") if caso predicciones_error; then exit 1; fi; if caso novedades; then echo 2 >> data/predicciones.csv; fi ;;
   "src/exportar.py") if caso datos_error; then echo roto > web/datos.js; exit 1; fi; if caso novedades; then n=2; else n=1; fi
     printf '{{\\n "generado": "2026-02-02",\\n "datos": %s\\n}}\\n' $n > web/datos.js
@@ -81,6 +82,24 @@ echo "tcp4       0      0  127.0.0.1.8025         *.*                    LISTEN"
 echo "tcp4       0      0  192.168.1.5.50123      1.2.3.4.8025           ESTABLISHED"
 if [ -e "$JUEGO/conectado" ]; then echo "tcp4       0      0  127.0.0.1.8025         127.0.0.1.50200        ESTABLISHED"; fi
 """
+CAPACIDADES = """#!/bin/bash
+touch "$JUEGO/miro"
+if [ -e "$JUEGO/dormido" ]; then echo "Current System Capabilities are: CPU Network "; else echo "Current System Capabilities are: CPU Graphics Audio Network "; fi
+echo "Current Power State: 4"
+"""
+TAPA = """#!/bin/bash
+[ -e "$JUEGO/pantalla_externa" ] && duerme=No || duerme=Yes
+[ -e "$JUEGO/tapa_cerrada" ] && cerrada=Yes || cerrada=No
+echo "      \\"AppleClamshellCausesSleep\\" = $duerme"; echo "      \\"AppleClamshellState\\" = $cerrada"
+"""
+LAUNCHD = """#!/bin/bash
+nombre="$(basename "${3:-$2}" .plist)"; cargados="$JUEGO/launchd"; mkdir -p "$cargados"
+case "$1" in
+  print) [ -e "$cargados/$nombre" ] ;;
+  bootstrap) touch "$cargados/$nombre" ;;
+  bootout) rm -f "$cargados/$nombre" ;;
+esac
+"""
 AVISO = """#!/bin/bash
 echo "${@: -1}" >> "$JUEGO/avisos"
 """
@@ -100,7 +119,8 @@ class Automatica(unittest.TestCase):
             (modelo / nombre).write_text(texto, encoding="utf-8")
         cls.programas = cls.base / "bin"   # una sola vez: macOS revisa cada programa nuevo la primera vez que corre
         cls.programas.mkdir()
-        for nombre, texto in {"python": PYTHON, "docker": DOCKER, "open": ABRIR, "osascript": AVISO, "pgrep": PROCESOS, "netstat": CONEXIONES}.items():
+        for nombre, texto in {"python": PYTHON, "docker": DOCKER, "open": ABRIR, "osascript": AVISO, "pgrep": PROCESOS, "netstat": CONEXIONES,
+                              "pmset": CAPACIDADES, "ioreg": TAPA, "launchctl": LAUNCHD, "uname": "#!/bin/bash\necho Darwin\n", "gh": "#!/bin/bash\n"}.items():
             (cls.programas / nombre).write_text(texto, encoding="utf-8")
             (cls.programas / nombre).chmod(0o755)
         cls.env = {"HOME": str(cls.base), "PATH": os.environ["PATH"], "GIT_CONFIG_NOSYSTEM": "1", "LIGA_PAUSA_RED": "0", "LIGA_PAUSA_DOCKER": "0"}
@@ -326,7 +346,7 @@ class Automatica(unittest.TestCase):
         self.assertNotEqual(self.correr(), 0)
         shutil.move(self.caso_ / "lejos", self.remoto)
         self.nada_cambio()
-        self.assertEqual(self.avisos(), ["No pude conectarme a GitHub. ¿Hay internet?"])
+        self.assertEqual((self.avisos(), self.dato("pendiente", "causa"), self.pedidos()), ([], "conexion", 0))   # se reintenta sola: no avisa
 
     def test_lo_importante_frena_todo(self):
         for caso, motivo in (("espn_vacio", "vacío o con muchos menos partidos"), ("espn_error", "partidos desde ESPN"),
@@ -463,13 +483,228 @@ class Automatica(unittest.TestCase):
             self.assertEqual(self.correr("--inicio"), 0)
             self.assertEqual(bool(self.registro()), corre)
 
-    def test_avisa_una_vez_al_dia_si_lleva_48_horas(self):
+    def test_un_solo_aviso_si_pasa_mas_de_un_dia(self):
+        self.con("sin_conexion")
+        self.estado("instalado").unlink()
+        self.hace("ultima_buena", 23)
+        self.correr()
+        self.assertEqual(self.avisos(), [])
+        self.hace("ultima_buena", 25)
+        for _ in range(3):
+            self.correr()
+            self.reintentar()
+        self.assertEqual(self.avisos(), ["Más de un día sin una actualización buena. Falló la descarga de partidos desde ESPN. La reintento sola."])
+        (self.juego / "sin_conexion").unlink()
+        self.assertEqual(self.correr(), 0, self.registro())
+        self.con("sin_conexion")   # otra racha: vuelve a avisar una vez
+        self.hace("ultima_buena", 26)
+        self.correr()
+        self.correr()
+        self.assertEqual(len(self.avisos()), 2)
+
+    def test_una_falla_que_no_se_reintenta_avisa_con_su_motivo(self):
         self.con("espn_error")
         self.estado("instalado").unlink()
-        self.estado("ultima_buena").write_text(str(int(time.time()) - 49 * 3600), encoding="utf-8")
+        self.hace("ultima_buena", 25)
         self.correr()
         self.correr()
-        self.assertEqual([a.startswith("Más de 48 horas sin datos nuevos.") for a in self.avisos()], [True, False])
+        self.assertEqual(self.avisos(), ["Más de un día sin una actualización buena. Falló la descarga de partidos desde ESPN.", "Falló la descarga de partidos desde ESPN."])
+        self.assertFalse(self.estado("pendiente").exists())
+
+    # ---- reposo y reintentos
+    def hace(self, nombre, horas):
+        self.estado(nombre).write_text(str(int(time.time() - horas * 3600)), encoding="utf-8")
+
+    def dato(self, archivo, campo):
+        ruta = self.estado(archivo)
+        return dict(l.split("=", 1) for l in ruta.read_text(encoding="utf-8").splitlines()).get(campo) if ruta.exists() else None
+
+    def pedidos(self):
+        """Cuántas corridas le pidieron algo a ESPN."""
+        ruta = self.juego / "pedidos"
+        return len(ruta.read_text(encoding="utf-8").splitlines()) if ruta.exists() else 0
+
+    def reintentar(self, pasa_la_espera=True):
+        """Una mirada del agente. `pasa_la_espera`: como si ya hubiera pasado el tiempo entre reintentos."""
+        ruta = self.estado("pendiente")
+        if pasa_la_espera and ruta.exists():
+            ruta.write_text(re.sub(r"desde=\d+", "desde=1", ruta.read_text(encoding="utf-8")), encoding="utf-8")
+        return self.correr("--reintento")
+
+    def ver_estado(self):
+        return self.lanzar("automatico.sh", "estado").communicate(timeout=60)[0]
+
+    def dormir(self, p, segundos):
+        """Congela la corrida con todo lo que lanzó y la despierta después: es lo que le hace el reposo del Mac."""
+        os.killpg(p.pid, signal.SIGSTOP)
+        time.sleep(segundos)
+        os.killpg(p.pid, signal.SIGCONT)
+
+    def test_sin_nada_pendiente_el_agente_sale_al_instante(self):
+        self.assertEqual(self.correr("--reintento"), 0)
+        self.assertEqual((self.registro(), (self.juego / "miro").exists(), self.pedidos()), ("", False, 0))
+
+    def test_el_tiempo_dormido_no_cuenta_para_el_limite(self):
+        self.con("novedades", "lento")
+        p = self.lanzar("automatico.sh", "correr", LIGA_LIMITE="6", LIGA_SALTO="3")
+        self.esperar("a_la_mitad")
+        self.dormir(p, 7)
+        self.con("seguir")
+        p.communicate(timeout=60)
+        self.assertEqual((p.returncode, self.avisos()), (0, []), self.registro())
+        self.assertIn("El Mac durmió unos 1 minutos", self.registro())
+        self.assertEqual(self.publicado(), self.git("rev-parse", "HEAD"))
+
+    def test_si_falla_por_el_reposo_se_reintenta_y_sale_bien(self):
+        self.con("novedades", "lento", "prueba_mala")   # al despertar, algo que quedó a medias falla
+        p = self.lanzar("automatico.sh", "correr", LIGA_SALTO="2")
+        self.esperar("a_la_mitad")
+        self.dormir(p, 3)
+        self.con("seguir")
+        p.communicate(timeout=60)
+        self.assertNotEqual(p.returncode, 0)
+        self.nada_cambio()   # nada a medias
+        self.assertEqual((self.avisos(), self.dato("ultima_falla", "causa"), self.dato("pendiente", "hechos")), ([], "reposo", "0"))
+        estado = self.ver_estado()
+        self.assertRegex(estado, r"Última falla: +\d{4}-\d\d-\d\d \d\d:\d\d, por reposo del Mac: Una prueba falló")
+        self.assertRegex(estado, r"Reintento: +pendiente por reposo del Mac \(1 de 3\), desde las \d\d:\d\d")
+        for caso in ("prueba_mala", "lento"):
+            (self.juego / caso).unlink()
+        self.assertEqual(self.reintentar(pasa_la_espera=False), 0)
+        self.assertEqual(self.pedidos(), 1)   # todavía no pasan los 10 minutos
+        self.assertEqual(self.reintentar(), 0, self.registro())
+        self.assertEqual((self.pedidos(), self.publicado(), self.git("rev-parse", "HEAD^")), (2, self.git("rev-parse", "HEAD"), self.inicio))
+        self.assertEqual((self.avisos(), self.git("status", "--porcelain"), self.estado("pendiente").exists()), ([], "", False))
+        estado = self.ver_estado()
+        self.assertRegex(estado, r"Reintento: +ninguno pendiente")
+        self.assertIn("por reposo del Mac", estado)   # la última falla sigue a la vista
+        self.reintentar()
+        self.assertEqual(self.pedidos(), 2)
+
+    def test_no_parte_si_el_mac_solo_desperto_por_un_momento(self):
+        for casos in (("dormido",), ("tapa_cerrada",), ("dormido", "tapa_cerrada", "pantalla_externa")):
+            with self.subTest(casos=casos):
+                self.con(*casos)
+                self.assertEqual(self.correr(), 0)
+                self.assertEqual(self.dato("pendiente", "causa"), "reposo")
+                self.assertEqual(self.reintentar(), 0)   # el agente tampoco
+                self.assertEqual((self.registro(), self.pedidos(), self.avisos()), ("", 0, []))
+                for c in casos:
+                    (self.juego / c).unlink()
+        self.con("tapa_cerrada", "pantalla_externa")   # en uso con otra pantalla: está despierto
+        self.assertEqual(self.reintentar(), 0)
+        self.assertEqual((self.pedidos(), self.estado("pendiente").exists()), (1, False), self.registro())
+
+    def test_sin_internet_espera_y_se_actualiza_al_volver(self):
+        self.con("novedades")
+        shutil.move(self.remoto, self.caso_ / "lejos")
+        self.correr()
+        registros = self.registro()
+        self.hace("ultima_buena", 25)
+        self.estado("instalado").unlink()
+        for _ in range(4):
+            self.assertEqual(self.reintentar(), 0)
+        self.assertEqual((self.registro(), self.pedidos()), (registros, 0))   # ni registros ni peticiones: solo mira si volvió
+        self.assertEqual(self.avisos(), ["Más de un día sin una actualización buena. No hay conexión con GitHub: apenas vuelva, se actualiza sola."])
+        shutil.move(self.caso_ / "lejos", self.remoto)
+        self.assertEqual(self.reintentar(), 0, self.registro())
+        self.assertEqual((self.publicado(), len(self.avisos())), (self.git("rev-parse", "HEAD"), 1))
+        self.assertNotEqual(self.publicado(), self.inicio)
+
+    def test_tres_reintentos_con_espera_creciente_y_no_mas(self):
+        self.con("sin_conexion")
+        self.assertNotEqual(self.correr(), 0)
+        for espera in (600, 1800, 3600):
+            self.assertAlmostEqual(int(self.dato("pendiente", "desde")) - time.time(), espera, delta=30)
+            self.assertEqual(self.dato("pendiente", "causa"), "conexion")
+            self.assertNotEqual(self.reintentar(), 0)
+        for _ in range(3):
+            self.assertEqual(self.reintentar(), 0)
+        self.assertEqual((self.pedidos(), self.avisos()), (4, []))   # la programada y tres reintentos
+        self.assertRegex(self.ver_estado(), r"Reintento: +no quedan, fallaron los 3")
+        self.assertNotEqual(self.correr(), 0)   # la programada siguiente empieza la cuenta de nuevo
+        self.assertEqual(self.dato("pendiente", "hechos"), "0")
+        self.nada_cambio()
+
+    def test_un_reintento_que_se_corta_de_golpe_tambien_cuenta(self):
+        self.con("sin_conexion")
+        self.correr()
+        (self.juego / "sin_conexion").unlink()
+        self.con("lento")
+        self.estado("pendiente").write_text("causa=conexion\nhechos=2\ndesde=1\n", encoding="utf-8")
+        p = self.lanzar("automatico.sh", "correr", "--reintento")
+        self.esperar("a_la_mitad")
+        os.killpg(p.pid, signal.SIGKILL)
+        p.communicate(timeout=60)
+        self.reintentar()
+        self.assertEqual((self.dato("pendiente", "hechos"), self.pedidos()), ("3", 2))
+
+    def test_si_espn_rechaza_no_reintenta_y_avisa(self):
+        for parte in ("partidos", "goles", "estadisticas", "planteles"):
+            with self.subTest(parte=parte):
+                for f in ("avisos", "pedidos", "pidio_planteles"):
+                    (self.juego / f).unlink(missing_ok=True)
+                self.con("novedades", f"rechazo_{parte}")
+                self.estado("pendiente").write_text("causa=conexion\nhechos=0\ndesde=1\n", encoding="utf-8")
+                self.se_detiene("ESPN rechazó la conexión", "--reintento")
+                self.assertEqual((self.dato("ultima_falla", "causa"), self.estado("pendiente").exists()), ("rechazo", False))
+                self.assertEqual((self.juego / "pidio_planteles").exists(), parte == "planteles")   # no le pide nada más
+                self.reintentar()
+                self.hace("instalado", 9)
+                self.assertEqual(self.correr("--inicio"), 0)   # iniciar sesión tampoco insiste
+                self.assertEqual((self.pedidos(), len(self.avisos())), (1, 1))
+                (self.juego / f"rechazo_{parte}").unlink()
+        self.assertIn("por rechazo de ESPN", self.ver_estado())
+
+    def test_sin_conexion_en_una_parte_menor_no_es_la_causa_de_otra_falla(self):
+        self.con("novedades", "extras_sin_conexion", "prueba_mala")
+        self.se_detiene("Una prueba falló")
+        self.assertEqual((self.dato("ultima_falla", "causa"), self.estado("pendiente").exists()), ("otra", False))
+
+    def test_un_reintento_y_la_programada_a_la_vez(self):
+        self.con("novedades", "lento")
+        self.estado("pendiente").write_text("causa=reposo\nhechos=0\ndesde=1\n", encoding="utf-8")
+        una = self.lanzar("automatico.sh", "correr")
+        self.esperar("a_la_mitad")
+        self.assertEqual(self.correr("--reintento"), 0)
+        self.assertIn("Ya hay otra actualización corriendo", self.registro())
+        self.con("seguir")
+        una.communicate(timeout=60)
+        self.assertEqual((una.returncode, self.pedidos(), self.avisos()), (0, 1, []), self.registro())
+        self.assertEqual((self.git("rev-parse", "HEAD^"), self.estado("pendiente").exists()), (self.inicio, False))   # un solo commit
+        self.reintentar()
+        self.assertEqual(self.pedidos(), 1)
+
+    def test_un_reintento_que_encuentra_algo_que_solo_tu_puedes_arreglar(self):
+        self.estado("pendiente").write_text("causa=reposo\nhechos=0\ndesde=1\n", encoding="utf-8")
+        (self.liga / "data/fichajes.csv").write_text("editado\n", encoding="utf-8")
+        for _ in range(3):
+            self.reintentar()
+        self.assertEqual(self.avisos(), ["Hay cambios sin guardar: data/fichajes.csv"])   # una vez, no cada cinco minutos
+
+    def test_una_actualizacion_a_mano_resuelve_lo_pendiente(self):
+        self.estado("pendiente").write_text("causa=reposo\nhechos=0\ndesde=1\n", encoding="utf-8")
+        self.a_mano()
+        self.assertFalse(self.estado("pendiente").exists())
+
+    def test_instalar_pausar_y_quitar_incluyen_el_agente_de_reintentos(self):
+        agentes = {f"cl.prueba.liga{x}" for x in ("", ".inicio", ".reintento")}
+        carpeta = self.caso_ / "agentes"
+        def orden(cual):
+            p = self.lanzar("automatico.sh", cual, LIGA_NOMBRE="cl.prueba.liga", LIGA_AGENTES=str(carpeta))
+            salida = p.communicate(timeout=60)[0]
+            self.assertEqual(p.returncode, 0, salida)
+            return {f.stem for f in carpeta.glob("*.plist")}, {f.name for f in (self.juego / "launchd").iterdir()}, salida
+        self.assertEqual(orden("instalar")[:2], (agentes, agentes))
+        plist = plistlib.loads((carpeta / "cl.prueba.liga.reintento.plist").read_bytes())
+        self.assertEqual((plist["ProgramArguments"][-2:], plist["StartInterval"], "RunAtLoad" in plist), (["correr", "--reintento"], 300, False))
+        self.assertNotIn("Falta el agente", orden("estado")[2])
+        self.estado("pendiente").write_text("causa=reposo\nhechos=0\ndesde=1\n", encoding="utf-8")
+        self.assertEqual(orden("pausar")[:2], (set(), set()))
+        self.assertFalse(self.estado("pendiente").exists())
+        orden("instalar")
+        self.assertEqual(orden("quitar")[:2], (set(), set()))
+        self.assertFalse((self.liga / "registros").exists())
 
     def test_borra_los_registros_de_mas_de_30_dias(self):
         carpeta = self.liga / "registros"

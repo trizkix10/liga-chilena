@@ -104,20 +104,27 @@ Para restaurar uno, en orden. La base actual no se toca hasta el paso 4, y queda
 
 ```bash
 ./automatico.sh instalar   # lo programa; también lo reanuda después de pausar
-./automatico.sh estado     # la última corrida, si salió bien y cuándo es la próxima
+./automatico.sh estado     # la última corrida, la última buena, la última falla con su causa y si hay un reintento pendiente
 ./automatico.sh probar     # una corrida completa con launchd, sin publicar
 ./automatico.sh pausar     # deja de correr; conserva los registros
 ./automatico.sh quitar     # lo saca y borra los registros
 ```
 
-**Cuándo corre.** Si el Mac estaba dormido a esa hora, corre al despertar, una sola vez aunque se haya saltado varias. Al iniciar sesión corre solo si la última actualización buena tiene más de 8 horas; para eso instala un segundo agente, `cl.lacabapio.actualizar.inicio`. La hora es la del Mac: `instalar` avisa si no es la de Chile.
+**Cuándo corre.** Si el Mac estaba dormido a esa hora, corre cuando alguien lo abre, una sola vez aunque se haya saltado varias. Al iniciar sesión corre solo si la última actualización buena tiene más de 8 horas; para eso instala un segundo agente, `cl.lacabapio.actualizar.inicio`. La hora es la del Mac: `instalar` avisa si no es la de Chile.
+
+**Reintentos.** Un tercer agente, `cl.lacabapio.actualizar.reintento`, mira cada 5 minutos si quedó algo pendiente y, si no, sale al instante. Una corrida queda pendiente si el Mac dormía a la hora programada, si se durmió a la mitad y algo falló, o si no hubo conexión con ESPN o GitHub.
+
+- **Espera a que el Mac esté despierto de verdad.** Con la tapa cerrada, macOS despierta por unos segundos cada cierto rato y ahí también dispara lo programado. El 28 de diciembre de 2026 las dos corridas partieron así y se cortaron: `caffeinate` no evita ese reposo. Con la tapa cerrada y otra pantalla conectada, el Mac cuenta como despierto.
+- **Tiene tope.** Hasta 3 reintentos por cada corrida programada, a los 10, 30 y 60 minutos. Sin internet no gasta ninguno: solo mira si GitHub responde, y a ESPN no le pide nada.
+- **El límite de 30 minutos no cuenta el tiempo dormido.**
+- **Si ESPN rechaza la conexión (401, 403 o 429), no reintenta.** Se detiene en esa petición, no publica nada y avisa. La próxima hora programada vuelve a correr; para que no lo haga, `./automatico.sh pausar`.
 
 **Lo que NO hace:**
 
 - **No busca fichajes, rumores ni avisos, ni los publica.** Esos los revisas tú. Tampoco toca `web/fichajes.js` ni `web/rumores.js`.
 - **No corre con el Mac apagado** ni con la sesión cerrada.
 - **No guarda la predicción de un partido si no corrió antes de que empezara.** Esa predicción se pierde: no se puede agregar después.
-- No reintenta en el momento si algo falla: espera a la hora siguiente. Solo insiste unos dos minutos con la conexión, que al despertar demora en volver.
+- **No reintenta las demás fallas** (una prueba, cambios sin guardar, datos raros de ESPN): avisa y espera a la hora siguiente.
 
 **Se detiene sin tocar nada** si la carpeta no está en `main`, si hay cambios sin guardar en `data/`, `web/`, `src/`, `tests/` o los scripts (que solo haya cambiado la fecha no cuenta), si `main` no es igual a `origin/main` o si hay otra actualización corriendo. El candado es del sistema: se suelta solo aunque el Mac se apague a la mitad.
 
@@ -127,7 +134,7 @@ Para restaurar uno, en orden. La base actual no se toca hasta el paso 4, y queda
 
 **Con `fichajes`.** Pueden correr a la vez. Si la automática está corriendo, `fichajes` espera su turno. Mientras tengas fichajes sin publicar, la automática no corre y lo avisa: publícalos o descártalos.
 
-**Avisos.** Solo si falla algo, con el motivo. Si pasan más de 48 horas sin una actualización buena, lo agrega al aviso una vez al día. Una corrida que encuentra otra en curso no avisa. macOS los muestra a nombre de Editor de Scripts: si no aparecen, actívalos en Ajustes › Notificaciones.
+**Avisos.** Si falla algo que no se arregla solo, con el motivo. Las fallas por reposo o conexión no avisan en cada intento: hay un solo aviso si pasa más de un día sin una actualización buena. Una corrida que encuentra otra en curso no avisa. macOS los muestra a nombre de Editor de Scripts: si no aparecen, actívalos en Ajustes › Notificaciones.
 
 **Si el Mac está apagado,** avisa GitHub. Una vez al día, `.github/workflows/vigilar.yml` mira la página publicada; si hubo partidos y los datos no se actualizaron, falla y GitHub manda un correo. Sin partidos por jugar no avisa. Se puede correr a mano en la pestaña Actions, y GitHub lo apaga si el repositorio pasa 60 días sin actividad.
 

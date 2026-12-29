@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Corre ./actualizar.sh --push todos los días a las 10:00 y 23:30, con launchd. Se instala una vez y no hay que hacer nada más.
+# Si a esa hora el Mac duerme o no hay conexión, se reintenta sola cuando esté despierto y con internet.
 #
 # Uso:
 #   ./automatico.sh instalar   # lo programa (también sirve para reanudarlo después de pausar)
-#   ./automatico.sh estado     # la última corrida, si salió bien y cuándo es la próxima
+#   ./automatico.sh estado     # la última corrida, la última buena, la última falla con su causa y si hay un reintento pendiente
 #   ./automatico.sh probar     # una corrida completa con launchd, sin publicar
 #   ./automatico.sh pausar     # deja de correr; conserva los registros
 #   ./automatico.sh quitar     # lo saca y borra los registros: no deja rastros
@@ -17,7 +18,8 @@ cd "${RAIZ:?}" || exit 1
 # Las variables LIGA_... son para las pruebas: por defecto no hay que definir ninguna.
 NOMBRE="${LIGA_NOMBRE:-cl.lacabapio.actualizar}"
 AGENTES="${LIGA_AGENTES:-$HOME/Library/LaunchAgents}"
-LIMITE="${LIGA_LIMITE:-1800}"            # segundos: una corrida que demora más se corta
+LIMITE="${LIGA_LIMITE:-1800}"            # segundos con el Mac despierto: una corrida que demora más se corta
+SALTO="${LIGA_SALTO:-10}"                # segundos: si el reloj salta esto entre dos vueltas de una espera, el Mac estuvo dormido
 PAUSA_RED="${LIGA_PAUSA_RED:-20}"        # segundos entre intentos: al despertar, la red demora en volver
 INTENTOS_RED=6
 PAUSA_DOCKER="${LIGA_PAUSA_DOCKER:-2}"   # segundos entre una lista de contenedores y la siguiente, recién abierto Docker
@@ -27,6 +29,9 @@ REGISTROS="$RAIZ/registros"
 ESTADO="$REGISTROS/estado"
 PYTHON="$RAIZ/venv/bin/python"
 HORA=3600
+REVISAR=300              # segundos entre una mirada y otra del agente de reintentos, que sale al instante si no hay nada pendiente
+REINTENTOS=3             # por cada corrida programada, contando solo los que alcanzan a pedirle algo a ESPN
+ESPERAS=(600 1800 3600)  # segundos antes de cada uno
 SEGUIDAS=3   # si una parte menor falla estas corridas seguidas, se dice en el aviso y en estado
 # Lo único que cambia la actualización automática. Todo se puede volver a generar desde la base.
 GENERADOS=(web/datos.js web/estadisticas.js web/planteles.js web/jugadores.js data/predicciones.csv data/predicciones_conteos.csv)
@@ -45,6 +50,24 @@ referencia() {   # la última actualización buena o, si todavía no hay, cuánd
   if (( ${buena:-0} > ${instalado:-0} )); then echo "$buena"; else echo "${instalado:-0}"; fi
 }
 
+# ---------------------------------------------------------------- reposo
+DORMIDO=0; LATIDO=$SECONDS   # SECONDS sigue la hora del Mac: también avanza mientras duerme
+latido() {   # se llama seguido durante una espera. Si el reloj saltó, el Mac durmió ese tiempo: se anota y no cuenta para los límites
+  local paso=$((SECONDS - LATIDO))
+  LATIDO=$SECONDS
+  if (( paso >= SALTO )); then DORMIDO=$((DORMIDO + paso)); fi
+}
+despierto() {   # falso si el Mac duerme o solo despertó por un momento. Si no se puede saber, cuenta como despierto.
+  local capaz tapa
+  # Al despertar por un momento (DarkWake), macOS prende el procesador y la red, pero no la parte gráfica.
+  capaz="$(pmset -g systemstate 2>/dev/null | sed -n 's/.*Capabilities are: *//p')"
+  if [[ -n "$capaz" && "$capaz" != *Graphics* ]]; then return 1; fi
+  # Con la tapa cerrada y sin otra pantalla vuelve a dormirse en segundos. Con una pantalla conectada, la tapa no lo duerme.
+  tapa="$(ioreg -r -k AppleClamshellState -d 1 2>/dev/null)"
+  if [[ "$tapa" == *'"AppleClamshellState" = Yes'* && "$tapa" == *'"AppleClamshellCausesSleep" = Yes'* ]]; then return 1; fi
+  return 0
+}
+
 # ---------------------------------------------------------------- procesos
 HIJO=""
 matar_arbol() {
@@ -52,13 +75,15 @@ matar_arbol() {
   for p in $(pgrep -P "$1" 2>/dev/null); do matar_arbol "$p"; done
   kill -TERM "$1" 2>/dev/null
 }
-con_limite() {   # con_limite SEGUNDOS comando...: lo corta si demora más y devuelve 124
-  local limite=$((SECONDS + $1)) codigo vueltas=0
+con_limite() {   # con_limite SEGUNDOS comando...: lo corta si demora más y devuelve 124. El tiempo dormido no cuenta.
+  local limite=$((SECONDS - DORMIDO + $1)) codigo vueltas=0
+  LATIDO=$SECONDS
   shift
   "$@" &
   HIJO=$!
   while kill -0 "$HIJO" 2>/dev/null; do
-    if (( SECONDS >= limite )); then
+    latido
+    if (( SECONDS - DORMIDO >= limite )); then
       matar_arbol "$HIJO"; sleep 1; kill -KILL "$HIJO" 2>/dev/null
       wait "$HIJO" 2>/dev/null; HIJO=""
       return 124
@@ -66,6 +91,7 @@ con_limite() {   # con_limite SEGUNDOS comando...: lo corta si demora más y dev
     if (( vueltas++ < 40 )); then sleep 0.05; else sleep 0.5; fi
   done
   wait "$HIJO"; codigo=$?; HIJO=""
+  latido
   return "$codigo"
 }
 
@@ -99,10 +125,10 @@ abrir_docker() {
   olvidar docker_solos
   echo "abriendo" > "$ESTADO/docker_abierto"
   open -g -j -a Docker --args --with-frontend=false 9>&- || return 1   # sin eso, Docker muestra su ventana aunque se abra con -g -j
-  local limite=$((SECONDS + 180)) pid
+  local limite=$((SECONDS - DORMIDO + 180)) pid
   until docker_responde; do
-    (( SECONDS < limite )) || return 1
-    sleep 3
+    (( SECONDS - DORMIDO < limite )) || return 1
+    sleep 3; latido
   done
   pid="$(pid_docker)"
   if [[ -n "$pid" ]]; then echo "$pid" > "$ESTADO/docker_abierto"; fi
@@ -169,11 +195,40 @@ cerrar_docker() {   # solo si lo abrió esta actualización (o una anterior que 
 
 # ---------------------------------------------------------------- una corrida
 PROBAR=""; MOTIVO=""; EMPEZO=0; REGISTRO=""; TOCO=0
+CAUSA=""      # por qué falló: reposo, conexion, rechazo (de ESPN), corte u otra. Solo las dos primeras se reintentan.
+REINTENTO=0   # 1 si esta corrida es un reintento
+HECHOS=0      # reintentos que ya le pidieron algo a ESPN desde la última corrida programada
 anotar() {   # $1: resultado; $2: motivo
-  printf 'inicio=%s\nfin=%s\nresultado=%s\nmotivo=%s\nregistro=%s\n' "$EMPEZO" "$(date +%s)" "$1" "$2" "$REGISTRO" > "$ESTADO/ultima_${PROBAR:-corrida}"
+  printf 'inicio=%s\nfin=%s\nresultado=%s\ncausa=%s\ndormido=%s\nmotivo=%s\nregistro=%s\n' \
+    "$EMPEZO" "$(date +%s)" "$1" "$CAUSA" "$DORMIDO" "$2" "$REGISTRO" > "$ESTADO/ultima_${PROBAR:-corrida}"
+  if [[ "$1" == "falló" && -z "$PROBAR" ]]; then cp "$ESTADO/ultima_corrida" "$ESTADO/ultima_falla"; fi
 }
 dato() { sed -n "s/^$2=//p" "$ESTADO/$1" 2>/dev/null | head -1; }
-detener() { MOTIVO="$1"; exit 1; }
+detener() { MOTIVO="$1"; CAUSA="${2:-otra}"; exit 1; }
+
+# ---------------------------------------------------------------- reintentos
+dejar_pendiente() {   # dejar_pendiente CAUSA SEGUNDOS: el agente de reintentos la corre cuando pase la espera, el Mac esté despierto y haya internet
+  printf 'causa=%s\nhechos=%s\ndesde=%s\n' "$1" "$HECHOS" "$(( $(date +%s) + $2 ))" > "$ESTADO/pendiente.nuevo" &&
+    mv "$ESTADO/pendiente.nuevo" "$ESTADO/pendiente"
+}
+agotado() { (( $(dato pendiente hechos) >= REINTENTOS )); }
+primer_dia() {   # verdadero una sola vez por racha: cuando ya pasó más de un día desde la última actualización buena
+  local desde; desde="$(referencia)"
+  (( $(date +%s) - desde > 24 * HORA )) && [[ "$(leer_dato aviso_dia)" != "$desde" ]] || return 1
+  echo "$desde" > "$ESTADO/aviso_dia"
+}
+avisar_primer_dia() { if primer_dia; then avisar "Más de un día sin una actualización buena. $1"; fi; }
+toca_reintentar() {   # lo mira el agente cada REVISAR segundos. No deja registro ni le pide nada a ESPN.
+  (( EMPEZO >= $(dato pendiente desde) )) || return 1
+  despierto || return 1
+  if agotado; then avisar_primer_dia "Ya no reintento: queda la próxima hora programada."; return 1; fi
+  if ! con_limite 20 git ls-remote --exit-code origin refs/heads/main >/dev/null 2>&1 </dev/null; then
+    # La segunda vez seguida: recién abierto el Mac, el wifi demora en volver.
+    if [[ -f "$ESTADO/sin_internet" ]]; then avisar_primer_dia "No hay conexión con GitHub: apenas vuelva, se actualiza sola."; else touch "$ESTADO/sin_internet"; fi
+    return 1
+  fi
+  olvidar sin_internet
+}
 
 contar_partes() {   # las partes menores que fallaron, para el aviso: "planteles (3 corridas seguidas), córners"
   local parte veces texto=""
@@ -191,14 +246,17 @@ contar_partes() {   # las partes menores que fallaron, para el aviso: "planteles
 }
 
 terminar() {   # pase lo que pase: deja los archivos como estaban, cierra Docker si lo abrió, anota y avisa
-  local codigo=$? ahora hoy partes
+  local codigo=$? partes
   trap - EXIT; trap '' TERM INT HUP
   if [[ -n "$HIJO" ]]; then matar_arbol "$HIJO"; wait "$HIJO" 2>/dev/null; HIJO=""; fi
   # Si publicó, ya están en el commit; si no, vuelven a lo anterior. También los que solo cambiaron de fecha.
   if (( TOCO )) && ! restaurar; then codigo=1; MOTIVO="${MOTIVO:-No pude dejar los archivos como estaban.}"; fi
   cerrar_docker
   partes="$(contar_partes)"
+  if (( DORMIDO )); then echo; echo "El Mac durmió unos $(( (DORMIDO + 59) / 60 )) minutos durante la corrida."; fi
   if (( codigo == 0 )); then
+    CAUSA=""
+    [[ -n "$PROBAR" ]] || olvidar pendiente sin_internet
     echo; echo "✅ Terminó bien en $(( $(date +%s) - EMPEZO )) segundos."
     if [[ -n "$partes" ]]; then echo "⚠️  Pero falló: $partes. Queda lo anterior de esa parte."; fi
     anotar bien "$partes"
@@ -208,41 +266,65 @@ terminar() {   # pase lo que pase: deja los archivos como estaban, cierra Docker
   fi
   if [[ -s "$ESTADO/motivo" && -z "$MOTIVO" ]]; then MOTIVO="$(una_linea < "$ESTADO/motivo")"; fi
   MOTIVO="${MOTIVO:-Falló inesperadamente. Mira el registro.}"
+  CAUSA="${CAUSA:-$(leer_dato causa)}"; CAUSA="${CAUSA:-otra}"
+  if (( DORMIDO )) && [[ "$CAUSA" != rechazo && "$CAUSA" != corte ]]; then CAUSA=reposo; fi   # despierto puede salir bien: se reintenta
   echo; echo "❌ No se actualizó: $MOTIVO"
   anotar "falló" "$MOTIVO"
-  ahora="$(date +%s)"; hoy="$(date +%Y-%m-%d)"
-  if [[ -z "$PROBAR" ]] && (( ahora - $(referencia) > 48 * HORA )) && [[ "$(leer_dato aviso_48h)" != "$hoy" ]]; then
-    echo "$hoy" > "$ESTADO/aviso_48h"
-    MOTIVO="Más de 48 horas sin datos nuevos. $MOTIVO"
-  fi
-  avisar "$MOTIVO"
+  if [[ -n "$PROBAR" ]]; then avisar "$MOTIVO"; exit "$codigo"; fi
+  case "$CAUSA" in
+    corte) avisar "$MOTIVO" ;;   # se apaga el Mac o alguien la detuvo: un reintento que ya estaba pendiente sigue pendiente
+    reposo|conexion)
+      dejar_pendiente "$CAUSA" "${ESPERAS[HECHOS]:-0}"
+      if agotado; then echo "Ya van $REINTENTOS reintentos: espero a la próxima hora programada."; avisar_primer_dia "$MOTIVO"
+      else echo "La reintento en $(( ESPERAS[HECHOS] / 60 )) minutos o cuando el Mac esté despierto y con internet."; avisar_primer_dia "$MOTIVO La reintento sola."; fi ;;
+    *) olvidar pendiente
+      if primer_dia; then MOTIVO="Más de un día sin una actualización buena. $MOTIVO"; fi
+      avisar "$MOTIVO" ;;
+  esac
   exit "$codigo"
 }
 
 correr() {
   local al_iniciar=0 pendientes atras adelante subido codigo
-  case "${1:-}" in --inicio) al_iniciar=1 ;; --probar) PROBAR=prueba ;; esac
+  case "${1:-}" in --inicio) al_iniciar=1 ;; --probar) PROBAR=prueba ;; --reintento) REINTENTO=1; [[ -f "$ESTADO/pendiente" ]] || return 0 ;; esac
   export PATH="$RUTA" GIT_TERMINAL_PROMPT=0 GIT_OPTIONAL_LOCKS=0
   EMPEZO="$(date +%s)"
-  if (( al_iniciar && EMPEZO - $(referencia) <= 8 * HORA )); then return 0; fi
-
+  if (( al_iniciar )); then
+    if (( EMPEZO - $(referencia) <= 8 * HORA )); then return 0; fi
+    # Si lo último fue un rechazo de ESPN, iniciar sesión no es motivo para insistir.
+    if [[ "$(dato ultima_corrida causa)" == rechazo ]]; then return 0; fi
+  fi
   mkdir -p "$ESTADO"
+  if (( REINTENTO )); then
+    toca_reintentar || return 0
+    DORMIDO=0
+  elif [[ -z "$PROBAR" ]] && ! despierto; then
+    dejar_pendiente reposo 0   # launchd partió porque el Mac despertó por un momento, y se va a dormir a la mitad
+    return 0
+  fi
+
   REGISTRO="$REGISTROS/$(date +%Y-%m-%d_%H%M%S)_$$.log"
   exec >>"$REGISTRO" 2>&1 </dev/null
   echo "Actualización automática, $(date '+%Y-%m-%d %H:%M:%S %z')${1:+ ($1)}"
   find "${REGISTROS:?}" -maxdepth 1 -name '*.log' -mtime +30 -delete
 
-  if [[ ! -x "$PYTHON" ]]; then MOTIVO="No encontré el entorno virtual (venv/)."; echo "❌ $MOTIVO"; anotar "falló" "$MOTIVO"; avisar "$MOTIVO"; return 1; fi
+  if [[ ! -x "$PYTHON" ]]; then MOTIVO="No encontré el entorno virtual (venv/)."; olvidar pendiente; echo "❌ $MOTIVO"; anotar "falló" "$MOTIVO"; avisar "$MOTIVO"; return 1; fi
   exec 9<"$RAIZ"
   "$PYTHON" "$RAIZ/src/candado.py" 0; codigo=$?
   if (( codigo == 75 )); then echo "Ya hay otra actualización corriendo: no hago nada."; return 0; fi
-  if (( codigo )); then MOTIVO="No pude tomar el candado. Mira el registro."; echo "❌ $MOTIVO"; anotar "falló" "$MOTIVO"; avisar "$MOTIVO"; return 1; fi
+  if (( codigo )); then MOTIVO="No pude tomar el candado. Mira el registro."; olvidar pendiente; echo "❌ $MOTIVO"; anotar "falló" "$MOTIVO"; avisar "$MOTIVO"; return 1; fi
 
-  olvidar motivo partes partes.nuevo
+  if (( REINTENTO )); then
+    [[ -f "$ESTADO/pendiente" ]] || { echo "Otra corrida ya lo resolvió: no hago nada."; return 0; }
+    HECHOS="$(dato pendiente hechos)"
+    echo "Es un reintento: la anterior falló por $(nombre_causa "$(dato pendiente causa)")."
+  fi
+
+  olvidar motivo causa partes partes.nuevo
   trap terminar EXIT
-  trap 'MOTIVO="Se cortó antes de terminar."; exit 143' TERM INT HUP
+  trap 'MOTIVO="Se cortó antes de terminar."; CAUSA=corte; exit 143' TERM INT HUP
   anotar corriendo ""
-  if command -v caffeinate >/dev/null; then caffeinate -i -w $$ 9>&- & fi   # que el Mac no se duerma a la mitad
+  if command -v caffeinate >/dev/null; then caffeinate -i -w $$ 9>&- & fi   # que el Mac no se duerma a la mitad. Con la tapa cerrada se duerme igual
 
   # ---- comprobaciones: mientras no pasen todas, solo se ordena lo que dejó una corrida cortada
   [[ "$(git symbolic-ref --quiet --short HEAD)" == main ]] || detener "La carpeta no está en la rama main."
@@ -252,7 +334,7 @@ correr() {
   fi
   pendientes="$(sin_guardar | una_linea)"
   [[ -z "$pendientes" ]] || detener "Hay cambios sin guardar: $pendientes"
-  traer || detener "No pude conectarme a GitHub. ¿Hay internet?"
+  traer || detener "No pude conectarme a GitHub. ¿Hay internet?" conexion
   subido="$(leer_dato publicando)"
   if [[ -n "$subido" && "$(git rev-parse origin/main)" == "$subido" && "$(git rev-parse HEAD)" == "$(git rev-parse "$subido^")" ]]; then
     echo "La corrida anterior alcanzó a publicar antes de cortarse: pongo main al día."
@@ -266,6 +348,10 @@ correr() {
   # ---- desde aquí sí
   abrir_docker || detener "Docker no abrió en 3 minutos."
   git rev-parse HEAD > "$ESTADO/en_curso"; TOCO=1
+  if (( REINTENTO )); then   # se cuenta antes de pedirle nada a ESPN: aunque se corte la luz, no se reintenta más de la cuenta
+    HECHOS=$((HECHOS + 1))
+    dejar_pendiente "$(dato pendiente causa)" "${ESPERAS[HECHOS]:-0}"
+  fi
   export LIGA_AUTOMATICA=1 LIGA_CANDADO=tomado LIGA_PROBAR="$PROBAR" LIGA_ESTADO="$ESTADO" LIGA_MOTIVO="$ESTADO/motivo"
   LIGA_BASE="$(git rev-parse HEAD)"; export LIGA_BASE
   con_limite "$LIMITE" ./actualizar.sh --push; codigo=$?
@@ -283,15 +369,16 @@ descargar_agente() {
   for (( i = 0; i < 90; i++ )); do cargado "$1" || return 0; sleep 1; done
   echo "launchd no soltó $1." >&2; return 1
 }
-escribir_plist() {   # escribir_plist ARCHIVO NOMBRE horario|inicio|probar
-  "$PYTHON" - "$1" "$2" "$3" "$RAIZ" <<'PY'
+escribir_plist() {   # escribir_plist ARCHIVO NOMBRE horario|inicio|reintento|probar
+  "$PYTHON" - "$1" "$2" "$3" "$RAIZ" "$REVISAR" <<'PY'
 import plistlib, sys
-archivo, nombre, tipo, raiz = sys.argv[1:]
-orden = {"horario": [], "inicio": ["--inicio"], "probar": ["--probar"]}[tipo]
+archivo, nombre, tipo, raiz, revisar = sys.argv[1:]
+orden = {"horario": [], "inicio": ["--inicio"], "reintento": ["--reintento"], "probar": ["--probar"]}[tipo]
 d = {"Label": nombre, "ProgramArguments": ["/bin/bash", f"{raiz}/automatico.sh", "correr", *orden], "WorkingDirectory": raiz,
      "StandardErrorPath": f"{raiz}/registros/estado/launchd.txt",   # solo si ni siquiera alcanza a abrir su registro
      "ProcessType": "Background", "Nice": 10, "LowPriorityIO": True, "ExitTimeOut": 60}
-d |= {"StartCalendarInterval": [{"Hour": 10, "Minute": 0}, {"Hour": 23, "Minute": 30}]} if tipo == "horario" else {"RunAtLoad": True}
+d |= {"horario": {"StartCalendarInterval": [{"Hour": 10, "Minute": 0}, {"Hour": 23, "Minute": 30}]},
+      "reintento": {"StartInterval": int(revisar)}}.get(tipo, {"RunAtLoad": True})
 with open(archivo, "wb") as f:
     plistlib.dump(d, f)
 PY
@@ -312,28 +399,28 @@ instalar() {
   mkdir -p "$ESTADO" "$AGENTES"
   [[ -f "$ESTADO/instalado" ]] || date +%s > "$ESTADO/instalado"
   local tipo nombre
-  for tipo in horario inicio; do
+  for tipo in horario inicio reintento; do
     nombre="$NOMBRE"; [[ $tipo == horario ]] || nombre="$NOMBRE.$tipo"
     descargar_agente "$nombre" || return 1
     escribir_plist "$AGENTES/$nombre.plist" "$nombre" "$tipo" || return 1
     launchctl bootstrap "$(dominio)" "$AGENTES/$nombre.plist" || { echo "launchd no aceptó $nombre." >&2; return 1; }
   done
   olvidar pausado
-  echo "Listo: corre todos los días a las 10:00 y 23:30."
+  echo "Listo: corre todos los días a las 10:00 y 23:30, y se reintenta sola si el Mac dormía o no había conexión."
   [[ "$(git symbolic-ref --quiet --short HEAD)" == main ]] || echo "⚠️  Ahora no estás en main: mientras sea así, no va a actualizar."
   echo "Pruébalo sin publicar con: ./automatico.sh probar"
 }
 
 sacar_agentes() {
   local nombre
-  for nombre in "$NOMBRE" "$NOMBRE.inicio" "$NOMBRE.prueba"; do
+  for nombre in "$NOMBRE" "$NOMBRE.inicio" "$NOMBRE.reintento" "$NOMBRE.prueba"; do
     descargar_agente "$nombre" || return 1
     rm -f "${AGENTES:?}/${nombre:?}.plist"
   done
 }
 pausar() {
   sacar_agentes || return 1
-  if [[ -d "$ESTADO" ]]; then date +%s > "$ESTADO/pausado"; fi
+  if [[ -d "$ESTADO" ]]; then date +%s > "$ESTADO/pausado"; olvidar pendiente sin_internet; fi
   echo "En pausa. Para reanudar: ./automatico.sh instalar"
 }
 quitar() {
@@ -370,9 +457,37 @@ probar() {
   [[ "$(dato ultima_prueba resultado)" == bien ]]
 }
 
+nombre_causa() {
+  case "$1" in
+    reposo) echo "reposo del Mac" ;;
+    conexion) echo "falta de conexión" ;;
+    rechazo) echo "rechazo de ESPN" ;;
+    corte) echo "corte" ;;
+    *) echo "otra causa" ;;
+  esac
+}
+estado_falla() {
+  local archivo=ultima_falla causa dormido
+  if [[ ! -f "$ESTADO/$archivo" && "$(dato ultima_corrida resultado)" == "falló" ]]; then archivo=ultima_corrida; fi   # de antes de que se anotara aparte
+  if [[ ! -f "$ESTADO/$archivo" || -z "$(dato "$archivo" inicio)" || "$(dato "$archivo" resultado)" != "falló" ]]; then echo "Última falla:     ninguna anotada"; return; fi
+  causa="$(dato "$archivo" causa)"; dormido="$(dato "$archivo" dormido)"
+  echo "Última falla:     $(fecha "$(dato "$archivo" inicio)" '%Y-%m-%d %H:%M')${causa:+, por $(nombre_causa "$causa")}: $(dato "$archivo" motivo)"
+  if (( ${dormido:-0} )); then echo "                  (el Mac durmió unos $(( (dormido + 59) / 60 )) minutos durante la corrida)"; fi
+}
+estado_reintento() {
+  local desde ahora cuando
+  if [[ ! -f "$ESTADO/pendiente" ]]; then echo "Reintento:        ninguno pendiente"; return; fi
+  if agotado; then echo "Reintento:        no quedan, fallaron los $REINTENTOS: espera a la próxima hora programada"; return; fi
+  desde="$(dato pendiente desde)"; ahora="$(date +%s)"; cuando="apenas"
+  if (( desde > ahora )); then cuando="desde las $(fecha "$desde" '%H:%M'), cuando"; fi
+  echo "Reintento:        pendiente por $(nombre_causa "$(dato pendiente causa)") ($(( $(dato pendiente hechos) + 1 )) de $REINTENTOS), $cuando el Mac esté despierto y con internet"
+}
+
 estado() {
   local inicio fin resultado motivo buena hhmm
-  if cargado "$NOMBRE"; then echo "Programado:       sí, a las 10:00 y 23:30"
+  if cargado "$NOMBRE"; then
+    echo "Programado:       sí, a las 10:00 y 23:30"
+    cargado "$NOMBRE.reintento" || echo "⚠️  Falta el agente de reintentos: corre ./automatico.sh instalar"
   elif [[ -f "$ESTADO/pausado" ]]; then echo "Programado:       no, en pausa desde $(fecha "$(leer_dato pausado)" '%Y-%m-%d %H:%M')"
   else echo "Programado:       no está instalado"; fi
   inicio="$(dato ultima_corrida inicio)"; fin="$(dato ultima_corrida fin)"; resultado="$(dato ultima_corrida resultado)"; motivo="$(dato ultima_corrida motivo)"
@@ -388,6 +503,8 @@ estado() {
   fi
   buena="$(leer_dato ultima_buena)"
   echo "Última buena:     $(if [[ -n "$buena" ]]; then fecha "$buena" '%Y-%m-%d %H:%M'; else echo "todavía ninguna"; fi)"
+  estado_falla
+  estado_reintento
   awk -v n="$SEGUIDAS" '$1 >= n { print "⚠️  " $2 " falla hace " $1 " corridas seguidas" }' "$ESTADO/fallas" 2>/dev/null
   if cargado "$NOMBRE"; then
     hhmm=$((10#$(date +%H%M)))

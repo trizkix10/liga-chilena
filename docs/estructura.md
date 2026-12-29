@@ -76,7 +76,7 @@ liga-chilena/
 │   ├── test_noticias.py      # recolector: homónimos, cuentas falsas, links repetidos, robots.txt y que no cambie nada; sin red
 │   ├── test_webkit.py        # fichas, "Ver más", buscador y letra al doble, en WebKit; se salta si no está Playwright
 │   ├── test_documentos.py    # los enlaces entre el README y docs/ llevan a algo que existe
-│   ├── test_automatico.py    # cuándo se detiene la actualización automática, cortes, candado, Docker y avisos; en clones temporales
+│   ├── test_automatico.py    # cuándo se detiene la actualización automática, cortes, reposo, reintentos, candado, Docker y avisos; en clones temporales
 │   ├── test_espn.py          # una respuesta vacía, a medias o cambiada de ESPN no reemplaza lo guardado o se avisa
 │   ├── test_historica.py     # prueba del importador de 2017–2021
 │   ├── test_nombres.py       # nombres de jugadores e identidad por número de ESPN
@@ -101,7 +101,7 @@ liga-chilena/
 ├── .streamlit/config.toml    # Streamlit solo en este computador y sin enviar estadísticas de uso
 ├── .github/workflows/        # pruebas y publicación en cada push a main, y un aviso diario si la página está atrasada
 ├── actualizar.sh             # actualiza base, datos de ESPN y los de la página
-├── automatico.sh             # corre actualizar.sh --push dos veces al día con launchd
+├── automatico.sh             # corre actualizar.sh --push dos veces al día con launchd, y la reintenta si el Mac dormía o no había conexión
 ├── registros/                # lo que dejó cada corrida automática (no se sube a git)
 ├── docker-compose.yml        # PostgreSQL en 127.0.0.1:5433
 ├── LICENSE                   # MIT, para el código

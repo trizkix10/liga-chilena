@@ -25,10 +25,20 @@ done
 
 AUTOMATICA="${LIGA_AUTOMATICA:-0}"
 
+CAUSA=otra   # rechazo o conexion: automatico.sh reintenta solo por conexión (o si el Mac se durmió) y nunca tras un rechazo
 fallar() {   # con LIGA_MOTIVO, deja además la primera línea en ese archivo: es lo que dice la notificación
   echo; echo "❌ $*" >&2
-  if [[ -n "${LIGA_MOTIVO:-}" ]]; then printf '%s\n' "$*" | head -1 | sed 's/ (detalle arriba)//' > "$LIGA_MOTIVO"; fi
+  if [[ -n "${LIGA_MOTIVO:-}" ]]; then
+    printf '%s\n' "$*" | head -1 | sed 's/ (detalle arriba)//' > "$LIGA_MOTIVO"
+    echo "$CAUSA" > "$LIGA_ESTADO/causa"
+  fi
   exit 1
+}
+revisar_espn() {   # revisar_espn CÓDIGO: los códigos de espn.error_conexion. Un rechazo detiene todo, también en las partes menores: no se le pide nada más.
+  case "$1" in
+    6) CAUSA=rechazo; fallar "ESPN rechazó la conexión (401, 403 o 429): me detuve y no voy a insistir (detalle arriba)." ;;
+    7) CAUSA=conexion ;;
+  esac
 }
 parte_fallo() {   # parte_fallo PARTE [archivo...]: en la automática lo anota y deja el archivo como estaba. No detiene nada.
   if (( AUTOMATICA )); then
@@ -136,7 +146,9 @@ HUELLA_ANTES="$(huella)"
 # $TORNEOS va sin comillas a propósito: pueden ser dos años.
 paso "Partidos $TORNEOS desde ESPN"
 python src/espn.py descargar $TORNEOS || {
-  case $? in
+  codigo=$?
+  revisar_espn "$codigo"
+  case "$codigo" in
     3) fallar "ESPN respondió vacío o con muchos menos partidos que antes: conservo los guardados (detalle arriba)." ;;
     4) fallar "ESPN trajo un equipo desconocido: conservo lo guardado. Revisa src/nombres.py (detalle arriba)." ;;
   esac
@@ -149,7 +161,9 @@ python src/predicciones.py registrar || fallar "src/predicciones.py falló (deta
 paso "Goles $TORNEOS desde ESPN (solo los partidos que faltan)"
 GOLES="al día"
 python src/espn.py goles $TORNEOS || {
-  [[ $? == 5 ]] || fallar "Falló la descarga de goles desde ESPN (detalle arriba)."
+  codigo=$?
+  revisar_espn "$codigo"
+  [[ "$codigo" == 5 ]] || fallar "Falló la descarga de goles desde ESPN (detalle arriba)."
   parte_fallo "goles"
   GOLES="hay partidos por revisar (detalle arriba)"
 }
@@ -157,11 +171,13 @@ python src/espn.py goles $TORNEOS || {
 # Lo que sigue es extra: si ESPN no lo trae o falla, avisa y continúa. Lo que falte se pide la próxima vez.
 paso "Estadísticas $TORNEOS desde ESPN (solo los partidos que faltan)"
 ESTADISTICAS="al día"
-if ! python src/estadisticas.py actualizar $TORNEOS; then
+python src/estadisticas.py actualizar $TORNEOS || {
+  revisar_espn $?
+  CAUSA=otra   # sin conexión en una parte menor: se sigue, y no es la causa de lo que falle después
   parte_fallo "estadísticas"
   ESTADISTICAS="incompletas: se piden de nuevo la próxima vez (detalle arriba)"
   echo "⚠️  Sigo sin las estadísticas que faltan."
-fi
+}
 
 # Va después de las estadísticas, para usar lo último, y con las mismas reglas: solo partidos que no han empezado.
 paso "Registro de córners y amarillas (solo partidos que no han empezado)"
@@ -174,11 +190,13 @@ fi
 
 paso "Planteles desde ESPN (si tienen más de un día)"
 PLANTELES="al día"
-if ! python src/planteles.py descargar; then
+python src/planteles.py descargar || {
+  revisar_espn $?
+  CAUSA=otra
   parte_fallo "planteles"
   PLANTELES="incompletos: queda el último de cada equipo (detalle arriba)"
   echo "⚠️  Sigo con los planteles que ya estaban."
-fi
+}
 
 paso "Generando web/datos.js"
 python src/exportar.py || fallar "src/exportar.py falló (detalle arriba)."
@@ -266,7 +284,7 @@ probar_todo() {
 # Arma el commit aparte, con un índice propio, y lo sube; main avanza en este Mac solo cuando GitHub ya lo tiene. Así un corte o un
 # push fallido nunca deja un commit sin publicar, y lo que tengas preparado con git add no entra. LIGA_BASE es el commit que revisó automatico.sh.
 publicar_automatica() {
-  local mensaje arbol nuevo
+  local mensaje arbol nuevo remoto
   mensaje="Actualiza datos de la liga ($(date +%Y-%m-%d))"
   paso "Publicar"
   [[ "$(git symbolic-ref --quiet --short HEAD)" == main && "$(git rev-parse HEAD)" == "$LIGA_BASE" ]] ||
@@ -287,7 +305,8 @@ publicar_automatica() {
   fi
   echo "$nuevo" > "$LIGA_ESTADO/publicando"   # si se corta justo después de subir, la próxima corrida lo reconoce
   if ! git push origin "$nuevo:refs/heads/main" 9>&-; then
-    [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$nuevo" ]] || fallar "No pude subir los datos a GitHub (git push falló)."
+    remoto="$(git ls-remote origin refs/heads/main | cut -f1)" || CAUSA=conexion   # si GitHub contesta, no es la conexión
+    [[ "$remoto" == "$nuevo" ]] || fallar "No pude subir los datos a GitHub (git push falló)."
   fi
   git update-ref -m "actualización automática" refs/heads/main "$nuevo" "$LIGA_BASE" && git add -- "${SUBIR[@]}" ||
     fallar "Publiqué, pero main quedó atrás en este Mac: corre git pull."
@@ -339,5 +358,5 @@ if (( PUSH )); then
     echo "Subido: Actualiza datos de la liga ($FECHA)"
   fi
   # Para ./automatico.sh estado y sus avisos. Solo si está instalado: a mano no deja nada.
-  if [[ -d registros/estado && -z "${LIGA_PROBAR:-}" ]]; then date +%s > registros/estado/ultima_buena; fi
+  if [[ -d registros/estado && -z "${LIGA_PROBAR:-}" ]]; then date +%s > registros/estado/ultima_buena; rm -f registros/estado/pendiente; fi
 fi
