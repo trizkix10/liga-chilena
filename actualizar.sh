@@ -36,7 +36,12 @@ fallar() {   # con LIGA_MOTIVO, deja además la primera línea en ese archivo: e
 }
 revisar_espn() {   # revisar_espn CÓDIGO: los códigos de espn.error_conexion. Un rechazo detiene todo, también en las partes menores: no se le pide nada más.
   case "$1" in
-    6) CAUSA=rechazo; fallar "ESPN rechazó la conexión (401, 403 o 429): me detuve y no voy a insistir (detalle arriba)." ;;
+    6) CAUSA=rechazo
+      if [[ -d registros/estado ]]; then   # la marca que detiene a la automática, también si esta corrida es a mano. Solo la saca ./automatico.sh instalar
+        [[ -f registros/estado/bloqueo ]] || date +%s > registros/estado/bloqueo
+        echo "La actualización automática queda detenida. Para reanudarla: ./automatico.sh instalar"
+      fi
+      fallar "ESPN rechazó la conexión (401, 403 o 429): me detuve y no voy a insistir (detalle arriba)." ;;
     7) CAUSA=conexion ;;
   esac
 }

@@ -103,7 +103,7 @@ Para restaurar uno, en orden. La base actual no se toca hasta el paso 4, y queda
 `automatico.sh` corre `./actualizar.sh --push` con launchd, todos los días a las 10:00 y 23:30. Se instala una vez, desde `main`:
 
 ```bash
-./automatico.sh instalar   # lo programa; también lo reanuda después de pausar
+./automatico.sh instalar   # lo programa; también lo reanuda después de pausar o de un rechazo de ESPN
 ./automatico.sh estado     # la última corrida, la última buena, la última falla con su causa y si hay un reintento pendiente
 ./automatico.sh probar     # una corrida completa con launchd, sin publicar
 ./automatico.sh pausar     # deja de correr; conserva los registros
@@ -117,7 +117,14 @@ Para restaurar uno, en orden. La base actual no se toca hasta el paso 4, y queda
 - **Espera a que el Mac esté despierto de verdad.** Con la tapa cerrada, macOS despierta por unos segundos cada cierto rato y ahí también dispara lo programado. El 28 de diciembre de 2026 las dos corridas partieron así y se cortaron: `caffeinate` no evita ese reposo. Con la tapa cerrada y otra pantalla conectada, el Mac cuenta como despierto.
 - **Tiene tope.** Hasta 3 reintentos por cada corrida programada, a los 10, 30 y 60 minutos. Sin internet no gasta ninguno: solo mira si GitHub responde, y a ESPN no le pide nada.
 - **El límite de 30 minutos no cuenta el tiempo dormido.**
-- **Si ESPN rechaza la conexión (401, 403 o 429), no reintenta.** Se detiene en esa petición, no publica nada y avisa. La próxima hora programada vuelve a correr; para que no lo haga, `./automatico.sh pausar`.
+- **Si ESPN rechaza la conexión, no se reintenta:** queda detenida, como dice abajo.
+
+**Si ESPN rechaza la conexión (401, 403 o 429), la automática queda detenida hasta que tú decidas.** Se detiene en esa petición, no publica nada, deja una marca en `registros/estado/bloqueo` y avisa una sola vez. Con la marca, nada automático le pide algo a ESPN: ni a la hora programada, ni al iniciar sesión, ni en un reintento, ni con `probar`. También la deja un rechazo en `./actualizar.sh` a mano.
+
+- `./automatico.sh estado` dice que está detenida, desde cuándo y cómo reanudar.
+- **Solo se reanuda con `./automatico.sh instalar`.** Una actualización a mano que salga bien no la reanuda. `quitar` borra la marca con todo lo demás, pero no deja nada programado.
+- `./actualizar.sh` a mano sí le pide datos a ESPN aunque haya marca: ahí lo decides tú.
+- No se prueba otra dirección, otra identificación ni otra forma de pedir para esquivar el rechazo.
 
 **Lo que NO hace:**
 

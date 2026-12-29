@@ -639,22 +639,98 @@ class Automatica(unittest.TestCase):
         self.reintentar()
         self.assertEqual((self.dato("pendiente", "hechos"), self.pedidos()), ("3", 2))
 
-    def test_si_espn_rechaza_no_reintenta_y_avisa(self):
+    # ---- ESPN rechaza la conexión: detenida hasta que alguien corra instalar
+    AVISO_BLOQUEO = "ESPN rechazó la conexión: la actualización automática quedó detenida. Para reanudarla: ./automatico.sh instalar"
+
+    def orden(self, cual):
+        """./automatico.sh `cual`, con un launchd de mentira."""
+        p = self.lanzar("automatico.sh", cual, LIGA_NOMBRE="cl.prueba.liga", LIGA_AGENTES=str(self.caso_ / "agentes"))
+        return p.communicate(timeout=60)[0], p.returncode
+
+    def sigue_detenida(self, pedidos=1):
+        """Ni el horario, ni el inicio de sesión, ni un reintento, ni una prueba le piden algo a ESPN, y no hay otro aviso."""
+        registros = self.registro()
+        self.hace("instalado", 30)
+        for corrida in ((), ("--inicio",), ("--reintento",), ("--probar",)):
+            for pendiente in (False, True):
+                with self.subTest(corrida=corrida, pendiente=pendiente):
+                    if pendiente:
+                        self.estado("pendiente").write_text("causa=conexion\nhechos=0\ndesde=1\n", encoding="utf-8")
+                    self.assertEqual(self.correr(*corrida), 0)
+                    self.assertEqual((self.pedidos(), self.avisos(), self.registro()), (pedidos, [self.AVISO_BLOQUEO], registros))
+                    self.estado("pendiente").unlink(missing_ok=True)
+        self.assertTrue(self.estado("bloqueo").exists())
+
+    def test_un_rechazo_en_cualquier_parte_la_detiene_y_avisa_una_vez(self):
         for parte in ("partidos", "goles", "estadisticas", "planteles"):
             with self.subTest(parte=parte):
                 for f in ("avisos", "pedidos", "pidio_planteles"):
                     (self.juego / f).unlink(missing_ok=True)
+                for f in ("bloqueo", "bloqueo_avisado"):
+                    self.estado(f).unlink(missing_ok=True)
                 self.con("novedades", f"rechazo_{parte}")
-                self.estado("pendiente").write_text("causa=conexion\nhechos=0\ndesde=1\n", encoding="utf-8")
-                self.se_detiene("ESPN rechazó la conexión", "--reintento")
+                self.se_detiene("ESPN rechazó la conexión")
                 self.assertEqual((self.dato("ultima_falla", "causa"), self.estado("pendiente").exists()), ("rechazo", False))
                 self.assertEqual((self.juego / "pidio_planteles").exists(), parte == "planteles")   # no le pide nada más
-                self.reintentar()
-                self.hace("instalado", 9)
-                self.assertEqual(self.correr("--inicio"), 0)   # iniciar sesión tampoco insiste
-                self.assertEqual((self.pedidos(), len(self.avisos())), (1, 1))
-                (self.juego / f"rechazo_{parte}").unlink()
-        self.assertIn("por rechazo de ESPN", self.ver_estado())
+                (self.juego / f"rechazo_{parte}").unlink()   # aunque ESPN vuelva a atender, no se entera sola
+        self.sigue_detenida()
+        self.nada_cambio()
+
+    def test_un_rechazo_en_un_reintento_o_en_una_prueba_tambien_la_detiene(self):
+        for corrida in ("--reintento", "--probar"):
+            with self.subTest(corrida=corrida):
+                for f in (self.juego / "avisos", self.juego / "pedidos", self.estado("bloqueo"), self.estado("bloqueo_avisado")):
+                    f.unlink(missing_ok=True)
+                self.con("rechazo_partidos")
+                self.estado("pendiente").write_text("causa=conexion\nhechos=0\ndesde=1\n", encoding="utf-8")
+                self.assertNotEqual(self.correr(corrida), 0)
+                (self.juego / "rechazo_partidos").unlink()
+                self.sigue_detenida()
+
+    def test_estado_dice_que_esta_detenida_desde_cuando_y_como_reanudar(self):
+        self.con("rechazo_partidos")
+        self.correr()
+        self.estado("bloqueo").write_text(str(int(time.mktime((2026, 12, 30, 10, 0, 5, 0, 0, -1)))), encoding="utf-8")
+        salida = self.orden("estado")[0]
+        self.assertIn("DETENIDA por rechazo de ESPN desde 2026-12-30 10:00", salida)
+        self.assertRegex(salida, r"Para reanudar: +./automatico.sh instalar")
+        self.assertRegex(salida, r"Próxima: +ninguna")
+
+    def test_solo_instalar_la_reanuda(self):
+        self.con("novedades", "rechazo_partidos")
+        self.correr()
+        (self.juego / "rechazo_partidos").unlink()
+        self.orden("pausar")
+        salida, codigo = self.orden("probar")
+        self.assertEqual(codigo, 1)
+        self.assertIn("Para reanudar: ./automatico.sh instalar", salida)
+        self.a_mano()   # a mano sale bien, y ni así se reanuda sola
+        self.sigue_detenida(pedidos=2)
+        salida, codigo = self.orden("instalar")
+        self.assertEqual(codigo, 0, salida)
+        self.assertIn("Reanudada: estaba detenida por rechazo de ESPN desde", salida)
+        self.assertFalse(self.estado("bloqueo").exists())
+        self.assertNotIn("DETENIDA", self.orden("estado")[0])
+        self.assertEqual(self.correr(), 0, self.registro())
+        self.assertEqual((self.pedidos(), len(self.avisos())), (3, 1))
+        self.con("rechazo_goles")   # otro rechazo: se detiene y avisa de nuevo
+        self.assertNotEqual(self.correr(), 0)
+        self.assertEqual(self.avisos(), [self.AVISO_BLOQUEO] * 2)
+
+    def test_si_instalar_falla_sigue_detenida(self):
+        self.con("rechazo_partidos")
+        self.correr()
+        (self.juego / "launchd").write_text("", encoding="utf-8")   # el launchd de mentira no puede cargar nada
+        self.assertNotEqual(self.orden("instalar")[1], 0)
+        self.assertTrue(self.estado("bloqueo").exists())
+
+    def test_un_rechazo_a_mano_tambien_la_detiene_y_avisa(self):
+        self.con("rechazo_partidos")
+        salida = self.lanzar("actualizar.sh").communicate(timeout=60)[0]
+        self.assertIn("La actualización automática queda detenida. Para reanudarla: ./automatico.sh instalar", salida)
+        self.assertEqual(self.correr("--reintento"), 0)   # avisa el agente, que mira cada 5 minutos
+        self.assertEqual(self.avisos(), [self.AVISO_BLOQUEO])
+        self.sigue_detenida()
 
     def test_sin_conexion_en_una_parte_menor_no_es_la_causa_de_otra_falla(self):
         self.con("novedades", "extras_sin_conexion", "prueba_mala")

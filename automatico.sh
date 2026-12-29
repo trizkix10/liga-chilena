@@ -3,7 +3,7 @@
 # Si a esa hora el Mac duerme o no hay conexión, se reintenta sola cuando esté despierto y con internet.
 #
 # Uso:
-#   ./automatico.sh instalar   # lo programa (también sirve para reanudarlo después de pausar)
+#   ./automatico.sh instalar   # lo programa (también lo reanuda después de pausar o de un rechazo de ESPN)
 #   ./automatico.sh estado     # la última corrida, la última buena, la última falla con su causa y si hay un reintento pendiente
 #   ./automatico.sh probar     # una corrida completa con launchd, sin publicar
 #   ./automatico.sh pausar     # deja de correr; conserva los registros
@@ -207,6 +207,12 @@ dato() { sed -n "s/^$2=//p" "$ESTADO/$1" 2>/dev/null | head -1; }
 detener() { MOTIVO="$1"; CAUSA="${2:-otra}"; exit 1; }
 
 # ---------------------------------------------------------------- reintentos
+bloqueada() { [[ -f "$ESTADO/bloqueo" ]]; }   # ESPN rechazó la conexión: nada automático le pide algo hasta que alguien corra instalar
+avisar_bloqueo() {   # una sola vez por bloqueo, aunque la corrida que lo encontró no haya alcanzado a avisar
+  if [[ -f "$ESTADO/bloqueo_avisado" ]]; then return 0; fi
+  touch "$ESTADO/bloqueo_avisado"
+  avisar "ESPN rechazó la conexión: la actualización automática quedó detenida. Para reanudarla: ./automatico.sh instalar"
+}
 dejar_pendiente() {   # dejar_pendiente CAUSA SEGUNDOS: el agente de reintentos la corre cuando pase la espera, el Mac esté despierto y haya internet
   printf 'causa=%s\nhechos=%s\ndesde=%s\n' "$1" "$HECHOS" "$(( $(date +%s) + $2 ))" > "$ESTADO/pendiente.nuevo" &&
     mv "$ESTADO/pendiente.nuevo" "$ESTADO/pendiente"
@@ -270,6 +276,11 @@ terminar() {   # pase lo que pase: deja los archivos como estaban, cierra Docker
   if (( DORMIDO )) && [[ "$CAUSA" != rechazo && "$CAUSA" != corte ]]; then CAUSA=reposo; fi   # despierto puede salir bien: se reintenta
   echo; echo "❌ No se actualizó: $MOTIVO"
   anotar "falló" "$MOTIVO"
+  if bloqueada; then
+    olvidar pendiente sin_internet
+    avisar_bloqueo
+    exit "$codigo"
+  fi
   if [[ -n "$PROBAR" ]]; then avisar "$MOTIVO"; exit "$codigo"; fi
   case "$CAUSA" in
     corte) avisar "$MOTIVO" ;;   # se apaga el Mac o alguien la detuvo: un reintento que ya estaba pendiente sigue pendiente
@@ -286,14 +297,11 @@ terminar() {   # pase lo que pase: deja los archivos como estaban, cierra Docker
 
 correr() {
   local al_iniciar=0 pendientes atras adelante subido codigo
-  case "${1:-}" in --inicio) al_iniciar=1 ;; --probar) PROBAR=prueba ;; --reintento) REINTENTO=1; [[ -f "$ESTADO/pendiente" ]] || return 0 ;; esac
+  case "${1:-}" in --inicio) al_iniciar=1 ;; --probar) PROBAR=prueba ;; --reintento) REINTENTO=1; [[ -f "$ESTADO/pendiente" ]] || bloqueada || return 0 ;; esac
   export PATH="$RUTA" GIT_TERMINAL_PROMPT=0 GIT_OPTIONAL_LOCKS=0
   EMPEZO="$(date +%s)"
-  if (( al_iniciar )); then
-    if (( EMPEZO - $(referencia) <= 8 * HORA )); then return 0; fi
-    # Si lo último fue un rechazo de ESPN, iniciar sesión no es motivo para insistir.
-    if [[ "$(dato ultima_corrida causa)" == rechazo ]]; then return 0; fi
-  fi
+  if bloqueada; then avisar_bloqueo; return 0; fi   # antes que todo lo demás: a la hora programada, al iniciar sesión, en un reintento o en una prueba
+  if (( al_iniciar && EMPEZO - $(referencia) <= 8 * HORA )); then return 0; fi
   mkdir -p "$ESTADO"
   if (( REINTENTO )); then
     toca_reintentar || return 0
@@ -314,6 +322,7 @@ correr() {
   if (( codigo == 75 )); then echo "Ya hay otra actualización corriendo: no hago nada."; return 0; fi
   if (( codigo )); then MOTIVO="No pude tomar el candado. Mira el registro."; olvidar pendiente; echo "❌ $MOTIVO"; anotar "falló" "$MOTIVO"; avisar "$MOTIVO"; return 1; fi
 
+  if bloqueada; then echo "ESPN acaba de rechazar la conexión en otra corrida: no hago nada."; return 0; fi
   if (( REINTENTO )); then
     [[ -f "$ESTADO/pendiente" ]] || { echo "Otra corrida ya lo resolvió: no hago nada."; return 0; }
     HECHOS="$(dato pendiente hechos)"
@@ -406,6 +415,10 @@ instalar() {
     launchctl bootstrap "$(dominio)" "$AGENTES/$nombre.plist" || { echo "launchd no aceptó $nombre." >&2; return 1; }
   done
   olvidar pausado
+  if bloqueada; then   # al final: si algo de lo anterior falla, sigue detenida
+    echo "Reanudada: estaba detenida por rechazo de ESPN desde $(fecha "$(leer_dato bloqueo)" '%Y-%m-%d %H:%M'). Si vuelve a rechazar, se detiene de nuevo."
+    olvidar bloqueo bloqueo_avisado
+  fi
   echo "Listo: corre todos los días a las 10:00 y 23:30, y se reintenta sola si el Mac dormía o no había conexión."
   [[ "$(git symbolic-ref --quiet --short HEAD)" == main ]] || echo "⚠️  Ahora no estás en main: mientras sea así, no va a actualizar."
   echo "Pruébalo sin publicar con: ./automatico.sh probar"
@@ -435,6 +448,7 @@ quitar() {
 }
 
 probar() {
+  if bloqueada; then echo "Detenida por rechazo de ESPN: no le pido nada. Para reanudar: ./automatico.sh instalar" >&2; return 1; fi
   necesario || return 1
   local nombre="$NOMBRE.prueba" plist="$ESTADO/prueba.plist" visto=0 registro="" total
   descargar_agente "$nombre" || return 1
@@ -485,6 +499,10 @@ estado_reintento() {
 
 estado() {
   local inicio fin resultado motivo buena hhmm
+  if bloqueada; then
+    echo "⛔ DETENIDA por rechazo de ESPN desde $(fecha "$(leer_dato bloqueo)" '%Y-%m-%d %H:%M'). No le pide nada hasta que la reanudes."
+    echo "   Para reanudar:  ./automatico.sh instalar"
+  fi
   if cargado "$NOMBRE"; then
     echo "Programado:       sí, a las 10:00 y 23:30"
     cargado "$NOMBRE.reintento" || echo "⚠️  Falta el agente de reintentos: corre ./automatico.sh instalar"
@@ -506,7 +524,8 @@ estado() {
   estado_falla
   estado_reintento
   awk -v n="$SEGUIDAS" '$1 >= n { print "⚠️  " $2 " falla hace " $1 " corridas seguidas" }' "$ESTADO/fallas" 2>/dev/null
-  if cargado "$NOMBRE"; then
+  if bloqueada; then echo "Próxima:          ninguna, mientras siga detenida"
+  elif cargado "$NOMBRE"; then
     hhmm=$((10#$(date +%H%M)))
     if (( hhmm < 1000 )); then echo "Próxima:          hoy a las 10:00"
     elif (( hhmm < 2330 )); then echo "Próxima:          hoy a las 23:30"
