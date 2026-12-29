@@ -2,7 +2,7 @@
 window.FICHAJES = {
  "temporada": 2027,
  "anio": 2026,
- "revisado": "2026-12-27",
+ "revisado": "2026-12-29",
  "goles": {
   "Audax Italiano": {
    "refuerzos": null,
@@ -24,7 +24,7 @@ window.FICHAJES = {
    "refuerzos": null,
    "vuelven": null,
    "salen": {
-    "n": 1,
+    "n": 2,
     "confirmar": 0
    }
   },
@@ -44,7 +44,10 @@ window.FICHAJES = {
   },
   "Coquimbo Unido": {
    "refuerzos": null,
-   "vuelven": null,
+   "vuelven": {
+    "n": 0,
+    "confirmar": 0
+   },
    "salen": {
     "n": 21,
     "confirmar": 2
@@ -128,7 +131,7 @@ window.FICHAJES = {
    },
    "salen": {
     "n": 8,
-    "confirmar": 1
+    "confirmar": 0
    }
   },
   "U. de Chile": {
@@ -138,8 +141,8 @@ window.FICHAJES = {
     "confirmar": 0
    },
    "salen": {
-    "n": 0,
-    "confirmar": 0
+    "n": 3,
+    "confirmar": 3
    }
   },
   "Ñublense": {
@@ -149,8 +152,8 @@ window.FICHAJES = {
    },
    "vuelven": null,
    "salen": {
-    "n": 11,
-    "confirmar": 4
+    "n": 7,
+    "confirmar": 0
    }
   }
  },
@@ -186,7 +189,6 @@ window.FICHAJES = {
   "puranoticia.pnt.cl": "Pura Noticia",
   "redgol.cl": "RedGol",
   "sabes.cl": "Sabes",
-  "studiofutbol.com.ec": "StudioFútbol",
   "t13.cl": "T13",
   "tudeporteradio.cl": "Tu Deporte Radio",
   "tvn.cl": "TVN",
@@ -207,29 +209,109 @@ window.FICHAJES = {
  ],
  "movimientos": [
   {
-   "j": "Matías Plaza",
-   "puesto": "Medio",
-   "de": "Ñublense",
+   "j": "Felipe Saavedra",
+   "puesto": "Defensa",
+   "de": "Cobreloa",
    "a": "",
-   "tipo": "",
-   "fecha": "2026-12-27",
+   "tipo": "libre",
+   "fecha": "2026-12-29",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://www.enlalinea.cl/subir-con-cobreloa-fue-de-dulce-y-agraz/",
+    "https://redgol.cl/mercado-de-fichajes/cobreloa-pasa-la-podadora-y-confirma-ocho-bajas-en-el-inicio-del-mercado-de-fichajes-mario-salas-me-notifico"
+   ],
+   "nota": "El jugador dijo que terminó su contrato.",
+   "g": null
+  },
+  {
+   "j": "Mateo Jadrijevic",
+   "puesto": "Arquero",
+   "de": "U. Católica",
+   "a": "UD Montijo",
+   "tipo": "libre",
+   "fecha": "2026-12-28",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://puntoseguido.cl/2026/12/otra-baja-confirmada-joven-jugador-de-la-uc-fue-anunciado-en-su-nuevo-club/"
+   ],
+   "nota": "",
+   "g": null
+  },
+  {
+   "j": "Gonzalo Bustos",
+   "puesto": "Medio",
+   "de": "San Luis",
+   "a": "Trasandino",
+   "tipo": "libre",
+   "fecha": "2026-12-28",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://primerabchile.cl/gonzalo-bustos-deja-san-luis-y-tiene-nuevo-club-para-2027/",
+    "https://redgol.cl/mercado-de-fichajes/mercado-fichajes-trasandino-gonzalo-bustos-san-luis-de-quillota-primera-b-bryan-gonzalez-fabian-manzano"
+   ],
+   "nota": "",
+   "g": null
+  },
+  {
+   "j": "Dylan Glaby",
+   "puesto": "Medio",
+   "de": "Palestino",
+   "a": "Coquimbo Unido",
+   "tipo": "retorno",
+   "fecha": "2026-12-28",
    "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
-    "https://radiocontacto.cl/2026/12/27/nublense-se-renueva-nuevo-tecnico-siete-renovaciones-y-tres-posibles-bajas/",
-    "https://sabes.cl/2026/12/07/dos-figuras-de-nublense-dirian-adios-la-u-tendria-listo-a-uno-en-el-mercado-de-pases"
+    "https://redgol.cl/chile/ojo-palestino-concepcion-arremete-por-fichaje-de-su-jugador-dylan-glaby-coquimbo",
+    "https://sabes.cl/2026/12/28/deportes-concepcion-se-mueve-en-el-mercado-de-pases-y-sondea-a-figura-de-primera-division"
    ],
-   "nota": "Es una posible salida. Falta que Ñublense la confirme.",
+   "nota": "Termina su préstamo, pero Palestino negocia extenderlo y Deportes Concepción también lo quiere.",
    "g": {
-    "pj": 29,
-    "min": 1862,
-    "goles": 4,
+    "pj": 22,
+    "min": 1204,
+    "goles": 0,
     "en": [
      {
-      "e": "Ñublense",
-      "pj": 29,
-      "min": 1862,
-      "goles": 4
+      "e": "Coquimbo Unido",
+      "pj": 12,
+      "min": 431,
+      "goles": 0
+     },
+     {
+      "e": "Palestino",
+      "pj": 10,
+      "min": 773,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Cristián Cuevas",
+   "puesto": "Medio",
+   "de": "U. Católica",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-28",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.biobiochile.cl/noticias/deportes/futbol/universidad-catolica/2026/12/28/universidad-catolica-despide-a-cristian-cuevas-cimbi-querido.shtml"
+   ],
+   "nota": "La prensa lo da en Liga de Quito. Falta el anuncio.",
+   "g": {
+    "pj": 26,
+    "min": 2043,
+    "goles": 1,
+    "en": [
+     {
+      "e": "U. Católica",
+      "pj": 26,
+      "min": 2043,
+      "goles": 1
      }
     ]
    }
@@ -260,6 +342,50 @@ window.FICHAJES = {
      }
     ]
    }
+  },
+  {
+   "j": "César Yanis",
+   "puesto": "Delantero",
+   "de": "Cobresal",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-27",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://www.cooperativa.cl/noticias/deportes/futbol/cobresal/cesar-yanis-confirmo-su-salida-de-cobresal-y-manifesto-su-deseo-de/2026-12-27/220159.html",
+    "https://www.alairelibre.cl/futbol/campeonato-nacional/mercado-de-fichajes-hoy-lunes-28-diciembre/"
+   ],
+   "nota": "El jugador confirmó su salida.",
+   "g": {
+    "pj": 24,
+    "min": 1586,
+    "goles": 1,
+    "en": [
+     {
+      "e": "Cobresal",
+      "pj": 24,
+      "min": 1586,
+      "goles": 1
+     }
+    ]
+   }
+  },
+  {
+   "j": "Carlos Hormazábal",
+   "puesto": "",
+   "de": "San Luis",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-27",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://primerabchile.cl/carlos-hormazabal-despedida-san-luis-quillota/",
+    "https://www.todofutbol.cl/primera-b/carlos-hormazabal-se-despide-de-san-luis/"
+   ],
+   "nota": "El jugador se despidió del club.",
+   "g": null
   },
   {
    "j": "Sebastián Pino",
@@ -402,22 +528,6 @@ window.FICHAJES = {
    }
   },
   {
-   "j": "Gonzalo Bustos",
-   "puesto": "Medio",
-   "de": "San Luis",
-   "a": "",
-   "tipo": "libre",
-   "fecha": "2026-12-26",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://primerabchile.cl/trasandino-estaria-interesado-en-el-ex-san-luis-de-quillota-gonzalo-bustos/",
-    "https://tudeporteradio.cl/deportes-concepcion-asi-va-el-mercado-de-fichajes-del-leon-para-la-temporada-2027/"
-   ],
-   "nota": "Los dos medios mencionan su salida al pasar. Falta que San Luis la confirme.",
-   "g": null
-  },
-  {
    "j": "Diego Rubio",
    "puesto": "Delantero",
    "de": "La Serena",
@@ -441,34 +551,6 @@ window.FICHAJES = {
       "pj": 26,
       "min": 1561,
       "goles": 5
-     }
-    ]
-   }
-  },
-  {
-   "j": "Cristián Cuevas",
-   "puesto": "Medio",
-   "de": "U. Católica",
-   "a": "Liga de Quito",
-   "tipo": "libre",
-   "fecha": "2026-12-26",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://puntoseguido.cl/2026/12/no-sigue-en-la-uc-cristian-cuevas-tiene-todo-listo-para-partir-al-extranjero/",
-    "https://studiofutbol.com.ec/2026/12/26/trato-hecho-cristian-cimbi-cuevas-es-nuevo-refuerzo-de-liga-de-quito/"
-   ],
-   "nota": "Faltan los exámenes médicos, la firma y el anuncio.",
-   "g": {
-    "pj": 26,
-    "min": 2043,
-    "goles": 1,
-    "en": [
-     {
-      "e": "U. Católica",
-      "pj": 26,
-      "min": 2043,
-      "goles": 1
      }
     ]
    }
@@ -725,7 +807,7 @@ window.FICHAJES = {
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
     "https://redgol.cl/colocolo/inviable-el-nuevo-golpe-que-complica-a-colo-colo-en-el-mercado-de-fichajes"
    ],
-   "nota": "Terminó su préstamo, pero puede salir a otro club. Peñarol preguntó por él y no puede pagar el pase, según un periodista.",
+   "nota": "Terminó su préstamo, pero Colo-Colo busca venderlo. Peñarol preguntó por él y no puede pagar el pase, según un periodista.",
    "g": null
   },
   {
@@ -1253,9 +1335,9 @@ window.FICHAJES = {
    "estado": "por confirmar",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
-    "https://redgol.cl/colocolo/mercado-de-fichajes-el-exigente-entrenamiento-de-brayan-cortes-ante-posible-retorno-a-colo-colo"
+    "https://redgol.cl/colocolo/argentinos-juniors-avanza-para-comprar-el-pase-de-brayan-cortes-a-colo-colo"
    ],
-   "nota": "Argentinos Juniors puede comprarlo; la negociación se complicó.",
+   "nota": "Argentinos Juniors negocia comprarlo y ya tiene acuerdo con el jugador, según un periodista.",
    "g": null
   },
   {
@@ -1582,6 +1664,34 @@ window.FICHAJES = {
       "pj": 29,
       "min": 1880,
       "goles": 10
+     }
+    ]
+   }
+  },
+  {
+   "j": "Juan Martín Lucero",
+   "puesto": "Delantero",
+   "de": "U. de Chile",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-17",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://www.tvn.cl/deportes/futbol-nacional/buscan-rescindir-su-contrato-el-primer-cortado-en-universidad-de-chile",
+    "https://www.alairelibre.cl/futbol/campeonato-nacional/noticias-u-de-chile-hoy-miercoles-23-diciembre/"
+   ],
+   "nota": "El club y su representante negocian terminar el contrato. Falta el acuerdo.",
+   "g": {
+    "pj": 23,
+    "min": 849,
+    "goles": 3,
+    "en": [
+     {
+      "e": "U. de Chile",
+      "pj": 23,
+      "min": 849,
+      "goles": 3
      }
     ]
    }
@@ -3595,21 +3705,6 @@ window.FICHAJES = {
    "g": null
   },
   {
-   "j": "Felipe Saavedra",
-   "puesto": "Defensa",
-   "de": "Cobreloa",
-   "a": "",
-   "tipo": "",
-   "fecha": "2026-12-01",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://redgol.cl/mercado-de-fichajes/cobreloa-pasa-la-podadora-y-confirma-ocho-bajas-en-el-inicio-del-mercado-de-fichajes-mario-salas-me-notifico"
-   ],
-   "nota": "La prensa cita a un periodista. Falta que Cobreloa lo confirme.",
-   "g": null
-  },
-  {
    "j": "Felipe Fritz",
    "puesto": "Defensa",
    "de": "Cobreloa",
@@ -3785,6 +3880,18 @@ window.FICHAJES = {
     "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
    ],
    "nota": "Dirigirá a Santiago Wanderers."
+  },
+  {
+   "t": "Nicolás Núñez",
+   "mov": "llega",
+   "equipo": "La Serena",
+   "fecha": "2026-12-28",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://www.miradiols.cl/2026/12/28/nicolas-nunez-sera-presentado-como-nuevo-tecnico-de-deportes-la-serena-para-la-temporada-2027/"
+   ],
+   "nota": "Su presentación estaba fijada para el 29 de diciembre. Falta ver el anuncio."
   },
   {
    "t": "Germán Lanaro",
