@@ -1,7 +1,7 @@
 // Se genera con: python src/planteles.py exportar. Datos de ESPN, data/fichajes.csv y Wikipedia (CC BY-SA 4.0).
 window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "puesto", "numero", "edad", "estatura", "nacionalidad", "pj", "goles", "marcas"], "equipos": {
  "Audax Italiano": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Tomás Ahumada","Arquero",1,"2001-06-24",1.8,"Chile",30,0,"p"],
@@ -40,7 +40,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Martín Alonso Huamán Cereceda","Defensa",42,null,null,null,null,null,""],
 ["Martín González","Defensa",null,"2007-06-13",1.83,"Chile",null,null,""]]},
  "Cobreloa": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": false, "estatura": false, "wiki": "https://es.wikipedia.org/w/index.php?oldid=176861919",
   "jugadores": [
 ["Bayron Oyarzo","Delantero",null,null,null,null,26,3,"np"],
@@ -83,7 +83,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Maximiliano Vargas","Delantero",null,"2005-09-15",null,"Chile",null,null,"p"],
 ["Nicolás Aguilar","Medio",null,"2004-10-02",null,"Chile",null,null,"p"]]},
  "Cobresal": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Steffan Pino","Delantero",8,"1994-02-26",1.98,"Chile",26,9,"p"],
@@ -123,7 +123,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Vicente Torres","Defensa",42,"2006-03-25",1.85,"Chile",null,null,""],
 ["Camilo Sepúlveda","Arquero",44,null,null,null,null,null,""]]},
  "Colo-Colo": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Víctor Méndez","Medio",5,"1999-09-23",1.73,"Chile",28,2,"p"],
@@ -187,7 +187,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Salomón Rodríguez","Delantero",null,null,null,null,null,null,"vc"],
 ["Santiago Tapia","Arquero",null,"2008-06-12",1.83,"Chile",null,null,""]]},
  "Coquimbo Unido": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Diego Sánchez","Arquero",13,"1987-05-08",1.83,"Chile",27,0,"p"],
@@ -231,7 +231,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Marcos Camarda","Delantero",null,null,null,null,null,null,"np"],
 ["Martin Ignacio Miranda Concha","Arquero",null,null,null,null,null,null,""]]},
  "Deportes Concepción": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Jorge Henríquez","Medio",20,"1994-06-17",1.75,"Chile",27,5,"p"],
@@ -264,7 +264,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Axel Herrera","Defensa",null,null,null,null,null,null,"ncp"],
 ["Fabrizio Manzo","Medio",null,"1998-08-11",1.75,"Chile",null,null,"s"]]},
  "Everton": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Emiliano Ramos","Delantero",11,"2005-03-08",1.78,"Chile",29,2,"p"],
@@ -294,7 +294,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Exequiel Bustamante","Arquero",34,"2008-03-30",1.88,"Chile",null,null,""],
 ["Maximiliano Falcón","Defensa",null,null,null,null,null,null,"np"]]},
  "Huachipato": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Rafael Caroca","Defensa",5,"1989-07-19",1.73,"Chile",30,2,"p"],
@@ -333,7 +333,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Antonio Alexander Perlaza Cabezas","Delantero",54,null,null,null,null,null,""],
 ["Erik de los Santos","Medio",null,null,null,null,null,null,"np"]]},
  "La Serena": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Jeisson Vargas","Delantero",10,"1997-09-15",1.7,"Chile",30,9,"p"],
@@ -368,7 +368,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Cristian Michea","Medio",null,null,null,null,null,null,""],
 ["Vicente Cisternas","Medio",null,null,null,null,null,null,""]]},
  "Limache": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Augusto Aguirre","Defensa",2,"1999-08-02",1.83,"Argentina",30,1,"sp"],
@@ -401,7 +401,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Gonzalo Poblete","Medio",35,"2006-04-12",null,"Chile",null,null,""],
 ["Benjamín Guzman","Defensa",null,"2004-07-28",null,"Chile",null,null,""]]},
  "O'Higgins": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Omar Carabali","Arquero",31,"1997-06-12",1.88,"Chile",28,0,"p"],
@@ -434,7 +434,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Benjamín Zamorano","Defensa",37,"2006-11-18",1.73,"Chile",null,null,""],
 ["David Fernández","Delantero",null,"2006-01-05",1.83,"Paraguay",null,null,"s"]]},
  "Palestino": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Sebastián Pérez","Arquero",25,"1990-12-02",1.8,"Chile",30,0,"p"],
@@ -474,8 +474,8 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Vicente Silva","Defensa",40,"2008-04-27",1.75,"Chile",null,null,""],
 ["Jairon Grueso","Delantero",41,"2006-07-29",1.8,"Ecuador",null,null,""]]},
  "San Luis": {
-  "actualizado": "2026-12-28",
-  "primera": false, "estatura": false, "wiki": "https://es.wikipedia.org/w/index.php?oldid=176926341",
+  "actualizado": "2026-12-29",
+  "primera": false, "estatura": false, "wiki": "https://es.wikipedia.org/w/index.php?oldid=176941076",
   "jugadores": [
 ["Danilo Catalán","Medio",34,"1997-11-19",null,"Chile",2,0,"p"],
 ["Ignacio Meza","Defensa",3,"1996-02-07",null,"Chile",null,null,"p"],
@@ -515,7 +515,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Luis Silva","Medio",null,"2007-03-01",null,"Chile",null,null,"p"],
 ["Marcos Saavedra","Medio",null,"2006-08-16",null,"Chile",null,null,""]]},
  "U. Católica": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Justo Giani","Medio",7,"1999-04-07",1.8,"Argentina",29,9,"p"],
@@ -564,7 +564,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Vasco León","Medio",null,"2006-06-17",null,"Chile",null,null,""],
 ["Vicente Olivares","Medio",null,"2006-11-25",null,"Chile",null,null,""]]},
  "U. de Chile": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Fabián Hormazábal","Delantero",17,"1996-04-26",1.75,"Chile",30,4,"p"],
@@ -629,7 +629,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
 ["Sergio Rozas","Defensa",null,"2006-09-07",null,"Chile",null,null,""],
 ["Zacarías Abuhadba","Defensa",null,null,null,null,null,null,"v"]]},
  "Ñublense": {
-  "actualizado": "2026-12-28",
+  "actualizado": "2026-12-29",
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Nicola Pérez","Arquero",1,"1990-02-05",1.8,"Uruguay",30,0,"p"],
