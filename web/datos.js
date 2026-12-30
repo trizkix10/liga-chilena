@@ -1,5 +1,5 @@
 const DATOS = {
- "generado": "2026-12-29",
+ "generado": "2026-12-30",
  "temporada": 2027,
  "temporada_tabla": 2026,
  "descensos": 2,
@@ -1113,7 +1113,8 @@ const DATOS = {
     },
     {
      "j": "Matías Plaza",
-     "t": 0.08357
+     "t": 0.08357,
+     "s": 1
     },
     {
      "j": "Ignacio Jeraldino",

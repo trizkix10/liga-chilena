@@ -2,7 +2,7 @@
 window.FICHAJES = {
  "temporada": 2027,
  "anio": 2026,
- "revisado": "2026-12-29",
+ "revisado": "2026-12-30",
  "goles": {
   "Audax Italiano": {
    "refuerzos": null,
@@ -21,7 +21,10 @@ window.FICHAJES = {
    "salen": null
   },
   "Cobresal": {
-   "refuerzos": null,
+   "refuerzos": {
+    "n": 0,
+    "confirmar": 0
+   },
    "vuelven": null,
    "salen": {
     "n": 2,
@@ -116,7 +119,10 @@ window.FICHAJES = {
    }
   },
   "San Luis": {
-   "refuerzos": null,
+   "refuerzos": {
+    "n": 0,
+    "confirmar": 0
+   },
    "vuelven": null,
    "salen": null
   },
@@ -141,8 +147,8 @@ window.FICHAJES = {
     "confirmar": 0
    },
    "salen": {
-    "n": 3,
-    "confirmar": 3
+    "n": 4,
+    "confirmar": 4
    }
   },
   "Ñublense": {
@@ -152,8 +158,8 @@ window.FICHAJES = {
    },
    "vuelven": null,
    "salen": {
-    "n": 7,
-    "confirmar": 0
+    "n": 11,
+    "confirmar": 4
    }
   }
  },
@@ -179,11 +185,11 @@ window.FICHAJES = {
   "huachipatofc.cl": "Huachipato",
   "infobae.com": "Infobae",
   "intermiamicf.com": "Inter Miami",
-  "knowledge.fifa.com": "FIFA",
   "latercera.com": "La Tercera",
   "miradiols.cl": "Mi Radio LS",
   "palestino.cl": "Palestino",
   "pasiondehincha.cl": "Pasión de Hincha",
+  "prensafutbol.cl": "PrensaFútbol",
   "primerabchile.cl": "Primera B Chile",
   "puntoseguido.cl": "Punto Seguido",
   "puranoticia.pnt.cl": "Pura Noticia",
@@ -195,19 +201,194 @@ window.FICHAJES = {
   "udechile.cl": "U. de Chile"
  },
  "avisos_dias": 7,
- "avisos": [
-  {
-   "equipo": "Ñublense",
-   "titulo": "Ñublense no puede inscribir jugadores",
-   "detalle": "Está en la lista de la FIFA desde el 30 de noviembre de 2026. El club lo reconoció y dijo que es un trámite por los derechos de formación de un jugador.",
-   "revisado": "2026-12-27",
-   "links": [
-    "https://knowledge.fifa.com/registration-bans",
-    "https://www.biobiochile.cl/noticias/deportes/futbol/futbol-nacional/2026/12/21/nublense-reconocio-prohibicion-temporal-de-registro-de-jugadores-explico-motivo-y-pasos-a-seguir.shtml"
-   ]
-  }
- ],
+ "avisos": [],
  "movimientos": [
+  {
+   "j": "Pedro Navarro",
+   "puesto": "Defensa",
+   "de": "Colo-Colo",
+   "a": "Cobresal",
+   "tipo": "libre",
+   "fecha": "2026-12-30",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://cdcobresal.cl/2026/12/30/desde-el-puerto-principal-al-mineral-de-el-salvador/"
+   ],
+   "nota": "Jugó 2026 a préstamo en Santiago Wanderers.",
+   "g": null
+  },
+  {
+   "j": "Marco Collao",
+   "puesto": "Medio",
+   "de": "Audax Italiano",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-30",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://www.enlalinea.cl/jugador-pretendido-por-cobreloa-se-despide-de-su-club-con-un-emotivo-mensaje/"
+   ],
+   "nota": "El jugador se despidió, según un solo medio. Falta que Audax Italiano lo confirme.",
+   "g": "duda"
+  },
+  {
+   "j": "Javier Rivera",
+   "puesto": "Defensa",
+   "de": "San Marcos de Arica",
+   "a": "Cobresal",
+   "tipo": "",
+   "fecha": "2026-12-30",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://cdcobresal.cl/2026/12/30/un-defensor-para-la-legion-minera/"
+   ],
+   "nota": "",
+   "g": null
+  },
+  {
+   "j": "Francisco Salinas",
+   "puesto": "Defensa",
+   "de": "Coquimbo Unido",
+   "a": "U. Católica",
+   "tipo": "préstamo",
+   "fecha": "2026-12-30",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.latercera.com/el-deportivo/noticia/la-uc-anuncia-la-llegada-de-francisco-salinas-como-refuerzo-para-la-temporada-2027/"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 25,
+    "min": 2211,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Coquimbo Unido",
+      "pj": 25,
+      "min": 2211,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Diego Valdés",
+   "puesto": "Medio",
+   "de": "Vélez Sarsfield",
+   "a": "Colo-Colo",
+   "tipo": "libre",
+   "fecha": "2026-12-30",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.prensafutbol.cl/diego-valdes-oficializado-en-colo-colo-2027/"
+   ],
+   "nota": "",
+   "g": null
+  },
+  {
+   "j": "Diego Plaza",
+   "puesto": "Medio",
+   "de": "Deportes Santa Cruz",
+   "a": "Cobresal",
+   "tipo": "",
+   "fecha": "2026-12-30",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://cdcobresal.cl/2026/12/30/un-volante-para-el-mediocampo-minero/"
+   ],
+   "nota": "",
+   "g": null
+  },
+  {
+   "j": "Alex Valdés",
+   "puesto": "Delantero",
+   "de": "Ñublense",
+   "a": "Cobresal",
+   "tipo": "",
+   "fecha": "2026-12-30",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://cdcobresal.cl/2026/12/30/cobresal-suma-un-nuevo-atacante/"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 14,
+    "min": 299,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Ñublense",
+      "pj": 14,
+      "min": 299,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Matías Catalán",
+   "puesto": "Defensa",
+   "de": "Talleres de Córdoba",
+   "a": "Colo-Colo",
+   "tipo": "libre",
+   "fecha": "2026-12-29",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.cooperativa.cl/noticias/deportes/futbol/colo-colo/colo-colo-hizo-oficial-a-matias-catalan-como-su-segundo-refuerzo/2026-12-29/140821.html"
+   ],
+   "nota": "",
+   "g": null
+  },
+  {
+   "j": "Ignacio Pérez",
+   "puesto": "Defensa",
+   "de": "U. Católica",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-29",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://puntoseguido.cl/2026/12/la-uc-sufre-otra-baja-pone-fin-a-su-contrato-y-queda-como-jugador-libre/"
+   ],
+   "nota": "La prensa cita a un periodista. Falta que la UC lo confirme.",
+   "g": {
+    "pj": 1,
+    "min": 5,
+    "goles": 0,
+    "en": [
+     {
+      "e": "U. Católica",
+      "pj": 1,
+      "min": 5,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Franco Torres",
+   "puesto": "Delantero",
+   "de": "Gimnasia La Plata",
+   "a": "O'Higgins",
+   "tipo": "libre",
+   "fecha": "2026-12-29",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.ohigginsfc.cl/noticias/noticia_detalle.php?id=4459"
+   ],
+   "nota": "",
+   "g": null
+  },
   {
    "j": "Felipe Saavedra",
    "puesto": "Defensa",
@@ -223,6 +404,61 @@ window.FICHAJES = {
    ],
    "nota": "El jugador dijo que terminó su contrato.",
    "g": null
+  },
+  {
+   "j": "Cristopher Toselli",
+   "puesto": "Arquero",
+   "de": "U. de Chile",
+   "a": "San Luis",
+   "tipo": "libre",
+   "fecha": "2026-12-29",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://redgol.cl/campeonato-nacional/san-luis-de-quillota-oficial-fichaje-cristopher-toselli-aviso-cesar-villegas-refuerzos",
+    "https://www.alairelibre.cl/futbol/campeonato-nacional/mercado-de-fichajes-hoy-martes-29-diciembre/"
+   ],
+   "nota": "El dueño de San Luis dijo que ya es jugador del club.",
+   "g": {
+    "pj": 1,
+    "min": 90,
+    "goles": 0,
+    "en": [
+     {
+      "e": "U. de Chile",
+      "pj": 1,
+      "min": 90,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Bianneider Tamayo",
+   "puesto": "Defensa",
+   "de": "U. de Chile",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-29",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://redgol.cl/udechile/el-gesto-de-bianneider-tamayo-con-su-familia-a-la-espera-de-su-salida-de-u-de-chile"
+   ],
+   "nota": "Un solo medio da su salida por probable. Falta un acuerdo con otro club.",
+   "g": {
+    "pj": 9,
+    "min": 605,
+    "goles": 1,
+    "en": [
+     {
+      "e": "U. de Chile",
+      "pj": 9,
+      "min": 605,
+      "goles": 1
+     }
+    ]
+   }
   },
   {
    "j": "Mateo Jadrijevic",
@@ -312,6 +548,33 @@ window.FICHAJES = {
       "pj": 26,
       "min": 2043,
       "goles": 1
+     }
+    ]
+   }
+  },
+  {
+   "j": "Matías Plaza",
+   "puesto": "",
+   "de": "Ñublense",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-27",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://radiocontacto.cl/2026/12/27/nublense-se-renueva-nuevo-tecnico-siete-renovaciones-y-tres-posibles-bajas/"
+   ],
+   "nota": "Es una posible salida. Falta que Ñublense la confirme.",
+   "g": {
+    "pj": 29,
+    "min": 1862,
+    "goles": 4,
+    "en": [
+     {
+      "e": "Ñublense",
+      "pj": 29,
+      "min": 1862,
+      "goles": 4
      }
     ]
    }
@@ -510,9 +773,10 @@ window.FICHAJES = {
    "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
-    "https://www.latercera.com/el-deportivo/noticia/revisa-las-movidas-de-los-clubes-de-la-liga-de-primera-para-el-2027/"
+    "https://www.latercera.com/el-deportivo/noticia/revisa-las-movidas-de-los-clubes-de-la-liga-de-primera-para-el-2027/",
+    "https://redgol.cl/chile/golpe-al-mercado-de-fichajes-jean-meneses-deja-limache-y-es-nuevo-refuerzo-de-everton"
    ],
-   "nota": "Un solo medio lo da como salida. Falta que Limache lo confirme.",
+   "nota": "La prensa lo da en Everton. Falta que lo confirme uno de los dos clubes.",
    "g": {
     "pj": 30,
     "min": 2633,
@@ -699,16 +963,16 @@ window.FICHAJES = {
    "j": "David Fernández",
    "puesto": "Delantero",
    "de": "O'Higgins",
-   "a": "",
+   "a": "2 de Mayo",
    "tipo": "",
    "fecha": "2026-12-22",
    "anuncia": "prensa",
-   "estado": "por confirmar",
+   "estado": "oficial",
    "links": [
-    "https://redgol.cl/chile/se-fue-arnaldo-castillo-y-tambien-arnaldito-ohiggins-suma-otra-baja-en-delantera",
-    "https://eltipografo.cl/2026/12/ohiggins-proyecta-la-temporada-2027-con-la-continuidad-de-bovaglio-y-cambios-en-su-plantel"
+    "https://www.abc.com.py/deportes/futbol/2-de-mayo/2026/12/22/2-de-mayo-david-fernandez-fichaje-avicola/",
+    "https://redgol.cl/chile/se-fue-arnaldo-castillo-y-tambien-arnaldito-ohiggins-suma-otra-baja-en-delantera"
    ],
-   "nota": "La prensa da su salida por inminente. Falta que O'Higgins la confirme.",
+   "nota": "Un diario paraguayo informa que 2 de Mayo lo confirmó.",
    "g": null
   },
   {
@@ -805,9 +1069,9 @@ window.FICHAJES = {
    "estado": "por confirmar",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
-    "https://redgol.cl/colocolo/inviable-el-nuevo-golpe-que-complica-a-colo-colo-en-el-mercado-de-fichajes"
+    "https://www.alairelibre.cl/futbol/campeonato-nacional/salomon-rodriguez-colo-colo-vuelve-goles-torque-romero/"
    ],
-   "nota": "Terminó su préstamo, pero Colo-Colo busca venderlo. Peñarol preguntó por él y no puede pagar el pase, según un periodista.",
+   "nota": "Terminó su préstamo y debe presentarse en Colo-Colo el 4 de enero, pero su futuro no está definido.",
    "g": null
   },
   {
@@ -1092,34 +1356,6 @@ window.FICHAJES = {
    }
   },
   {
-   "j": "Francisco Salinas",
-   "puesto": "Defensa",
-   "de": "Coquimbo Unido",
-   "a": "U. Católica",
-   "tipo": "préstamo",
-   "fecha": "2026-12-21",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://redgol.cl/ucatolica/trato-hecho-universidad-catolica-sorprende-con-fichaje-de-francisco-salinas",
-    "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
-   ],
-   "nota": "Hay acuerdo, según la prensa. Falta el anuncio.",
-   "g": {
-    "pj": 25,
-    "min": 2211,
-    "goles": 0,
-    "en": [
-     {
-      "e": "Coquimbo Unido",
-      "pj": 25,
-      "min": 2211,
-      "goles": 0
-     }
-    ]
-   }
-  },
-  {
    "j": "Felipe Mora",
    "puesto": "Delantero",
    "de": "Atlético San Luis",
@@ -1335,9 +1571,9 @@ window.FICHAJES = {
    "estado": "por confirmar",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
-    "https://redgol.cl/colocolo/argentinos-juniors-avanza-para-comprar-el-pase-de-brayan-cortes-a-colo-colo"
+    "https://redgol.cl/colocolo/necesitamos-otro-arquero-la-categorica-reflexion-de-colo-colo-sobre-el-retorno-de-brayan-cortes"
    ],
-   "nota": "Argentinos Juniors negocia comprarlo y ya tiene acuerdo con el jugador, según un periodista.",
+   "nota": "Argentinos Juniors todavía negocia para quedárselo. Si no hay acuerdo, debe presentarse en Colo-Colo el 4 de enero.",
    "g": null
   },
   {
@@ -1407,33 +1643,6 @@ window.FICHAJES = {
       "e": "Huachipato",
       "pj": 13,
       "min": 262,
-      "goles": 0
-     }
-    ]
-   }
-  },
-  {
-   "j": "Cristopher Toselli",
-   "puesto": "Arquero",
-   "de": "U. de Chile",
-   "a": "",
-   "tipo": "libre",
-   "fecha": "2026-12-19",
-   "anuncia": "club",
-   "estado": "oficial",
-   "links": [
-    "https://www.biobiochile.cl/noticias/deportes/futbol/universidad-de-chile/2026/12/19/universidad-de-chile-confirma-adios-a-cristopher-toselli.shtml"
-   ],
-   "nota": "La prensa lo da en San Luis. Falta el anuncio.",
-   "g": {
-    "pj": 1,
-    "min": 90,
-    "goles": 0,
-    "en": [
-     {
-      "e": "U. de Chile",
-      "pj": 1,
-      "min": 90,
       "goles": 0
      }
     ]
@@ -1653,7 +1862,7 @@ window.FICHAJES = {
     "https://redgol.cl/chile/lionel-altamirano-deja-huachipato-y-jugara-copa-sudamericana-en-nublense",
     "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
    ],
-   "nota": "El jugador ya se despidió de Huachipato. Falta el anuncio de Ñublense.",
+   "nota": "El jugador ya se despidió de Huachipato. Ñublense puede inscribir jugadores otra vez, pero falta su anuncio.",
    "g": {
     "pj": 29,
     "min": 1880,
@@ -3885,13 +4094,14 @@ window.FICHAJES = {
    "t": "Nicolás Núñez",
    "mov": "llega",
    "equipo": "La Serena",
-   "fecha": "2026-12-28",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
+   "fecha": "2026-12-29",
+   "anuncia": "club",
+   "estado": "oficial",
    "links": [
-    "https://www.miradiols.cl/2026/12/28/nicolas-nunez-sera-presentado-como-nuevo-tecnico-de-deportes-la-serena-para-la-temporada-2027/"
+    "https://www.alairelibre.cl/futbol/campeonato-nacional/nicolas-nunez-la-serena-uc-sudamericana-tecnico/",
+    "https://redgol.cl/chile/nicolas-nunez-es-presentado-como-nuevo-dt-de-la-serena-estuve-anos-perfeccionandome-en-qatar"
    ],
-   "nota": "Su presentación estaba fijada para el 29 de diciembre. Falta ver el anuncio."
+   "nota": ""
   },
   {
    "t": "Germán Lanaro",

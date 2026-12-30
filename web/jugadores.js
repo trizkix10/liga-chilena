@@ -1,6 +1,6 @@
 // Se genera con: python src/proyeccion.py exportar. Datos de ESPN y data/fichajes.csv.
 window.JUGADORES = {"temporada": 2027, "anio": 2026, "desde": 2017, "hasta": "2026-12-06",
- "actualizado": "2026-12-28",
+ "actualizado": "2026-12-30",
  "minimo": 900, "recientes": 3, "acierto": 0.794,
  "control": [["127264","141825",0.6666],["127264","218832",1.0],["317834","309472",0.00059],["384552","169773",0.50765],["74864","274529",0.00015]],
  "otros": {"141825":"Marcelo Correa","301762":"Aaron Astullido","380433":"Ian Gargues","272821":"Stefan Pino","252099":"Augosto Aguirre","185797":"Bryan Vejar","307472":"Sergio Ñúñez","289045":"Daniel Gónzalez","134171":"Lolo Reyes"},
@@ -213,7 +213,7 @@ window.JUGADORES = {"temporada": 2027, "anio": 2026, "desde": 2017, "hasta": "20
 ["218832","Raimundo Rebolledo","Audax Italiano","Defensa",0.0115,0.003,0.023,1.781,0,1754,null,0],
 ["419731","Agustin Korn","U. de Chile","Defensa",null,null,null,null,0,23,null,0],
 ["418390","Albert Gómez","Palestino","Delantero",null,null,null,null,0,45,null,0],
-["338434","Alex Valdés","Ñublense","Delantero",null,null,null,null,0,299,null,0],
+["338434","Alex Valdés","Cobresal","Delantero",null,null,null,null,0,299,"Ñublense",0],
 ["297136","Alexander Oroz","La Serena","Medio",null,null,null,null,0,162,null,0],
 ["404149","Alonso Olguín","Colo-Colo","Medio",null,null,null,null,0,102,null,0],
 ["388813","Alvaro Abarzua","Huachipato","Medio",null,null,null,null,0,224,null,0],
