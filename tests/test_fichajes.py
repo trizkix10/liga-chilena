@@ -91,7 +91,7 @@ class Avisos(unittest.TestCase):
 
 
 class Descartados(unittest.TestCase):
-    """Lo que se sacó por ser falso solo vuelve con una noticia posterior."""
+    """Lo que se sacó por ser falso o sin respaldo suficiente solo vuelve con una noticia posterior."""
     D = {"jugador": "Juan Pérez", "club": "Huachipato", "descartado": "sale", "fecha": "2026-12-15", "link": "https://diario.cl/sigue", "motivo": "El club confirmó que sigue.", "linea": 2}
 
     def errores(self, *filas, **cambios) -> str:
@@ -108,6 +108,9 @@ class Descartados(unittest.TestCase):
     def test_una_nota_vieja_no_vuelve_con_otra_fecha(self):
         for link, vuelve in (("https://radio.cl/2026/12/14/posibles-bajas/", False), ("https://radio.cl/nota/2026-12-15/1.html", False), ("https://radio.cl/2026/12/18/se-va/", True)):
             self.assertEqual(self.errores(fila(fecha="2026-12-18", link=link)) == "", vuelve, link)
+        misma = self.D["link"]   # sin fecha en la dirección
+        self.assertIn("se descartó", self.errores(fila(fecha="2026-12-18", link=misma)))
+        self.assertEqual(self.errores(fila(fecha="2026-12-18", link="https://diario.cl/se-va", link_2=misma)), "")   # como segunda fuente de una nueva, sí
 
     def test_es_de_ese_jugador_ese_club_y_ese_sentido(self):
         self.assertIn("se descartó", self.errores(fila(jugador="JUAN PEREZ")))   # aunque cambie de destino o esté escrito de otra forma

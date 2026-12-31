@@ -10,8 +10,9 @@ data/fichajes.csv, una fila por jugador (un traspaso entre dos equipos de Primer
 data/tecnicos.csv: tecnico, movimiento (llega, sale), equipo, y desde fecha las mismas columnas.
 data/avisos.csv: equipo, titulo, detalle, link, link_2, revisado. Avisos sobre un equipo que van arriba en Fichajes. La página
     los oculta sola a los AVISO_DIAS días de su última revisión, y el comando lo recuerda.
-data/descartados.csv: jugador, club, descartado (sale, llega), fecha (la de la noticia que lo descartó), link, motivo. Lo que se
-    sacó de data/fichajes.csv por ser falso. Solo puede volver con una noticia posterior a esa fecha.
+data/descartados.csv: jugador, club, descartado (sale, llega), fecha, link, motivo. Lo que se sacó de data/fichajes.csv por ser
+    falso o por no tener todavía respaldo suficiente; el motivo dice cuál. fecha y link: los de la noticia que lo desmintió o, si
+    solo era una posibilidad, los de la nota que la daba. Solo puede volver con una noticia posterior a esa fecha.
 
 "oficial" exige que lo anuncie un club o que lo confirmen dos sitios distintos.
 Un link de X, Instagram o YouTube tiene que ser de una cuenta comprobada de data/fuentes.csv, y no se abre con el programa.
@@ -241,8 +242,8 @@ def revisar_descartados(descartados: list[dict], fichajes: list[dict], hoy: date
         for f in fichajes:
             if clave_jugador(f["jugador"]) != clave_jugador(d["jugador"]) or f[SENTIDOS[d["descartado"]]] != d["club"]:
                 continue
-            # Sin fecha no se sabe si es posterior. La de la dirección manda sobre la anotada: una nota vieja no vuelve con otra fecha.
-            if min(f["fecha"], fecha_del_link(f["link"]) or f["fecha"]) <= d["fecha"]:
+            # Sin fecha no se sabe si es posterior. Una nota vieja no vuelve con otra fecha: la de su dirección manda sobre la anotada.
+            if f["link"] == d["link"] or min(f["fecha"], fecha_del_link(f["link"]) or f["fecha"]) <= d["fecha"]:
                 que = f"su {'salida de' if d['descartado'] == 'sale' else 'llegada a'} {d['club']}"
                 errores.append(f"{FICHAJES.name}, línea {f['linea']} ({f['jugador']}): {que} se descartó el {d['fecha']} y solo vuelve con una noticia posterior. "
                                f"Motivo: {d['motivo'].rstrip('.')}. {d['link']}")

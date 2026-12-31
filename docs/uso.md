@@ -181,13 +181,14 @@ Corre con prioridad baja. Medido el 27 de diciembre de 2026 en un Mac de 16 GB: 
 
 - **Ante noticias contradictorias manda la más reciente**, y lo que confirma el club pesa más que una posibilidad de la prensa.
 
-### Si un movimiento resulta falso
+### Si un movimiento es falso o no tiene respaldo suficiente
 
-Saca su fila de `data/fichajes.csv` y anótalo en `data/descartados.csv`, para que una nota anterior no lo traiga de vuelta: `jugador,club,descartado,fecha,link,motivo`.
+Saca su fila de `data/fichajes.csv` y anótalo en `data/descartados.csv`, para que la misma nota u otra anterior no lo traiga de vuelta: `jugador,club,descartado,fecha,link,motivo`. Ese archivo guarda dos cosas: lo que resultó falso y lo que todavía no tiene respaldo suficiente, como "podría irse". Estar ahí no quiere decir que el jugador siga en el club: eso lo dice el `motivo`.
 
-- `descartado`: `sale` (no se va de `club`) o `llega` (no llega a `club`).
-- `fecha` y `link`: los de la noticia que lo descartó.
-- **Solo vuelve con una noticia posterior a esa fecha.** `fichajes.py validar` y `exportar` fallan si la fila tiene esa fecha, una anterior o ninguna, o si la dirección de su `link` lleva una fecha que no es posterior.
+- `descartado`: `sale` (su salida de `club`) o `llega` (su llegada a `club`).
+- `fecha` y `link`: los de la noticia que lo desmintió. Si solo era una posibilidad, los de la nota que la daba.
+- `motivo`: si es falso, quién lo desmintió; si solo era una posibilidad, dilo así.
+- **Solo vuelve con una noticia posterior a esa fecha.** `fichajes.py validar` y `exportar` fallan si la fila tiene esa fecha, una anterior o ninguna, si la dirección de su `link` lleva una fecha que no es posterior o si es el mismo `link` descartado.
 - La fila de `data/descartados.csv` no se borra aunque el movimiento vuelva después.
 
 ### Avisos sobre un equipo
