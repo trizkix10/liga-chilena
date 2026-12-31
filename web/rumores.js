@@ -15,6 +15,7 @@ window.RUMORES = {
   "cooperativa.cl": "Cooperativa",
   "diarioeldia.cl": "El Día",
   "elrancaguino.cl": "El Rancagüino",
+  "emol.com": "Emol",
   "enlalinea.cl": "En la Línea",
   "excelsior.com.mx": "Excélsior",
   "infobae.com": "Infobae",
@@ -31,6 +32,87 @@ window.RUMORES = {
  },
  "rumores": [
   {
+   "j": "Daniel Castro",
+   "puesto": "Delantero",
+   "de": "Limache",
+   "a": "Everton",
+   "tipo": "compra",
+   "nivel": "Casi listo",
+   "resumen": "El goleador aceptó la propuesta de Everton, que compraría su pase, según dos periodistas. Falta el anuncio.",
+   "link": "https://redgol.cl/chile/cambia-copa-sudamericana-por-la-libertadores-daniel-castro-deja-limache-y-es-nuevo-refuerzo-de-everton",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 29,
+    "min": 2552,
+    "goles": 15,
+    "en": [
+     {
+      "e": "Limache",
+      "pj": 29,
+      "min": 2552,
+      "goles": 15
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-30",
+     "detalle": "Un periodista informa el interés de Everton.",
+     "fuentes": [
+      [
+       "https://redgol.cl/mercado-de-fichajes/mercado-de-fichajes-everton-no-para-y-busca-los-cotizados-goles-de-daniel-popin-castro",
+       "Diego Peralta"
+      ]
+     ]
+    },
+    {
+     "nivel": "Casi listo",
+     "fecha": "2026-12-31",
+     "detalle": "Dos fuentes informan que aceptó la propuesta de Everton. Falta el anuncio.",
+     "fuentes": [
+      [
+       "https://redgol.cl/chile/cambia-copa-sudamericana-por-la-libertadores-daniel-castro-deja-limache-y-es-nuevo-refuerzo-de-everton",
+       "César Luis Merlo"
+      ],
+      [
+       "https://www.alairelibre.cl/futbol/campeonato-nacional/popin-castro-everton-limache-goles-delanteros-libertadores/",
+       "Diego Peralta"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Luis Muñoz",
+   "puesto": "Defensa",
+   "de": "San Luis",
+   "a": "Cobreloa",
+   "tipo": "",
+   "nivel": "Casi listo",
+   "resumen": "Se despidió de San Luis y dos medios lo dan como refuerzo de Cobreloa. Falta el anuncio del club.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": null,
+   "historia": [
+    {
+     "nivel": "Casi listo",
+     "fecha": "2026-12-31",
+     "detalle": "Dos fuentes lo dan en Cobreloa tras su despedida de San Luis. Falta el anuncio.",
+     "fuentes": [
+      [
+       "https://redgol.cl/chile/sorpreson-querido-jugador-de-san-luis-se-despide-con-emotivo-texto-y-ficha-en-cobreloa",
+       "Sabes"
+      ],
+      [
+       "https://primerabchile.cl/luis-munoz-deja-san-luis-de-quillota-y-ficha-en-un-grande-de-chile/",
+       "Primera B Chile"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "j": "Matías Palavecino",
    "puesto": "Medio",
    "de": "U. Católica",
@@ -39,7 +121,7 @@ window.RUMORES = {
    "nivel": "Casi listo",
    "resumen": "Dos medios informan un acuerdo para su venta a Millonarios de Colombia. Los clubes revisan los documentos y falta el anuncio.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 26,
     "min": 1447,
@@ -80,7 +162,7 @@ window.RUMORES = {
    "nivel": "Casi listo",
    "resumen": "Los clubes acordaron un préstamo por 2027 con opción de compra por la mitad del pase, según dos fuentes. Falta el anuncio.",
    "link": "https://redgol.cl/udechile/el-acuerdo-con-derecho-a-vidriera-que-cerro-la-u-con-boca-juniors-por-camilo-rey-domenech",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -135,7 +217,7 @@ window.RUMORES = {
    "nivel": "Casi listo",
    "resumen": "El volante quedó libre y tiene acuerdo con la UC por dos temporadas, según dos fuentes. Falta el anuncio del club.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -179,7 +261,7 @@ window.RUMORES = {
    "nivel": "Casi listo",
    "resumen": "La UC anunció su salida después de cinco temporadas y tiene acuerdo con Liga de Quito. Le faltan los exámenes médicos, la firma y el anuncio.",
    "link": "https://www.biobiochile.cl/noticias/deportes/futbol/universidad-catolica/2026/12/28/universidad-catolica-despide-a-cristian-cuevas-cimbi-querido.shtml",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 26,
     "min": 2043,
@@ -220,7 +302,7 @@ window.RUMORES = {
    "nivel": "Casi listo",
    "resumen": "El volante campeón con Belgrano tiene acuerdo con la UC hasta diciembre de 2028, según dos periodistas distintos. Falta el anuncio del club.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -264,7 +346,7 @@ window.RUMORES = {
    "nivel": "Casi listo",
    "resumen": "La UC acordó con Norwich City un préstamo por 2027 con opción de compra. Falta el anuncio del club.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -304,7 +386,7 @@ window.RUMORES = {
    "nivel": "Casi listo",
    "resumen": "El lateral quedó libre en Santiago Wanderers y la prensa lo da como refuerzo de Deportes Concepción. Falta el anuncio del club.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -336,6 +418,99 @@ window.RUMORES = {
    ]
   },
   {
+   "j": "Enzo Ferrario",
+   "puesto": "Defensa",
+   "de": "Audax Italiano",
+   "a": "U. de Chile",
+   "tipo": "",
+   "nivel": "Negocian",
+   "resumen": "La U negocia por el defensa, que tiene contrato con Audax Italiano hasta diciembre de 2027. Falta el acuerdo entre los clubes.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 24,
+    "min": 2138,
+    "goles": 1,
+    "en": [
+     {
+      "e": "Audax Italiano",
+      "pj": 24,
+      "min": 2138,
+      "goles": 1
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Negocian",
+     "fecha": "2026-12-31",
+     "detalle": "Dos fuentes informan negociaciones. Falta el acuerdo con Audax Italiano.",
+     "fuentes": [
+      [
+       "https://redgol.cl/udechile/enzo-ferrario-universidad-de-chile-negociacion-audax-italiano-2027",
+       "César Luis Merlo"
+      ],
+      [
+       "https://www.emol.com/noticias/Deportes/2026/12/30/1221434/enzo-ferrario-udechile-daniel-castro.html",
+       "Cooperativa"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Lionel Altamirano",
+   "puesto": "Delantero",
+   "de": "Huachipato",
+   "a": "Ñublense",
+   "tipo": "libre",
+   "nivel": "Negocian",
+   "resumen": "Se despidió de Huachipato y Ñublense espera cerrar un acuerdo con él. El club ya puede inscribir jugadores, pero no lo ha anunciado.",
+   "link": "https://www.biobiochile.cl/noticias/deportes/futbol/futbol-nacional/2026/12/30/no-perdio-tiempo-nublense-anuncio-a-su-primer-refuerzo-tras-recibir-luz-verde-de-fifa-para-fichar.shtml",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 29,
+    "min": 1880,
+    "goles": 10,
+    "en": [
+     {
+      "e": "Huachipato",
+      "pj": 29,
+      "min": 1880,
+      "goles": 10
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-17",
+     "detalle": "Un solo medio informa que tiene todo acordado.",
+     "fuentes": [
+      [
+       "https://redgol.cl/chile/lionel-altamirano-deja-huachipato-y-jugara-copa-sudamericana-en-nublense",
+       "Primera B Chile"
+      ]
+     ]
+    },
+    {
+     "nivel": "Negocian",
+     "fecha": "2026-12-30",
+     "detalle": "Una segunda fuente informa que Ñublense espera llegar a un acuerdo con él.",
+     "fuentes": [
+      [
+       "https://www.biobiochile.cl/noticias/deportes/futbol/futbol-nacional/2026/12/30/no-perdio-tiempo-nublense-anuncio-a-su-primer-refuerzo-tras-recibir-luz-verde-de-fifa-para-fichar.shtml",
+       "BioBioChile"
+      ],
+      [
+       "https://redgol.cl/chile/lionel-altamirano-deja-huachipato-y-jugara-copa-sudamericana-en-nublense",
+       "Primera B Chile"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "j": "Ignacio Lago",
    "puesto": "",
    "de": "Colón",
@@ -344,7 +519,7 @@ window.RUMORES = {
    "nivel": "Negocian",
    "resumen": "La UC hizo una oferta formal por él a pedido de su nuevo técnico. A Colón le parece baja.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -384,7 +559,7 @@ window.RUMORES = {
    "nivel": "Negocian",
    "resumen": "Un periodista ya informa un acuerdo por un año y las demás notas lo citan a él. Falta el anuncio de Everton.",
    "link": "https://redgol.cl/chile/golpe-al-mercado-de-fichajes-jean-meneses-deja-limache-y-es-nuevo-refuerzo-de-everton",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 30,
     "min": 2633,
@@ -425,7 +600,7 @@ window.RUMORES = {
    "nivel": "Negocian",
    "resumen": "El defensa terminó contrato con Magallanes y firmaría por dos años. Falta el anuncio de Ñublense, que desde el 30 de diciembre puede inscribir jugadores otra vez.",
    "link": "https://www.cooperativa.cl/noticias/deportes/futbol/nublense/fifa-levanto-la-sancion-que-impedia-a-nublense-inscribir-jugadores/2026-12-30/122949.html",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -452,9 +627,9 @@ window.RUMORES = {
    "a": "U. de Chile",
    "tipo": "",
    "nivel": "Negocian",
-   "resumen": "Es la primera opción de la U para el arco y habría acuerdo con él, según una radio. Falta el de Elche, donde su técnico quiere retenerlo.",
-   "link": "https://redgol.cl/udechile/eduardo-coudet-entrenador-elche-matias-dituro-opcion-universidad-de-chile-mercado",
-   "revisado": "2026-12-30",
+   "resumen": "Tendría acuerdo con la U, pero la negociación se enfría porque Elche quiere retenerlo. El club también mira a Thiago Cardozo.",
+   "link": "https://www.prensafutbol.cl/universidad-de-chile-entre-dituro-y-cardozo/",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -481,9 +656,9 @@ window.RUMORES = {
    "a": "Colo-Colo",
    "tipo": "préstamo",
    "nivel": "Negocian",
-   "resumen": "Según un periodista, los clubes ya acordaron el monto del préstamo. Todavía negocian la opción de compra.",
-   "link": "https://redgol.cl/colocolo/colo-colo-acuerdo-prestamo-bruno-barticciotto-talleres-unica-oferta-opcion-compra",
-   "revisado": "2026-12-30",
+   "resumen": "Un periodista lo ve a un paso de Colo-Colo, que acordó el monto del préstamo. La opción de compra sigue en negociación.",
+   "link": "https://redgol.cl/colocolo/bruno-barticciotto-a-un-paso-de-colo-colo-jugara-con-la-mitica-numero-7-de-su-padre",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -521,9 +696,9 @@ window.RUMORES = {
    "a": "Colo-Colo",
    "tipo": "",
    "nivel": "Negocian",
-   "resumen": "Rechazó la primera oferta de Colo-Colo, donde se formó. Vélez solo aceptaría vender el pase completo y su técnico quiere retenerlo.",
-   "link": "https://redgol.cl/colocolo/claudio-baeza-colo-colo-muy-dificil-unica-opcion-comprar-pase-velez-quinteros",
-   "revisado": "2026-12-30",
+   "resumen": "Rechazó la primera oferta de Colo-Colo, donde se formó. Vélez solo aceptaría vender el pase completo y una radio ve casi imposible su llegada.",
+   "link": "https://www.alairelibre.cl/futbol/campeonato-nacional/noticias-colo-colo-hoy-jueves-31-diciembre/",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -552,7 +727,7 @@ window.RUMORES = {
    "nivel": "Negocian",
    "resumen": "El arquero uruguayo contó que su representante negociaba con Cobreloa. El 28 de diciembre RedGol informó que su llegada se complicó.",
    "link": "https://redgol.cl/mercado-de-fichajes/mercado-fichajes-cobreloa-agustin-olavarria-marcos-montiel-olimpia-honduras-bicampeon",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -579,9 +754,9 @@ window.RUMORES = {
    "a": "U. de Chile",
    "tipo": "",
    "nivel": "Negocian",
-   "resumen": "La U reconoce su interés, pero él dijo que por ahora solo piensa en Montreal, donde tiene contrato. No hay acuerdo.",
-   "link": "https://www.latercera.com/el-deportivo/noticia/alexis-sanchez-aborda-su-arribo-a-la-u-me-gustaria-volver-al-futbol-chileno-algun-dia/",
-   "revisado": "2026-12-30",
+   "resumen": "Habría acordado terminar su contrato con Montreal, según la prensa de Canadá y TVN. Sus conversaciones con la U avanzan, pero no hay acuerdo ni anuncio.",
+   "link": "https://www.latercera.com/el-deportivo/noticia/luca-saputo-no-se-empeno-en-mantenerlo-alexis-sanchez-acelera-su-salida-del-montreal-y-se-acerca-a-la-u/",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -602,6 +777,315 @@ window.RUMORES = {
    ]
   },
   {
+   "j": "Agustín Farías",
+   "puesto": "Medio",
+   "de": "U. Católica",
+   "a": "La Serena",
+   "tipo": "libre",
+   "nivel": "Suena",
+   "resumen": "Quedó libre tras salir de la UC y su llegada a La Serena estaría casi cerrada, según un solo medio. Otro periodista solo habla de interés.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 17,
+    "min": 981,
+    "goles": 0,
+    "en": [
+     {
+      "e": "U. Católica",
+      "pj": 17,
+      "min": 981,
+      "goles": 0
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-31",
+     "detalle": "Un solo medio lo da casi cerrado.",
+     "fuentes": [
+      [
+       "https://puntoseguido.cl/2026/12/los-dos-clubes-que-buscan-quedarse-con-agustin-farias/",
+       "Punto Seguido"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Cris Martínez",
+   "puesto": "Delantero",
+   "de": "Huachipato",
+   "a": "San Luis",
+   "tipo": "libre",
+   "nivel": "Suena",
+   "resumen": "El atacante quedó libre tras dejar Huachipato. San Luis y Limache se lo disputan, según un periodista.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 23,
+    "min": 1210,
+    "goles": 3,
+    "en": [
+     {
+      "e": "Huachipato",
+      "pj": 23,
+      "min": 1210,
+      "goles": 3
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-31",
+     "detalle": "Un periodista informa que San Luis y Limache lo quieren.",
+     "fuentes": [
+      [
+       "https://redgol.cl/mercado-de-fichajes/cris-martinez-entre-dos-clubes-san-luis-y-limache-se-disputan-el-fichaje-del-atacante",
+       "Renzo Luvecce"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Cris Martínez",
+   "puesto": "Delantero",
+   "de": "Huachipato",
+   "a": "Limache",
+   "tipo": "libre",
+   "nivel": "Suena",
+   "resumen": "El atacante quedó libre tras dejar Huachipato. Limache y San Luis se lo disputan, según un periodista.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 23,
+    "min": 1210,
+    "goles": 3,
+    "en": [
+     {
+      "e": "Huachipato",
+      "pj": 23,
+      "min": 1210,
+      "goles": 3
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-31",
+     "detalle": "Un periodista informa que Limache y San Luis lo quieren.",
+     "fuentes": [
+      [
+       "https://redgol.cl/mercado-de-fichajes/cris-martinez-entre-dos-clubes-san-luis-y-limache-se-disputan-el-fichaje-del-atacante",
+       "Renzo Luvecce"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Diego Rojas",
+   "puesto": "Medio",
+   "de": "Antofagasta",
+   "a": "San Luis",
+   "tipo": "",
+   "nivel": "Suena",
+   "resumen": "El volante, que ya jugó en la UC, sería refuerzo de San Luis, según un periodista. Falta el anuncio del club.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": null,
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-31",
+     "detalle": "Un periodista informa que será refuerzo de San Luis.",
+     "fuentes": [
+      [
+       "https://redgol.cl/chile/celebra-humberto-suazo-san-luis-abrocha-el-fichaje-de-diego-rojas-ex-u-catolica",
+       "Vicente Gallardo"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Dilan Zúñiga",
+   "puesto": "Defensa",
+   "de": "Palestino",
+   "a": "Everton",
+   "tipo": "",
+   "nivel": "Suena",
+   "resumen": "Everton negocia por el jugador de Palestino, según un periodista. No hay acuerdo.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 23,
+    "min": 1982,
+    "goles": 1,
+    "en": [
+     {
+      "e": "Palestino",
+      "pj": 23,
+      "min": 1982,
+      "goles": 1
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-31",
+     "detalle": "Un periodista informa negociaciones sin acuerdo.",
+     "fuentes": [
+      [
+       "https://redgol.cl/mercado-de-fichajes/everton-el-nuevo-zar-del-mercado-de-fichajes-no-se-detiene-y-va-por-dos-figuras-mas",
+       "Diego Peralta"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Eugenio Mena",
+   "puesto": "Defensa",
+   "de": "U. Católica",
+   "a": "Limache",
+   "tipo": "libre",
+   "nivel": "Suena",
+   "resumen": "Quedó libre tras salir de la UC y un periodista informa que jugará en Limache. Falta el anuncio del club.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 18,
+    "min": 1173,
+    "goles": 1,
+    "en": [
+     {
+      "e": "U. Católica",
+      "pj": 18,
+      "min": 1173,
+      "goles": 1
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-31",
+     "detalle": "Un periodista informa que jugará en Limache.",
+     "fuentes": [
+      [
+       "https://redgol.cl/chile/mercado-de-fichajes-eugenio-mena-jugara-en-limache-tras-ser-cortado-en-u-catolica",
+       "Vicente Gallardo"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "José Bizama",
+   "puesto": "Defensa",
+   "de": "Palestino",
+   "a": "Everton",
+   "tipo": "libre",
+   "nivel": "Suena",
+   "resumen": "Quedó libre tras cinco temporadas en Palestino y Everton negocia con él, según un periodista. No hay acuerdo.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 16,
+    "min": 665,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Palestino",
+      "pj": 16,
+      "min": 665,
+      "goles": 0
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-31",
+     "detalle": "Un periodista informa negociaciones sin acuerdo.",
+     "fuentes": [
+      [
+       "https://redgol.cl/mercado-de-fichajes/everton-el-nuevo-zar-del-mercado-de-fichajes-no-se-detiene-y-va-por-dos-figuras-mas",
+       "Diego Peralta"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Juan Cornejo",
+   "puesto": "Defensa",
+   "de": "Coquimbo Unido",
+   "a": "Everton",
+   "tipo": "",
+   "nivel": "Suena",
+   "resumen": "Everton negocia por el jugador de Coquimbo Unido, según un periodista. No hay acuerdo.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 24,
+    "min": 2019,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Coquimbo Unido",
+      "pj": 24,
+      "min": 2019,
+      "goles": 0
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-31",
+     "detalle": "Un periodista informa negociaciones sin acuerdo.",
+     "fuentes": [
+      [
+       "https://redgol.cl/mercado-de-fichajes/everton-el-nuevo-zar-del-mercado-de-fichajes-no-se-detiene-y-va-por-dos-figuras-mas",
+       "Diego Peralta"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Thiago Cardozo",
+   "puesto": "Arquero",
+   "de": "Unión de Santa Fe",
+   "a": "U. de Chile",
+   "tipo": "",
+   "nivel": "Suena",
+   "resumen": "Es la alternativa de la U si no llega Matías Dituro, según un solo medio. Jugó 2026 a préstamo en Belgrano.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": null,
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-31",
+     "detalle": "Un solo medio lo da como alternativa a Matías Dituro.",
+     "fuentes": [
+      [
+       "https://www.prensafutbol.cl/universidad-de-chile-entre-dituro-y-cardozo/",
+       "PrensaFútbol"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "j": "Agustín García Basso",
    "puesto": "Defensa",
    "de": "U. Católica",
@@ -610,7 +1094,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Quedó libre tras salir de la UC y un periodista informa que ya tiene acuerdo con el club paraguayo. Falta el anuncio.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 8,
     "min": 516,
@@ -647,7 +1131,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Sería el reemplazo de Daniel González si este no renueva. Otro periodista ve lejos su regreso a la UC.",
    "link": "https://redgol.cl/ucatolica/benjamin-kuscevic-universidad-catolica-fortaleza-contrato-prestamo-2027",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -664,25 +1148,25 @@ window.RUMORES = {
    ]
   },
   {
-   "j": "Daniel Castro",
+   "j": "Juan Martín Lucero",
    "puesto": "Delantero",
-   "de": "Limache",
-   "a": "Everton",
-   "tipo": "",
+   "de": "U. de Chile",
+   "a": "Godoy Cruz",
+   "tipo": "compra",
    "nivel": "Suena",
-   "resumen": "Everton lo busca para su ataque, según un periodista. También le interesa a Cruz Azul de México.",
+   "resumen": "Godoy Cruz quiere que vuelva y le hizo una oferta a la U, según una radio. No hay acuerdo.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
-    "pj": 29,
-    "min": 2552,
-    "goles": 15,
+    "pj": 23,
+    "min": 849,
+    "goles": 3,
     "en": [
      {
-      "e": "Limache",
-      "pj": 29,
-      "min": 2552,
-      "goles": 15
+      "e": "U. de Chile",
+      "pj": 23,
+      "min": 849,
+      "goles": 3
      }
     ]
    },
@@ -690,11 +1174,11 @@ window.RUMORES = {
     {
      "nivel": "Suena",
      "fecha": "2026-12-30",
-     "detalle": "Un periodista informa el interés de Everton.",
+     "detalle": "Un solo medio informa una oferta de Godoy Cruz a la U.",
      "fuentes": [
       [
-       "https://redgol.cl/mercado-de-fichajes/mercado-de-fichajes-everton-no-para-y-busca-los-cotizados-goles-de-daniel-popin-castro",
-       "Diego Peralta"
+       "https://www.cooperativa.cl/noticias/deportes/futbol/universidad-de-chile/godoy-cruz-quiere-repatriar-a-lucero-y-presento-oferta-a-la-u/2026-12-30/153058.html",
+       "Cooperativa"
       ]
      ]
     }
@@ -709,7 +1193,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Es una de las opciones de la UC para el mediocampo, según un periodista. No se informa una oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -734,7 +1218,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Volvió de su préstamo en Montevideo City Torque y el club ecuatoriano se interesa en él. No se informa una oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -757,9 +1241,9 @@ window.RUMORES = {
    "a": "Colo-Colo",
    "tipo": "préstamo",
    "nivel": "Suena",
-   "resumen": "Colo-Colo quiere que vuelva al club y retomó las gestiones, según un periodista. No hay acuerdo con Boca Juniors.",
-   "link": "",
-   "revisado": "2026-12-30",
+   "resumen": "Colo-Colo quiere que vuelva al club y retomó las gestiones, según un periodista. No se conoce una oferta ni hay acuerdo con Boca Juniors.",
+   "link": "https://redgol.cl/colocolo/la-nueva-obsesion-de-colo-colo-en-el-mercado-de-fichajes-busca-cerrar-a-tres-refuerzos-de-alto-nivel",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -782,9 +1266,9 @@ window.RUMORES = {
    "a": "Cruz Azul",
    "tipo": "",
    "nivel": "Suena",
-   "resumen": "Cruz Azul de México está interesado en el goleador de Limache, según un solo medio. Everton también lo busca.",
-   "link": "",
-   "revisado": "2026-12-30",
+   "resumen": "Cruz Azul de México se interesó en el goleador de Limache, según un solo medio. Ahora está más cerca de Everton, cuya propuesta aceptó.",
+   "link": "https://redgol.cl/chile/cambia-copa-sudamericana-por-la-libertadores-daniel-castro-deja-limache-y-es-nuevo-refuerzo-de-everton",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 29,
     "min": 2552,
@@ -821,7 +1305,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "La U se puso en contacto por el lateral izquierdo, que también le interesa a Colo-Colo. No se informa una oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -846,7 +1330,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "La UC lo ofreció a Coquimbo Unido, según un solo medio. No se informa un acuerdo.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 14,
     "min": 412,
@@ -883,7 +1367,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Jugó 2026 a préstamo en la UC, que lo devolvió a Real Pilar. Un periodista informa que ahora compra su pase, pero falta el anuncio.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -908,7 +1392,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Es una de las opciones para reemplazar a Maximiliano Romero y su pase es de Querétaro. RedGol dice que Colo-Colo no lo ha llamado.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -931,9 +1415,9 @@ window.RUMORES = {
    "a": "Argentinos Juniors",
    "tipo": "compra",
    "nivel": "Suena",
-   "resumen": "Jugó 2026 a préstamo en Argentinos Juniors, pero no se presentó a la pretemporada porque falta el acuerdo entre los clubes. Argentinos busca otra fórmula para quedárselo.",
-   "link": "https://puranoticia.pnt.cl/deportes/brayan-cortes-no-se-presento-a-la-pretemporada-de-argentinos-juniors-y-su",
-   "revisado": "2026-12-30",
+   "resumen": "Jugó 2026 a préstamo en Argentinos Juniors, que tiene una opción de compra hasta el 31 de diciembre. Una radio informa que no la usaría.",
+   "link": "https://puranoticia.pnt.cl/deportes/colo-colo-define-su-postura-sobre-brayan-cortes-el-portero-no-seria",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -958,7 +1442,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Vélez lo sigue por si Argentinos Juniors no compra su pase. No se informa una oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -983,7 +1467,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Huracán lo sigue por si Argentinos Juniors no compra su pase. No se informa una oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1008,7 +1492,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Un periodista dice que Everton superó la oferta de Colo-Colo. César Luis Merlo lo niega: la única oferta sería la de Colo-Colo.",
    "link": "https://redgol.cl/colocolo/colo-colo-acuerdo-prestamo-bruno-barticciotto-talleres-unica-oferta-opcion-compra",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1033,7 +1517,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Termina contrato con la UC el 31 de diciembre y no ha renovado. Lo ofrecieron a Colo-Colo, pero por ahora no pasa de eso.",
    "link": "https://redgol.cl/colocolo/lo-ofrecieron-la-opcion-de-daniel-gonzalez-para-pasar-de-catolica-a-colo-colo",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 15,
     "min": 953,
@@ -1068,9 +1552,9 @@ window.RUMORES = {
    "a": "Deportes Concepción",
    "tipo": "préstamo",
    "nivel": "Suena",
-   "resumen": "Su pase es de Coquimbo Unido y jugó a préstamo en Palestino, que quiere extenderlo. Deportes Concepción le hizo una oferta.",
-   "link": "",
-   "revisado": "2026-12-30",
+   "resumen": "Deportes Concepción le hizo una oferta y Palestino quiere extender su préstamo. El Día informa que vuelve a Coquimbo Unido, dueño de su pase.",
+   "link": "https://www.diarioeldia.cl/articulo/coquimbo-unido-alista-pretemporada-para-el-4-de-enero-con-un-solo-nuevo-fichaje-ch-ea6d652b6a386580",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 22,
     "min": 1204,
@@ -1105,43 +1589,6 @@ window.RUMORES = {
    ]
   },
   {
-   "j": "Eugenio Mena",
-   "puesto": "Defensa",
-   "de": "U. Católica",
-   "a": "Santiago Wanderers",
-   "tipo": "libre",
-   "nivel": "Suena",
-   "resumen": "Quedó libre tras salir de la UC y Santiago Wanderers lo tiene en la mira. No se informa una oferta.",
-   "link": "",
-   "revisado": "2026-12-30",
-   "g": {
-    "pj": 18,
-    "min": 1173,
-    "goles": 1,
-    "en": [
-     {
-      "e": "U. Católica",
-      "pj": 18,
-      "min": 1173,
-      "goles": 1
-     }
-    ]
-   },
-   "historia": [
-    {
-     "nivel": "Suena",
-     "fecha": "2026-12-28",
-     "detalle": "Un solo medio informa que Santiago Wanderers lo tiene en la mira.",
-     "fuentes": [
-      [
-       "https://www.alairelibre.cl/futbol/campeonato-nacional/noticias-uc-hoy-lunes-28-diciembre/",
-       "Emol"
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "j": "Fernando Zuqui",
    "puesto": "Medio",
    "de": "U. Católica",
@@ -1150,7 +1597,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Quedó libre y está cerca de volver al club donde se formó. Falta el anuncio de Godoy Cruz.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 20,
     "min": 1256,
@@ -1187,7 +1634,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "San Luis preguntó por él para que vuelva al club. Está más cerca de Everton.",
    "link": "https://primerabchile.cl/no-regresaria-a-san-luis-jean-meneses-estaria-cerca-de-reforzar-a-otro-elenco-de-primera-division/",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 30,
     "min": 2633,
@@ -1224,7 +1671,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El volante colombiano conversa con Libertad de Paraguay, que dirige Daniel Garnero. Le queda un año de contrato con la UC.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 26,
     "min": 1890,
@@ -1261,7 +1708,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "La U ofreció un préstamo por un año con opción de compra. Racing prefiere venderlo.",
    "link": "https://www.alairelibre.cl/futbol/campeonato-nacional/noticias-u-de-chile-hoy-lunes-28-diciembre/",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1286,7 +1733,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El delantero formado en la U es una de las alternativas de O'Higgins para el ataque. No hay acuerdo.",
    "link": "https://www.tvn.cl/deportes/futbol-nacional/termino-contrato-en-el-extranjero-el-exdelantero-de-la-u-que-podria-volver-al-futbol-chileno",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1311,7 +1758,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Su representante dice que Colo-Colo lo quiere. Tiene contrato con Everton hasta 2028 y el gerente deportivo del club negó que se vaya a Colo-Colo.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 28,
     "min": 2475,
@@ -1348,7 +1795,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El central argentino sería el primer refuerzo de Audax Italiano, con contrato por 2027. Falta el anuncio del club.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1371,9 +1818,9 @@ window.RUMORES = {
    "a": "Palestino",
    "tipo": "libre",
    "nivel": "Suena",
-   "resumen": "Quedó libre y volver a Palestino es una de sus opciones. No se informan oferta ni acuerdo.",
-   "link": "",
-   "revisado": "2026-12-30",
+   "resumen": "Quedó libre y volver a Palestino es una de sus opciones. Ahora está más cerca de La Serena.",
+   "link": "https://puntoseguido.cl/2026/12/los-dos-clubes-que-buscan-quedarse-con-agustin-farias/",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 17,
     "min": 981,
@@ -1410,7 +1857,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El capitán de La Serena termina contrato y estudia una propuesta para renovar. La UC, donde se formó, estaría interesada.",
    "link": "https://www.miradiols.cl/2026/12/26/sin-marin-ni-vargas-confirmados-deportes-la-serena-sigue-armandose-para-su-primer-desafio-internacional/",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 30,
     "min": 2580,
@@ -1445,9 +1892,9 @@ window.RUMORES = {
    "a": "Newell's Old Boys",
    "tipo": "",
    "nivel": "Suena",
-   "resumen": "Terminó su préstamo en Coquimbo Unido y su pase es de Colo-Colo. Newell's habría preguntado por sus condiciones.",
-   "link": "",
-   "revisado": "2026-12-30",
+   "resumen": "Terminó su préstamo en Coquimbo Unido y su pase es de Colo-Colo. Newell's habría preguntado por sus condiciones, pero Coquimbo Unido negocia que siga.",
+   "link": "https://www.diarioeldia.cl/articulo/coquimbo-unido-alista-pretemporada-para-el-4-de-enero-con-un-solo-nuevo-fichaje-ch-ea6d652b6a386580",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 21,
     "min": 1336,
@@ -1484,7 +1931,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El lateral izquierdo es una de las opciones de Colo-Colo tras la salida de Wiemberg. No hay oferta formal y la U también lo sondea.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1509,7 +1956,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El técnico Mario Salas, que lo dirigió en Huachipato, lo quiere en Cobreloa. Tiene contrato con la U hasta 2028 y no hay oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 19,
     "min": 1287,
@@ -1546,7 +1993,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El técnico Mario Salas, que lo dirigió en Huachipato, lo quiere en Cobreloa. Tiene contrato con la U hasta 2028 y no hay oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 22,
     "min": 1063,
@@ -1583,7 +2030,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El capitán de La Serena termina contrato y estudia una propuesta para renovar. Everton analiza ficharlo.",
    "link": "https://www.miradiols.cl/2026/12/26/sin-marin-ni-vargas-confirmados-deportes-la-serena-sigue-armandose-para-su-primer-desafio-internacional/",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 30,
     "min": 2580,
@@ -1620,7 +2067,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Everton está interesado en el volante, que tiene contrato con Independiente hasta fines de 2027. No hay oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1645,7 +2092,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El delantero argentino está en la lista de San Luis. No se informan oferta ni conversaciones.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1670,7 +2117,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El arquero argentino quedó libre de Independiente y es otra opción de la U si no llega Dituro. No se informa una oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1695,7 +2142,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Una radio argentina informó una oferta de la U. RedGol lo niega: dice que no hay oferta ni conversaciones.",
    "link": "https://redgol.cl/udechile/le-bajan-el-pulgar-desde-argentina-descartan-acercamientos-de-ignacio-lago-con-u-de-chile",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1712,6 +2159,43 @@ window.RUMORES = {
    ]
   },
   {
+   "j": "Javier Altamirano",
+   "puesto": "Medio",
+   "de": "U. de Chile",
+   "a": "La Serena",
+   "tipo": "préstamo",
+   "nivel": "Suena",
+   "resumen": "La Serena se sumó a Cobreloa en el interés por el volante, según una cuenta de mercado de pases. No se informa una oferta.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 22,
+    "min": 1063,
+    "goles": 2,
+    "en": [
+     {
+      "e": "U. de Chile",
+      "pj": 22,
+      "min": 1063,
+      "goles": 2
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-23",
+     "detalle": "Una cuenta de mercado de pases informa el interés de La Serena.",
+     "fuentes": [
+      [
+       "https://redgol.cl/udechile/no-solo-cobreloa-la-serena-arremete-por-llevarse-a-javier-altamirano-de-u-de-chile",
+       "Maestro Pichanguero"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "j": "Moisés Paniagua",
    "puesto": "Delantero",
    "de": "Wydad Casablanca",
@@ -1720,7 +2204,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Colo-Colo llamó a su representante y espera a saber si el extremo boliviano queda libre. El plazo es el 15 de enero.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1737,6 +2221,31 @@ window.RUMORES = {
    ]
   },
   {
+   "j": "Brayan Hurtado",
+   "puesto": "Delantero",
+   "de": "Antofagasta",
+   "a": "O'Higgins",
+   "tipo": "",
+   "nivel": "Suena",
+   "resumen": "O'Higgins hizo una oferta por el goleador de Antofagasta, según un periodista. No se informa un acuerdo.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": null,
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-22",
+     "detalle": "Un periodista informa una oferta de O'Higgins.",
+     "fuentes": [
+      [
+       "https://redgol.cl/chile/ohiggins-oferta-por-figura-de-antofagasta-23-brayan-hurtado-goles-en-2026",
+       "Moi Aracena"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "j": "Luis Guerra",
    "puesto": "Delantero",
    "de": "Tobol",
@@ -1745,7 +2254,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El delantero venezolano ya jugó en Limache y podría volver. Tiene ofertas de Limache y Deportes Concepción, pero ninguna lo convence.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1770,7 +2279,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El delantero venezolano viene de jugar en Kazajistán. Tiene ofertas de Deportes Concepción y Limache, pero ninguna lo convence.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1787,89 +2296,15 @@ window.RUMORES = {
    ]
   },
   {
-   "j": "Bryan Rabello",
-   "puesto": "Medio",
-   "de": "O'Higgins",
-   "a": "Palestino",
-   "tipo": "libre",
-   "nivel": "Suena",
-   "resumen": "Quedó libre y Palestino lo contactó. Lo dirigiría Francisco Meneghini, que ya lo tuvo en O'Higgins.",
-   "link": "",
-   "revisado": "2026-12-30",
-   "g": {
-    "pj": 16,
-    "min": 941,
-    "goles": 1,
-    "en": [
-     {
-      "e": "O'Higgins",
-      "pj": 16,
-      "min": 941,
-      "goles": 1
-     }
-    ]
-   },
-   "historia": [
-    {
-     "nivel": "Suena",
-     "fecha": "2026-12-21",
-     "detalle": "Un periodista informa que Palestino lo contactó.",
-     "fuentes": [
-      [
-       "https://redgol.cl/ucatolica/u-catolica-mira-a-ohiggins-nuevamente-van-por-bryan-rabello-mercado-de-fichajes-palestino",
-       "Renzo Luvecce"
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "j": "Bryan Rabello",
-   "puesto": "Medio",
-   "de": "O'Higgins",
-   "a": "U. Católica",
-   "tipo": "libre",
-   "nivel": "Suena",
-   "resumen": "Quedó libre y la UC lo contactó. Palestino también lo busca.",
-   "link": "",
-   "revisado": "2026-12-30",
-   "g": {
-    "pj": 16,
-    "min": 941,
-    "goles": 1,
-    "en": [
-     {
-      "e": "O'Higgins",
-      "pj": 16,
-      "min": 941,
-      "goles": 1
-     }
-    ]
-   },
-   "historia": [
-    {
-     "nivel": "Suena",
-     "fecha": "2026-12-21",
-     "detalle": "Un periodista informa que la UC lo contactó.",
-     "fuentes": [
-      [
-       "https://redgol.cl/ucatolica/u-catolica-mira-a-ohiggins-nuevamente-van-por-bryan-rabello-mercado-de-fichajes-palestino",
-       "Renzo Luvecce"
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "j": "Erick Wiemberg",
    "puesto": "Defensa",
    "de": "Colo-Colo",
    "a": "O'Higgins",
    "tipo": "libre",
    "nivel": "Suena",
-   "resumen": "El lateral dejó Colo-Colo al terminar su contrato y conversó con O'Higgins, según un periodista. No se informa un acuerdo.",
-   "link": "",
-   "revisado": "2026-12-30",
+   "resumen": "El lateral dejó Colo-Colo al terminar su contrato y RedGol da por acordada su llegada a O'Higgins. El club no lo ha anunciado.",
+   "link": "https://redgol.cl/chile/ohiggins-le-gana-gallito-a-concepcion-por-juan-leiva-jugador-posteo-acuerdo-fichaje",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 19,
     "min": 932,
@@ -1906,7 +2341,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "La UC lo ofreció a Coquimbo Unido, su club anterior. Ahora está más cerca de Millonarios de Colombia.",
    "link": "https://www.latercera.com/el-deportivo/noticia/la-uc-prepara-mas-salidas-juan-francisco-rossel-y-matias-palavecino-son-ofrecidos-a-excampeon-del-futbol-chileno/",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 26,
     "min": 1447,
@@ -1943,7 +2378,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Una periodista informa una oferta de la U por el volante. Otro periodista solo habla de un acercamiento.",
    "link": "https://redgol.cl/mercado-de-fichajes/nuevo-superclasico-colo-colo-y-la-u-se-pelean-la-contratacion-de-claudio-baeza",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -1960,25 +2395,37 @@ window.RUMORES = {
    ]
   },
   {
-   "j": "Diego Chávez",
-   "puesto": "Medio",
-   "de": "Deportivo Pasto",
-   "a": "Huachipato",
+   "j": "Gonzalo Flores",
+   "puesto": "Arquero",
+   "de": "Coquimbo Unido",
+   "a": "Unión Española",
    "tipo": "",
    "nivel": "Suena",
-   "resumen": "Un periodista informa que los clubes ya intercambian documentos. No se ve el anuncio en el sitio de Huachipato.",
+   "resumen": "Unión Española se fijó en el arquero suplente de Coquimbo Unido, según un periodista. Unión San Felipe también lo busca.",
    "link": "",
-   "revisado": "2026-12-30",
-   "g": null,
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 3,
+    "min": 270,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Coquimbo Unido",
+      "pj": 3,
+      "min": 270,
+      "goles": 0
+     }
+    ]
+   },
    "historia": [
     {
      "nivel": "Suena",
      "fecha": "2026-12-19",
-     "detalle": "Un periodista informa que los clubes intercambian documentos.",
+     "detalle": "Un periodista informa el interés de Unión Española.",
      "fuentes": [
       [
-       "https://redgol.cl/mercado-de-fichajes/jugo-vs-colo-colo-en-la-copa-libertadores-y-sera-refuerzo-de-huachipato-intercambia-documentos",
-       "Mariano Olsen"
+       "https://redgol.cl/mercado-de-fichajes/mientras-yerko-urra-se-desahogo-union-espanola-se-fija-en-otro-portero-con-paso-en-la-seleccion-chilena",
+       "Cristóbal de Pablo"
       ]
      ]
     }
@@ -1991,9 +2438,9 @@ window.RUMORES = {
    "a": "Huachipato",
    "tipo": "libre",
    "nivel": "Suena",
-   "resumen": "Huachipato negocia con el defensa argentino, según un periodista. No se informa un acuerdo.",
-   "link": "",
-   "revisado": "2026-12-30",
+   "resumen": "El defensa argentino llegaría libre y firmaría por una temporada, según un periodista. Falta el anuncio de Huachipato.",
+   "link": "https://redgol.cl/mercado-de-fichajes/un-campeon-de-copa-sudamericana-huachipato-tiene-a-un-nuevo-refuerzo-para-el-2027",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -2018,7 +2465,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "El arquero suplente de Coquimbo Unido es un pedido del nuevo técnico de Unión San Felipe. Se informan conversaciones preliminares.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 3,
     "min": 270,
@@ -2047,43 +2494,6 @@ window.RUMORES = {
    ]
   },
   {
-   "j": "Lionel Altamirano",
-   "puesto": "Delantero",
-   "de": "Huachipato",
-   "a": "Ñublense",
-   "tipo": "libre",
-   "nivel": "Suena",
-   "resumen": "Se despidió de Huachipato y una sola fuente lo da en Ñublense, que no lo ha anunciado. El club informó el 30 de diciembre que la FIFA ya le permite inscribir jugadores.",
-   "link": "https://www.cooperativa.cl/noticias/deportes/futbol/nublense/fifa-levanto-la-sancion-que-impedia-a-nublense-inscribir-jugadores/2026-12-30/122949.html",
-   "revisado": "2026-12-30",
-   "g": {
-    "pj": 29,
-    "min": 1880,
-    "goles": 10,
-    "en": [
-     {
-      "e": "Huachipato",
-      "pj": 29,
-      "min": 1880,
-      "goles": 10
-     }
-    ]
-   },
-   "historia": [
-    {
-     "nivel": "Suena",
-     "fecha": "2026-12-17",
-     "detalle": "Un solo medio informa que tiene todo acordado.",
-     "fuentes": [
-      [
-       "https://redgol.cl/chile/lionel-altamirano-deja-huachipato-y-jugara-copa-sudamericana-en-nublense",
-       "Primera B Chile"
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "j": "Antonio Díaz",
    "puesto": "Defensa",
    "de": "U. de Chile",
@@ -2092,7 +2502,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Volvió a la U tras su préstamo en U. de Concepción y O'Higgins lo tiene en la mira. No se informa una oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -2117,7 +2527,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Un periodista informa un acuerdo de palabra con Atlante de México por un año. Las demás notas repiten esa misma fuente.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 30,
     "min": 2700,
@@ -2158,7 +2568,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Colo-Colo quiere cederlo por un año y Limache negocia su llegada. Todas las notas repiten a un mismo periodista.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 14,
     "min": 1190,
@@ -2195,7 +2605,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Coquimbo Unido le habría hecho una propuesta formal a comienzos de diciembre. Ahora está más cerca de Everton.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": {
     "pj": 30,
     "min": 2633,
@@ -2232,7 +2642,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "Colo-Colo y la UC siguen al jugador de 20 años. Tiene contrato con Santiago Wanderers y no se informa una oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -2257,7 +2667,7 @@ window.RUMORES = {
    "nivel": "Suena",
    "resumen": "La UC y Colo-Colo siguen al jugador de 20 años. Tiene contrato con Santiago Wanderers y no se informa una oferta.",
    "link": "",
-   "revisado": "2026-12-30",
+   "revisado": "2026-12-31",
    "g": null,
    "historia": [
     {
@@ -2268,6 +2678,42 @@ window.RUMORES = {
       [
        "https://redgol.cl/chile/colo-colo-o-la-uc-dt-campeon-de-la-copa-libertadores-define-el-futuro-de-cristobal-ponce",
        "RedGol"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Diego Chávez",
+   "puesto": "Medio",
+   "de": "Deportivo Pasto",
+   "a": "Huachipato",
+   "tipo": "",
+   "nivel": "Oficial",
+   "resumen": "Huachipato lo hizo oficial el 30 de diciembre, según Diario Concepción. Es su segundo refuerzo para 2027.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": null,
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-19",
+     "detalle": "Un periodista informa que los clubes intercambian documentos.",
+     "fuentes": [
+      [
+       "https://redgol.cl/mercado-de-fichajes/jugo-vs-colo-colo-en-la-copa-libertadores-y-sera-refuerzo-de-huachipato-intercambia-documentos",
+       "Mariano Olsen"
+      ]
+     ]
+    },
+    {
+     "nivel": "Oficial",
+     "fecha": "2026-12-30",
+     "detalle": "Un diario informa que Huachipato lo hizo oficial.",
+     "fuentes": [
+      [
+       "https://www.diarioconcepcion.cl/deportes/2026/12/30/henriquez-seguira-moviendo-hilos-lilas-y-chavez-es-segundo-refuerzo-acerero.html",
+       "Diario Concepción"
       ]
      ]
     }
@@ -2594,6 +3040,150 @@ window.RUMORES = {
       [
        "https://www.abc.com.py/deportes/futbol/2-de-mayo/2026/12/22/2-de-mayo-david-fernandez-fichaje-avicola/",
        "ABC Color"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Bryan Rabello",
+   "puesto": "Medio",
+   "de": "O'Higgins",
+   "a": "Palestino",
+   "tipo": "libre",
+   "nivel": "Se cayó",
+   "resumen": "Palestino lo contactó cuando quedó libre. Firmó en Cobreloa, que lo anunció el 31 de diciembre.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 16,
+    "min": 941,
+    "goles": 1,
+    "en": [
+     {
+      "e": "O'Higgins",
+      "pj": 16,
+      "min": 941,
+      "goles": 1
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-21",
+     "detalle": "Un periodista informa que Palestino lo contactó.",
+     "fuentes": [
+      [
+       "https://redgol.cl/ucatolica/u-catolica-mira-a-ohiggins-nuevamente-van-por-bryan-rabello-mercado-de-fichajes-palestino",
+       "Renzo Luvecce"
+      ]
+     ]
+    },
+    {
+     "nivel": "Se cayó",
+     "fecha": "2026-12-31",
+     "detalle": "Firmó en Cobreloa.",
+     "fuentes": [
+      [
+       "https://cobreloa.cl/bryan-rabello-tercer-refuerzo-2027/",
+       "Cobreloa"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Bryan Rabello",
+   "puesto": "Medio",
+   "de": "O'Higgins",
+   "a": "U. Católica",
+   "tipo": "libre",
+   "nivel": "Se cayó",
+   "resumen": "La UC lo contactó cuando quedó libre. Firmó en Cobreloa, que lo anunció el 31 de diciembre.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 16,
+    "min": 941,
+    "goles": 1,
+    "en": [
+     {
+      "e": "O'Higgins",
+      "pj": 16,
+      "min": 941,
+      "goles": 1
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-21",
+     "detalle": "Un periodista informa que la UC lo contactó.",
+     "fuentes": [
+      [
+       "https://redgol.cl/ucatolica/u-catolica-mira-a-ohiggins-nuevamente-van-por-bryan-rabello-mercado-de-fichajes-palestino",
+       "Renzo Luvecce"
+      ]
+     ]
+    },
+    {
+     "nivel": "Se cayó",
+     "fecha": "2026-12-31",
+     "detalle": "Firmó en Cobreloa.",
+     "fuentes": [
+      [
+       "https://cobreloa.cl/bryan-rabello-tercer-refuerzo-2027/",
+       "Cobreloa"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Eugenio Mena",
+   "puesto": "Defensa",
+   "de": "U. Católica",
+   "a": "Santiago Wanderers",
+   "tipo": "libre",
+   "nivel": "Se cayó",
+   "resumen": "Santiago Wanderers lo buscó cuando quedó libre, pero no se entendieron. Ahora está cerca de Limache.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 18,
+    "min": 1173,
+    "goles": 1,
+    "en": [
+     {
+      "e": "U. Católica",
+      "pj": 18,
+      "min": 1173,
+      "goles": 1
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-28",
+     "detalle": "Un solo medio informa que Santiago Wanderers lo tiene en la mira.",
+     "fuentes": [
+      [
+       "https://www.alairelibre.cl/futbol/campeonato-nacional/noticias-uc-hoy-lunes-28-diciembre/",
+       "Emol"
+      ]
+     ]
+    },
+    {
+     "nivel": "Se cayó",
+     "fecha": "2026-12-31",
+     "detalle": "Un medio informa que no hubo entendimiento con Santiago Wanderers.",
+     "fuentes": [
+      [
+       "https://www.alairelibre.cl/futbol/campeonato-nacional/eugenio-mena-deportes-limache-wanderers-sudamericana-2027/",
+       "Al Aire Libre"
       ]
      ]
     }

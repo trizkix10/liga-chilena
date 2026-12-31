@@ -842,12 +842,12 @@ const DATOS = {
      "t": 0.08014
     },
     {
-     "j": "Janpol Morales",
-     "t": 0.05896
+     "j": "Martín Espinoza",
+     "t": 0.06259
     },
     {
-     "j": "Guillermo Pacheco",
-     "t": 0.0541
+     "j": "Janpol Morales",
+     "t": 0.05896
     }
    ],
    "Colo-Colo": [
@@ -935,9 +935,8 @@ const DATOS = {
      "t": 0.04865
     },
     {
-     "j": "Nicolás Baeza",
-     "t": 0.03386,
-     "s": 1
+     "j": "Hugo Magallanes",
+     "t": 0.02314
     }
    ],
    "Huachipato": [

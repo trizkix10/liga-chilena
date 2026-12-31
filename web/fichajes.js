@@ -14,7 +14,7 @@ window.FICHAJES = {
   },
   "Cobreloa": {
    "refuerzos": {
-    "n": 4,
+    "n": 5,
     "confirmar": 0
    },
    "vuelven": null,
@@ -48,12 +48,12 @@ window.FICHAJES = {
   "Coquimbo Unido": {
    "refuerzos": null,
    "vuelven": {
-    "n": 0,
-    "confirmar": 0
+    "n": 1,
+    "confirmar": 1
    },
    "salen": {
-    "n": 21,
-    "confirmar": 2
+    "n": 23,
+    "confirmar": 4
    }
   },
   "Deportes Concepción": {
@@ -72,7 +72,7 @@ window.FICHAJES = {
    "vuelven": null,
    "salen": {
     "n": 17,
-    "confirmar": 2
+    "confirmar": 0
    }
   },
   "Huachipato": {
@@ -95,8 +95,8 @@ window.FICHAJES = {
    "refuerzos": null,
    "vuelven": null,
    "salen": {
-    "n": 8,
-    "confirmar": 7
+    "n": 9,
+    "confirmar": 8
    }
   },
   "O'Higgins": {
@@ -205,6 +205,165 @@ window.FICHAJES = {
  "avisos": [],
  "movimientos": [
   {
+   "j": "Ramiro González",
+   "puesto": "Defensa",
+   "de": "Everton",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-31",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://puranoticia.pnt.cl/deportes/everton-continua-moviendo-sus-piezas-de-cara-al-2027-y-confirma-la-salida",
+    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 6,
+    "min": 299,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Everton",
+      "pj": 6,
+      "min": 299,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Nicolás Baeza",
+   "puesto": "Defensa",
+   "de": "Everton",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-31",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://puranoticia.pnt.cl/deportes/everton-continua-moviendo-sus-piezas-de-cara-al-2027-y-confirma-la-salida",
+    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 24,
+    "min": 1339,
+    "goles": 2,
+    "en": [
+     {
+      "e": "Everton",
+      "pj": 24,
+      "min": 1339,
+      "goles": 2
+     }
+    ]
+   }
+  },
+  {
+   "j": "Luis Muñoz",
+   "puesto": "Defensa",
+   "de": "San Luis",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-31",
+   "anuncia": "prensa",
+   "estado": "oficial",
+   "links": [
+    "https://redgol.cl/chile/sorpreson-querido-jugador-de-san-luis-se-despide-con-emotivo-texto-y-ficha-en-cobreloa",
+    "https://primerabchile.cl/luis-munoz-deja-san-luis-de-quillota-y-ficha-en-un-grande-de-chile/"
+   ],
+   "nota": "El jugador se despidió del club. La prensa lo da en Cobreloa. Falta el anuncio.",
+   "g": null
+  },
+  {
+   "j": "Cristian Palacios",
+   "puesto": "Delantero",
+   "de": "Everton",
+   "a": "",
+   "tipo": "libre",
+   "fecha": "2026-12-31",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://puranoticia.pnt.cl/deportes/everton-continua-moviendo-sus-piezas-de-cara-al-2027-y-confirma-la-salida",
+    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 20,
+    "min": 820,
+    "goles": 4,
+    "en": [
+     {
+      "e": "Everton",
+      "pj": 20,
+      "min": 820,
+      "goles": 4
+     }
+    ]
+   }
+  },
+  {
+   "j": "Bryan Rabello",
+   "puesto": "Medio",
+   "de": "O'Higgins",
+   "a": "Cobreloa",
+   "tipo": "libre",
+   "fecha": "2026-12-31",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://cobreloa.cl/bryan-rabello-tercer-refuerzo-2027/",
+    "https://www.alairelibre.cl/futbol/campeonato-nacional/ohiggins-despide-bryan-rabello-salida/"
+   ],
+   "nota": "",
+   "g": {
+    "pj": 16,
+    "min": 941,
+    "goles": 1,
+    "en": [
+     {
+      "e": "O'Higgins",
+      "pj": 16,
+      "min": 941,
+      "goles": 1
+     }
+    ]
+   }
+  },
+  {
+   "j": "Ángelo Araos",
+   "puesto": "Medio",
+   "de": "Unión Española",
+   "a": "Ñublense",
+   "tipo": "",
+   "fecha": "2026-12-30",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.biobiochile.cl/noticias/deportes/futbol/futbol-nacional/2026/12/30/no-perdio-tiempo-nublense-anuncio-a-su-primer-refuerzo-tras-recibir-luz-verde-de-fifa-para-fichar.shtml",
+    "https://primerabchile.cl/luz-verde-en-chillan-fifa-levanta-la-sancion-y-nublense-ya-anuncio-su-primer-refuerzo-para-el-2027/"
+   ],
+   "nota": "El anuncio no dice si llega libre.",
+   "g": null
+  },
+  {
+   "j": "Víctor Campos",
+   "puesto": "Defensa",
+   "de": "Colo-Colo",
+   "a": "Cobresal",
+   "tipo": "",
+   "fecha": "2026-12-30",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://sabes.cl/2026/12/31/mercado-de-pases-cobresal-suma-cuatro-nuevos-nombres-para-la-temporada-2027"
+   ],
+   "nota": "Cobresal anunció que sigue en 2027, según Sabes. No dice si es otro préstamo.",
+   "g": null
+  },
+  {
    "j": "Pedro Navarro",
    "puesto": "Defensa",
    "de": "Colo-Colo",
@@ -218,6 +377,39 @@ window.FICHAJES = {
    ],
    "nota": "Jugó 2026 a préstamo en Santiago Wanderers.",
    "g": null
+  },
+  {
+   "j": "Martín Espinoza",
+   "puesto": "Delantero",
+   "de": "U. de Chile",
+   "a": "Cobresal",
+   "tipo": "",
+   "fecha": "2026-12-30",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://sabes.cl/2026/12/31/mercado-de-pases-cobresal-suma-cuatro-nuevos-nombres-para-la-temporada-2027"
+   ],
+   "nota": "Cobresal anunció que sigue en 2027, según Sabes. No dice si es otro préstamo.",
+   "g": {
+    "pj": 11,
+    "min": 277,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Cobresal",
+      "pj": 10,
+      "min": 275,
+      "goles": 0
+     },
+     {
+      "e": "U. de Chile",
+      "pj": 1,
+      "min": 2,
+      "goles": 0
+     }
+    ]
+   }
   },
   {
    "j": "Marco Collao",
@@ -263,6 +455,33 @@ window.FICHAJES = {
    "g": null
   },
   {
+   "j": "Gonzalo Flores",
+   "puesto": "Arquero",
+   "de": "Coquimbo Unido",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-30",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://www.diarioeldia.cl/articulo/coquimbo-unido-alista-pretemporada-para-el-4-de-enero-con-un-solo-nuevo-fichaje-ch-ea6d652b6a386580"
+   ],
+   "nota": "El Día informa que ya no sigue. Falta que Coquimbo Unido lo confirme.",
+   "g": {
+    "pj": 3,
+    "min": 270,
+    "goles": 0,
+    "en": [
+     {
+      "e": "Coquimbo Unido",
+      "pj": 3,
+      "min": 270,
+      "goles": 0
+     }
+    ]
+   }
+  },
+  {
    "j": "Francisco Salinas",
    "puesto": "Defensa",
    "de": "Coquimbo Unido",
@@ -285,6 +504,39 @@ window.FICHAJES = {
       "pj": 25,
       "min": 2211,
       "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Dylan Escobar",
+   "puesto": "Defensa",
+   "de": "Limache",
+   "a": "Coquimbo Unido",
+   "tipo": "retorno",
+   "fecha": "2026-12-30",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://www.diarioeldia.cl/articulo/coquimbo-unido-alista-pretemporada-para-el-4-de-enero-con-un-solo-nuevo-fichaje-ch-ea6d652b6a386580"
+   ],
+   "nota": "Vuelve de su préstamo, según El Día. Falta que uno de los clubes lo confirme.",
+   "g": {
+    "pj": 18,
+    "min": 1381,
+    "goles": 1,
+    "en": [
+     {
+      "e": "Coquimbo Unido",
+      "pj": 5,
+      "min": 322,
+      "goles": 0
+     },
+     {
+      "e": "Limache",
+      "pj": 13,
+      "min": 1059,
+      "goles": 1
      }
     ]
    }
@@ -320,6 +572,21 @@ window.FICHAJES = {
    "g": null
   },
   {
+   "j": "Diego Chávez",
+   "puesto": "Medio",
+   "de": "Deportivo Pasto",
+   "a": "Huachipato",
+   "tipo": "",
+   "fecha": "2026-12-30",
+   "anuncia": "club",
+   "estado": "oficial",
+   "links": [
+    "https://www.diarioconcepcion.cl/deportes/2026/12/30/henriquez-seguira-moviendo-hilos-lilas-y-chavez-es-segundo-refuerzo-acerero.html"
+   ],
+   "nota": "Diario Concepción informa que el club lo hizo oficial.",
+   "g": null
+  },
+  {
    "j": "Alex Valdés",
    "puesto": "Delantero",
    "de": "Ñublense",
@@ -342,6 +609,33 @@ window.FICHAJES = {
       "pj": 14,
       "min": 299,
       "goles": 0
+     }
+    ]
+   }
+  },
+  {
+   "j": "Alejandro Azócar",
+   "puesto": "Delantero",
+   "de": "Coquimbo Unido",
+   "a": "",
+   "tipo": "",
+   "fecha": "2026-12-30",
+   "anuncia": "prensa",
+   "estado": "por confirmar",
+   "links": [
+    "https://www.diarioeldia.cl/articulo/coquimbo-unido-alista-pretemporada-para-el-4-de-enero-con-un-solo-nuevo-fichaje-ch-ea6d652b6a386580"
+   ],
+   "nota": "El Día informa que ya no sigue. Falta que Coquimbo Unido lo confirme.",
+   "g": {
+    "pj": 17,
+    "min": 651,
+    "goles": 2,
+    "en": [
+     {
+      "e": "Coquimbo Unido",
+      "pj": 17,
+      "min": 651,
+      "goles": 2
      }
     ]
    }
@@ -489,9 +783,9 @@ window.FICHAJES = {
    "estado": "por confirmar",
    "links": [
     "https://redgol.cl/chile/ojo-palestino-concepcion-arremete-por-fichaje-de-su-jugador-dylan-glaby-coquimbo",
-    "https://sabes.cl/2026/12/28/deportes-concepcion-se-mueve-en-el-mercado-de-pases-y-sondea-a-figura-de-primera-division"
+    "https://www.diarioeldia.cl/articulo/coquimbo-unido-alista-pretemporada-para-el-4-de-enero-con-un-solo-nuevo-fichaje-ch-ea6d652b6a386580"
    ],
-   "nota": "Termina su préstamo, pero Palestino negocia extenderlo y Deportes Concepción también lo quiere.",
+   "nota": "El Día informa que vuelve a Coquimbo Unido, pero Palestino y Deportes Concepción también lo quieren.",
    "g": {
     "pj": 22,
     "min": 1204,
@@ -1388,7 +1682,7 @@ window.FICHAJES = {
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
     "https://www.diarioeldia.cl/articulo/coquimbo-unido-ficha-a-marcos-camarda-y-define-el-futuro-de-cristian-zavala-ch-a2a3c0629f367fab"
    ],
-   "nota": "Termina su préstamo, pero puede seguir en Coquimbo Unido o ir a otro club.",
+   "nota": "Termina su préstamo, pero Coquimbo Unido negocia que siga, según El Día.",
    "g": {
     "pj": 21,
     "min": 1336,
@@ -1504,9 +1798,9 @@ window.FICHAJES = {
    "estado": "por confirmar",
    "links": [
     "https://www.tvn.cl/deportes/futbol-nacional/fernando-ortiz-tiene-la-ultima-palabra-los-17-jugadores-olo-colo-",
-    "https://redgol.cl/colocolo/necesitamos-otro-arquero-la-categorica-reflexion-de-colo-colo-sobre-el-retorno-de-brayan-cortes"
+    "https://www.alairelibre.cl/futbol/campeonato-nacional/brayan-cortes-colo-colo-opcion-compra-argentinos-vence/"
    ],
-   "nota": "Argentinos Juniors todavía negocia para quedárselo. Si no hay acuerdo, debe presentarse en Colo-Colo el 4 de enero.",
+   "nota": "La opción de compra de Argentinos Juniors vence el 31 de diciembre. Si no hay acuerdo, debe presentarse en Colo-Colo el 4 de enero, aunque una radio dice que el club no lo tendría en sus planes.",
    "g": null
   },
   {
@@ -1582,34 +1876,6 @@ window.FICHAJES = {
    }
   },
   {
-   "j": "Ramiro González",
-   "puesto": "Defensa",
-   "de": "Everton",
-   "a": "",
-   "tipo": "libre",
-   "fecha": "2026-12-18",
-   "anuncia": "prensa",
-   "estado": "oficial",
-   "links": [
-    "https://puranoticia.pnt.cl/deportes/everton-de-vina-del-mar-no-le-teme-al-santos-de-neymar-buscaremos-hacer",
-    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
-   ],
-   "nota": "El gerente deportivo de Everton dijo que terminó su contrato.",
-   "g": {
-    "pj": 6,
-    "min": 299,
-    "goles": 0,
-    "en": [
-     {
-      "e": "Everton",
-      "pj": 6,
-      "min": 299,
-      "goles": 0
-     }
-    ]
-   }
-  },
-  {
    "j": "Germán Estigarribia",
    "puesto": "Delantero",
    "de": "Deportes Recoleta",
@@ -1624,34 +1890,6 @@ window.FICHAJES = {
    ],
    "nota": "",
    "g": null
-  },
-  {
-   "j": "Cristian Palacios",
-   "puesto": "Delantero",
-   "de": "Everton",
-   "a": "",
-   "tipo": "libre",
-   "fecha": "2026-12-18",
-   "anuncia": "prensa",
-   "estado": "oficial",
-   "links": [
-    "https://puranoticia.pnt.cl/deportes/everton-de-vina-del-mar-no-le-teme-al-santos-de-neymar-buscaremos-hacer",
-    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
-   ],
-   "nota": "El gerente deportivo de Everton dijo que terminó su contrato.",
-   "g": {
-    "pj": 20,
-    "min": 820,
-    "goles": 4,
-    "en": [
-     {
-      "e": "Everton",
-      "pj": 20,
-      "min": 820,
-      "goles": 4
-     }
-    ]
-   }
   },
   {
    "j": "Byron Navarro",
@@ -1795,7 +2033,7 @@ window.FICHAJES = {
     "https://redgol.cl/chile/lionel-altamirano-deja-huachipato-y-jugara-copa-sudamericana-en-nublense",
     "https://www.t13.cl/noticia/deportes13/especial-movidas-todos-refuerzos-liga-primera-2027-altas-bajas-26-27"
    ],
-   "nota": "El jugador ya se despidió de Huachipato. Ñublense puede inscribir jugadores otra vez, pero falta su anuncio.",
+   "nota": "El jugador ya se despidió de Huachipato. Ñublense espera cerrar el acuerdo, según BioBioChile. Falta el anuncio.",
    "g": {
     "pj": 29,
     "min": 1880,
@@ -1823,7 +2061,7 @@ window.FICHAJES = {
     "https://www.tvn.cl/deportes/futbol-nacional/buscan-rescindir-su-contrato-el-primer-cortado-en-universidad-de-chile",
     "https://www.alairelibre.cl/futbol/campeonato-nacional/noticias-u-de-chile-hoy-miercoles-23-diciembre/"
    ],
-   "nota": "El club y su representante negocian terminar el contrato. Falta el acuerdo.",
+   "nota": "El club y su representante negocian terminar el contrato. Godoy Cruz hizo una oferta, según Cooperativa. Falta el acuerdo.",
    "g": {
     "pj": 23,
     "min": 849,
@@ -1904,33 +2142,6 @@ window.FICHAJES = {
       "pj": 16,
       "min": 617,
       "goles": 2
-     }
-    ]
-   }
-  },
-  {
-   "j": "Bryan Rabello",
-   "puesto": "Medio",
-   "de": "O'Higgins",
-   "a": "",
-   "tipo": "libre",
-   "fecha": "2026-12-17",
-   "anuncia": "club",
-   "estado": "oficial",
-   "links": [
-    "https://www.alairelibre.cl/futbol/campeonato-nacional/ohiggins-despide-bryan-rabello-salida/"
-   ],
-   "nota": "",
-   "g": {
-    "pj": 16,
-    "min": 941,
-    "goles": 1,
-    "en": [
-     {
-      "e": "O'Higgins",
-      "pj": 16,
-      "min": 941,
-      "goles": 1
      }
     ]
    }
@@ -2099,34 +2310,6 @@ window.FICHAJES = {
       "pj": 10,
       "min": 770,
       "goles": 1
-     }
-    ]
-   }
-  },
-  {
-   "j": "Nicolás Baeza",
-   "puesto": "Defensa",
-   "de": "Everton",
-   "a": "",
-   "tipo": "libre",
-   "fecha": "2026-12-15",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://www.encancha.cl/futbol-chileno/primera/2026/12/15/tras-clasificar-a-libertadores-los-seis-jugadores-que-dejan-everton-329298.html",
-    "https://redgol.cl/chile/tras-triunfo-sobre-la-uc-everton-pasa-la-escoba-y-pierde-a-seis-figuras-para-la-copa-libertadores"
-   ],
-   "nota": "La prensa cita a un periodista. El gerente deportivo de Everton no lo nombró entre los que terminaron contrato.",
-   "g": {
-    "pj": 24,
-    "min": 1339,
-    "goles": 2,
-    "en": [
-     {
-      "e": "Everton",
-      "pj": 24,
-      "min": 1339,
-      "goles": 2
      }
     ]
    }
@@ -3644,22 +3827,6 @@ window.FICHAJES = {
    }
   },
   {
-   "j": "Fernando Sanguinetti",
-   "puesto": "Medio",
-   "de": "Tepatitlán",
-   "a": "U. de Chile",
-   "tipo": "retorno",
-   "fecha": "2026-12-04",
-   "anuncia": "prensa",
-   "estado": "oficial",
-   "links": [
-    "https://www.emol.com/noticias/Deportes/2026/12/03/1218961/jugadores-prestamo-colocolo-u-uc.html",
-    "https://www.tvn.cl/deportes/futbol-nacional/los-22-jugadores-que-regresan-a-la-u-de-sus-prestamos-para-la-temporada-2027-"
-   ],
-   "nota": "",
-   "g": null
-  },
-  {
    "j": "Felipe Yáñez",
    "puesto": "Defensa",
    "de": "Magallanes",
@@ -3835,15 +4002,16 @@ window.FICHAJES = {
    "j": "Vicente Conelli",
    "puesto": "Delantero",
    "de": "Cobreloa",
-   "a": "",
-   "tipo": "",
+   "a": "Huachipato",
+   "tipo": "retorno",
    "fecha": "2026-12-01",
    "anuncia": "prensa",
    "estado": "por confirmar",
    "links": [
-    "https://redgol.cl/mercado-de-fichajes/cobreloa-pasa-la-podadora-y-confirma-ocho-bajas-en-el-inicio-del-mercado-de-fichajes-mario-salas-me-notifico"
+    "https://redgol.cl/mercado-de-fichajes/cobreloa-pasa-la-podadora-y-confirma-ocho-bajas-en-el-inicio-del-mercado-de-fichajes-mario-salas-me-notifico",
+    "https://es.wikipedia.org/wiki/Anexo:Transferencias_de_la_Liga_de_Primera_2027"
    ],
-   "nota": "La prensa cita a un periodista. Falta que Cobreloa lo confirme.",
+   "nota": "Su préstamo desde Huachipato termina el 31 de diciembre. Falta que uno de los dos clubes lo confirme.",
    "g": null
   },
   {
