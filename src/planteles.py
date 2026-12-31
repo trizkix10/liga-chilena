@@ -2,6 +2,7 @@
 
 Uso:
     python src/planteles.py descargar     # baja los que tengan más de un día
+    python src/planteles.py descargar todo   # los baja todos, aunque sean de hoy
     python src/planteles.py cobertura     # cuántos jugadores tienen cada dato, por equipo, y los valores raros
     python src/planteles.py comparar      # diferencias con data/fichajes.csv
     python src/planteles.py revisar       # revisa data/planteles.csv, sin red ni base
@@ -96,11 +97,22 @@ def a_filas(equipo: str, datos: dict, competencia: str, descargado: str) -> list
     return list(filas.values())
 
 
-def descargar() -> int:
-    """Reemplaza el plantel de cada equipo. Si ESPN no responde o lo trae vacío o cortado, deja el anterior. Devuelve los que faltaron."""
+def conservar_numeros(filas: list[dict], anio: int) -> None:
+    """Desde que termina el año de ANTERIOR, ESPN empieza a cambiar los números por los nuevos sin decir de qué año son. Para
+    no mezclarlos, cada uno sigue con el que tenía guardado en ese equipo, y el que no estaba queda sin número."""
+    if filas and anio > ANTERIOR:
+        antes = leer("SELECT jugador_id, numero FROM planteles WHERE equipo = :e AND numero IS NOT NULL", e=filas[0]["equipo"])
+        guardados = {id: int(n) for id, n in zip(antes["jugador_id"], antes["numero"])}
+        for f in filas:
+            f["numero"] = guardados.get(f["jugador_id"])
+
+
+def descargar(todo: bool = False) -> int:
+    """Reemplaza el plantel de cada equipo. Si ESPN no responde o lo trae vacío o cortado, deja el anterior. Devuelve los que
+    faltaron. Con `todo`, también los que tienen menos de un día."""
     ahora = datetime.now(timezone.utc)
     ultima = leer("SELECT equipo, MAX(descargado) AS d FROM planteles GROUP BY equipo").set_index("equipo")["d"]
-    equipos = [e for e in equipos_torneo() if e not in ultima or ahora - datetime.fromisoformat(ultima[e]) > VIGENCIA]
+    equipos = [e for e in equipos_torneo() if todo or e not in ultima or ahora - datetime.fromisoformat(ultima[e]) > VIGENCIA]
     if not equipos:
         print("Planteles: todos tienen menos de un día")
         return 0
@@ -123,6 +135,7 @@ def descargar() -> int:
                 print(f"  ⚠️  {e}: ESPN trajo solo {len(filas)} jugadores")
             filas = []
         if filas:
+            conservar_numeros(filas, ahora.year)
             reemplazar("planteles", filas, equipo=e)
         else:
             print(f"  ⚠️  {e}: ESPN no trae su plantel; queda el anterior, si había")
@@ -346,10 +359,11 @@ NUEVA_FILA = {"wiki": False, "llega": None, "sale": False, "falta": False}
 
 
 def armar_plantel(equipo: str, espn_: dict[str, list[dict]], wiki: list[dict], movimientos: list[dict],
-                  correcciones: list[dict], temporada: pd.DataFrame, en_primera: bool, empezo: bool = False) -> tuple[list[dict], list[str]]:
+                  correcciones: list[dict], temporada: pd.DataFrame, en_primera: bool) -> tuple[list[dict], list[str]]:
     """El plantel de `equipo` con los fichajes aplicados, y los avisos de lo que no calzó. `espn_`: {equipo: filas de ESPN}.
-    `empezo`: ya jugó en TEMPORADA. Antes de eso los números de ESPN y Wikipedia son los del año anterior y no se usan: solo
-    va el que confirmó el club.
+    Los números son todos del mismo año: los de ANTERIOR, de ESPN, y solo de los que siguen; o, desde que el club confirma
+    alguno de TEMPORADA, únicamente los confirmados (ver `anio_numeros`). Los de Wikipedia no se usan, porque no dice de qué
+    año son.
 
     El que se fue (oficial) no aparece; si falta confirmarlo, aparece con `sale`. `llega`: "nuevo" o "vuelve" (de un
     préstamo). `primero`: jugó en Primera el año anterior o es refuerzo; en un equipo que sube, también quien está en su
@@ -372,13 +386,13 @@ def armar_plantel(equipo: str, espn_: dict[str, list[dict]], wiki: list[dict], m
     for w in wiki:
         j = _uno(w["jugador"], jugadores)
         if j is None:
-            jugadores.append(w | {"jugador_id": None, "estatura": None} | NUEVA_FILA | {"wiki": True})
+            jugadores.append(w | {"jugador_id": None, "numero": None, "estatura": None} | NUEVA_FILA | {"wiki": True})
             continue
         j["wiki"] = True
         if j["nacimiento"] and w["nacimiento"] and j["nacimiento"] != w["nacimiento"]:
             j["nacimiento"] = None   # las dos fuentes no coinciden: no se sabe
             j["dudoso"] = True
-        for c in ("numero", "puesto", "nacimiento", "nacionalidad"):
+        for c in ("puesto", "nacimiento", "nacionalidad"):
             if j[c] is None and not (c == "nacimiento" and j.get("dudoso")):
                 j[c] = w[c]
 
@@ -388,9 +402,6 @@ def armar_plantel(equipo: str, espn_: dict[str, list[dict]], wiki: list[dict], m
         if j["numero"] is not None and veces[j["numero"]] > 1:
             arreglo = arreglos.get(("numero", j["jugador_id"]))
             j["numero"] = int(arreglo["valor"]) if arreglo else None
-    if not empezo:
-        for j in jugadores:
-            j["numero"] = None
 
     # En orden de fecha: quien vuelve de un préstamo y después se va no puede quedar en los dos equipos.
     for m in fichajes.en_orden([m for m in movimientos if equipo in (m["sale_de"], m["llega_a"])]):
@@ -411,6 +422,7 @@ def armar_plantel(equipo: str, espn_: dict[str, list[dict]], wiki: list[dict], m
             j = {"jugador": m["jugador"], "jugador_id": origen.get("jugador_id"), "numero": None, "puesto": m["puesto"] or origen.get("puesto"),
                  "nacimiento": origen.get("nacimiento"), "estatura": origen.get("estatura"), "nacionalidad": origen.get("nacionalidad")} | NUEVA_FILA
             jugadores.append(j)
+        j["numero"] = None   # el de ANTERIOR lo usó en otro equipo
         j["llega"], j["falta"] = "vuelve" if m["tipo"] == "retorno" else "nuevo", m["estado"] != "oficial"
         quien, duda = next((x for a in camino if (x := fichajes.buscar_jugador(a, temporada))[0]), fichajes.buscar_jugador(m, temporada))
         j["jugador_id"] = j["jugador_id"] or quien
@@ -425,15 +437,26 @@ def armar_plantel(equipo: str, espn_: dict[str, list[dict]], wiki: list[dict], m
         if len(suyos) != 1:
             avisos.append(f"{equipo}: {c['jugador']} ({c['campo']} en {CORRECCIONES.name}) {'está más de una vez' if suyos else 'ya no está'} en el plantel")
         elif c["campo"] == "camiseta":
-            suyos[0]["numero"] = int(c["valor"])
+            suyos[0]["camiseta"] = int(c["valor"])
         elif suyos[0].get(c["campo"]) is None:
             suyos[0][c["campo"]] = float(c["valor"]) if c["campo"] == "estatura" else c["valor"]
+
+    if anio_numeros(jugadores) == TEMPORADA:
+        for j in jugadores:
+            j["numero"] = j.get("camiseta")
 
     for j in jugadores:
         suyo = temporada[temporada["jugador_id"] == j["jugador_id"]]
         j["pj"], j["goles"] = (int(suyo["pj"].sum()), int(suyo["goles"].sum())) if len(suyo) else (None, None)
         j["primero"] = len(suyo) > 0 or j["llega"] == "nuevo" or (not en_primera and j["wiki"])
     return jugadores, avisos
+
+
+def anio_numeros(jugadores: list[dict]) -> int | None:
+    """De qué año son los números del equipo: TEMPORADA si el club ya confirmó alguno; si no, ANTERIOR. None si no hay ninguno."""
+    if any(j.get("camiseta") for j in jugadores):
+        return TEMPORADA
+    return ANTERIOR if any(j["numero"] is not None for j in jugadores) else None
 
 
 def fila_publica(j: dict, hoy: datetime) -> list:
@@ -466,8 +489,6 @@ def exportar() -> None:
         sys.exit("La base no tiene planteles: python src/planteles.py descargar")
     por_equipo, wiki = _por_equipo(p), _por_equipo(w)
     temporada, correcciones, hoy = fichajes.por_temporada(ANTERIOR), cargar_correcciones(equipos), datetime.now()
-    jugados = leer("SELECT local, visita FROM partidos WHERE temporada = :t AND estado = 'FT'", t=TEMPORADA)
-    empezaron = {canonico(e) for e in [*jugados["local"], *jugados["visita"]]}
     en_primera = set(leer("SELECT DISTINCT local FROM partidos WHERE temporada = :t", t=ANTERIOR)["local"].map(canonico))
     salida, faltan = {}, []
     for e in equipos:
@@ -475,7 +496,7 @@ def exportar() -> None:
             print(f"⚠️  {e}: sin plantel")
             continue
         suya = wiki.get(e, [])
-        jugadores, avisos = armar_plantel(e, por_equipo, suya, movimientos, correcciones, temporada, e in en_primera, e in empezaron)
+        jugadores, avisos = armar_plantel(e, por_equipo, suya, movimientos, correcciones, temporada, e in en_primera)
         faltan += avisos
         jugadores.sort(key=lambda j: (-(j["pj"] or 0), j["numero"] or 999, clave_jugador(j["jugador"])))
         # La estatura se cuenta sobre los adultos: a los demás no se les muestra.
@@ -486,11 +507,11 @@ def exportar() -> None:
             for f in filas:
                 f[4] = None
         salida[e] = {"actualizado": pd.Timestamp(por_equipo[e][0]["descargado"]).tz_convert("America/Santiago").strftime("%Y-%m-%d"),
-                     "primera": e in en_primera, "estatura": con_estatura,
+                     "primera": e in en_primera, "estatura": con_estatura, "numeros": anio_numeros(jugadores),
                      "wiki": f"https://es.wikipedia.org/w/index.php?oldid={suya[0]['revision']}" if suya else None, "jugadores": filas}
     lineas = ",\n".join(
         f" {json.dumps(e, ensure_ascii=False)}: {{\n  \"actualizado\": \"{d['actualizado']}\",\n  \"primera\": {json.dumps(d['primera'])}, "
-        f"\"estatura\": {json.dumps(d['estatura'])}, \"wiki\": {json.dumps(d['wiki'])},\n  \"jugadores\": [\n"
+        f"\"estatura\": {json.dumps(d['estatura'])}, \"numeros\": {json.dumps(d['numeros'])}, \"wiki\": {json.dumps(d['wiki'])},\n  \"jugadores\": [\n"
         + ",\n".join(json.dumps(f, ensure_ascii=False, separators=(",", ":")) for f in d["jugadores"]) + "]}" for e, d in salida.items())
     SALIDA.write_text("// Se genera con: python src/planteles.py exportar. Datos de ESPN, data/fichajes.csv, data/planteles.csv y Wikipedia (CC BY-SA 4.0).\n"
                       f"window.PLANTELES = {{\"temporada\": {TEMPORADA}, \"anio\": {ANTERIOR}, \"columnas\": {json.dumps(COLUMNAS)}, \"equipos\": {{\n{lineas}}}}};\n",
@@ -503,8 +524,8 @@ def exportar() -> None:
 
 if __name__ == "__main__":
     try:
-        if sys.argv[1:] == ["descargar"]:
-            sys.exit(1 if descargar() else 0)
+        if sys.argv[1:] in (["descargar"], ["descargar", "todo"]):
+            sys.exit(1 if descargar(todo="todo" in sys.argv) else 0)
         elif sys.argv[1:] == ["cobertura"]:
             cobertura()
         elif sys.argv[1:] == ["comparar"]:

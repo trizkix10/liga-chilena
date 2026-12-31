@@ -67,7 +67,7 @@ MEDIOS = {
 }
 OTROS_SITIOS = {
     "cdcobresal.cl": "Cobresal", "cruzados.cl": "U. Católica", "elconce.cl": "Deportes Concepción", "es.wikipedia.org": "Wikipedia", "huachipatofc.cl": "Huachipato",
-    "intermiamicf.com": "Inter Miami", "knowledge.fifa.com": "FIFA", "palestino.cl": "Palestino", "udechile.cl": "U. de Chile",
+    "intermiamicf.com": "Inter Miami", "knowledge.fifa.com": "FIFA", "palestino.cl": "Palestino", "cobreloa.cl": "Cobreloa", "udechile.cl": "U. de Chile",
 }
 
 # Jugadores que ESPN llama de otra forma: (club, nombre en el CSV) -> id de ESPN. Solo con la identidad comprobada.

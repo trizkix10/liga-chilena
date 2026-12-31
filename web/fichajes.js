@@ -2,19 +2,19 @@
 window.FICHAJES = {
  "temporada": 2027,
  "anio": 2026,
- "revisado": "2026-12-30",
+ "revisado": "2026-12-31",
  "goles": {
   "Audax Italiano": {
    "refuerzos": null,
    "vuelven": null,
    "salen": {
     "n": 2,
-    "confirmar": 1
+    "confirmar": 0
    }
   },
   "Cobreloa": {
    "refuerzos": {
-    "n": 3,
+    "n": 4,
     "confirmar": 0
    },
    "vuelven": null,
@@ -169,6 +169,7 @@ window.FICHAJES = {
   "biobiochile.cl": "BioBioChile",
   "canalshowsport.com.ar": "Canal Showsport",
   "cdcobresal.cl": "Cobresal",
+  "cobreloa.cl": "Cobreloa",
   "colistas.cl": "Colistas",
   "cooperativa.cl": "Cooperativa",
   "cruzados.cl": "U. Católica",
@@ -223,15 +224,15 @@ window.FICHAJES = {
    "antes": "Marco Collao Ramos",
    "puesto": "Medio",
    "de": "Audax Italiano",
-   "a": "",
+   "a": "Cobreloa",
    "tipo": "",
    "fecha": "2026-12-30",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
+   "anuncia": "club",
+   "estado": "oficial",
    "links": [
-    "https://www.enlalinea.cl/jugador-pretendido-por-cobreloa-se-despide-de-su-club-con-un-emotivo-mensaje/"
+    "https://cobreloa.cl/marco-collao-segundo-refuerzo-2027/"
    ],
-   "nota": "El jugador se despidió, según un solo medio. Falta que Audax Italiano lo confirme.",
+   "nota": "El anuncio no dice si llega libre o a préstamo.",
    "g": {
     "pj": 25,
     "min": 1722,

@@ -143,7 +143,7 @@ window.JUGADORES = {"temporada": 2027, "anio": 2026, "desde": 2017, "hasta": "20
 ["204071","Fausto Grillo","Deportes Concepción","Defensa",0.0533,0.021,0.093,3.235,2,1907,null,0],
 ["357695","Vicente Espinoza","Palestino","Defensa",0.0512,0.017,0.094,2.538,2,2361,null,0],
 ["250711","Nicolás Baeza","Everton","Defensa",0.0511,0.027,0.079,6.024,2,1339,null,0],
-["238838","Marco Collao","Audax Italiano","Medio",0.0505,0.027,0.078,6.136,1,1722,null,0],
+["238838","Marco Collao","Cobreloa","Medio",0.0505,0.027,0.078,6.136,1,1722,"Audax Italiano",0],
 ["259195","Benjamín Berríos","Everton","Medio",0.0503,0.027,0.077,6.136,0,2230,null,0],
 ["148357","Jason León","Palestino","Defensa",0.0493,0.016,0.091,2.538,1,988,null,0],
 ["290430","Miguel Brizuela","O'Higgins","Defensa",0.0488,0.012,0.097,1.781,1,1358,null,0],

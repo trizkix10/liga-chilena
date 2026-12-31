@@ -1,6 +1,6 @@
 // Se genera con: python src/rumores.py exportar. Los datos se editan en data/rumores.csv y data/rumores_historial.csv.
 window.RUMORES = {
- "revisado": "2026-12-30",
+ "revisado": "2026-12-31",
  "minimo": 30,
  "cumplidos": {
   "Suena": null,
@@ -11,6 +11,7 @@ window.RUMORES = {
   "alairelibre.cl": "Al Aire Libre",
   "biobiochile.cl": "BioBioChile",
   "bolavip.com": "Bolavip",
+  "cobreloa.cl": "Cobreloa",
   "cooperativa.cl": "Cooperativa",
   "diarioeldia.cl": "El Día",
   "elrancaguino.cl": "El Rancagüino",
@@ -725,31 +726,6 @@ window.RUMORES = {
    ]
   },
   {
-   "j": "Marco Collao",
-   "puesto": "Medio",
-   "de": "Audax Italiano",
-   "a": "Cobreloa",
-   "tipo": "",
-   "nivel": "Suena",
-   "resumen": "Se despidió de Audax Italiano y Cobreloa lo quiere, según un solo medio. No se informa un acuerdo.",
-   "link": "",
-   "revisado": "2026-12-30",
-   "g": "duda",
-   "historia": [
-    {
-     "nivel": "Suena",
-     "fecha": "2026-12-30",
-     "detalle": "Un solo medio informa el interés de Cobreloa.",
-     "fuentes": [
-      [
-       "https://www.enlalinea.cl/jugador-pretendido-por-cobreloa-se-despide-de-su-club-con-un-emotivo-mensaje/",
-       "En la Línea"
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "j": "Salomón Rodríguez",
    "puesto": "Delantero",
    "de": "Colo-Colo",
@@ -871,7 +847,19 @@ window.RUMORES = {
    "resumen": "La UC lo ofreció a Coquimbo Unido, según un solo medio. No se informa un acuerdo.",
    "link": "",
    "revisado": "2026-12-30",
-   "g": "duda",
+   "g": {
+    "pj": 14,
+    "min": 412,
+    "goles": 1,
+    "en": [
+     {
+      "e": "U. Católica",
+      "pj": 14,
+      "min": 412,
+      "goles": 1
+     }
+    ]
+   },
    "historia": [
     {
      "nivel": "Suena",
@@ -2383,6 +2371,54 @@ window.RUMORES = {
       [
        "https://www.latercera.com/el-deportivo/noticia/la-uc-anuncia-la-llegada-de-francisco-salinas-como-refuerzo-para-la-temporada-2027/",
        "U. Católica"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "j": "Marco Collao",
+   "puesto": "Medio",
+   "de": "Audax Italiano",
+   "a": "Cobreloa",
+   "tipo": "",
+   "nivel": "Oficial",
+   "resumen": "Cobreloa lo anunció el 30 de diciembre. No dice si llega libre o a préstamo.",
+   "link": "",
+   "revisado": "2026-12-31",
+   "g": {
+    "pj": 25,
+    "min": 1722,
+    "goles": 1,
+    "en": [
+     {
+      "e": "Audax Italiano",
+      "pj": 25,
+      "min": 1722,
+      "goles": 1
+     }
+    ]
+   },
+   "historia": [
+    {
+     "nivel": "Suena",
+     "fecha": "2026-12-30",
+     "detalle": "Un solo medio informa el interés de Cobreloa.",
+     "fuentes": [
+      [
+       "https://www.enlalinea.cl/jugador-pretendido-por-cobreloa-se-despide-de-su-club-con-un-emotivo-mensaje/",
+       "En la Línea"
+      ]
+     ]
+    },
+    {
+     "nivel": "Oficial",
+     "fecha": "2026-12-30",
+     "detalle": "Cobreloa lo anunció.",
+     "fuentes": [
+      [
+       "https://cobreloa.cl/marco-collao-segundo-refuerzo-2027/",
+       "Cobreloa"
       ]
      ]
     }

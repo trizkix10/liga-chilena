@@ -434,7 +434,7 @@ En orden, cuando ya se jugó todo el torneo anterior. El ejemplo pasa de 2027 a 
 6. **Revisa los planteles.** Borra de `data/planteles.csv` los arreglos que ya no correspondan, entre ellos todos los `numero` y `camiseta` del torneo anterior, y mira si a algún equipo le faltan jugadores.
 
    ```bash
-   python src/planteles.py descargar
+   python src/planteles.py descargar todo   # con "todo" también trae los números del torneo que terminó
    python src/planteles.py cobertura
    python src/planteles.py comparar
    ```

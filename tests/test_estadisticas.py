@@ -206,6 +206,19 @@ class Planteles(base_temporal.BaseTemporal):
             self.assertEqual(planteles.descargar(), 1)
         self.assertEqual(list(db.leer("SELECT jugador FROM planteles")["jugador"]), ["Juan Pérez"])
 
+    def test_los_numeros_nuevos_de_espn_no_reemplazan_a_los_del_anio_anterior(self):
+        db.reemplazar("planteles", planteles.a_filas("Limache", {"athletes": [self.fila_atleta("1", "7"), self.fila_atleta("2", None)]}, "Primera División",
+                                                     "2026-12-30T00:00:00+00:00"), equipo="Limache")
+        self.addCleanup(db.reemplazar, "planteles", [], equipo="Limache")
+        for anio, esperado in ((planteles.ANTERIOR, [10, 5, 8]), (planteles.TEMPORADA, [7, None, None])):
+            filas = planteles.a_filas("Limache", {"athletes": [self.fila_atleta("1", "10"), self.fila_atleta("2", "5"), self.fila_atleta("3", "8")]}, "Primera División", "")
+            planteles.conservar_numeros(filas, anio)
+            self.assertEqual([f["numero"] for f in filas], esperado)
+
+    @staticmethod
+    def fila_atleta(id, numero):
+        return {"id": id, "displayName": "Uno Pérez", "jersey": numero}
+
 
 HOY = datetime(2026, 12, 22)
 WIKI = """== Jugadores ==
@@ -235,10 +248,10 @@ def dato(campo, valor="", id="", jugador="", **otros):
 class PlantelDeLaPagina(unittest.TestCase):
     TEMPORADA = pd.DataFrame({"jugador_id": ["1"], "jugador": ["Uno Pérez"], "equipo": ["Everton"], "pj": [12], "goles": [3]})
 
-    def armar(self, espn_, wiki=(), movimientos=(), correcciones=(), en_primera=True, empezo=True):
+    def armar(self, espn_, wiki=(), movimientos=(), correcciones=(), en_primera=True):
         with mock.patch.object(planteles.fichajes, "buscar_jugador", lambda m, t: (None, False)):
             lista, avisos = planteles.armar_plantel("Everton", {"Everton": espn_}, list(wiki), list(movimientos), list(correcciones),
-                                                    self.TEMPORADA, en_primera, empezo)
+                                                    self.TEMPORADA, en_primera)
         return {j["jugador"]: j for j in lista}, avisos
 
     def test_wikipedia(self):
@@ -301,10 +314,17 @@ class PlantelDeLaPagina(unittest.TestCase):
         arreglo = [dato("numero", "7", "2")]
         self.assertEqual([j["numero"] for j in self.armar(filas, correcciones=arreglo)[0].values()], [None, 7, 8])
 
-    def test_numeros_antes_de_empezar_solo_los_que_confirma_el_club(self):
-        filas = [de_espn(1, "Uno Pérez", 7), de_espn(2, "Dos Díaz", 9)]
-        t, _ = self.armar(filas, correcciones=[dato("numero", "7", "1"), dato("camiseta", "10", "2")], empezo=False)
-        self.assertEqual([j["numero"] for j in t.values()], [None, 10])
+    def test_los_numeros_son_todos_del_mismo_anio(self):
+        """Los del año anterior, solo de los que siguen; con uno confirmado para el torneo que viene, solo los confirmados."""
+        filas = [de_espn(1, "Uno Pérez", 7), de_espn(2, "Dos Díaz", 9), de_espn(3, "Tres Lara", 11), de_espn(4, "Cuatro Paz")]
+        pases = [pase("Seis Rey", "Otro", "Everton"), pase("Dos Díaz", "Otro", "Everton", tipo="retorno"), pase("Tres Lara", "Otro", "Everton")]
+        numeros = lambda *c, espn_=filas: (lambda t: ({n: j["numero"] for n, j in t.items() if j["numero"] is not None}, planteles.anio_numeros(list(t.values()))))(
+            self.armar(espn_, movimientos=pases, correcciones=c)[0])
+        self.assertEqual(numeros(), ({"Uno Pérez": 7}, planteles.ANTERIOR))   # ni el que vuelve ni los refuerzos, aunque ESPN ya los traiga
+        self.assertEqual(numeros(dato("camiseta", "10", "2")), ({"Dos Díaz": 10}, planteles.TEMPORADA))
+        self.assertEqual(numeros(dato("camiseta", "7", "1"), dato("camiseta", "19", jugador="Seis Rey")), ({"Uno Pérez": 7, "Seis Rey": 19}, planteles.TEMPORADA))
+        self.assertEqual(numeros(dato("camiseta", "5", "99")), ({"Uno Pérez": 7}, planteles.ANTERIOR))   # el confirmado ya no está
+        self.assertEqual(numeros(espn_=filas[3:]), ({}, None))
 
     def test_completar_solo_lo_que_falta(self):
         c = [dato("nacimiento", "1999-05-05", "1"), dato("estatura", "1.75", "1"), dato("nacimiento", "2001-02-03", jugador="Dos Rey"),
@@ -338,7 +358,7 @@ class PlantelDeLaPagina(unittest.TestCase):
     def test_nacimientos_distintos_quedan_sin_dato(self):
         w = {"jugador": "Uno Pérez", "numero": 5, "puesto": "Defensa", "nacimiento": "2007-03-03", "nacionalidad": "Chile"}
         j = self.armar([de_espn(1, "Uno Pérez")], [w])[0]["Uno Pérez"]
-        self.assertEqual((j["nacimiento"], j["numero"], j["puesto"]), (None, 5, "Medio"))   # Wikipedia solo completa lo que falta
+        self.assertEqual((j["nacimiento"], j["numero"], j["puesto"]), (None, None, "Medio"))   # Wikipedia solo completa lo que falta, y nunca el número
         j = self.armar([de_espn(1, "Uno Pérez", nacimiento=None)], [w])[0]["Uno Pérez"]
         self.assertEqual(j["nacimiento"], "2007-03-03")
 
