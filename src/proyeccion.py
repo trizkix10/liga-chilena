@@ -818,20 +818,20 @@ def mejor_escrito(a: str, b: str) -> str:
 
 def planteles_actuales() -> dict[str, tuple[str, str]]:
     """{jugador: (equipo, nombre)} de la temporada que viene, con los fichajes aplicados. Quien aparece en dos planteles queda en el que lo
-    ficha; si no se sabe, en ninguno."""
+    ficha, antes que en el club al que vuelve de un préstamo; si no se sabe, en ninguno."""
     import fichajes
     import planteles
     movimientos, _, equipos = fichajes.cargar(con_red=False)
     p, w = (planteles._por_equipo(leer(f"SELECT * FROM {x} ORDER BY equipo, jugador")) for x in ("planteles", "plantillas_wiki"))
     correcciones, temporada = planteles.leer_correcciones(), fichajes.por_temporada(planteles.ANTERIOR)
-    donde: dict[str, list[tuple[bool, str, str]]] = {}
+    donde: dict[str, list[tuple[int, str, str]]] = {}
     for e in equipos:
         for j in planteles.armar_plantel(e, p, w.get(e, []), movimientos, correcciones, temporada, True)[0]:
             if j["jugador_id"]:
-                donde.setdefault(persona(j["jugador_id"], e, planteles.ANTERIOR), []).append((bool(j["llega"]), e, j["jugador"]))
+                donde.setdefault(persona(j["jugador_id"], e, planteles.ANTERIOR), []).append(({"nuevo": 2, "vuelve": 1}.get(j["llega"], 0), e, j["jugador"]))
     salida = {}
     for i, lista in donde.items():
-        mejores = [(e, n) for llega, e, n in lista if llega] or [(e, n) for _, e, n in lista]
+        mejores = [(e, n) for llega, e, n in lista if llega == max(x[0] for x in lista)]
         if len(mejores) == 1:
             salida[i] = mejores[0]
     return salida

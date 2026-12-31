@@ -1,7 +1,7 @@
 // Se genera con: python src/estadisticas.py exportar. Fuentes: ESPN y chile-primera-historica (CC BY-SA 4.0).
 window.ESTADISTICAS = {
  "temporada": 2026,
- "actualizado": "2026-12-27",
+ "actualizado": "2026-12-31",
  "min_arquero": 10,
  "min_arbitro": 15,
  "desde": 2017,
@@ -41,7 +41,7 @@ window.ESTADISTICAS = {
   {"jugador":"Ignacio González","equipo":"Everton","pj":25,"tapadas":76,"goles":34,"atajado":0.6909,"deducidas":0},
   {"jugador":"Nicola Pérez","equipo":"Ñublense","pj":29,"tapadas":93,"goles":42,"atajado":0.6889,"deducidas":0},
   {"jugador":"Vicente Bernedo","equipo":"U. Católica","pj":21,"tapadas":64,"goles":29,"atajado":0.6882,"deducidas":0},
-  {"jugador":"Omar Carabali","equipo":"O'Higgins","pj":28,"tapadas":83,"goles":38,"atajado":0.686,"deducidas":0},
+  {"jugador":"Omar Carabalí","equipo":"O'Higgins","pj":28,"tapadas":83,"goles":38,"atajado":0.686,"deducidas":0},
   {"jugador":"José Sanhueza","equipo":"U. de Concepción","pj":10,"tapadas":36,"goles":17,"atajado":0.6792,"deducidas":0},
   {"jugador":"Sebastián Pérez","equipo":"Palestino","pj":30,"tapadas":93,"goles":44,"atajado":0.6788,"deducidas":0},
   {"jugador":"Jorge Broun","equipo":"U. de Concepción","pj":12,"tapadas":48,"goles":26,"atajado":0.6486,"deducidas":0},

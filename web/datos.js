@@ -815,7 +815,7 @@ const DATOS = {
      "t": 0.12428
     },
     {
-     "j": "Michael Fuentes",
+     "j": "Michael Vadulli",
      "t": 0.1188
     },
     {
@@ -838,7 +838,7 @@ const DATOS = {
      "t": 0.13181
     },
     {
-     "j": "Franco Farías",
+     "j": "Franco Frías",
      "t": 0.08014
     },
     {
@@ -856,7 +856,7 @@ const DATOS = {
      "t": 0.15476
     },
     {
-     "j": "Marco Bolados",
+     "j": "Marcos Bolados",
      "t": 0.1005
     },
     {
@@ -1067,7 +1067,7 @@ const DATOS = {
      "t": 0.08498
     },
     {
-     "j": "Juan Rossel",
+     "j": "Juan Francisco Rossel",
      "t": 0.03571
     },
     {
@@ -1519,7 +1519,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Franco Farías",
+    "jugador": "Franco Frías",
     "equipo": "Cobresal",
     "goles": 4,
     "penales": 0,
@@ -1591,7 +1591,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Michael Fuentes",
+    "jugador": "Michael Vadulli",
     "equipo": "Audax Italiano",
     "goles": 4,
     "penales": 1,
@@ -2320,7 +2320,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Marco Bolados",
+    "jugador": "Marcos Bolados",
     "equipo": "Colo-Colo",
     "goles": 1,
     "penales": 0,
@@ -2455,7 +2455,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Martín Barraza",
+    "jugador": "Martín Mundaca",
     "equipo": "Coquimbo Unido",
     "goles": 1,
     "penales": 0,
@@ -2509,7 +2509,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Juan Rossel",
+    "jugador": "Juan Francisco Rossel",
     "equipo": "U. Católica",
     "goles": 1,
     "penales": 0,
@@ -2842,7 +2842,7 @@ const DATOS = {
     "seguidos": 0
    },
    {
-    "jugador": "Marco Collao Ramos",
+    "jugador": "Marco Collao",
     "equipo": "Audax Italiano",
     "goles": 1,
     "penales": 0,

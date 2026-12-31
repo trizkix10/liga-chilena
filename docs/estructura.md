@@ -15,7 +15,7 @@ liga-chilena/
 │   ├── rumores_historial.csv # cada cambio de nivel de un rumor; solo se agregan filas al final
 │   ├── fuentes.csv           # sitios y cuentas de clubes, periodistas y medios, con su permiso de lectura; a mano
 │   ├── noticias.csv          # lo que encuentra src/noticias.py: links, sin textos (no se sube a git)
-│   ├── planteles.csv         # números confirmados y errores de ESPN en los planteles, a mano
+│   ├── planteles.csv         # lo que ESPN no trae o trae mal en los planteles, a mano y con su fuente
 │   ├── correcciones.csv      # fechas de partidos corregidas, con sus fuentes
 │   ├── predicciones_conteos.csv # registro de córners y amarillas (ídem)
 │   ├── prueba.json           # prueba hacia atrás contra la base (la crea src/prueba.py)

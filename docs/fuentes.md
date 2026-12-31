@@ -61,16 +61,19 @@ Tarjetas, córners, tapadas, tiros, faltas y posesión salen de la API pública 
 
 ### Planteles
 
-`web/planteles.js` trae el plantel 2026 de cada equipo con los fichajes de 2027 aplicados. Sale de ESPN (tabla `planteles`, no incluida aquí) y de `data/fichajes.csv`. En el mercado de pases puede estar desactualizado: ESPN todavía muestra a algunos que se fueron durante 2026.
+`web/planteles.js` trae el plantel 2026 de cada equipo con los fichajes de 2027 aplicados. Sale de ESPN (tabla `planteles`, no incluida aquí), de `data/fichajes.csv` y de `data/planteles.csv`. En el mercado de pases puede estar desactualizado: ESPN todavía muestra a algunos que se fueron durante 2026.
 
-- El que se fue, según un anuncio oficial, no aparece. Lo que falta confirmar lleva esa etiqueta. Primero van los que jugaron en Primera en 2026 y los refuerzos; los que vuelven de un préstamo van aparte y se cuentan aparte. De ninguno de los que llegan se muestra número: los de 2027 aún no se conocen.
+- El que se fue, según un anuncio oficial, no aparece. Lo que falta confirmar lleva esa etiqueta. Primero van los que jugaron en Primera en 2026 y los refuerzos; los que vuelven de un préstamo van aparte y se cuentan aparte. Los movimientos de un jugador se aplican por fecha: quien vuelve de un préstamo y después se va queda solo en su equipo nuevo.
+- Lo que ESPN no trae (nacimiento, estatura, nacionalidad o puesto) se completa a mano en `data/planteles.csv`, un dato por fila, con su link y la fecha en que se revisó. Sale del sitio del club y de Wikipedia; no de Transfermarkt, AiScore ni redes sociales. Solo completa lo que falta: no cambia lo que trae ESPN. Se anota si coinciden el club y el puesto. Si dos fuentes no coinciden manda el club, y una estatura con más de 3 cm de diferencia queda sin dato.
+- Los números de camiseta son solo los de 2027 que ya confirmó el club (`camiseta` en `data/planteles.csv`). Los que trae ESPN son del torneo anterior y se usan recién cuando el equipo juega su primer partido de 2027.
 - San Luis y Cobreloa no están en la Primera 2026 de ESPN: los suyos vienen de la Copa Chile y se completan con su plantilla en Wikipedia en español (autoría: contribuyentes de Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es)). La página enlaza la revisión usada. Si las dos fuentes dan fechas de nacimiento distintas, queda sin dato.
-- De los menores de 18 años se publica solo la edad. De quien no se sabe la edad, tampoco nacimiento, estatura ni nacionalidad.
-- Si dos jugadores figuran con el mismo número, queda solo en el que confirma la planilla de su último partido (`data/planteles.csv`). Si no se pudo confirmar, en ninguno.
+- De los menores de 18 años se publica solo la edad. De quien no se sabe la edad, tampoco nacimiento, estatura ni nacionalidad. La fecha de nacimiento de un menor no se anota en `data/planteles.csv`: la revisión la rechaza.
+- Ya empezado el torneo, si dos jugadores figuran con el mismo número, queda solo en el que confirma la planilla de su último partido (`data/planteles.csv`). Si no se pudo confirmar, en ninguno.
 - La estatura llega en pulgadas enteras, por lo que en metros puede variar en 1 o 2 cm. No se muestra en un equipo si le falta a más de la mitad.
 - ESPN junta en un solo registro a dos Mario Sandoval, el de Limache y Deportes Concepción y el de Audax Italiano. Aquí van separados (`DOS_PERSONAS` en `src/nombres.py`), también en los goleadores. Desde 2017 hay otros nueve casos; dos están por confirmar (Matias Fredes en Cobresal 2022 y Diego Plaza en Coquimbo Unido 2024). El de Matías Sepúlveda en Cobresal todavía no se separa en el modelo de goleadores, porque mueve en 1 punto 11 cruces de la página (`SIN_SEPARAR` en `src/goleadores.py`).
+- A otros jugadores ESPN les pone los datos de alguien del mismo nombre, como a Diego Bermúdez, de U. Católica, que ahí nació en 1982. Van como `homonimo` en `data/planteles.csv`: sus datos de ESPN no se usan, y se ponen los que confirma otra fuente.
 - Cuatro jugadores que ESPN trae con el nombre a medias se completaron con otras fuentes (`COMPLETOS` en `src/nombres.py`).
-- Diez jugadores se muestran con el nombre que usan la prensa o la ANFP y no con el de ESPN, como Javier Correa, que ahí figura como Marcelo (`DE_PRENSA`, con la fuente de cada uno). Su número de ESPN es el mismo y el buscador los encuentra por los dos nombres (`OTROS_NOMBRES`).
+- A los que ESPN escribe sin tilde se les agrega si la confirma Wikipedia (`CON_TILDE`). Otros se muestran con el nombre que usan el club, la prensa, la ANFP o Wikipedia y no con el de ESPN, como Javier Correa, que ahí figura como Marcelo (`DE_PRENSA`, con la fuente de cada uno). Su número de ESPN es el mismo y el buscador los encuentra por los dos nombres (`OTROS_NOMBRES`).
 
 ### Fichajes
 

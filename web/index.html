@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VRoF/z49Z8QpHodu7VTvysRSuzKqyUJb6r5I7b4Fi+I=' 'sha256-4ZY3/MD2vwClPh0nEEv6AeQaitrbCSrn493je6x4zA0=' 'sha256-lXp416o3+xuBkiPw52m4oTprJxKrro/cJ8ZAzunCdlo='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VRoF/z49Z8QpHodu7VTvysRSuzKqyUJb6r5I7b4Fi+I=' 'sha256-ARUty6hSdEStia6zsTbJpWSEjA717Kc5oBOdpTuvrxE=' 'sha256-lXp416o3+xuBkiPw52m4oTprJxKrro/cJ8ZAzunCdlo='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#efb39d">
 <meta name="color-scheme" content="light">
@@ -2031,6 +2031,7 @@
     const edadDe = (iso) => { const n = fechaLocal(iso), h = new Date(); return h.getFullYear() - n.getFullYear() - (h.getMonth() < n.getMonth() || (h.getMonth() === n.getMonth() && h.getDate() < n.getDate()) ? 1 : 0); };
     const celda = (x, clase = "") => (x == null ? '<td class="sin ' + clase + '">' + SIN + "</td>" : '<td class="' + clase + '">' + x + "</td>");
 
+    const conNumeros = (T) => T.jugadores.some((f) => f[2] != null);   // sin ningún número confirmado, la columna no va
     function fila(f, T, resto) {
       // `edad` es la fecha de nacimiento de un adulto, la edad de un menor o null. De los dos últimos no viene nada más.
       const [nombre, , numero, nac, estatura, pais, pj, goles, marcas] = f, adulto = typeof nac === "string", es = (c) => marcas.includes(c);
@@ -2038,7 +2039,7 @@
       const sellos = (es("n") ? sello("nuevo", "nuevo") : "") + (es("c") ? sello("por confirmar", "falta") : "") + (es("s") ? sello("salida por confirmar", "falta") : "");
       const detalles = adulto ? [pais, diaMesAnio(nac), T.estatura && (estatura ? num(estatura, 2) + "\u00a0m" : "estatura " + SIN)].filter(Boolean).join(", ") : "";
       const vacia = (clase) => '<td class="ancho ' + clase + '"></td>';
-      return "<tr" + (resto ? ' class="resto"' : "") + ">" + (numero == null ? (es("n") || es("v") ? '<td class="pos"></td>' : '<td class="pos sin">' + SIN + "</td>") : '<td class="pos">' + numero + "</td>") +
+      return "<tr" + (resto ? ' class="resto"' : "") + ">" + (!conNumeros(T) ? "" : numero == null ? (es("n") || es("v") ? '<td class="pos"></td>' : '<td class="pos sin">' + SIN + "</td>") : '<td class="pos">' + numero + "</td>") +
         '<th scope="row" class="quien"><span class="jugador">' + esc(nombre) + "</span>" + (detalles ? '<small class="angosto">' + esc(detalles) + "</small>" : "") + sellos + "</th>" +
         celda(nac == null ? null : adulto ? edadDe(nac) : nac) +
         (adulto ? '<td class="ancho leer">' + diaMesAnio(nac) + "</td>" + (T.estatura ? celda(estatura && num(estatura, 2) + " m", "ancho") : "") + (pais ? '<td class="ancho leer">' + esc(pais) + "</td>" : celda(null, "ancho")) : vacia("") + (T.estatura ? vacia("") : "") + vacia("")) +
@@ -2046,9 +2047,9 @@
     }
     function tabla(lista, T, titulo, vistos) {   // `vistos`: los que se ven en el celular sin tocar "Ver más"
       const guarda = (f) => !!vistos && !vistos.has(f);
-      const n = T.estatura ? 8 : 7, cab = [["N.º", "pos"], ["Jugador", "izq"], ["Edad"], ["Nacimiento", "ancho"], ...(T.estatura ? [["Estatura", "ancho"]] : []), ["Nacionalidad", "ancho"], ['<abbr title="Partidos jugados">PJ</abbr>'], ["Goles"]];
+      const cab = [...(conNumeros(T) ? [["N.º", "pos"]] : []), ["Jugador", "izq"], ["Edad"], ["Nacimiento", "ancho"], ...(T.estatura ? [["Estatura", "ancho"]] : []), ["Nacionalidad", "ancho"], ['<abbr title="Partidos jugados">PJ</abbr>'], ["Goles"]];
       return '<table class="tabla plantel"><caption class="oculto">' + esc(titulo) + "</caption><thead><tr>" + cab.map(([t, c]) => th(t, c)).join("") + "</tr></thead>" +
-        PUESTOS.map(([p, varios]) => { const ellos = lista.filter((f) => f[1] === p); return ellos.length ? "<tbody" + (ellos.every(guarda) ? ' class="resto"' : "") + '><tr><th scope="rowgroup" colspan="' + n + '">' + varios + "</th></tr>" + ellos.map((f) => fila(f, T, guarda(f))).join("") + "</tbody>" : ""; }).join("") + "</table>";
+        PUESTOS.map(([p, varios]) => { const ellos = lista.filter((f) => f[1] === p); return ellos.length ? "<tbody" + (ellos.every(guarda) ? ' class="resto"' : "") + '><tr><th scope="rowgroup" colspan="' + cab.length + '">' + varios + "</th></tr>" + ellos.map((f) => fila(f, T, guarda(f))).join("") + "</tbody>" : ""; }).join("") + "</table>";
     }
     function resumen(e, T) {
       const f = (P || D).tabla.find((x) => x.equipo === e), camino = C && C.camino.find((c) => c.equipo === e), pos = posicion[e], d = !P && pos ? decidido(pos) : {};
@@ -2088,9 +2089,9 @@
         (vuelven.length ? '<details class="todos"><summary>Vuelven de préstamo: ' + vuelven.length + "</summary>" + tabla(vuelven, T, "Vuelven de préstamo a " + e) + "</details>" : "") +
         '<div style="margin-top:16px">' + (T.estatura ? "" : '<p class="nota"><b>Estatura:</b> falta la de más de la mitad del plantel, así que no se muestra.</p>') +
         '<p class="nota">PJ y goles son de Primera ' + PL.anio + ", en cualquier equipo; — significa que no jugó en Primera ese año. " + (T.primera ? "" : "De la Primera B no hay partidos por jugador: primero van los que están en su plantilla de Wikipedia. ") + "</p>" +
-        (T.jugadores.some((f) => f[2] == null && /[nv]/.test(f[8])) ? '<p class="nota">Los números de ' + PL.temporada + " aún no se conocen.</p>" : "") +
-        '<p class="nota">De los menores de 18 años y de quienes no se sabe la edad no se muestran nacimiento, estatura ni nacionalidad. Si dos jugadores figuran con el mismo número y no se pudo confirmar de quién es, los dos quedan sin dato.</p>' +
-        '<p class="nota">Fuentes: ESPN' + (T.wiki ? ', la <a ' + enlace(T.wiki) + '>plantilla de ' + esc(e) + "</a> en Wikipedia en español (" + LICENCIA + ")" : "") + " y los fichajes de esta página.</p></div>" + (E && E.equipos[e] ? '<div class="plegable" id="plantel-numeros"><div class="resto">' + numeros(e) + "</div></div>" + verMas("plantel-numeros", "Ver sus números en " + E.temporada, "Ocultar sus números") : numeros(e));
+        (T.jugadores.some((f) => f[2] == null) ? '<p class="nota">Números de camiseta: solo van los de ' + PL.temporada + " que ya confirmó el club" + (conNumeros(T) ? "" : ". Por ahora, ninguno") + ".</p>" : "") +
+        '<p class="nota">De los menores de 18 años y de quienes no se sabe la edad no se muestran nacimiento, estatura ni nacionalidad.</p>' +
+        '<p class="nota">Fuentes: ESPN' + (T.wiki ? ', la <a ' + enlace(T.wiki) + '>plantilla de ' + esc(e) + "</a> en Wikipedia en español (" + LICENCIA + ")" : "") + ', los fichajes de esta página y datos de los clubes y de Wikipedia (' + LICENCIA + '), cada uno con su link en <a ' + enlace("https://github.com/trizkix10/liga-chilena/blob/main/data/planteles.csv") + ">data/planteles.csv</a>.</p></div>" + (E && E.equipos[e] ? '<div class="plegable" id="plantel-numeros"><div class="resto">' + numeros(e) + "</div></div>" + verMas("plantel-numeros", "Ver sus números en " + E.temporada, "Ocultar sus números") : numeros(e));
     }
     $("planteles-titulo").textContent = "Plantel " + PL.anio + " con los fichajes de " + PL.temporada;
     sel.addEventListener("change", () => pintar(sel.value));

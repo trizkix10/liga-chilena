@@ -297,6 +297,7 @@ python src/estadisticas.py validar 30 # muestra de 2022–2024 contra API-Footba
 python src/estadisticas.py exportar   # genera web/estadisticas.js
 python src/planteles.py descargar     # planteles de los equipos del torneo que viene
 python src/planteles.py comparar      # diferencias con data/fichajes.csv
+python src/planteles.py revisar       # revisa data/planteles.csv, sin red ni base
 python src/planteles.py exportar      # genera web/planteles.js, con los fichajes aplicados
 
 # Revisar nombres de equipos unificados
@@ -430,7 +431,7 @@ En orden, cuando ya se jugó todo el torneo anterior. El ejemplo pasa de 2027 a 
    python src/fichajes.py validar
    ```
 
-6. **Revisa los planteles.** Borra de `data/planteles.csv` los arreglos que ya no correspondan y mira si a algún equipo le faltan jugadores.
+6. **Revisa los planteles.** Borra de `data/planteles.csv` los arreglos que ya no correspondan, entre ellos todos los `numero` y `camiseta` del torneo anterior, y mira si a algún equipo le faltan jugadores.
 
    ```bash
    python src/planteles.py descargar

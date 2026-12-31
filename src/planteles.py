@@ -4,10 +4,11 @@ Uso:
     python src/planteles.py descargar     # baja los que tengan más de un día
     python src/planteles.py cobertura     # cuántos jugadores tienen cada dato, por equipo, y los valores raros
     python src/planteles.py comparar      # diferencias con data/fichajes.csv
+    python src/planteles.py revisar       # revisa data/planteles.csv, sin red ni base
     python src/planteles.py exportar      # genera web/planteles.js
 
-A los equipos que suben se les completa lo que falte con su plantilla en Wikipedia (CC BY-SA 4.0). Los arreglos hechos
-a mano, con su fuente, van en data/planteles.csv. A la página nunca sale la fecha de nacimiento, la estatura ni la
+A los equipos que suben se les completa lo que falte con su plantilla en Wikipedia (CC BY-SA 4.0). Los arreglos y los
+datos que faltan, anotados a mano con su fuente, van en data/planteles.csv. A la página nunca sale la fecha de nacimiento, la estatura ni la
 nacionalidad de un menor de 18 o de alguien cuya edad no se sabe: web/planteles.js es público.
 
 Un dato que ESPN no trae queda como NULL ("sin dato"). En el mercado de pases el plantel puede estar desactualizado:
@@ -19,8 +20,9 @@ import re
 import sys
 import time
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pandas as pd
 import requests
@@ -28,6 +30,7 @@ import requests
 import espn
 import fichajes
 from db import leer, reemplazar
+from fuentes import prohibido
 from nombres import NOMBRES_JUGADORES, canonico, clave_jugador, persona
 from primera_b import URL_WIKI, limpiar
 from torneo import ANTERIOR, TEMPORADA, equipos_torneo
@@ -231,12 +234,94 @@ def comparar() -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- página
-def leer_correcciones(ruta: Path = CORRECCIONES) -> dict[tuple[str, str], dict]:
-    """{(equipo, id de ESPN): arreglo}. `campo` es "numero" (el que confirma la planilla de un partido, para cuando ESPN
-    le da el mismo a dos), "quitar" (no es de ese equipo) u "homonimo" (ESPN junta a dos personas en un id, ver
-    nombres.DOS_PERSONAS: sus datos personales no se usan, porque no se sabe de cuál son; `valor` es su puesto)."""
+COLUMNAS_CSV = ["equipo", "jugador_id", "jugador", "campo", "valor", "fuente", "revisado", "nota"]
+DATOS = ("nacimiento", "estatura", "nacionalidad", "puesto")   # lo que se completa cuando falta
+CAMPOS = ("numero", "camiseta", "quitar", "homonimo") + DATOS
+
+
+def leer_correcciones(ruta: Path = CORRECCIONES) -> list[dict]:
+    """Las filas de data/planteles.csv: una por dato. `jugador_id` es el de ESPN, o vacío si no tiene. `campo` es:
+      - "nacimiento", "estatura", "nacionalidad" o "puesto": solo completa lo que falta, no cambia lo que trae ESPN;
+      - "camiseta": el número de TEMPORADA que confirmó el club;
+      - "numero": el que confirma la planilla de un partido, para cuando ESPN le da el mismo a dos;
+      - "quitar": no es de ese equipo;
+      - "homonimo": ESPN junta a dos personas en un id, ver nombres.DOS_PERSONAS. Sus datos personales no se usan, porque
+        no se sabe de cuál son; `valor` es su puesto."""
     with open(ruta, encoding="utf-8-sig", newline="") as f:
-        return {(c["equipo"], c["jugador_id"]): c for c in csv.DictReader(f)}
+        lector = csv.DictReader(f)
+        if lector.fieldnames != COLUMNAS_CSV:
+            raise ValueError(f"{ruta.name}: las columnas deben ser {', '.join(COLUMNAS_CSV)}.")
+        filas = []
+        for c in lector:
+            if None in c or None in c.values():
+                raise ValueError(f"{ruta.name}, línea {lector.line_num}: sobra o falta una coma. Si un texto lleva coma, va entre comillas.")
+            filas.append({k: v.strip() for k, v in c.items()} | {"linea": lector.line_num})
+    return filas
+
+
+def error_valor(campo: str, valor: str, hoy: datetime) -> str | None:
+    """Qué tiene de malo el valor de un campo, o None."""
+    if campo == "quitar":
+        return "quitar no lleva valor" if valor else None
+    if campo in ("numero", "camiseta"):
+        return None if valor.isdigit() and 1 <= int(valor) <= 99 else f'"{valor}" no es un número de camiseta'
+    if campo in ("homonimo", "puesto"):
+        return None if valor in PUESTOS.values() else f'puesto "{valor}" no vale; usa {", ".join(PUESTOS.values())}'
+    if campo == "nacionalidad":
+        return None if valor in PAISES.values() else f'"{valor}" no está en PAISES de src/planteles.py'
+    if campo == "estatura":
+        return None if re.fullmatch(r"[12]\.\d\d", valor) and 1.55 <= float(valor) <= 2.10 else f'estatura "{valor}": va en metros con dos decimales, como 1.78'
+    try:
+        if date.fromisoformat(valor).isoformat() != valor:
+            raise ValueError
+    except ValueError:
+        return f'nacimiento "{valor}" debe ir como AAAA-MM-DD'
+    # El archivo es público: la fecha de un menor no se repite ni en el mensaje de error.
+    if edad(valor, hoy) < 18:
+        return "es menor de 18: su fecha de nacimiento no se anota"
+    return None if edad(valor, hoy) <= 45 else f"nacimiento {valor}: tendría más de 45 años"
+
+
+def revisar_correcciones(filas: list[dict], equipos: list[str], hoy: datetime | None = None) -> list[str]:
+    """Los errores de data/planteles.csv, con su línea."""
+    hoy, errores, vistos = hoy or datetime.now(), [], set()
+    for c in filas:
+        malos = [f"falta {x}" for x in ("equipo", "jugador", "campo", "fuente", "revisado") if not c[x]]
+        if c["equipo"] and c["equipo"] not in equipos:
+            malos.append(f'"{c["equipo"]}" no es uno de los equipos del torneo')
+        if c["campo"] and c["campo"] not in CAMPOS:
+            malos.append(f'campo "{c["campo"]}" no vale; usa {", ".join(CAMPOS)}')
+        elif c["campo"] and (e := error_valor(c["campo"], c["valor"], hoy)):
+            malos.append(e)
+        if c["campo"] in ("numero", "quitar", "homonimo") and not c["jugador_id"]:
+            malos.append(f"{c['campo']} necesita el jugador_id de ESPN")
+        u = urlsplit(c["fuente"])
+        if c["fuente"] and (u.scheme != "https" or "." not in u.netloc or " " in c["fuente"]):
+            malos.append(f'fuente: "{c["fuente"]}" no es una dirección web (https://…)')
+        elif c["campo"] in (*DATOS, "camiseta") and prohibido(c["fuente"]):
+            malos.append(f"fuente: {u.netloc} no se usa para los planteles")
+        try:
+            if c["revisado"] and not "2026" <= date.fromisoformat(c["revisado"]).isoformat() <= hoy.date().isoformat():
+                malos.append(f"revisado: {c['revisado']} todavía no llega o es muy antiguo")
+        except ValueError:
+            malos.append(f'revisado: "{c["revisado"]}" debe ir como AAAA-MM-DD')
+        clave = (c["equipo"], c["jugador_id"] or clave_jugador(c["jugador"]), c["campo"])
+        if clave in vistos:
+            malos.append(f"{c['campo']} está dos veces")
+        vistos.add(clave)
+        errores += [f"{CORRECCIONES.name}, línea {c['linea']} ({c['jugador'] or 'sin nombre'}): {m}" for m in malos]
+    return errores
+
+
+def cargar_correcciones(equipos: list[str]) -> list[dict]:
+    """Las correcciones, revisadas. Termina con la lista de errores si hay alguno."""
+    try:
+        filas = leer_correcciones()
+    except (ValueError, OSError) as e:
+        sys.exit(f"❌ {e}")
+    if errores := revisar_correcciones(filas, equipos):
+        sys.exit("\n".join(f"❌ {e}" for e in errores))
+    return filas
 
 
 def _uno(nombre: str, jugadores: list[dict]) -> dict | None:
@@ -247,24 +332,36 @@ def _uno(nombre: str, jugadores: list[dict]) -> dict | None:
     return jugadores[t.index[0]] if len(t) == 1 else None
 
 
+def _camino(m: dict, movimientos: list[dict]) -> list[dict]:
+    """El movimiento y los que lo trajeron hasta ahí, del último al primero: quien vuelve de un préstamo y se va sale del
+    club que lo prestó, pero ESPN lo tiene en el que jugó."""
+    antes, camino = fichajes.en_orden(movimientos), [m]
+    for a in reversed(antes[:next(i for i, x in enumerate(antes) if x is m)]):
+        if a["llega_a"] == camino[-1]["sale_de"] and clave_jugador(a["jugador"]) == clave_jugador(m["jugador"]):
+            camino.append(a)
+    return camino
+
+
 NUEVA_FILA = {"wiki": False, "llega": None, "sale": False, "falta": False}
 
 
 def armar_plantel(equipo: str, espn_: dict[str, list[dict]], wiki: list[dict], movimientos: list[dict],
-                  correcciones: dict, temporada: pd.DataFrame, en_primera: bool) -> tuple[list[dict], list[str]]:
+                  correcciones: list[dict], temporada: pd.DataFrame, en_primera: bool, empezo: bool = False) -> tuple[list[dict], list[str]]:
     """El plantel de `equipo` con los fichajes aplicados, y los avisos de lo que no calzó. `espn_`: {equipo: filas de ESPN}.
+    `empezo`: ya jugó en TEMPORADA. Antes de eso los números de ESPN y Wikipedia son los del año anterior y no se usan: solo
+    va el que confirmó el club.
 
     El que se fue (oficial) no aparece; si falta confirmarlo, aparece con `sale`. `llega`: "nuevo" o "vuelve" (de un
     préstamo). `primero`: jugó en Primera el año anterior o es refuerzo; en un equipo que sube, también quien está en su
     plantilla de Wikipedia, porque de la Primera B no hay partidos por jugador."""
     avisos, jugadores = [], []
+    arreglos = {(c["campo"], c["jugador_id"]): c for c in correcciones if c["equipo"] == equipo and c["jugador_id"]}
     for f in espn_.get(equipo, []):
-        arreglo = correcciones.get((equipo, f["jugador_id"]))
-        if arreglo and arreglo["campo"] == "quitar":
+        if ("quitar", f["jugador_id"]) in arreglos:
             continue
         jugadores.append(f | {"jugador": NOMBRES_JUGADORES.get(f["jugador_id"], f["jugador"])} | NUEVA_FILA)
-    for (e, id), arreglo in correcciones.items():
-        if e == equipo and arreglo["campo"] == "homonimo":
+    for (campo, id), arreglo in arreglos.items():
+        if campo == "homonimo":
             j = next((j for j in jugadores if j["jugador_id"] == id), None)
             if j is None:
                 jugadores.append(j := {"jugador": arreglo["jugador"], "jugador_id": id, "numero": None, "puesto": arreglo["valor"]} | NUEVA_FILA)
@@ -289,30 +386,48 @@ def armar_plantel(equipo: str, espn_: dict[str, list[dict]], wiki: list[dict], m
     veces = Counter(j["numero"] for j in jugadores)
     for j in jugadores:
         if j["numero"] is not None and veces[j["numero"]] > 1:
-            arreglo = correcciones.get((equipo, j["jugador_id"]))
-            j["numero"] = int(arreglo["valor"]) if arreglo and arreglo["campo"] == "numero" else None
+            arreglo = arreglos.get(("numero", j["jugador_id"]))
+            j["numero"] = int(arreglo["valor"]) if arreglo else None
+    if not empezo:
+        for j in jugadores:
+            j["numero"] = None
 
-    for m in (m for m in movimientos if m["sale_de"] == equipo):
-        otro = fichajes.OTRO_NOMBRE.get((equipo, clave_jugador(m["jugador"])))
-        j = next((x for x in jugadores if x["jugador_id"] == otro), None) if otro else _uno(m["jugador"], jugadores)
+    # En orden de fecha: quien vuelve de un préstamo y después se va no puede quedar en los dos equipos.
+    for m in fichajes.en_orden([m for m in movimientos if equipo in (m["sale_de"], m["llega_a"])]):
+        if m["sale_de"] == equipo:
+            otro = fichajes.OTRO_NOMBRE.get((equipo, clave_jugador(m["jugador"])))
+            j = next((x for x in jugadores if x["jugador_id"] == otro), None) if otro else _uno(m["jugador"], jugadores)
+            if j is None:
+                avisos.append(f"{equipo}: {m['jugador']} ({m['estado']}) no está en el plantel de ESPN")
+            elif m["estado"] == "oficial":
+                jugadores.remove(j)
+            else:
+                j["sale"] = True
+            continue
+        j, camino = _uno(m["jugador"], jugadores), _camino(m, movimientos)
         if j is None:
-            avisos.append(f"{equipo}: {m['jugador']} ({m['estado']}) no está en el plantel de ESPN")
-        elif m["estado"] == "oficial":
-            jugadores.remove(j)
-        else:
-            j["sale"] = True
-
-    for m in (m for m in movimientos if m["llega_a"] == equipo):
-        j = _uno(m["jugador"], jugadores)
-        if j is None:
-            origen = _uno(m["jugador"], [x | {"jugador": NOMBRES_JUGADORES.get(x["jugador_id"], x["jugador"])} for x in espn_.get(m["sale_de"], [])]) or {}
+            origen = next(filter(None, (_uno(m["jugador"], [x | {"jugador": NOMBRES_JUGADORES.get(x["jugador_id"], x["jugador"])} for x in espn_.get(a["sale_de"], [])])
+                                        for a in camino)), {})
             j = {"jugador": m["jugador"], "jugador_id": origen.get("jugador_id"), "numero": None, "puesto": m["puesto"] or origen.get("puesto"),
                  "nacimiento": origen.get("nacimiento"), "estatura": origen.get("estatura"), "nacionalidad": origen.get("nacionalidad")} | NUEVA_FILA
             jugadores.append(j)
         j["llega"], j["falta"] = "vuelve" if m["tipo"] == "retorno" else "nuevo", m["estado"] != "oficial"
-        quien, duda = fichajes.buscar_jugador(m, temporada)
+        quien, duda = next((x for a in camino if (x := fichajes.buscar_jugador(a, temporada))[0]), fichajes.buscar_jugador(m, temporada))
         j["jugador_id"] = j["jugador_id"] or quien
         j["duda"] = duda and quien is None
+
+    for c in correcciones:
+        if c["equipo"] != equipo or c["campo"] not in (*DATOS, "camiseta"):
+            continue
+        # Por su id; sin id, solo por el mismo nombre completo.
+        ids = {c["jugador_id"], persona(c["jugador_id"], equipo)}
+        suyos = [j for j in jugadores if (j["jugador_id"] in ids if c["jugador_id"] else clave_jugador(j["jugador"]) == clave_jugador(c["jugador"]))]
+        if len(suyos) != 1:
+            avisos.append(f"{equipo}: {c['jugador']} ({c['campo']} en {CORRECCIONES.name}) {'está más de una vez' if suyos else 'ya no está'} en el plantel")
+        elif c["campo"] == "camiseta":
+            suyos[0]["numero"] = int(c["valor"])
+        elif suyos[0].get(c["campo"]) is None:
+            suyos[0][c["campo"]] = float(c["valor"]) if c["campo"] == "estatura" else c["valor"]
 
     for j in jugadores:
         suyo = temporada[temporada["jugador_id"] == j["jugador_id"]]
@@ -350,7 +465,9 @@ def exportar() -> None:
     if p.empty:
         sys.exit("La base no tiene planteles: python src/planteles.py descargar")
     por_equipo, wiki = _por_equipo(p), _por_equipo(w)
-    temporada, correcciones, hoy = fichajes.por_temporada(ANTERIOR), leer_correcciones(), datetime.now()
+    temporada, correcciones, hoy = fichajes.por_temporada(ANTERIOR), cargar_correcciones(equipos), datetime.now()
+    jugados = leer("SELECT local, visita FROM partidos WHERE temporada = :t AND estado = 'FT'", t=TEMPORADA)
+    empezaron = {canonico(e) for e in [*jugados["local"], *jugados["visita"]]}
     en_primera = set(leer("SELECT DISTINCT local FROM partidos WHERE temporada = :t", t=ANTERIOR)["local"].map(canonico))
     salida, faltan = {}, []
     for e in equipos:
@@ -358,7 +475,7 @@ def exportar() -> None:
             print(f"⚠️  {e}: sin plantel")
             continue
         suya = wiki.get(e, [])
-        jugadores, avisos = armar_plantel(e, por_equipo, suya, movimientos, correcciones, temporada, e in en_primera)
+        jugadores, avisos = armar_plantel(e, por_equipo, suya, movimientos, correcciones, temporada, e in en_primera, e in empezaron)
         faltan += avisos
         jugadores.sort(key=lambda j: (-(j["pj"] or 0), j["numero"] or 999, clave_jugador(j["jugador"])))
         # La estatura se cuenta sobre los adultos: a los demás no se les muestra.
@@ -375,7 +492,7 @@ def exportar() -> None:
         f" {json.dumps(e, ensure_ascii=False)}: {{\n  \"actualizado\": \"{d['actualizado']}\",\n  \"primera\": {json.dumps(d['primera'])}, "
         f"\"estatura\": {json.dumps(d['estatura'])}, \"wiki\": {json.dumps(d['wiki'])},\n  \"jugadores\": [\n"
         + ",\n".join(json.dumps(f, ensure_ascii=False, separators=(",", ":")) for f in d["jugadores"]) + "]}" for e, d in salida.items())
-    SALIDA.write_text("// Se genera con: python src/planteles.py exportar. Datos de ESPN, data/fichajes.csv y Wikipedia (CC BY-SA 4.0).\n"
+    SALIDA.write_text("// Se genera con: python src/planteles.py exportar. Datos de ESPN, data/fichajes.csv, data/planteles.csv y Wikipedia (CC BY-SA 4.0).\n"
                       f"window.PLANTELES = {{\"temporada\": {TEMPORADA}, \"anio\": {ANTERIOR}, \"columnas\": {json.dumps(COLUMNAS)}, \"equipos\": {{\n{lineas}}}}};\n",
                       encoding="utf-8")
     n = sum(len(d["jugadores"]) for d in salida.values())
@@ -396,6 +513,8 @@ if __name__ == "__main__":
             sale, llega = t[t["sigue_en_anterior"].notna()], t[t["ya_en_nuevo"].notna()]
             print(f"\nSalen de uno de los 16: {len(sale)}; ESPN todavía los tiene ahí: {int(sale['sigue_en_anterior'].sum())}")
             print(f"Llegan a uno de los 16: {len(llega)}; ESPN ya los tiene ahí: {int(llega['ya_en_nuevo'].sum())}")
+        elif sys.argv[1:] == ["revisar"]:
+            print(f"✅ {CORRECCIONES.name}: {len(cargar_correcciones(equipos_torneo()))} filas, sin errores.")
         elif sys.argv[1:] == ["exportar"]:
             exportar()
         else:

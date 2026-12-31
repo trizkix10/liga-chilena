@@ -8,8 +8,8 @@ window.FICHAJES = {
    "refuerzos": null,
    "vuelven": null,
    "salen": {
-    "n": 1,
-    "confirmar": 0
+    "n": 2,
+    "confirmar": 1
    }
   },
   "Cobreloa": {
@@ -220,6 +220,7 @@ window.FICHAJES = {
   },
   {
    "j": "Marco Collao",
+   "antes": "Marco Collao Ramos",
    "puesto": "Medio",
    "de": "Audax Italiano",
    "a": "",
@@ -231,7 +232,19 @@ window.FICHAJES = {
     "https://www.enlalinea.cl/jugador-pretendido-por-cobreloa-se-despide-de-su-club-con-un-emotivo-mensaje/"
    ],
    "nota": "El jugador se despidió, según un solo medio. Falta que Audax Italiano lo confirme.",
-   "g": "duda"
+   "g": {
+    "pj": 25,
+    "min": 1722,
+    "goles": 1,
+    "en": [
+     {
+      "e": "Audax Italiano",
+      "pj": 25,
+      "min": 1722,
+      "goles": 1
+     }
+    ]
+   }
   },
   {
    "j": "Javier Rivera",

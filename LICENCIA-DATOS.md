@@ -17,7 +17,8 @@ El código tiene licencia [MIT](LICENSE). Los datos van aparte, porque la mayor�
 - `web/copas.js`.
 - En `web/datos.js`, los partidos de 2017 a 2021 del historial entre equipos, y en `web/estadisticas.js`, los árbitros. Llegan por [chile-primera-historica](https://github.com/miguelcarcamov/chile-primera-historica): cítala también.
 - En `data/fichajes.csv` y `web/fichajes.js`, los movimientos cuyo link es el anexo de transferencias.
-- En `web/planteles.js`, lo que completa a San Luis y Cobreloa.
+- En `web/planteles.js`, lo que completa a San Luis y Cobreloa y los datos de `data/planteles.csv` que vienen de Wikipedia.
+- En `data/planteles.csv`, las filas cuya `fuente` es Wikipedia. El link lleva a la revisión usada, y ahí están sus autores.
 
 ## Lo ajeno, sin licencia de este proyecto
 
@@ -27,7 +28,7 @@ Resultados, goles, estadísticas, planteles, números de camiseta, nombres e ide
 
 | Archivo | De este proyecto (CC BY-SA 4.0) | Ajeno |
 |---|---|---|
-| `data/planteles.csv` | `campo`, `revisado` y `nota` | `jugador_id` y `jugador`, de ESPN. `valor`: el número sale de la planilla del partido en ESPN; el puesto, de campeonatochileno.cl o ESPN, según `fuente`. `equipo`: el club según ESPN |
+| `data/planteles.csv` | `campo`, `revisado` y `nota` | `jugador_id` y `jugador`, de ESPN. `valor`: el número sale de la planilla del partido en ESPN; el puesto, de campeonatochileno.cl, ESPN o Wikipedia; el nacimiento, la estatura y la nacionalidad, del sitio del club o de Wikipedia. Lo dice `fuente` en cada fila. `equipo`: el club según ESPN |
 | `data/predicciones.csv` | `hecha_en`, `p_local`, `p_empate`, `p_visita`, `goles_local` y `goles_visita` (son los esperados) y `version_modelo` | `partido_id`, `temporada`, `fecha_partido`, `local` y `visita`: el calendario de ESPN |
 | `data/predicciones_conteos.csv` | Las mismas columnas de cálculo: esperados, dispersión, rangos y bases | Las mismas del calendario |
 | `data/correcciones.csv` | `revisado` y `nota` | `partido_id` y `fecha_mala`, de API-Football. `fecha`, de ESPN, comprobada en Wikipedia |

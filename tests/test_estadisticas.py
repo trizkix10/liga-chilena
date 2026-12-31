@@ -15,6 +15,7 @@ import requests
 import db
 import estadisticas
 import planteles
+import proyeccion
 
 
 def evento(id, local, visita, gl, gv, fecha="2018-03-03T21:00Z", año=2018):
@@ -222,17 +223,22 @@ def de_espn(id, nombre, numero=None, nacimiento="2000-01-01", **otros):
             "nacionalidad": "Chile"} | otros
 
 
-def pase(jugador, sale, llega, estado="oficial", tipo="compra"):
-    return {"jugador": jugador, "puesto": "", "sale_de": sale, "llega_a": llega, "tipo": tipo, "estado": estado}
+def pase(jugador, sale, llega, estado="oficial", tipo="compra", fecha="2026-12-20"):
+    return {"jugador": jugador, "puesto": "", "sale_de": sale, "llega_a": llega, "tipo": tipo, "estado": estado, "fecha": fecha}
+
+
+def dato(campo, valor="", id="", jugador="", **otros):
+    return {"equipo": "Everton", "jugador_id": id, "jugador": jugador, "campo": campo, "valor": valor, "fuente": "https://club.cl/x",
+            "revisado": "2026-12-20", "nota": "", "linea": 2} | otros
 
 
 class PlantelDeLaPagina(unittest.TestCase):
     TEMPORADA = pd.DataFrame({"jugador_id": ["1"], "jugador": ["Uno Pérez"], "equipo": ["Everton"], "pj": [12], "goles": [3]})
 
-    def armar(self, espn_, wiki=(), movimientos=(), correcciones=None, en_primera=True):
+    def armar(self, espn_, wiki=(), movimientos=(), correcciones=(), en_primera=True, empezo=True):
         with mock.patch.object(planteles.fichajes, "buscar_jugador", lambda m, t: (None, False)):
-            lista, avisos = planteles.armar_plantel("Everton", {"Everton": espn_}, list(wiki), list(movimientos), correcciones or {},
-                                                    self.TEMPORADA, en_primera)
+            lista, avisos = planteles.armar_plantel("Everton", {"Everton": espn_}, list(wiki), list(movimientos), list(correcciones),
+                                                    self.TEMPORADA, en_primera, empezo)
         return {j["jugador"]: j for j in lista}, avisos
 
     def test_wikipedia(self):
@@ -250,6 +256,39 @@ class PlantelDeLaPagina(unittest.TestCase):
         self.assertEqual(marcas, {"Dos Díaz": "s", "Tres Lara": "", "Cuatro Rey": "np", "Cinco Sol": "vc"})
         self.assertEqual(len(avisos), 1)
 
+    def test_movimientos_en_orden_de_fecha(self):
+        vuelve = pase("Uno Pérez", "Otro", "Everton", tipo="retorno", fecha="2026-12-10")
+        casos = {"vuelve y se va": ([pase("Uno Pérez", "Everton", "Tercero", tipo="libre")], None),
+                 "vuelve y se va el mismo día": ([pase("Uno Pérez", "Everton", "Tercero", fecha="2026-12-10")], None),
+                 "vuelve y su salida está por confirmar": ([pase("Uno Pérez", "Everton", "Tercero", "por confirmar")], "vsp"),
+                 "vuelve y su salida por confirmar no tiene fecha": ([pase("Uno Pérez", "Everton", "", "por confirmar", fecha="")], "vsp"),
+                 "se va a préstamo tras volver": ([pase("Uno Pérez", "Everton", "Tercero", tipo="préstamo")], None),
+                 "vuelve, se va y lo fichan de nuevo": ([pase("Uno Pérez", "Everton", "Tercero"), pase("Uno Pérez", "Tercero", "Everton", fecha="2026-12-21")], "np")}
+        for caso, (despues, marcas) in casos.items():
+            for orden in ([vuelve, *despues], [*despues[::-1], vuelve]):   # el orden de las filas del archivo no importa
+                with self.subTest(caso):
+                    t, avisos = self.armar([de_espn(2, "Dos Díaz")], movimientos=orden)
+                    self.assertEqual({n: planteles.fila_publica(j | {"primero": j["llega"] == "nuevo" or n == "Uno Pérez"}, HOY)[-1] for n, j in t.items()},
+                                     {"Dos Díaz": ""} | ({"Uno Pérez": marcas} if marcas else {}))
+                    self.assertEqual(avisos, [])
+
+    def test_comparar_jugadores_ubica_a_quien_vuelve_de_un_prestamo(self):
+        """Cada uno en un solo equipo: el que lo ficha, antes que el club al que vuelve."""
+        filas = lambda e, *j: [x | {"equipo": e, "descargado": "2026-12-20"} for x in j]
+        tablas = {"planteles": pd.DataFrame(filas("Everton", de_espn(1, "Uno Pérez")) + filas("Cobresal", de_espn(2, "Dos Díaz"))),
+                  "plantillas_wiki": pd.DataFrame(columns=["equipo", "numero"])}
+        vuelve = pase("Uno Pérez", "Everton", "Colo-Colo", tipo="retorno", fecha="2026-12-10")
+        casos = {"vuelve": ([], "Colo-Colo"), "vuelve y se va": ([pase("Uno Pérez", "Colo-Colo", "Cobresal")], "Cobresal"),
+                 "vuelve y su salida está por confirmar": ([pase("Uno Pérez", "Colo-Colo", "Cobresal", "por confirmar")], "Cobresal"),
+                 "se va a préstamo tras volver": ([pase("Uno Pérez", "Colo-Colo", "Everton", tipo="préstamo")], "Everton"),
+                 "se va fuera de Primera": ([pase("Uno Pérez", "Colo-Colo", "Otro")], None)}
+        for caso, (despues, equipo) in casos.items():
+            with self.subTest(caso), mock.patch.object(proyeccion, "leer", lambda q: next(t for n, t in tablas.items() if n in q)), \
+                    mock.patch.multiple(planteles.fichajes, por_temporada=lambda t: self.TEMPORADA,
+                                        cargar=lambda con_red: ([vuelve, *despues], [], ["Cobresal", "Colo-Colo", "Everton"])), \
+                    mock.patch.object(planteles, "leer_correcciones", list):
+                self.assertEqual(proyeccion.planteles_actuales().get("1", (None,))[0], equipo)
+
     def test_primero_los_que_jugaron(self):
         t, _ = self.armar([de_espn(1, "Uno Pérez"), de_espn(2, "Dos Díaz")])
         self.assertEqual([(j["pj"], j["goles"], j["primero"]) for j in t.values()], [(12, 3, True), (None, None, False)])
@@ -259,8 +298,42 @@ class PlantelDeLaPagina(unittest.TestCase):
     def test_numeros_repetidos(self):
         filas = [de_espn(1, "Uno Pérez", 7), de_espn(2, "Dos Díaz", 7), de_espn(3, "Tres Lara", 8)]
         self.assertEqual([j["numero"] for j in self.armar(filas)[0].values()], [None, None, 8])
-        arreglo = {("Everton", "2"): {"campo": "numero", "valor": "7"}}
+        arreglo = [dato("numero", "7", "2")]
         self.assertEqual([j["numero"] for j in self.armar(filas, correcciones=arreglo)[0].values()], [None, 7, 8])
+
+    def test_numeros_antes_de_empezar_solo_los_que_confirma_el_club(self):
+        filas = [de_espn(1, "Uno Pérez", 7), de_espn(2, "Dos Díaz", 9)]
+        t, _ = self.armar(filas, correcciones=[dato("numero", "7", "1"), dato("camiseta", "10", "2")], empezo=False)
+        self.assertEqual([j["numero"] for j in t.values()], [None, 10])
+
+    def test_completar_solo_lo_que_falta(self):
+        c = [dato("nacimiento", "1999-05-05", "1"), dato("estatura", "1.75", "1"), dato("nacimiento", "2001-02-03", jugador="Dos Rey"),
+             dato("nacionalidad", "Perú", jugador="Dos Rey"), dato("nacionalidad", "Perú", jugador="Otro Rey")]
+        t, avisos = self.armar([de_espn(1, "Uno Pérez", estatura=None)], movimientos=[pase("Dos Rey", "Otro", "Everton")], correcciones=c)
+        self.assertEqual((t["Uno Pérez"]["nacimiento"], t["Uno Pérez"]["estatura"]), ("2000-01-01", 1.75))   # lo de ESPN no cambia
+        self.assertEqual([t["Dos Rey"][x] for x in planteles.DATOS], ["2001-02-03", None, "Perú", None])
+        self.assertEqual(len(avisos), 1)   # Otro Rey no está: sin id se une solo por el nombre completo
+
+    def test_revisar_el_archivo(self):
+        revisar = lambda *filas: planteles.revisar_correcciones([dato(**{"jugador": "Uno Pérez"} | f) for f in filas], ["Everton"], HOY)
+        self.assertEqual(revisar({"campo": "nacimiento", "valor": "2008-12-22"}, {"campo": "estatura", "valor": "1.78"}, {"campo": "nacionalidad", "valor": "Chile"},
+                                 {"campo": "puesto", "valor": "Medio"}, {"campo": "camiseta", "valor": "10"}, {"campo": "quitar", "id": "3"}), [])
+        menor, = revisar({"campo": "nacimiento", "valor": "2008-12-23"})
+        self.assertIn("es menor de 18", menor)
+        self.assertNotIn("2008", menor)   # el error no repite la fecha
+        for mala in ({"campo": "nacimiento", "valor": "5/5/1999"}, {"campo": "estatura", "valor": "178"}, {"campo": "nacionalidad", "valor": "Chilena"},
+                     {"campo": "puesto", "valor": "Lateral"}, {"campo": "camiseta", "valor": "0"}, {"campo": "peso", "valor": "80"}, {"campo": "quitar"},
+                     {"campo": "puesto", "valor": "Medio", "equipo": "Otro"}, {"campo": "puesto", "valor": "Medio", "fuente": ""},
+                     {"campo": "puesto", "valor": "Medio", "fuente": "https://www.transfermarkt.es/x"}, {"campo": "puesto", "valor": "Medio", "fuente": "https://x.com/a/status/1"},
+                     {"campo": "puesto", "valor": "Medio", "revisado": "2026-12-23"}):
+            with self.subTest(mala):
+                self.assertEqual(len(revisar(mala)), 1)
+        self.assertEqual(len(revisar({"campo": "puesto", "valor": "Medio"}, {"campo": "puesto", "valor": "Defensa"})), 1)   # repetido
+
+    def test_el_archivo_del_proyecto(self):
+        filas = planteles.leer_correcciones()
+        self.assertEqual(planteles.revisar_correcciones(filas, sorted({c["equipo"] for c in filas})), [])
+        self.assertLessEqual({c["equipo"] for c in filas}, set(planteles.fichajes.NOMBRES.values()))
 
     def test_nacimientos_distintos_quedan_sin_dato(self):
         w = {"jugador": "Uno Pérez", "numero": 5, "puesto": "Defensa", "nacimiento": "2007-03-03", "nacionalidad": "Chile"}
@@ -270,11 +343,13 @@ class PlantelDeLaPagina(unittest.TestCase):
         self.assertEqual(j["nacimiento"], "2007-03-03")
 
     def test_quitar_y_homonimo(self):
-        c = {("Everton", "2"): {"campo": "quitar", "valor": ""}, ("Everton", "3"): {"campo": "homonimo", "valor": "Defensa", "jugador": "Tres Lara"}}
+        c = [dato("quitar", id="2"), dato("homonimo", "Defensa", "3", "Tres Lara")]
         t, _ = self.armar([de_espn(1, "Uno Pérez"), de_espn(2, "Dos Díaz"), de_espn(3, "Tres Lara")], correcciones=c)
         self.assertEqual(set(t), {"Uno Pérez", "Tres Lara"})
         self.assertEqual([t["Tres Lara"][x] for x in ("nacimiento", "estatura", "nacionalidad")], [None] * 3)
         self.assertEqual(t["Tres Lara"]["puesto"], "Defensa")   # el del arreglo, no el que trae ESPN
+        t, _ = self.armar([de_espn(3, "Tres Lara")], correcciones=[*c[1:], dato("nacimiento", "1998-01-02", "3")])
+        self.assertEqual([t["Tres Lara"][x] for x in ("nacimiento", "estatura")], ["1998-01-02", None])   # el comprobado sí
 
     def test_menores_y_sin_edad_no_llevan_datos_personales(self):
         publica = lambda nacimiento: planteles.fila_publica(self.armar([de_espn(1, "Uno Pérez", 7, nacimiento)])[0]["Uno Pérez"], HOY)[3:6]

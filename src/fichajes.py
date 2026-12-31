@@ -310,12 +310,23 @@ def buscar_jugador(f: dict, temporada: pd.DataFrame) -> tuple[str | None, bool]:
     return None, duda
 
 
+def en_orden(movimientos: list[dict]) -> list[dict]:
+    """Los movimientos por fecha. El mismo día, primero la vuelta de un préstamo: hay que volver para poder irse. Sin fecha van al final,
+    porque todavía no pasan."""
+    return sorted(movimientos, key=lambda m: (m.get("fecha") or "9999", m["tipo"] != "retorno"))
+
+
 def salidas(fichajes: list[dict], temporada: pd.DataFrame, ultimo: dict[tuple[str, str], str] | None = None) -> tuple[dict[tuple[str, str], str], list[str]]:
     """({(id de ESPN, equipo del que sale): estado}, dudas). La clave lleva el equipo: un homónimo que juega en otro no se toca. Si
     el nombre no se puede unir con un solo jugador, no se marca a nadie y va en `dudas`. `ultimo` es el día del último partido de
-    cada (id, equipo): si es posterior a la salida, o la salida no tiene fecha, el jugador sigue ahí."""
-    salen, dudas = {}, []
+    cada (id, equipo): si es posterior a la salida, o la salida no tiene fecha, el jugador sigue ahí. También sigue quien se fue y
+    después volvió al mismo equipo, como al renovar un préstamo."""
+    salen, dudas, orden = {}, [], en_orden(fichajes)
+    volvio = {id(f) for i, f in enumerate(orden) if any(m["estado"] == "oficial" and m["llega_a"] == f["sale_de"]
+                                                       and clave_jugador(m["jugador"]) == clave_jugador(f["jugador"]) for m in orden[i + 1:])}
     for f in fichajes:
+        if id(f) in volvio:
+            continue
         quien, duda = buscar_jugador(f, temporada)
         if quien is None:
             dudas += [f"{f['jugador']} ({f['sale_de']})"] if duda else []

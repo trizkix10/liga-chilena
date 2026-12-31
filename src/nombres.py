@@ -152,6 +152,38 @@ CON_TILDE = {
     "209622": "Nicolás Araya",           # Deportes Concepción
     "253932": "Matías Bórquez",          # Limache
     "286861": "José Sanhueza",           # U. de Concepción
+    # Confirmados en la plantilla de 2027 del club en Wikipedia en español, 31 de diciembre de 2026
+    "265882": "Óliver Rojas",            # Audax Italiano
+    "200689": "Álvaro Delgado",          # Cobreloa
+    "181846": "Bastián San Juan",        # Cobreloa
+    "205044": "Sebastián Zúñiga",        # Cobreloa
+    "382913": "Aníbal Gajardo",          # Cobresal
+    "289048": "Benjamín Ramírez",        # Cobresal
+    "382910": "Yair Guzmán",             # Cobresal
+    "339096": "Bastián Silva",           # Colo-Colo
+    "402359": "Sebastián Vega",          # Colo-Colo
+    "204805": "Benjamín Gazzolo",        # Coquimbo Unido
+    "421102": "Diego Chávez",            # Coquimbo Unido
+    "302918": "Elvis Hernández",         # Coquimbo Unido
+    "401132": "Amaro León",              # Everton
+    "259195": "Benjamín Berríos",        # Everton
+    "365956": "Gustavo Charrupí",        # Everton
+    "205426": "Joaquín Moya",            # Everton
+    "401126": "José Hernández",          # Everton
+    "388813": "Álvaro Abarzúa",          # Huachipato
+    "302208": "Fabricio Díaz",           # La Serena
+    "308112": "Joaquín Gutiérrez",       # La Serena
+    "399361": "Martín Zepeda",           # La Serena
+    "297130": "Diego Carreño",           # O'Higgins
+    "235829": "Omar Carabalí",           # O'Higgins
+    "120602": "Ariel Martínez",          # Palestino
+    "381140": "Nicolás L'Huillier",      # U. Católica
+    "419731": "Agustín Korn",            # U. de Chile
+    "410338": "Andrés Bolaño",           # U. de Chile
+    "360439": "Elías Rojas",             # U. de Chile
+    "345354": "Jhon Cortés",             # U. de Chile
+    "343230": "Claudio Chandía",         # Ñublense
+    "142502": "Joaquín González",        # Ñublense
 }
 
 # Nombres que ESPN trae a medias, por su identificador. Confirmados el 22 de diciembre de 2026 en las fuentes de cada línea.
@@ -174,11 +206,43 @@ DE_PRENSA = {
     "289045": "Daniel González",         # U. Católica. RedGol y ficha de campeonatochileno.cl (ANFP)
     "134171": "Lorenzo Reyes",           # Ñublense. Cancha Llena y FotMob
     "310726": "Nicolás Ferreyra",        # U. La Calera. PrensaFútbol. El 180904 es otro del mismo nombre (U. La Calera 2024 y La Serena 2025)
+    # Wikipedia: la plantilla de 2027 del club en la edición en español, 31 de diciembre de 2026. Muchos son juveniles que ESPN trae con
+    # todos sus nombres y apellidos.
+    "238838": "Marco Collao",            # Audax Italiano. Wikipedia
+    "399824": "Martín Jiménez",          # Audax Italiano. Wikipedia
+    "3098390": "Camilo Orellana",        # Cobreloa. Su ficha en cobreloa.cl y Wikipedia
+    "3098391": "Esteban Gallardo",       # Cobreloa. Wikipedia
+    "222011": "Jorge Gatica",            # Cobreloa. Su ficha en cobreloa.cl y Wikipedia
+    "380924": "Milan Roki",              # Cobresal. Su ficha en cdcobresal.cl y Wikipedia
+    "309472": "Franco Frías",            # Cobresal. Su ficha en cdcobresal.cl y Wikipedia
+    "5335746": "Maikel Peña",            # Colo-Colo. Wikipedia
+    "182085": "Marcos Bolados",          # Colo-Colo. Wikipedia
+    "382774": "Martín Mundaca",          # Coquimbo Unido. Su ficha en coquimbounido.cl y Wikipedia
+    "3099639": "Joaquín Rojas",          # Coquimbo Unido. Wikipedia
+    "5330609": "Salvador Muñoz",         # Coquimbo Unido. Wikipedia
+    "3142813": "Benjamín Sepúlveda",     # Deportes Concepción. Wikipedia
+    "3099021": "Claudio Toro",           # Deportes Concepción. elconce.cl y Wikipedia
+    "3099655": "Tomás Carrillo",         # Deportes Concepción. elconce.cl y Wikipedia
+    "3102246": "David Larrahondo",       # Huachipato. Wikipedia
+    "420988": "Martin Smith",            # Limache. Wikipedia
+    "306798": "Nicolás Meza",            # Palestino. Su ficha en palestino.cl y Wikipedia
+    "361187": "Juan Francisco Rossel",   # U. Católica. Wikipedia
+    "3101220": "Mathías Contreras",      # U. Católica. Wikipedia
+    "3112746": "Diego Cofré",            # U. de Chile. Wikipedia
+    "271216": "Michael Vadulli",         # Audax Italiano. audaxitaliano.cl, ficha de la ANFP y Wikipedia
+    "170552": "Jovany Campusano",        # Ñublense. Ficha de campeonatochileno.cl (ANFP) y Wikipedia
 }
 # El nombre anterior sigue sirviendo para encontrarlos en el buscador y para los links de sus fichas.
 OTROS_NOMBRES = {
     "141825": "Marcelo Correa", "301762": "Aaron Astullido", "380433": "Ian Gargues", "272821": "Stefan Pino", "252099": "Augosto Aguirre",
     "185797": "Bryan Vejar", "307472": "Sergio Ñúñez", "289045": "Daniel Gónzalez", "134171": "Lolo Reyes", "310726": "Brian Nicolas Ferreyra",
+    "238838": "Marco Collao Ramos", "399824": "Martín Vicente Jiménez Salinas", "3098390": "Camilo Esteban Orellana Cornejo",
+    "3098391": "Esteban Moisés Gallardo Cerda", "222011": "Jorge Gática", "380924": "Milán Roki", "309472": "Franco Farías",
+    "5335746": "Maikel Jhoan Peña Mera", "182085": "Marco Bolados", "382774": "Martín Barraza", "3099639": "Joaquín Esteban Rojas Torres",
+    "5330609": "Salvador Marcel Muñoz Bizien", "3142813": "Benjamín Ignacio Sepúlveda Bizama", "3099021": "Claudio Bairon Toro Soto",
+    "3099655": "Tomas Alonso Carrillo Zurita", "3102246": "David Larrahondo Caicedo", "420988": "Martins Smith",
+    "306798": "Nicolás Alonso Meza Muñoz", "361187": "Juan Rossel", "3101220": "Mathias Ignacio Contreras Blanco",
+    "3112746": "Diego Antonio Cofré Núñez", "271216": "Michael Fuentes", "170552": "Giovanni Campusano",
 }
 NOMBRES_JUGADORES = CON_TILDE | COMPLETOS | DE_PRENSA
 

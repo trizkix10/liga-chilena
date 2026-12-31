@@ -253,6 +253,17 @@ class QuienMarca(unittest.TestCase):
         self.assertIn("Juan Pérez", lista("2027-01-10", "2027-02-01 20:00"))
         self.assertIn("Juan Pérez", lista("", "2027-02-01 20:00"))                              # sin fecha no se sabe
 
+    def test_quien_vuelve_de_un_prestamo(self):
+        """El que se va y vuelve al mismo equipo sigue en su lista. El que vuelve de un préstamo y se va, no."""
+        fin = fila(tipo="retorno", llega_a="Colo-Colo", fecha="2026-12-10")          # termina su préstamo en Huachipato
+        de_nuevo = fila(tipo="préstamo", sale_de="Colo-Colo", llega_a="Huachipato", fecha="2026-12-10")
+        for filas in ((fin, de_nuevo), (de_nuevo, fin)):
+            self.assertIn("Juan Pérez", [x["j"] for x in self.lista(*filas)["Huachipato"]])
+        self.assertNotIn("Juan Pérez", [x["j"] for x in self.lista(fin, de_nuevo | {"estado": "por confirmar"})["Huachipato"]])
+        se_va = fila(tipo="libre", llega_a="Cobresal", fecha="2026-12-20")
+        for filas in ((fila(tipo="retorno", sale_de="San Luis", llega_a="Huachipato", fecha="2026-12-10"), se_va), (fin, de_nuevo, se_va)):
+            self.assertNotIn("Juan Pérez", [x["j"] for x in self.lista(*filas)["Huachipato"]])
+
     def test_dos_del_mismo_nombre_en_el_mismo_equipo(self):
         d = self.lista(fila(jugador="Pedro Soto", sale_de="Ñublense", llega_a="Colo-Colo"))
         self.assertEqual([x["j"] for x in d["Ñublense"]], ["Pedro Soto", "Pedro Soto"])
