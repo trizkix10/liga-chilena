@@ -147,8 +147,8 @@ window.FICHAJES = {
     "confirmar": 0
    },
    "salen": {
-    "n": 4,
-    "confirmar": 4
+    "n": 3,
+    "confirmar": 3
    }
   },
   "Ñublense": {
@@ -434,33 +434,6 @@ window.FICHAJES = {
    }
   },
   {
-   "j": "Bianneider Tamayo",
-   "puesto": "Defensa",
-   "de": "U. de Chile",
-   "a": "",
-   "tipo": "",
-   "fecha": "2026-12-29",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://redgol.cl/udechile/el-gesto-de-bianneider-tamayo-con-su-familia-a-la-espera-de-su-salida-de-u-de-chile"
-   ],
-   "nota": "Un solo medio da su salida por probable. Falta un acuerdo con otro club.",
-   "g": {
-    "pj": 9,
-    "min": 605,
-    "goles": 1,
-    "en": [
-     {
-      "e": "U. de Chile",
-      "pj": 9,
-      "min": 605,
-      "goles": 1
-     }
-    ]
-   }
-  },
-  {
    "j": "Mateo Jadrijevic",
    "puesto": "Arquero",
    "de": "U. Católica",
@@ -548,33 +521,6 @@ window.FICHAJES = {
       "pj": 26,
       "min": 2043,
       "goles": 1
-     }
-    ]
-   }
-  },
-  {
-   "j": "Felipe Campos",
-   "puesto": "Defensa",
-   "de": "Ñublense",
-   "a": "",
-   "tipo": "",
-   "fecha": "2026-12-27",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://radiocontacto.cl/2026/12/27/nublense-se-renueva-nuevo-tecnico-siete-renovaciones-y-tres-posibles-bajas/"
-   ],
-   "nota": "Es una posible salida. Falta que Ñublense la confirme.",
-   "g": {
-    "pj": 20,
-    "min": 1226,
-    "goles": 0,
-    "en": [
-     {
-      "e": "Ñublense",
-      "pj": 20,
-      "min": 1226,
-      "goles": 0
      }
     ]
    }
