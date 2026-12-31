@@ -85,7 +85,7 @@ class CopiarLaFicha(unittest.TestCase):
                 self.assertTrue(pagina.locator("#link-ficha").input_value().endswith("?ficha=" + clave))
 
     def test_un_aviso_sin_revisar_se_oculta_solo(self):
-        aviso = """FICHAJES.avisos_dias = 7; FICHAJES.avisos = [{ equipo: "Ñublense", titulo: "Aviso de prueba", detalle: "Detalle.", revisado: "2026-12-27", links: ["https://knowledge.fifa.com/registration-bans"] }];"""
+        aviso = """FICHAJES.avisos_dias = 7; FICHAJES.medios["knowledge.fifa.com"] = "FIFA"; FICHAJES.avisos = [{ equipo: "Ñublense", titulo: "Aviso de prueba", detalle: "Detalle.", revisado: "2026-12-27", links: ["https://knowledge.fifa.com/registration-bans"] }];"""
         datos = (WEB / "fichajes.js").read_text(encoding="utf-8") + aviso
         for dia, visibles in (("2026-12-27", 1), ("2027-01-03", 1), ("2027-01-04", 0)):
             for ancho, alto in TAMANOS:
