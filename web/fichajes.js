@@ -158,8 +158,8 @@ window.FICHAJES = {
    },
    "vuelven": null,
    "salen": {
-    "n": 11,
-    "confirmar": 4
+    "n": 7,
+    "confirmar": 0
    }
   }
  },
@@ -548,33 +548,6 @@ window.FICHAJES = {
       "pj": 26,
       "min": 2043,
       "goles": 1
-     }
-    ]
-   }
-  },
-  {
-   "j": "Matías Plaza",
-   "puesto": "",
-   "de": "Ñublense",
-   "a": "",
-   "tipo": "",
-   "fecha": "2026-12-27",
-   "anuncia": "prensa",
-   "estado": "por confirmar",
-   "links": [
-    "https://radiocontacto.cl/2026/12/27/nublense-se-renueva-nuevo-tecnico-siete-renovaciones-y-tres-posibles-bajas/"
-   ],
-   "nota": "Es una posible salida. Falta que Ñublense la confirme.",
-   "g": {
-    "pj": 29,
-    "min": 1862,
-    "goles": 4,
-    "en": [
-     {
-      "e": "Ñublense",
-      "pj": 29,
-      "min": 1862,
-      "goles": 4
      }
     ]
    }

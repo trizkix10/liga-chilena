@@ -639,7 +639,7 @@ window.PLANTELES = {"temporada": 2027, "anio": 2026, "columnas": ["jugador", "pu
   "primera": true, "estatura": true, "wiki": null,
   "jugadores": [
 ["Nicola Pérez","Arquero",1,"1990-02-05",1.8,"Uruguay",30,0,"p"],
-["Matías Plaza","Medio",10,"2001-02-22",1.7,"Chile",29,4,"sp"],
+["Matías Plaza","Medio",10,"2001-02-22",1.7,"Chile",29,4,"p"],
 ["Manuel Rivera","Medio",28,"1996-02-17",1.75,"Chile",29,1,"p"],
 ["Lionel Altamirano","Delantero",null,"1992-11-11",null,"Argentina",29,10,"ncp"],
 ["Giovanni Campusano","Medio",14,"1993-01-29",1.65,"Chile",28,0,"p"],
