@@ -90,6 +90,63 @@ class Avisos(unittest.TestCase):
         self.assertEqual((d["avisos"][0]["revisado"], d["avisos_dias"], d["medios"]), ("2026-12-27", 7, {"knowledge.fifa.com": "FIFA"}))
 
 
+class Descartados(unittest.TestCase):
+    """Lo que se sacó por ser falso solo vuelve con una noticia posterior."""
+    D = {"jugador": "Juan Pérez", "club": "Huachipato", "descartado": "sale", "fecha": "2026-12-15", "link": "https://diario.cl/sigue", "motivo": "El club confirmó que sigue.", "linea": 2}
+
+    def errores(self, *filas, **cambios) -> str:
+        return "\n".join(f.revisar_descartados([self.D | cambios], list(filas), HOY))
+
+    def test_solo_vuelve_con_una_noticia_posterior(self):
+        for fecha, vuelve in (("2026-12-10", False), ("2026-12-15", False), ("", False), ("2026-12-16", True)):
+            with self.subTest(fecha=fecha):
+                dice = self.errores(fila(fecha=fecha, llega_a="", linea=7))
+                self.assertEqual(dice == "", vuelve, dice)
+                if not vuelve:
+                    self.assertIn("línea 7 (Juan Pérez): su salida de Huachipato se descartó el 2026-12-15", dice)
+
+    def test_una_nota_vieja_no_vuelve_con_otra_fecha(self):
+        for link, vuelve in (("https://radio.cl/2026/12/14/posibles-bajas/", False), ("https://radio.cl/nota/2026-12-15/1.html", False), ("https://radio.cl/2026/12/18/se-va/", True)):
+            self.assertEqual(self.errores(fila(fecha="2026-12-18", link=link)) == "", vuelve, link)
+
+    def test_es_de_ese_jugador_ese_club_y_ese_sentido(self):
+        self.assertIn("se descartó", self.errores(fila(jugador="JUAN PEREZ")))   # aunque cambie de destino o esté escrito de otra forma
+        for otra in (fila(jugador="José Pérez"), fila(sale_de="Colo-Colo"), fila(sale_de="San Luis", llega_a="Huachipato")):
+            self.assertEqual(self.errores(otra), "")
+        self.assertIn("su llegada a Ñublense se descartó", self.errores(fila(), descartado="llega", club="Ñublense"))
+        self.assertEqual(self.errores(fila(), descartado="llega"), "")
+
+    def test_errores_del_archivo(self):
+        self.assertEqual(self.errores(), "")
+        for cambio, dice in (({"motivo": ""}, "falta motivo"), ({"descartado": "se va"}, "usa sale, llega"), ({"club": "Nublense"}, 'escribe "Ñublense"'), ({"fecha": "15-12-2026"}, "AAAA-MM-DD"),
+                             ({"fecha": "2026-12-23"}, "todavía no llega"), ({"fecha": ""}, "falta fecha"), ({"link": "diario.cl"}, "no es una dirección web"), ({"link": "https://x.com/falsa/status/1"}, "cuenta comprobada")):
+            self.assertIn(dice, self.errores(fila(), **cambio), cambio)
+
+    def validar(self, fichajes: str, descartados: str | None):
+        """Lo que hace el comando, con archivos de ejemplo. Termina con error (SystemExit) si algo no calza."""
+        with tempfile.TemporaryDirectory() as carpeta:
+            rutas = {n: Path(carpeta) / getattr(f, n).name for n in ("FICHAJES", "TECNICOS", "DESCARTADOS")}
+            for n, texto in (("FICHAJES", fichajes), ("TECNICOS", ""), ("DESCARTADOS", descartados)):
+                if texto is not None:
+                    rutas[n].write_text(",".join(f.COLUMNAS[rutas[n].name]) + "\n" + texto, encoding="utf-8")
+            with mock.patch.multiple(f, **rutas, equipos_torneo=lambda: EQUIPOS), contextlib.redirect_stdout(io.StringIO()):
+                f.cargar(con_red=False)
+
+    def test_el_comando_falla(self):
+        plaza = "Matías Plaza,,Ñublense,,,{0},por confirmar,prensa,https://radio.cl/nota,,2026-12-30,\n"
+        no = "Matías Plaza,Ñublense,sale,2026-12-28,https://diario.cl/sigue,Sigue todo 2027.\n"
+        with mock.patch.object(f, "date", mock.Mock(wraps=date, today=lambda: date(2026, 12, 31))):
+            self.validar(plaza.format("2026-12-27"), "")
+            self.validar(plaza.format("2026-12-29"), no)
+            with self.assertRaisesRegex(SystemExit, "se descartó el 2026-12-28"):
+                self.validar(plaza.format("2026-12-27"), no)
+            with self.assertRaisesRegex(SystemExit, "descartados.csv"):   # sin el archivo no se puede comprobar: tampoco pasa
+                self.validar(plaza.format("2026-12-29"), None)
+
+    def test_los_archivos_del_proyecto(self):
+        self.assertEqual(f.revisar_descartados(f.leer_csv(f.DESCARTADOS), f.leer_csv(f.FICHAJES)), [])
+
+
 class SinFichajes(unittest.TestCase):
     """Al empezar el mercado los dos archivos están vacíos: con el encabezado solo o sin nada."""
     def exportar(self, fichajes: str, tecnicos: str) -> tuple[dict, str]:
@@ -97,7 +154,9 @@ class SinFichajes(unittest.TestCase):
             rutas = [Path(carpeta) / n for n in (f.FICHAJES.name, f.TECNICOS.name, "fichajes.js")]
             for ruta, texto in zip(rutas, (fichajes, tecnicos)):
                 ruta.write_text(texto, encoding="utf-8")
-            with mock.patch.multiple(f, FICHAJES=rutas[0], TECNICOS=rutas[1], SALIDA=rutas[2], cargar_avisos=lambda equipos: [], equipos_torneo=lambda: EQUIPOS,
+            descartados = Path(carpeta) / f.DESCARTADOS.name
+            descartados.write_text(",".join(f.COLUMNAS[descartados.name]) + "\n", encoding="utf-8")
+            with mock.patch.multiple(f, FICHAJES=rutas[0], TECNICOS=rutas[1], DESCARTADOS=descartados, SALIDA=rutas[2], cargar_avisos=lambda equipos: [], equipos_torneo=lambda: EQUIPOS,
                                      por_temporada=lambda anio: Goles.TEMPORADA, con_minutos=lambda t, anio: t), contextlib.redirect_stdout(io.StringIO()) as dicho:
                 f.exportar()
             return json.loads(rutas[2].read_text(encoding="utf-8").split("window.FICHAJES = ")[1].rstrip(";\n")), dicho.getvalue()

@@ -214,7 +214,7 @@ if (( AUTOMATICA )); then
   FICHAJES="sin tocar: se revisan a mano"
   echo "La actualización automática no toca los fichajes ni los avisos."
 elif ! python src/fichajes.py exportar; then
-  FICHAJES="NO se actualizaron: corrige data/fichajes.csv, data/tecnicos.csv o data/avisos.csv (detalle arriba)"
+  FICHAJES="NO se actualizaron: corrige data/fichajes.csv, data/tecnicos.csv, data/avisos.csv o data/descartados.csv (detalle arriba)"
   echo "⚠️  Sigo con los fichajes que ya estaban en la página."
 fi
 
@@ -318,7 +318,7 @@ publicar_automatica() {
   rm -f "$LIGA_ESTADO/publicando"
   echo "Subido: $mensaje"
 }
-REVISADOS_A_MANO=(data/fichajes.csv data/tecnicos.csv data/avisos.csv data/rumores.csv data/rumores_historial.csv data/planteles.csv data/correcciones.csv web/fichajes.js web/rumores.js)
+REVISADOS_A_MANO=(data/fichajes.csv data/tecnicos.csv data/avisos.csv data/descartados.csv data/rumores.csv data/rumores_historial.csv data/planteles.csv data/correcciones.csv web/fichajes.js web/rumores.js)
 
 # ---------------------------------------------------------------- git (opcional)
 if (( PUSH )); then
@@ -328,7 +328,7 @@ if (( PUSH )); then
   [[ -z "$(git status --porcelain -- data/predicciones.csv)" ]] || SUBIR+=(data/predicciones.csv)
   [[ "$CONTEOS" != "al día" || -z "$(git status --porcelain -- data/predicciones_conteos.csv)" ]] || SUBIR+=(data/predicciones_conteos.csv)
   if [[ "$FICHAJES" == "al día" ]]; then
-    for archivo in data/fichajes.csv data/tecnicos.csv data/avisos.csv web/fichajes.js; do
+    for archivo in data/fichajes.csv data/tecnicos.csv data/avisos.csv data/descartados.csv web/fichajes.js; do
       [[ -z "$(git status --porcelain -- "$archivo")" ]] || SUBIR+=("$archivo")
     done
   fi

@@ -10,6 +10,8 @@ data/fichajes.csv, una fila por jugador (un traspaso entre dos equipos de Primer
 data/tecnicos.csv: tecnico, movimiento (llega, sale), equipo, y desde fecha las mismas columnas.
 data/avisos.csv: equipo, titulo, detalle, link, link_2, revisado. Avisos sobre un equipo que van arriba en Fichajes. La página
     los oculta sola a los AVISO_DIAS días de su última revisión, y el comando lo recuerda.
+data/descartados.csv: jugador, club, descartado (sale, llega), fecha (la de la noticia que lo descartó), link, motivo. Lo que se
+    sacó de data/fichajes.csv por ser falso. Solo puede volver con una noticia posterior a esa fecha.
 
 "oficial" exige que lo anuncie un club o que lo confirmen dos sitios distintos.
 Un link de X, Instagram o YouTube tiene que ser de una cuenta comprobada de data/fuentes.csv, y no se abre con el programa.
@@ -22,6 +24,7 @@ Uso:
 import csv
 import difflib
 import json
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -38,12 +41,15 @@ from torneo import ANTERIOR, TEMPORADA, equipos_torneo
 RAIZ = Path(__file__).resolve().parent.parent
 FICHAJES, TECNICOS = RAIZ / "data" / "fichajes.csv", RAIZ / "data" / "tecnicos.csv"
 AVISOS = RAIZ / "data" / "avisos.csv"
+DESCARTADOS = RAIZ / "data" / "descartados.csv"
 SALIDA = RAIZ / "web" / "fichajes.js"
 AVISO_DIAS = 7       # sin revisar en más días que estos, un aviso deja de mostrarse
 COMUNES = ["fecha", "estado", "anuncia", "link", "link_2", "revisado", "nota"]
 COLUMNAS = {FICHAJES.name: ["jugador", "puesto", "sale_de", "llega_a", "tipo", *COMUNES],
             TECNICOS.name: ["tecnico", "movimiento", "equipo", *COMUNES],
-            AVISOS.name: ["equipo", "titulo", "detalle", "link", "link_2", "revisado"]}
+            AVISOS.name: ["equipo", "titulo", "detalle", "link", "link_2", "revisado"],
+            DESCARTADOS.name: ["jugador", "club", "descartado", "fecha", "link", "motivo"]}
+SENTIDOS = {"sale": "sale_de", "llega": "llega_a"}   # lo que se descarta de un club -> su columna en data/fichajes.csv
 VALORES = {"puesto": ("Arquero", "Defensa", "Medio", "Delantero"), "tipo": ("compra", "libre", "préstamo", "retorno", "retiro"),
            "estado": ("oficial", "por confirmar"), "anuncia": ("club", "prensa"), "movimiento": ("llega", "sale")}
 OBLIGATORIAS = ("jugador", "tecnico", "movimiento", "equipo", "estado", "anuncia", "link", "revisado")
@@ -202,6 +208,47 @@ def revisar_avisos(avisos: list[dict], equipos: list[str], hoy: date | None = No
     return errores, vencidos
 
 
+def fecha_del_link(link: str) -> str:
+    """La fecha que lleva la dirección de una nota (".../2026/12/27/..."), como AAAA-MM-DD. Vacía si no lleva."""
+    m = re.search(r"/(20\d\d)[/-](\d\d)[/-](\d\d)(?=/|$)", urlsplit(link).path)
+    return "-".join(m.groups()) if m else ""
+
+
+def revisar_descartados(descartados: list[dict], fichajes: list[dict], hoy: date | None = None) -> list[str]:
+    """Los errores de data/descartados.csv y las filas de data/fichajes.csv que vuelven sin una noticia posterior."""
+    hoy, errores = hoy or date.today(), []
+    for d in descartados:
+        malos = [f"falta {c}" for c in COLUMNAS[DESCARTADOS.name] if not d[c]]
+        if d["descartado"] and d["descartado"] not in SENTIDOS:
+            malos.append(f'descartado: "{d["descartado"]}" no vale; usa {", ".join(SENTIDOS)}')
+        if d["club"] and (e := error_club(d["club"])):
+            malos.append(e)
+        try:
+            if d["fecha"] and date.fromisoformat(d["fecha"]).isoformat() != d["fecha"]:
+                raise ValueError
+            if d["fecha"] > hoy.isoformat():
+                malos.append(f"fecha: {d['fecha']} todavía no llega")
+        except ValueError:
+            malos.append(f'fecha: "{d["fecha"]}" debe ir como AAAA-MM-DD')
+        u = urlsplit(d["link"])
+        if d["link"] and (u.scheme != "https" or "." not in u.netloc or " " in d["link"]):
+            malos.append(f'link: "{d["link"]}" no es una dirección web (https://…)')
+        elif e := error_red(d["link"]):
+            malos.append(f"link: {e}")
+        errores += [f"{DESCARTADOS.name}, línea {d['linea']} ({d['jugador'] or 'sin nombre'}): {m}" for m in malos]
+        if malos:
+            continue
+        for f in fichajes:
+            if clave_jugador(f["jugador"]) != clave_jugador(d["jugador"]) or f[SENTIDOS[d["descartado"]]] != d["club"]:
+                continue
+            # Sin fecha no se sabe si es posterior. La de la dirección manda sobre la anotada: una nota vieja no vuelve con otra fecha.
+            if min(f["fecha"], fecha_del_link(f["link"]) or f["fecha"]) <= d["fecha"]:
+                que = f"su {'salida de' if d['descartado'] == 'sale' else 'llegada a'} {d['club']}"
+                errores.append(f"{FICHAJES.name}, línea {f['linea']} ({f['jugador']}): {que} se descartó el {d['fecha']} y solo vuelve con una noticia posterior. "
+                               f"Motivo: {d['motivo'].rstrip('.')}. {d['link']}")
+    return errores
+
+
 def cargar_avisos(equipos: list[str]) -> list[dict]:
     """Los avisos, revisados. Recuerda los vencidos y termina con la lista de errores si hay alguno."""
     try:
@@ -347,15 +394,15 @@ def armar(fichajes: list[dict], tecnicos: list[dict], equipos: list[str], tempor
 
 
 def cargar(con_red: bool) -> tuple[list[dict], list[dict], list[str]]:
-    """Lee y revisa los dos archivos. Termina con la lista de errores si hay alguno."""
+    """Lee y revisa los fichajes, los técnicos y lo descartado. Termina con la lista de errores si hay alguno."""
     try:
-        fichajes, tecnicos, equipos = leer_csv(FICHAJES), leer_csv(TECNICOS), equipos_torneo()
+        fichajes, tecnicos, descartados, equipos = leer_csv(FICHAJES), leer_csv(TECNICOS), leer_csv(DESCARTADOS), equipos_torneo()
     except (ValueError, OSError) as e:
         sys.exit(f"❌ {e}")
-    if errores := revisar(fichajes, tecnicos, equipos):
+    if errores := revisar(fichajes, tecnicos, equipos) + revisar_descartados(descartados, fichajes):
         sys.exit("\n".join(f"❌ {e}" for e in errores))
     if con_red:
-        rotos, dudosos = abrir_links(fichajes + tecnicos)
+        rotos, dudosos = abrir_links([*fichajes, *tecnicos, *({**d, "link_2": ""} for d in descartados)])
         for d in dudosos:
             print(f"⚠️  No pude comprobar este link; ábrelo a mano. {d}")
         if rotos:

@@ -61,7 +61,7 @@ Se puede correr desde cualquier carpeta. Solo corre una actualización a la vez:
 8. Corre `src/estadisticas.py exportar`, `src/planteles.py exportar` y `src/proyeccion.py exportar`. Si uno falla, avisa y sigue con lo que ya estaba en la página.
 9. Muestra el último partido guardado, cuántos partidos nuevos hay y si cambió `web/datos.js` (sin contar la fecha de generación).
 
-Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv`, `data/avisos.csv` y `web/fichajes.js`, y `data/rumores.csv`, `data/rumores_historial.csv` y `web/rumores.js`; también de `web/estadisticas.js`, `web/planteles.js`, `web/jugadores.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
+Con `--push` solo se hace commit de `web/datos.js`, `data/predicciones.csv`, `data/predicciones_conteos.csv` y, si pasan la revisión, `data/fichajes.csv`, `data/tecnicos.csv`, `data/avisos.csv`, `data/descartados.csv` y `web/fichajes.js`, y `data/rumores.csv`, `data/rumores_historial.csv` y `web/rumores.js`; también de `web/estadisticas.js`, `web/planteles.js`, `web/jugadores.js` y `data/planteles.csv` si cambió algo más que la fecha. El mensaje es `Actualiza datos de la liga (AAAA-MM-DD)`. Si ninguno cambió respecto del último commit, lo dice y termina sin error. Si Docker, ESPN o la base fallan, el script se detiene con un mensaje que dice qué revisar.
 
 ### Respaldar y restaurar la base
 
@@ -179,6 +179,17 @@ Corre con prioridad baja. Medido el 27 de diciembre de 2026 en un Mac de 16 GB: 
 
 - En el celular la tarjeta muestra quién, de dónde a dónde, el tipo, la fecha y el estado. Las fuentes, la nota y los números están en la ficha.
 
+- **Ante noticias contradictorias manda la más reciente**, y lo que confirma el club pesa más que una posibilidad de la prensa.
+
+### Si un movimiento resulta falso
+
+Saca su fila de `data/fichajes.csv` y anótalo en `data/descartados.csv`, para que una nota anterior no lo traiga de vuelta: `jugador,club,descartado,fecha,link,motivo`.
+
+- `descartado`: `sale` (no se va de `club`) o `llega` (no llega a `club`).
+- `fecha` y `link`: los de la noticia que lo descartó.
+- **Solo vuelve con una noticia posterior a esa fecha.** `fichajes.py validar` y `exportar` fallan si la fila tiene esa fecha, una anterior o ninguna, o si la dirección de su `link` lleva una fecha que no es posterior.
+- La fila de `data/descartados.csv` no se borra aunque el movimiento vuelva después.
+
 ### Avisos sobre un equipo
 
 `data/avisos.csv` lleva los avisos que van arriba en Fichajes, como que un club no puede inscribir jugadores: `equipo,titulo,detalle,link,link_2,revisado`. El título va sin punto final.
@@ -265,7 +276,7 @@ Las pruebas tienen que pasar en tu Mac **y en un clon limpio** (los dos comandos
 python src/historica.py importar      # 2017–2021, una sola vez por base
 python src/primera_b.py importar      # opcional: Primera B y Copa Chile, solo para los experimentos
 python src/copas.py importar          # opcional: rehace web/copas.js (copas 2026 y camino a Primera)
-python src/fichajes.py validar        # revisa data/fichajes.csv y data/tecnicos.csv, y abre sus links
+python src/fichajes.py validar        # revisa data/fichajes.csv, data/tecnicos.csv y data/descartados.csv, y abre sus links
 python src/fichajes.py exportar       # genera web/fichajes.js
 python src/rumores.py validar         # revisa los rumores y su historial, y abre sus links
 python src/rumores.py exportar        # genera web/rumores.js
@@ -412,7 +423,7 @@ En orden, cuando ya se jugó todo el torneo anterior. El ejemplo pasa de 2027 a 
    python src/torneo.py
    ```
 
-5. **Empieza los fichajes de cero.** En `data/fichajes.csv` y `data/tecnicos.csv` deja solo la primera línea (los anteriores quedan en el historial de git) y anota los nuevos. Mientras estén vacíos, la página dice "Todavía no hay fichajes anotados". Los rumores no se borran: a los que sigan abiertos agrégales `Se cayó` en `data/rumores_historial.csv`. La página muestra solo los del mercado nuevo y la cuenta de cumplidos los usa todos.
+5. **Empieza los fichajes de cero.** En `data/fichajes.csv`, `data/tecnicos.csv` y `data/descartados.csv` deja solo la primera línea (los anteriores quedan en el historial de git) y anota los nuevos. Mientras estén vacíos, la página dice "Todavía no hay fichajes anotados". Los rumores no se borran: a los que sigan abiertos agrégales `Se cayó` en `data/rumores_historial.csv`. La página muestra solo los del mercado nuevo y la cuenta de cumplidos los usa todos.
 
    ```bash
    python src/fichajes.py validar

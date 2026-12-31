@@ -22,7 +22,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 GENERADOS = {"web/datos.js": '{\n "generado": "2026-01-01",\n "datos": 1\n}\n', "web/estadisticas.js": '{\n "actualizado": "2026-01-01",\n "x": 1\n}\n',
              "web/planteles.js": '{\n "actualizado": "2026-01-01",\n "x": 1\n}\n', "web/jugadores.js": '{\n "actualizado": "2026-01-01",\n "x": 1\n}\n',
              "data/predicciones.csv": "id\n1\n", "data/predicciones_conteos.csv": "id\n1\n"}
-A_MANO = ["data/fichajes.csv", "data/tecnicos.csv", "data/avisos.csv", "data/rumores.csv", "data/rumores_historial.csv", "data/planteles.csv",
+A_MANO = ["data/fichajes.csv", "data/tecnicos.csv", "data/avisos.csv", "data/descartados.csv", "data/rumores.csv", "data/rumores_historial.csv", "data/planteles.csv",
           "data/correcciones.csv", "web/fichajes.js", "web/rumores.js"]
 
 PYTHON = f"""#!/bin/bash
@@ -794,12 +794,13 @@ class Automatica(unittest.TestCase):
     def test_a_mano_publica_tambien_los_fichajes(self):
         self.con("novedades")
         shutil.rmtree(self.liga / "registros")   # sin instalar la automática
-        (self.liga / "data/fichajes.csv").write_text("revisado a mano\n", encoding="utf-8")
+        for archivo in ("data/fichajes.csv", "data/descartados.csv"):
+            (self.liga / archivo).write_text("revisado a mano\n", encoding="utf-8")
         p = self.lanzar("actualizar.sh", "--push")
         salida = p.communicate(timeout=60)[0]
         self.assertEqual(p.returncode, 0, salida)
         self.assertEqual(self.publicado(), self.git("rev-parse", "HEAD"))
-        self.assertIn("data/fichajes.csv", self.git("diff", "--name-only", self.inicio, "HEAD").split())
+        self.assertLessEqual({"data/fichajes.csv", "data/descartados.csv"}, set(self.git("diff", "--name-only", self.inicio, "HEAD").split()))
         self.assertFalse((self.liga / "registros").exists())
         self.assertEqual(self.git("status", "--porcelain"), "")   # lo que solo cambió de fecha no queda dando vueltas
 

@@ -33,6 +33,7 @@ Resultados, goles, estadísticas, planteles, números de camiseta, nombres e ide
 | `data/correcciones.csv` | `revisado` y `nota` | `partido_id` y `fecha_mala`, de API-Football. `fecha`, de ESPN, comprobada en Wikipedia |
 | `data/fichajes.csv` y `data/tecnicos.csv` | `estado`, `anuncia`, `revisado` y `nota` | Los hechos (quién, de dónde, a dónde, cuándo), de la fuente que dice `link` |
 | `data/rumores.csv` y `data/rumores_historial.csv` | `resumen`, `nivel`, `detalle` y `revisado` | Los hechos y quién los informó, de la fuente que dice cada link |
+| `data/descartados.csv` | `descartado` y `motivo` | Los hechos, de la fuente que dice `link` |
 | `data/avisos.csv` y `data/fuentes.csv` | `titulo`, `detalle`, `permiso`, `lectura`, `nota` y las fechas de revisión | Los hechos y direcciones, de cada sitio |
 | `web/datos.js`, `web/estadisticas.js`, `web/jugadores.js`, `web/planteles.js`, `web/fichajes.js` y `web/rumores.js` | Los cálculos y los textos propios | Todo lo demás: resultados, goles, tablas, promedios, planteles y datos de los jugadores |
 
